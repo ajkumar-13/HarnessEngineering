@@ -1,8 +1,6 @@
 """Post 10, "Make it run": the companion Ratchet, run twice, then across sessions.
 
-Run from the series root:  uv run python posts/10-continual-learning-ratchet/snippets/ratchet_demo.py
-
-Imports Ratchet and build() from code/26-coding-agent/src/coding_agent/ unchanged (memory.py and
+Imports Ratchet and build() from post 26's snippets/project/coding-agent/src/coding_agent/ unchanged (memory.py and
 driver.py). The generator is a scripted stand-in for a model: it writes the buggy version of a task
 until a rule about that task appears in the context the driver hands it, then the correct one. Part 1
 is the two-run comparison of the plan's lab: the same generator with the ratchet learning and with
@@ -14,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "26-coding-agent" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "26-capstone-coding-agent" / "snippets" / "project" / "coding-agent" / "src"))
 from coding_agent import Ratchet, Spec, Task, Tracer, build, python_function_verifier  # noqa: E402
 
 # Each task: a file, a function, test cases, the correct source and the buggy one.

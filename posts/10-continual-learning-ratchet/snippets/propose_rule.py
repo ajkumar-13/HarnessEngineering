@@ -1,7 +1,5 @@
 """Post 10, section 4: the first two teeth as files, with the rule staged for review.
 
-Run from the series root:  uv run python posts/10-continual-learning-ratchet/snippets/propose_rule.py
-
 propose_rule() appends the proposed memory-file line to AGENTS.proposed.md (a person moves accepted
 lines into AGENTS.md) and the enforcement check to .checks/enforce.txt. The demo proposes Osmani's
 worked example in a temporary directory and prints both files, then shows the live AGENTS.md was

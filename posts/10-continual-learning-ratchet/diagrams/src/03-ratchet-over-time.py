@@ -2,8 +2,8 @@
 
 Run from the series root:  uv run python posts/10-continual-learning-ratchet/diagrams/src/03-ratchet-over-time.py
 Writes posts/10-continual-learning-ratchet/diagrams/03-ratchet-over-time.svg.
-Every plotted value is computed here by calling session() from snippets/ratchet_demo.py, which runs the companion's
-Ratchet and build() (code/26-coding-agent) unchanged, and is asserted against the table section 8 quotes. Values
+Every plotted value is computed here by calling session() from ratchet_demo.py, which runs the companion's
+Ratchet and build() (post 26's snippets/project/coding-agent) unchanged, and is asserted against the table section 8 quotes. Values
 are counts from a scripted toy (one bug per task, one rule fixes it), so they are marked "computed", not measured.
 Roles: the memory file is state (green); the run without one is ink.
 """
@@ -41,7 +41,7 @@ assert f"failed attempts over four sessions: {sum(failed_with)} with the file, {
 sessions = [1, 2, 3, 4]
 fig = Figure(
     "03-ratchet-over-time", "With the file, each session fails only on its new task",
-    "Two panels computed by snippets/ratchet_demo.py over four sessions, each adding one task. Left, failed "
+    "Two panels computed by ratchet_demo.py over four sessions, each adding one task. Left, failed "
     "attempts per session: with the memory file 1, 1, 1 and 1; without it 1, 2, 3 and 4, 10 in all against 4. "
     "Right, rules read back at the start of each session with the file: 0, 1, 2 and 3, a staircase that only "
     "climbs.",

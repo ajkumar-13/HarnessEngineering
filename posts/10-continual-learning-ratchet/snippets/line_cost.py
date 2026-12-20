@@ -1,7 +1,5 @@
 """Post 10, section 2: what carrying a memory file costs in money, at a named rate.
 
-Run from the series root:  uv run python posts/10-continual-learning-ratchet/snippets/line_cost.py
-
 Rates: Claude Opus 5 on Anthropic's "Pricing" page, consulted 14 October 2026: base input $5 per
 million tokens, a 5-minute cache write at 1.25 times that ($6.25), a cache read at 0.1 times ($0.50).
 The file's size (40 lines at about 20 tokens a line) and the call count (100 a day for a year)
