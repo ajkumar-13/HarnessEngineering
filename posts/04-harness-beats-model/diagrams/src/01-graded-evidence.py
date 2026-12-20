@@ -12,6 +12,7 @@ Every value is cited, not run, and was read at its source on 2026-10-14:
 Cited values are hollow marks with the word "cited" (hrn_fig_design.md section 5); the grade is written as a word
 beside each row, never as colour. Each row is one model: the rows sit on one axis but are different benchmarks.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -20,6 +21,7 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
 
 # label, source as the figure names it, (weaker, stronger) in %, printed forms, grade
 CITED = [

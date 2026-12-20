@@ -3,8 +3,6 @@
 Every size here is illustrative. The run is post 23's running example: twelve iterations, the first request
 sends 6,000 tokens and each turn appends 3,100 more. The upgrade triples the price per token; the harness fix
 costs one engineer-day, taken to be worth 1,000 runs at today's price; the system makes 200 runs a day.
-
-Run from the series root:  uv run python posts/04-harness-beats-model/snippets/upgrade_cost.py
 """
 ITERS, FIRST, GROWTH = 12, 6_000, 3_100      # post 23's running example (illustrative)
 PRICE_MULTIPLE = 3                            # the upgrade triples the price per token

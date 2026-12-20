@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-04-buy-once-rent-forever-title" aria-describedby="hrn-04-buy-once-rent-forever-desc">
 <title id="hrn-04-buy-once-rent-forever-title">A fix is paid once; an upgrade is paid on every run</title>
-<desc id="hrn-04-buy-once-rent-forever-desc">A line chart of extra spend, in units of C, one run's price today, against the number of runs from 0 to 1,000, with illustrative sizes. The harness fix is a flat dashed ink line at 1,000, paid once. The model upgrade, which triples the price per token, is a dashed blue line rising by 2 a run from 0 to 2,000. They cross at 500 runs, marked, which is 2.5 days at 200 runs a day. Computed by snippets/upgrade_cost.py.</desc>
+<desc id="hrn-04-buy-once-rent-forever-desc">A line chart of extra spend, in units of C, one run's price today, against the number of runs from 0 to 1,000, with illustrative sizes. The harness fix is a flat dashed ink line at 1,000, paid once. The model upgrade, which triples the price per token, is a dashed blue line rising by 2 a run from 0 to 2,000. They cross at 500 runs, marked, which is 2.5 days at 200 runs a day. Computed by upgrade_cost.py.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -136,7 +136,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="608">A fix is paid once; an upgrade is paid on every run</text>
-<text x="40" y="76" class="t-subtitle" data-w="699">Extra spend in units of C, one run's price today. Illustrative sizes, from snippets/upgrade_cost.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="631">Extra spend in units of C, one run's price today. Illustrative sizes, from upgrade_cost.py.</text>
 <g data-grid="skip">
 <path d="M96,428H784M96,353H784M96,278H784M96,203H784M96,128H784" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick" data-w="8">0</text>

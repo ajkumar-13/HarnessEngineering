@@ -3,8 +3,6 @@
 The outcomes below are illustrative, not a measurement: 100 tasks, where configuration A resolves 50 and
 configuration B fixes 5 of A's failures and breaks 3 of A's successes. The point is what the paired counts
 show that the mean does not.
-
-Run from the series root:  uv run python posts/04-harness-beats-model/snippets/harness_ab.py
 """
 
 

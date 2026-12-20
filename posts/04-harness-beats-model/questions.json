@@ -260,13 +260,13 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-21",
       "prompt": "The post's illustrative run starts at 6,000 input tokens and appends 3,100 per turn, every turn re-reading the history before it. If the run takes 16 iterations instead of 12, how many input tokens does it read in total, and how many times the input of a context that stayed at 6,000 tokens on every turn? Give the factor to two decimal places.",
       "stimulus": {
         "kind": "code",
         "language": "python",
         "content": "from upgrade_cost import input_tokens\ngrown = input_tokens(iters=16)\nprint(grown, grown / (16 * 6_000))",
-        "caption": "Run from posts/04-harness-beats-model/snippets/; it answers the question."
+        "caption": "Run beside the post's scripts, it answers the question."
       },
       "answer": {
         "parts": [

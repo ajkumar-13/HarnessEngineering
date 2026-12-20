@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/04-harness-beats-model/diagrams/src/04-buy-once-rent-forever.py
 Writes posts/04-harness-beats-model/diagrams/04-buy-once-rent-forever.svg.
-Every plotted value is computed by the post's snippet snippets/upgrade_cost.py (cumulative() and
+Every plotted value is computed by the post's snippet upgrade_cost.py (cumulative() and
 break_even_runs()) from its illustrative sizes, so both lines are dashed and labelled "illustrative"
 (hrn_fig_design.md section 5). The upgrade is the model's cost, blue (model); the harness fix is ink.
 """
@@ -38,8 +38,8 @@ fig = Figure(
     "A line chart of extra spend, in units of C, one run's price today, against the number of runs from 0 to "
     "1,000, with illustrative sizes. The harness fix is a flat dashed ink line at 1,000, paid once. The model upgrade, "
     "which triples the price per token, is a dashed blue line rising by 2 a run from 0 to 2,000. They cross at 500 "
-    "runs, marked, which is 2.5 days at 200 runs a day. Computed by snippets/upgrade_cost.py.",
-    subtitle="Extra spend in units of C, one run's price today. Illustrative sizes, from snippets/upgrade_cost.py.",
+    "runs, marked, which is 2.5 days at 200 runs a day. Computed by upgrade_cost.py.",
+    subtitle="Extra spend in units of C, one run's price today. Illustrative sizes, from upgrade_cost.py.",
     data_w=True)
 
 body = fig.panel(fig.row(1)[0])
