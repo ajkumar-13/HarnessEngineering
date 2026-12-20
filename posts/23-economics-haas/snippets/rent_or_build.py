@@ -1,7 +1,5 @@
 """Post 23: what a hosted agent runtime adds to the token bill, and where renting stops being cheaper than owning.
 
-Run from the series root:  uv run python posts/23-economics-haas/snippets/rent_or_build.py
-
 Runtime rates as the vendors' pages stated them when consulted in October 2026:
   Claude Managed Agents (Anthropic, "Pricing"): $0.08 per session-hour, accruing only while the session's status is
     `running`; tokens are billed on top at the standard rates.

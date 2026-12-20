@@ -1,14 +1,12 @@
 """Post 23: a per-run cost and latency meter over one captured run, priced three ways, and cost per successful run.
 
-Run from the series root:  uv run python posts/23-economics-haas/snippets/run_meter.py
-
 The captured run is the series' running example (illustrative): twelve requests of 6,000 + 3,100 (n - 1) input
 tokens and 600 output tokens each, two seconds of model time and one of tool time per iteration. It is written as
 one JSON line per model call, each carrying the `usage` fields the Anthropic Messages API reports (`input_tokens`,
 `cache_creation_input_tokens`, `cache_read_input_tokens`, `output_tokens`; the three input fields sum to the
 request's input, per the prompt-caching page), to a temporary file, and read back before it is metered. Rates are
 Claude Sonnet 4.6's (Anthropic pricing and prompt-caching pages, consulted October 2026). The companion meter
-`CostMeter` is imported unchanged from code/26-coding-agent/src/coding_agent/cost.py and run on the same calls.
+`CostMeter` is imported unchanged from post 26's snippets/project/coding-agent/src/coding_agent/cost.py and run on the same calls.
 The ten-run set and the two harnesses of the last block are illustrative. Standard library only.
 """
 import json
@@ -18,7 +16,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "26-coding-agent" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "26-capstone-coding-agent" / "snippets" / "project" / "coding-agent" / "src"))
 from coding_agent.cost import CostMeter  # noqa: E402
 
 FIRST, GROWTH, OUTPUT = 6_000, 3_100, 600   # the running example's sizes, illustrative

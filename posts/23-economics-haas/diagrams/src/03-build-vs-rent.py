@@ -5,8 +5,8 @@ Writes posts/23-economics-haas/diagrams/03-build-vs-rent.svg.
 The axes are how much of the harness is bought and what it costs to leave; post 20's figure 02 sorts the same
 products by who owns the loop and whose models it runs, and the post names that difference. The rungs are
 categories, not measured positions. Two numbers: the 803 implementation lines of this series' two builds, counted
-by post 20's snippets/build_cost.py (imported here and re-run); and the crossover of 1.5 million runs a month,
-computed by snippets/rent_or_build.py from a placeholder 30,000 dollars a month and the 0.02-dollar runtime fee of a
+by post 20's build_cost.py (imported here and re-run); and the crossover of 1.5 million runs a month,
+computed by rent_or_build.py from a placeholder 30,000 dollars a month and the 0.02-dollar runtime fee of a
 fifteen-minute Claude Managed Agents session (Anthropic, "Pricing", consulted October 2026), both asserted.
 Roles: products and choices are neutral cards; nothing here is a model call, an action, state or a gate.
 """
@@ -31,8 +31,8 @@ def load(name, path):
 
 bc = load("build_cost", POST.parent / "20-sdk-landscape" / "snippets" / "build_cost.py")
 rb = load("rent_or_build", POST / "snippets" / "rent_or_build.py")
-impl2, tests2, _ = bc.count("code/25-harness-plus")
-union = impl2 + bc.lines([bc.ROOT / "code/24-minimal-harness/src/minimal_harness/verify.py"])
+impl2, tests2, _ = bc.count("posts/25-build-harness-plus/snippets/project/harness-plus")
+union = impl2 + bc.lines([bc.ROOT / "posts/24-build-minimal-harness/snippets/project/minimal-harness/src/minimal_harness/verify.py"])
 assert (union, union + tests2) == (803, 1036), (union, tests2)
 fee = rb.session_metered(15 * 60)
 runs = rb.crossover(fee)
@@ -48,7 +48,7 @@ fig = Figure(
     "compaction. Adopt an SDK: the loop, tools and hooks are bought; the tie is a dependency. Rent a runtime: the "
     "session and state are bought too; the tie is the loop, the hook interface and the trace format. A note gives "
     "the runtime-fee crossover: 30,000 dollars a month over 0.02 dollars for a fifteen-minute session is 1.5 million runs a month.",
-    subtitle="Rungs placed by category, not measured; the crossover is illustrative, from snippets/rent_or_build.py.",
+    subtitle="Rungs placed by category, not measured; the crossover is illustrative, from rent_or_build.py.",
     data_w=True)
 
 O = (72, 448)

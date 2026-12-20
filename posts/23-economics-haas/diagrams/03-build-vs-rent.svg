@@ -130,7 +130,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="740">Each rung buys more of the harness and costs more to leave</text>
-<text x="40" y="76" class="t-subtitle" data-w="731">Rungs placed by category, not measured; the crossover is illustrative, from snippets/rent_or_build.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="663">Rungs placed by category, not measured; the crossover is illustrative, from rent_or_build.py.</text>
 <path d="M72,448 L917,448" class="flow" marker-end="url(#hrn-03-build-vs-rent-arrow)"/>
 <text x="496" y="472" text-anchor="middle" class="t-note" data-w="186">more of the harness bought</text>
 <path d="M72,448 L72,115" class="flow" marker-end="url(#hrn-03-build-vs-rent-arrow)"/>

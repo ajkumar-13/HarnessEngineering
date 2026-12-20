@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/23-economics-haas/diagrams/src/01-loop-cost.py
 Writes posts/23-economics-haas/diagrams/01-loop-cost.svg.
-Every plotted value is cumulative() of snippets/loop_cost.py over 40 iterations of the series' running example
+Every plotted value is cumulative() of loop_cost.py over 40 iterations of the series' running example
 (6,000 input tokens on the first request, 3,100 more on each, 600 output tokens per iteration) at Claude Sonnet
 4.6's rates on Anthropic's pricing page, consulted October 2026, asserted against the values the post states. The
 sizes are illustrative, so every line is dashed and the legend says "illustrative" (hrn_fig_design.md section 5).
@@ -37,7 +37,7 @@ fig = Figure(
     "example at Claude Sonnet 4.6 rates, computed by the post's snippet. Uncached, the dashed line curves upward to "
     "0.94 dollars at 12 iterations and 8.33 at 40. A cached static head of 5,000 tokens runs just below it, 0.79 "
     "and 7.81. A rolling breakpoint, in green, rises almost straight, 0.33 at 12 and 1.60 at 40.",
-    subtitle="Computed by snippets/loop_cost.py, illustrative sizes; Claude Sonnet 4.6, $3 and $15 per million, Oct 2026",
+    subtitle="Computed by loop_cost.py, illustrative sizes; Claude Sonnet 4.6, $3 and $15 per million, Oct 2026",
     data_w=True)
 
 body = fig.panel(fig.row(1)[0])

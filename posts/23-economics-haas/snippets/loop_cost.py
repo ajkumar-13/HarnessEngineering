@@ -1,7 +1,5 @@
 """Post 23: what one run of the agent loop costs, uncached, with a cached static head, and with a rolling breakpoint.
 
-Run from the series root:  uv run python posts/23-economics-haas/snippets/loop_cost.py
-
 The run is the series' running example, illustrative rather than measured: the first request sends 6,000 input
 tokens, and each turn appends about 600 tokens of model output and 2,500 of tool result, so request n sends
 6,000 + 3,100 (n - 1) tokens; every iteration emits 600 output tokens. Rates are Anthropic's for Claude Sonnet 4.6

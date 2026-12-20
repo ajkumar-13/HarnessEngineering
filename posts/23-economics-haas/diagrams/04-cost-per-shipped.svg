@@ -137,7 +137,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="546">Per unit shipped, the tokens are the thin part</text>
-<text x="40" y="76" class="t-subtitle" data-w="713">Computed by snippets/run_meter.py; illustrative inputs, review priced at a placeholder $90 an hour.</text>
+<text x="40" y="76" class="t-subtitle" data-w="646">Computed by run_meter.py; illustrative inputs, review priced at a placeholder $90 an hour.</text>
 <g data-grid="skip">
 <path d="M232,104V352M382.86,104V352M533.71,104V352M684.57,104V352" class="gridline"/>
 <text x="232" y="372" text-anchor="middle" class="t-tick" data-w="16">$0</text>
