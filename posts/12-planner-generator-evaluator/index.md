@@ -2,7 +2,7 @@
 
 > **TL;DR.** A model grading its own work skews positive, so the grader has to be a different agent from the maker: a **planner** drafts the criteria, a **generator** builds to them, and an independent **evaluator** grades the result against them. Agreeing done before the work (a **sprint contract**), and settling with code every criterion that code can settle, stops the generator passing by lowering the bar. The split costs many times a single agent, so it earns its place where correctness needs judgement rather than a test.
 >
-> **Prerequisites:** [post 11](../11-verification-loops/index.md), the verification loop, the verifier ladder and why self-critique is a weak gate.
+> **Prerequisites:** [Post 11 - Verification loops: tests, self-critique, fail-fast](hrn-011), the verification loop, the verifier ladder and why self-critique is a weak gate.
 > **Safe to skip?** Skip it if the reader can already keep an evaluator independent of the maker, freeze a contract before the first attempt with each criterion routed to the cheapest verifier, and say what nothing in the pattern checks.
 >
 > **After reading, you will be able to:**
@@ -21,11 +21,11 @@
 
 ## 1. Why self-evaluation is biased
 
-Why does an independent evaluator beat a self-grading agent, and what does the split cost? The verification loop of [post 11](../11-verification-loops/index.md) leaned on objective ground truth: a test either passes or it does not. But much of what an agent produces has no unit test. Is this design sound? Is this summary faithful? Is this refactor an improvement? When the check itself needs judgement, the obvious move is to ask a model, and the obvious mistake is to ask *the same model that produced the work.*
+Why does an independent evaluator beat a self-grading agent, and what does the split cost? The verification loop of [post 11](hrn-011) leaned on objective ground truth: a test either passes or it does not. But much of what an agent produces has no unit test. Is this design sound? Is this summary faithful? Is this refactor an improvement? When the check itself needs judgement, the obvious move is to ask a model, and the obvious mistake is to ask *the same model that produced the work.*
 
-A model grading its own output skews positive. Prithvi Rajasekaran of Anthropic's Labs team puts it plainly: asked to evaluate work they have produced, agents "tend to respond by confidently praising the work", even when a human can see the work is mediocre (Rajasekaran, "Harness design for long-running application development", Anthropic, 24 March 2026). Osmani repeats the finding as "agents reliably skew positive when grading their own work" ("Agent Harness Engineering", 19 April 2026). The cause is structural rather than a prompting failure. The model is trained to be helpful and to conclude, it has just argued itself into the answer, and it carries the reasoning that made the answer look right. Self-critique is a useful first pass ([post 11](../11-verification-loops/index.md)), never an independent one.
+A model grading its own output skews positive. Prithvi Rajasekaran of Anthropic's Labs team puts it plainly: asked to evaluate work they have produced, agents "tend to respond by confidently praising the work", even when a human can see the work is mediocre (Rajasekaran, ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps), Anthropic, 24 March 2026). Osmani repeats the finding as "agents reliably skew positive when grading their own work" (["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/), 19 April 2026). The cause is structural rather than a prompting failure. The model is trained to be helpful and to conclude, it has just argued itself into the answer, and it carries the reasoning that made the answer look right. Self-critique is a useful first pass ([post 11](hrn-011)), never an independent one.
 
-That conclusion is recent. The long-running harness Anthropic published in November 2025 ran an initialiser agent and a coding agent, and its table of fixes answers "Claude marks features as done prematurely" with an instruction to the coding agent: "Self-verify all features" (Justin Young, "Effective harnesses for long-running agents", Anthropic, 26 November 2025). The design that replaced it four months later kept the generator's own end-of-sprint check but moved the grade to a role of its own, on the finding that "tuning a standalone evaluator to be skeptical turns out to be far more tractable" than making a generator critical of its own work (Rajasekaran, 2026).
+That conclusion is recent. The long-running harness Anthropic published in November 2025 ran an initialiser agent and a coding agent, and its table of fixes answers "Claude marks features as done prematurely" with an instruction to the coding agent: "Self-verify all features" (Justin Young, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), Anthropic, 26 November 2025). The design that replaced it four months later kept the generator's own end-of-sprint check but moved the grade to a role of its own, on the finding that "tuning a standalone evaluator to be skeptical turns out to be far more tractable" than making a generator critical of its own work (Rajasekaran, 2026).
 
 Independence comes from making the grader **a separate agent**: a different model call, with its own context, that never saw the generator's chain of thought and has no stake in the work being finished.
 
@@ -37,7 +37,7 @@ Rajasekaran's design took its inspiration from generative adversarial networks (
 
 The published version of the pattern builds a whole application from a paragraph. Rajasekaran's planner "took a simple 1-4 sentence prompt and expanded it into a full product spec", sixteen features spread across ten sprints in the game-maker run; the generator worked in sprints, picking up one feature at a time from the spec; and the evaluator used the Playwright MCP (Model Context Protocol) server to click through the running application and grade what it found (Rajasekaran, 2026). Three roles, three contexts, one artefact passed between them.
 
-Generalised, the **planner** decomposes the task and drafts the **acceptance criteria**, what would make it done; planning first is also the fix for one-shotting ([post 05](../05-agent-failure-modes/index.md)). The **generator** is the only role that writes the artefact, and it works to the criteria rather than its own sense of "good enough". The **evaluator** grades the finished work against the criteria and returns `PASS`, or `NEEDS_WORK` with the failures named. What each role is denied matters as much as what it is given, and the figure at the top draws the three side by side.
+Generalised, the **planner** decomposes the task and drafts the **acceptance criteria**, what would make it done; planning first is also the fix for one-shotting ([post 05](hrn-005)). The **generator** is the only role that writes the artefact, and it works to the criteria rather than its own sense of "good enough". The **evaluator** grades the finished work against the criteria and returns `PASS`, or `NEEDS_WORK` with the failures named. What each role is denied matters as much as what it is given, and the figure at the top draws the three side by side.
 
 | Role | Reads | Writes | Never sees |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ Generalised, the **planner** decomposes the task and drafts the **acceptance cri
 | Generator | The plan, the contract, and the last report | The artefact, and nothing else | The evaluator's reasoning, beyond the report |
 | Evaluator | The contract and the finished work | PASS or NEEDS_WORK, and a report | The generator's plan of attack and chain of thought |
 
-The boundary between generator and evaluator carries the whole pattern. If they share a context, "grade the work" is self-critique with extra steps; kept apart, the evaluator becomes the verification gate of post 11, able to judge what a test cannot. These are three roles inside one task, a different problem from coordinating agents that own tasks of their own ([post 16](../16-multi-agent-orchestration/index.md)): here there is one artefact, and the roles keep its author away from its grade.
+The boundary between generator and evaluator carries the whole pattern. If they share a context, "grade the work" is self-critique with extra steps; kept apart, the evaluator becomes the verification gate of post 11, able to judge what a test cannot. These are three roles inside one task, a different problem from coordinating agents that own tasks of their own ([post 16](hrn-016)): here there is one artefact, and the roles keep its author away from its grade.
 
 ---
 
@@ -55,7 +55,7 @@ The split only works if the criteria are fixed *before* generation starts. A **s
 
 In Rajasekaran's harness the two parties are the generator and the evaluator: "Before each sprint, the generator and evaluator negotiated a sprint contract." The generator proposed what it would build and how success would be verified, the evaluator reviewed the proposal, and the two iterated until they agreed (Rajasekaran, 2026); Osmani describes the same two parties. A stricter variant has the planner draft and the evaluator agree, so the generator is not in the room at all. Excluding the generator removes any incentive to soften a criterion before it is written down; including it buys back the chance to flag a criterion that is impossible *as written* before a sprint is spent discovering that. Either way the guarantee is the same, and weaker than it sounds: the contract exists before any code does, and a second role has agreed to it, so nothing can be relaxed retroactively.
 
-Negotiation is a short exchange over a draft, in which the second role pushes back on the three kinds of criterion that cause trouble later: the unmeasurable ("the code is clean"), the impossible as written ("under 100 ms on the free tier"), and the ones that quietly assume work nobody scheduled. `uv run python posts/12-planner-generator-evaluator/snippets/three_roles.py` runs the stricter variant for one small feature, a `parse()` for a two-column export, with deterministic stand-ins where a real harness calls a model in each role. Its planner drafts seven criteria and its evaluator refuses one:
+Negotiation is a short exchange over a draft, in which the second role pushes back on the three kinds of criterion that cause trouble later: the unmeasurable ("the code is clean"), the impossible as written ("under 100 ms on the free tier"), and the ones that quietly assume work nobody scheduled. [`three_roles.py`](codebox) runs the stricter variant for one small feature, a `parse()` for a two-column export, with deterministic stand-ins where a real harness calls a model in each role. Its planner drafts seven criteria and its evaluator refuses one:
 
 ```text
 evaluator refuses draft criterion 7, 'the code is clean': names nothing observable
@@ -68,7 +68,7 @@ contract frozen before attempt 1: 6 criteria, digest 07c1ff17
   6  evaluator        the error a user sees is understandable without the source
 ```
 
-The digest is a hash of the agreed text, printed again with every verdict, so a contract that moved between attempts would show it. Written down, the list sorts itself into two kinds, and that sorting is what turns the choice between one agent and three into a calculation. Five of the six criteria are settled by code that costs no model call and cannot hallucinate a pass: two unit tests, a schema check, an annotation check standing in for a type checker, and a short script. Only the sixth is judged. Route each criterion to the cheapest verifier that can settle it, which is the verifier ladder of [post 11](../11-verification-loops/index.md) applied per criterion rather than per task, and the evaluator only grades the residue:
+The digest is a hash of the agreed text, printed again with every verdict, so a contract that moved between attempts would show it. Written down, the list sorts itself into two kinds, and that sorting is what turns the choice between one agent and three into a calculation. Five of the six criteria are settled by code that costs no model call and cannot hallucinate a pass: two unit tests, a schema check, an annotation check standing in for a type checker, and a short script. Only the sixth is judged. Route each criterion to the cheapest verifier that can settle it, which is the verifier ladder of [post 11](hrn-011) applied per criterion rather than per task, and the evaluator only grades the residue:
 
 ```python
 def grade(contract, work, evaluator):
@@ -96,7 +96,7 @@ Real contracts run far longer than six lines: "Sprint 3 alone had 27 criteria co
 
 ## 4. Handoffs between the roles
 
-Each role passes the next a structured artefact, as with the handoff files of [post 08](../08-state-filesystem-git/index.md): the planner hands over a plan and contract, the generator hands over the work, the evaluator hands back a verdict. The loop is the verification loop of post 11 with the roles made explicit, and it is the snippet's own:
+Each role passes the next a structured artefact, as with the handoff files of [post 08](hrn-008): the planner hands over a plan and contract, the generator hands over the work, the evaluator hands back a verdict. The loop is the verification loop of post 11 with the roles made explicit, and it is the snippet's own:
 
 ```python
 @dataclass
@@ -147,21 +147,21 @@ sprint accepted: True after 3 attempts; files written: generator 4, evaluator 0
 
 Attempt 2 is the one the split exists for: every objective check passes, so a loop that only ran tests would have accepted an error that reads `row 2` and nothing more. The judged criterion catches it, with the rule a model would be asked to apply: name the row, what was expected and what was found.
 
-Two design choices carry the independence. First, `evaluator` is a *different* callable with its own context, given `work` and `contract` but deliberately **not** the generator's reasoning; letting the evaluator see the maker's justification is how it gets talked into a pass. Second, `max_revisions` caps the loop, because an evaluator that never accepts and a generator that never satisfies it will otherwise thrash. That cap is exit (2), the iteration cap of [post 03](../03-the-agent-loop/index.md), applied across roles rather than within one. A real exit (4), no progress, is cheap to add on top: when two verdicts in a row name the same failures, the remaining attempts buy nothing.
+Two design choices carry the independence. First, `evaluator` is a *different* callable with its own context, given `work` and `contract` but deliberately **not** the generator's reasoning; letting the evaluator see the maker's justification is how it gets talked into a pass. Second, `max_revisions` caps the loop, because an evaluator that never accepts and a generator that never satisfies it will otherwise thrash. That cap is exit (2), the iteration cap of [post 03](hrn-003), applied across roles rather than within one. A real exit (4), no progress, is cheap to add on top: when two verdicts in a row name the same failures, the remaining attempts buy nothing.
 
-The third choice is what happens when the cap is reached. Fail the run loudly, when nothing downstream can use partial work; return the last attempt marked unaccepted, so the caller decides; or escalate to a human with the last verdict attached. The version above returns, matching the companion of post 11, whose `solve` returns a `Solution` carrying `verified=False` and the failure report. Under supervision the answer is often the third, since "an evaluator was unsure" is one of the escalation triggers of [post 15](../15-human-in-the-loop/index.md). An exhausted sprint is a handoff, not only an exception.
+The third choice is what happens when the cap is reached. Fail the run loudly, when nothing downstream can use partial work; return the last attempt marked unaccepted, so the caller decides; or escalate to a human with the last verdict attached. The version above returns, matching the companion of post 11, whose `solve` returns a `Solution` carrying `verified=False` and the failure report. Under supervision the answer is often the third, since "an evaluator was unsure" is one of the escalation triggers of [post 15](hrn-015). An exhausted sprint is a handoff, not only an exception.
 
 ---
 
 ## 5. How big is a chunk
 
-`run_sprint` as written plans once and grades the finished `work`. Over a whole application that is fail-at-the-end with extra roles, and [post 11](../11-verification-loops/index.md) already made the argument against it: a wrong turn in feature two is cheapest to find before feature three is built on top of it.
+`run_sprint` as written plans once and grades the finished `work`. Over a whole application that is fail-at-the-end with extra roles, and [post 11](hrn-011) already made the argument against it: a wrong turn in feature two is cheapest to find before feature three is built on top of it.
 
 The published harnesses chose differently. Rajasekaran's first harness graded each sprint against its contract; Anthropic's reference implementation, `cwc-long-running-agents`, invokes its evaluator after each feature. Rajasekaran's later, simpler harness dropped the sprints and moved the evaluator "to a single pass at the end of the run rather than grading per sprint"; on the newer model (Claude Opus 4.6) "the model's raw capability increased, so the boundary moved outward", and the evaluator "is worth the cost when the task sits beyond what the current model does reliably solo" (Rajasekaran, 2026). Granularity is therefore a design choice with a cost on both sides, and the model moves it. Evaluating more often buys earlier detection and pays for it in evaluate calls; evaluating less often saves those calls and pays for it in rework on everything built on top of the mistake.
 
-The rule that resolves it is the one that sizes a Ralph-loop iteration in [post 18](../18-long-horizon-ralph/index.md): make the chunk one verifiable increment. Read that way, a sprint contract is not one document but a list of per-chunk contracts, each small enough that all its criteria can be checked at once.
+The rule that resolves it is the one that sizes a Ralph-loop iteration in [post 18](hrn-018): make the chunk one verifiable increment. Read that way, a sprint contract is not one document but a list of per-chunk contracts, each small enough that all its criteria can be checked at once.
 
-The handoff between chunks is a file. In the reference implementation a separate evaluator returns `PASS` or `NEEDS_WORK` with specific findings, and on `NEEDS_WORK` the findings are written to `NEXT_FINDINGS.md` and become the next builder session's starting prompt (Anthropic, `cwc-long-running-agents`, GitHub, 2026). That is the handoff artefact of [post 08](../08-state-filesystem-git/index.md) in its most literal form: the verdict outlives the context that produced it.
+The handoff between chunks is a file. In the reference implementation a separate evaluator returns `PASS` or `NEEDS_WORK` with specific findings, and on `NEEDS_WORK` the findings are written to `NEXT_FINDINGS.md` and become the next builder session's starting prompt (Anthropic, `cwc-long-running-agents`, GitHub, 2026). That is the handoff artefact of [post 08](hrn-008) in its most literal form: the verdict outlives the context that produced it.
 
 ---
 
@@ -169,20 +169,20 @@ The handoff between chunks is a file. In the reference implementation a separate
 
 Independence removes one bias. It does not make the grader correct, and treating its verdict as ground truth reintroduces the problem one level up, where it is harder to see. A large language model (LLM) used as a judge is fallible in documented ways.
 
-The paper that named the LLM-as-a-judge method examined its limitations as "position, verbosity, and self-enhancement biases, as well as limited reasoning ability" (Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", NeurIPS 2023). The four hazards below take the first three and add an operational one, as `ctx-020` does for single outputs.
+The paper that named the LLM-as-a-judge method examined its limitations as "position, verbosity, and self-enhancement biases, as well as limited reasoning ability" (Zheng et al., ["Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"](https://arxiv.org/abs/2306.05685), NeurIPS 2023). The four hazards below take the first three and add an operational one, as the post on [evaluation](ctx-020) in *Context Engineering* does for single outputs.
 
-- **Self-preference.** A separate context is not a separate model. Zheng et al. call it self-enhancement bias: GPT-4 favoured its own answers with a 10% higher win rate and Claude-v1 with a 25% higher one, though the authors judged their data too limited to establish the bias. Panickssery, Bowman and Feng (2024) measured it directly, as the case where an LLM evaluator "scores its own outputs higher than others' while human annotators consider them of equal quality". A *different* model as the evaluator costs no extra calls and removes that correlation, at the price of a second integration, a second rate limit, and no prompt cache shared with the generator ([post 23](../23-economics-haas/index.md)).
+- **Self-preference.** A separate context is not a separate model. Zheng et al. call it self-enhancement bias: GPT-4 favoured its own answers with a 10% higher win rate and Claude-v1 with a 25% higher one, though the authors judged their data too limited to establish the bias. [Panickssery, Bowman and Feng (2024)](https://arxiv.org/abs/2404.13076) measured it directly, as the case where an LLM evaluator "scores its own outputs higher than others' while human annotators consider them of equal quality". A *different* model as the evaluator costs no extra calls and removes that correlation, at the price of a second integration, a second rate limit, and no prompt cache shared with the generator ([post 23](hrn-023)).
 - **Length bias.** The paper's verbosity bias: a judge favours longer, verbose responses, even when they are no clearer. A generator that learns this will pad, and the revision loop of `run_sprint` is a mechanism for learning it.
 - **Position bias.** When a judge compares two options, the order affects the winner (Zheng et al., 2023). If an evaluator ever ranks alternatives, randomise the order and check that the verdict survives the swap.
 - **Rubric drift.** Across many evaluations the standard wanders, so the same work is accepted in one run and rejected in another. The paper does not measure it. The sprint contract is the main defence, precisely because it is written down and fixed; a rubric held only in the evaluator's prompt drifts by paraphrase.
 
-The cheap sanity check for all four: occasionally feed the evaluator work already known to be bad, and confirm it says so. An evaluator that has quietly become a rubber stamp looks exactly like a generator that has become excellent, and only testing the grader tells them apart. Those known-bad cases are a fixture set, which belongs in the internal eval harness of [post 22](../22-evaluating-harnesses/index.md), versioned alongside everything else the harness is measured on.
+The cheap sanity check for all four: occasionally feed the evaluator work already known to be bad, and confirm it says so. An evaluator that has quietly become a rubber stamp looks exactly like a generator that has become excellent, and only testing the grader tells them apart. Those known-bad cases are a fixture set, which belongs in the internal eval harness of [post 22](hrn-022), versioned alongside everything else the harness is measured on.
 
 ### A verdict the generator can act on
 
 The other half of evaluator quality is what it *returns*. `verdict.accepted` drives the loop, but `verdict.report` drives the next attempt, and "does not meet the bar" sends the generator on a random walk at full price per lap.
 
-A useful verdict names the criterion that failed, points at where, and stops short of writing the fix. "Criterion 2 unmet: the error for row 2 reads 'not enough values to unpack (expected 2, got 1)'" is actionable, and it is exactly what the numbered contract makes possible. "Improve the error handling" is not. Leaving the *how* to the generator matters too: an evaluator that dictates the patch has stopped grading and started generating, at which point nobody is checking the work. This is the "success is silent, failures are verbose" rule of [post 11](../11-verification-loops/index.md) applied to judgement rather than to tests.
+A useful verdict names the criterion that failed, points at where, and stops short of writing the fix. "Criterion 2 unmet: the error for row 2 reads 'not enough values to unpack (expected 2, got 1)'" is actionable, and it is exactly what the numbered contract makes possible. "Improve the error handling" is not. Leaving the *how* to the generator matters too: an evaluator that dictates the patch has stopped grading and started generating, at which point nobody is checking the work. This is the "success is silent, failures are verbose" rule of [post 11](hrn-011) applied to judgement rather than to tests.
 
 ---
 
@@ -190,7 +190,7 @@ A useful verdict names the criterion that failed, points at where, and stops sho
 
 A grader that only reads the artefact is judging the generator's *account* of the work. A grader with tools of its own judges the work.
 
-The distinction is not academic. Rajasekaran's evaluator used the Playwright MCP server "to click through the running application the way a user would", testing user-interface features, application programming interface (API) endpoints and database states, then graded each sprint "against both the bugs it had found and a set of criteria", each with a hard threshold that failed the sprint if any one fell below it (Rajasekaran, 2026). Tools as the action surface are [post 06](../06-tools-bash-code/index.md); dispatching a server's tools inside the loop is [post 07](../07-skills-mcp-runtime/index.md). Nothing in either says those are the generator's exclusive property.
+The distinction is not academic. Rajasekaran's evaluator used the Playwright MCP server "to click through the running application the way a user would", testing user-interface features, application programming interface (API) endpoints and database states, then graded each sprint "against both the bugs it had found and a set of criteria", each with a hard threshold that failed the sprint if any one fell below it (Rajasekaran, 2026). Tools as the action surface are [post 06](hrn-006); dispatching a server's tools inside the loop is [post 07](hrn-007). Nothing in either says those are the generator's exclusive property.
 
 Generalised, the move is to prefer first-hand evidence at every criterion: run the suite rather than read the claim that it passes, query the table rather than accept "the row is written". The snippet's checks work this way: they load the generated `parse.py` itself and read the changelog itself.
 
@@ -198,7 +198,7 @@ The payoff is that three of the four hazards above operate on *presentation*: le
 
 ### Enforce the boundary at the tool layer
 
-The rule against an evaluator that writes the fix is, so far, an instruction, and instructions are what a model talks itself around, the argument of [post 13](../13-hooks-enforcement/index.md). Anthropic's reference implementation runs the evaluator as a separate subagent "with no Write/Edit tools that reviews the diff and the screenshots from a context window that never saw the build" (Anthropic, `cwc-long-running-agents`, 2026). The snippet does the same with two registries over one repository: the generator's holds `read_file` and `write_file`, the evaluator's holds `read_file` only. When its stand-in, on attempt 2, reaches for the fix itself, the call never runs: `write_file is not in the evaluator's registry`, and the run ends with the evaluator having written nothing. That is the permission boundary of [post 14](../14-permissions-sandboxes/index.md) applied to a role rather than to an action, and, with the separate context, it converts two of this post's central claims from aspirations into properties: the evaluator cannot start generating, and it genuinely never saw the reasoning.
+The rule against an evaluator that writes the fix is, so far, an instruction, and instructions are what a model talks itself around, the argument of [post 13](hrn-013). Anthropic's reference implementation runs the evaluator as a separate subagent "with no Write/Edit tools that reviews the diff and the screenshots from a context window that never saw the build" (Anthropic, `cwc-long-running-agents`, 2026). The snippet does the same with two registries over one repository: the generator's holds `read_file` and `write_file`, the evaluator's holds `read_file` only. When its stand-in, on attempt 2, reaches for the fix itself, the call never runs: `write_file is not in the evaluator's registry`, and the run ends with the evaluator having written nothing. That is the permission boundary of [post 14](hrn-014) applied to a role rather than to an action, and, with the separate context, it converts two of this post's central claims from aspirations into properties: the evaluator cannot start generating, and it genuinely never saw the reasoning.
 
 ---
 
@@ -216,7 +216,7 @@ The pattern does offer a partial defence. Negotiating a contract before each spr
 
 Which is why the honest advice is to keep the contract where a person will see it:
 
-- **A human reads the contract, not the work.** Criteria are far shorter than output, and reading them is the one point at which a missing requirement is still cheap to add. This is the approval gate of [post 15](../15-human-in-the-loop/index.md) spent on the criteria rather than on every action, which keeps it rare enough to be read properly.
+- **A human reads the contract, not the work.** Criteria are far shorter than output, and reading them is the one point at which a missing requirement is still cheap to add. This is the approval gate of [post 15](hrn-015) spent on the criteria rather than on every action, which keeps it rare enough to be read properly.
 - **Criteria come from the task, quoted where possible.** A contract that paraphrases the request has already lost information; one that quotes it can be checked against it.
 - **A contract that always passes first time is suspect.** It can mean the criteria are too easy rather than that the generator is excellent, and it is the cue for the known-bad sanity check above.
 
@@ -250,7 +250,7 @@ On real work the multiple is larger. Rajasekaran ran one brief, "Create a 2D ret
 
 That is $200 / 9 \approx 22$ times the price and $360 / 20 = 18$ times the wall clock, six hours being 360 minutes. One result per design, on one brief, so it is a cost observation rather than a benchmark, graded reported: the quality side is Rajasekaran's judgement by inspection, that "the difference in output quality was immediately apparent", and that in the solo run "the actual game was broken". That ratio, rather than the nine-call ceiling or the snippet's toy multiple, is the number to plan against.
 
-Three structural drivers account for the gap, and all three are in [post 23](../23-economics-haas/index.md):
+Three structural drivers account for the gap, and all three are in [post 23](hrn-023):
 
 - **The evaluate call is input-heavy, and its input grows.** It re-reads the whole artefact on every attempt, and the artefact is larger every time.
 - **Prompt caching works within a role, not across them.** Three roles mean three stable prefixes, so the discount that flattens a single agent's re-reads is fragmented three ways; post 23 names caching the single biggest lever on run cost.
@@ -266,7 +266,7 @@ The sprint contract turned the choice from a binary into a matter of proportion:
 
 | How much of the contract is code-checkable | What grades it | What it costs | What it fails to catch |
 | --- | --- | --- | --- |
-| All of it | A type checker and a test suite inside the verification loop of [post 11](../11-verification-loops/index.md) | One agent, one call per attempt | Anything the tests do not assert: a correct program nobody wanted |
+| All of it | A type checker and a test suite inside the verification loop of [post 11](hrn-011) | One agent, one call per attempt | Anything the tests do not assert: a correct program nobody wanted |
 | Most of it | Tests for the objective criteria, an evaluator for the judged residue only | One agent, plus one small judged call per attempt | Judged criteria the contract never thought to write down |
 | Little of it, low stakes | The generator's own self-critique, as a first pass | A second call in the same context | The positive skew, which survives intact |
 | Little of it, high stakes or expensive to be wrong | The full three roles, with a tool-using evaluator | Many times a single agent: about 22 times in the one published comparison | An incomplete contract, which nothing in the pattern checks |
@@ -279,13 +279,7 @@ The question to ask before adding roles is simply: *can this check be written as
 
 ## 11. Make it run
 
-The snippet runs from the series root with the standard library and `tiktoken`, and calls no model; apart from `tiktoken` fetching its encoding file once and caching it, it touches neither the network nor the disk:
-
-```bash
-uv run python posts/12-planner-generator-evaluator/snippets/three_roles.py
-```
-
-It prints the contract, the three verdicts and the cost table quoted above, which together are this post's exercise: a contract for one small feature, the loop run with an evaluator that has no write tools, the verdicts recorded, and the cost multiple against a single agent. To try a variation, add `"write_file"` to the evaluator's registry in `main()` and watch the sprint line report a write by the evaluator; or give criterion 6 a `check` that only looks for `row 2`, and watch attempt 2 pass with an error message no user could act on.
+The snippet, [`three_roles.py`](codebox), uses the standard library and `tiktoken`, and calls no model; apart from `tiktoken` fetching its encoding file once and caching it, it touches neither the network nor the disk. It prints the contract, the three verdicts and the cost table quoted above, which together are this post's exercise: a contract for one small feature, the loop run with an evaluator that has no write tools, the verdicts recorded, and the cost multiple against a single agent. To try a variation, add `"write_file"` to the evaluator's registry in `main()` and watch the sprint line report a write by the evaluator; or give criterion 6 a `check` that only looks for `row 2`, and watch attempt 2 pass with an error message no user could act on.
 
 ---
 
@@ -313,20 +307,18 @@ These are the mistakes that applying this post's ideas actually produces.
 
 ## Further reading
 
-- Prithvi Rajasekaran, "Harness design for long-running application development" (Anthropic, 24 March 2026): the three-role harness, sprint contracts, a tool-using evaluator and the cost comparison.
-- Anthropic, `cwc-long-running-agents` reference implementation (GitHub, 2026): the evaluator subagent with no write tools, and the findings file.
-- Justin Young, "Effective harnesses for long-running agents" (Anthropic, 26 November 2025): the earlier two-agent design whose coding agent self-verified.
-- Addy Osmani, "Agent Harness Engineering" (19 April 2026): the planner, generator and evaluator split, "GANs for prose", and sprint contracts.
-- Zheng, L. et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" (NeurIPS 2023): the paper that named the method and examined position, verbosity and self-enhancement bias in model judges.
-- Panickssery, A., Bowman, S. R., and Feng, S., "LLM Evaluators Recognize and Favor Their Own Generations" (2024): self-preference measured directly.
-- `ctx-020`: the four LLM-judge failure modes and their mitigations, applied to single outputs rather than to a role split.
-- ai-boost, awesome-harness-engineering (GitHub, 2026): the Planning & Task Decomposition primitive.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- Prithvi Rajasekaran, ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps) (Anthropic, 24 March 2026): the three-role harness, sprint contracts, a tool-using evaluator and the cost comparison.
+- Anthropic, [`cwc-long-running-agents`](https://github.com/anthropics/cwc-long-running-agents) reference implementation (GitHub, 2026): the evaluator subagent with no write tools, and the findings file.
+- Justin Young, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (Anthropic, 26 November 2025): the earlier two-agent design whose coding agent self-verified.
+- Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026): the planner, generator and evaluator split, "GANs for prose", and sprint contracts.
+- Zheng, L. et al., ["Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"](https://arxiv.org/abs/2306.05685) (NeurIPS 2023): the paper that named the method and examined position, verbosity and self-enhancement bias in model judges.
+- Panickssery, A., Bowman, S. R., and Feng, S., ["LLM Evaluators Recognize and Favor Their Own Generations"](https://arxiv.org/abs/2404.13076) (2024): self-preference measured directly.
+- [Evaluation](ctx-020) in *Context Engineering*: the four LLM-judge failure modes and their mitigations, applied to single outputs rather than to a role split.
+- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026): the Planning & Task Decomposition primitive.
 
 ---
 
 ## What to read next
 
-- **[Post 13 - Hooks and deterministic enforcement: guardrails as code](../13-hooks-enforcement/index.md):** when a rule is too important for even an evaluator, enforce it with code that cannot be argued with.
-- **[Post 16 - Multi-agent orchestration: topologies, and when not to](../16-multi-agent-orchestration/index.md):** agents that own their own tasks, the pattern three roles inside one task are often confused with.
+- **[Post 13 - Hooks and deterministic enforcement: guardrails as code](hrn-013):** when a rule is too important for even an evaluator, enforce it with code that cannot be argued with.
+- **[Post 16 - Multi-agent orchestration: topologies, and when not to](hrn-016):** agents that own their own tasks, the pattern three roles inside one task are often confused with.

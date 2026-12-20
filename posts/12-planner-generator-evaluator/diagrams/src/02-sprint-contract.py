@@ -5,7 +5,7 @@ Writes posts/12-planner-generator-evaluator/diagrams/02-sprint-contract.svg.
 A section 4 timeline of hrn_fig_design.md read as a table: the negotiation (draft, refusal, frozen contract) runs
 left to right above, then each criterion's result on each attempt. Every cell is computed here by running the
 snippet's checks and its judge rule on the three scripted versions of parse.py, and the verdict row and the digest
-are asserted against what snippets/three_roles.py prints and the body quotes. Roles: the contract is state
+are asserted against what three_roles.py prints and the body quotes. Roles: the contract is state
 (green), the refused draft criterion and every unmet cell are red, the verdicts are the gate's (purple).
 """
 import contextlib

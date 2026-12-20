@@ -6,7 +6,7 @@ A section 3 form of hrn_fig_design.md: the planner's output is the model's (blue
 repository (act, orange), the contract persists across attempts (state, green), the evaluator is a gate (purple)
 inside a gate-coloured frame, its registry, and the NEEDS_WORK report that goes back is red. The reads, writes
 and never-sees lines are the table of section 2, asserted against the body; the contract's counts (six criteria,
-one of them judged) and the registries are snippets/three_roles.py's, asserted below.
+one of them judged) and the registries are three_roles.py's, asserted below.
 """
 import contextlib
 import io

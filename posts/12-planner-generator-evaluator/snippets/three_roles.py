@@ -1,7 +1,5 @@
 """Post 12: three roles, one sprint contract, and an evaluator that has no write tools.
 
-Run from the series root:  uv run python posts/12-planner-generator-evaluator/snippets/three_roles.py
-
 A planner, a generator and an evaluator build one small feature, a `parse()` for a two-column export. Each
 role is a deterministic stand-in where a real harness calls a model: the planner drafts a fixed list of
 criteria, the generator replays three scripted versions of the file, one per attempt, and the judge applies a
