@@ -1,14 +1,13 @@
 """Post 11, tests as ground truth: the companion's test_cases() turns (args, expected) pairs into a verifier.
 
-Run from the series root:  uv run python posts/11-verification-loops/snippets/test_cases_report.py
-It imports code/11-verification-loop unchanged and prints the verdict on three candidates: a wrong one,
+It imports snippets/project/verification-loop unchanged and prints the verdict on three candidates: a wrong one,
 one that raises, and a namespace that defines nothing.
 """
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "code" / "11-verification-loop" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "posts" / "11-verification-loops" / "snippets" / "project" / "verification-loop" / "src"))
 
 from verification_loop.checks import test_cases
 

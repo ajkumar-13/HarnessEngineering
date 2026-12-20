@@ -1,4 +1,4 @@
-"""Offline tests for the verification loop. Run: python -m pytest -q"""
+"""Offline tests for the verification loop."""
 import pytest
 
 from verification_loop.checks import test_cases as build_verifier

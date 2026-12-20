@@ -1,7 +1,6 @@
 """Post 11, the lab: the same four-step task run with a verification gate on every step and with none.
 
-Run from the series root:  uv run python posts/11-verification-loops/snippets/gate_vs_no_gate.py
-The companion (code/11-verification-loop) is imported unchanged: solve(), test_cases() and its demo model,
+The companion (snippets/project/verification-loop) is imported unchanged: solve(), test_cases() and its demo model,
 whose first two is_prime candidates fail the case is_prime(1) == False. Steps 2 to 4 build on is_prime.
 With the gate, each step runs through solve() against its own test cases and retries to green. Without it,
 the gate is removed (a verify that always passes), every first candidate is accepted, and the same tests
@@ -12,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "code" / "11-verification-loop" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "posts" / "11-verification-loops" / "snippets" / "project" / "verification-loop" / "src"))
 
 from verification_loop import VerifyResult, solve  # noqa: E402
 from verification_loop.__main__ import make_mock_model  # noqa: E402

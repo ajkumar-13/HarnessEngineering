@@ -5,7 +5,7 @@ Writes posts/11-verification-loops/diagrams/01-verification-gate.svg.
 The loop is the compact card of hrn_fig_design.md section 1; the gate and its exits are gate (purple); the failure
 report re-entering the loop is error (red); the model's candidates are model (blue). The lower half is computed:
 the script runs the companion's solve() with its demo model and the demo's seven is_prime cases
-(code/11-verification-loop, imported unchanged), records every verdict, and asserts the attempts, the reports and
+(snippets/project/verification-loop, imported unchanged), records every verdict, and asserts the attempts, the reports and
 the default cap; the three candidate expressions are asserted to be the demo's source text.
 """
 import inspect
@@ -15,7 +15,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 POST = Path(__file__).resolve().parents[2]
-COMPANION = POST.parents[1] / "code" / "11-verification-loop" / "src"
+COMPANION = POST.parents[1] / "posts" / "11-verification-loops" / "snippets" / "project" / "verification-loop" / "src"
 sys.path.insert(0, str(COMPANION))
 from figkit import Figure, text_width  # noqa: E402
 from verification_loop import solve  # noqa: E402

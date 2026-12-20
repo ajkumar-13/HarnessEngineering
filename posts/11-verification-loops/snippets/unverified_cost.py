@@ -1,6 +1,5 @@
 """Post 11, the economics of an unverified run, on the series' illustrative twelve-iteration example.
 
-Run from the series root:  uv run python posts/11-verification-loops/snippets/unverified_cost.py
 The run is post 23's running example, illustrative rather than measured: the first request sends 6,000 input
 tokens and each turn adds 3,100, so iteration k sends 6,000 + 3,100 * (k - 1). An error enters at iteration 2.
 Without a gate it is caught at the end and iterations 2 to 12 are forfeit; with a gate on every step it fails

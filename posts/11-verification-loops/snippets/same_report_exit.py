@@ -1,6 +1,5 @@
 """Post 11, feeding failures back: a no-progress exit for a correction loop, NOT shipped in the companion.
 
-Run from the series root:  uv run python posts/11-verification-loops/snippets/same_report_exit.py
 solve_until_stuck() is the companion's solve() plus exit (4): stop when the verifier has returned the same
 report `window` times running. It runs the companion's own demo model and a model that never changes its
 answer, at windows 2 and 3, and prints where each run ends. The companion's loop.py is imported, not edited.
@@ -9,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "code" / "11-verification-loop" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "posts" / "11-verification-loops" / "snippets" / "project" / "verification-loop" / "src"))
 
 from verification_loop import Solution, VerifyResult, solve  # noqa: E402
 from verification_loop.__main__ import make_mock_model  # noqa: E402

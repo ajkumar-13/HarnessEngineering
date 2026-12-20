@@ -1,6 +1,6 @@
 """Demo: a mock model converges to a correct implementation under verification.
 
-Run:  python -m verification_loop
+The main module of the verification_loop package.
 Offline: no API key, no network. The "model" is a canned sequence of attempts,
 from buggy to correct; a real harness would call an LLM in ``generate`` and pass
 it the failure ``feedback``.

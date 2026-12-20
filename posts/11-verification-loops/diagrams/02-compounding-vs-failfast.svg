@@ -140,7 +140,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="630">Without a gate, one early error costs 98% of the run</text>
-<text x="40" y="76" class="t-subtitle" data-w="711">Computed by snippets/unverified_cost.py on post 23's running example; illustrative, not measured.</text>
+<text x="40" y="76" class="t-subtitle" data-w="644">Computed by unverified_cost.py on post 23's running example; illustrative, not measured.</text>
 <text x="40" y="120" class="t-head" data-w="207">Input tokens per iteration</text>
 <g data-grid="skip">
 <rect x="128" y="160" width="320" height="268" class="f-red-soft" data-fit="skip"/>

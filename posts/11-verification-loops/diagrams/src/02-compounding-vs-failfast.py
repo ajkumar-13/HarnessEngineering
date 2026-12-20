@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/11-verification-loops/diagrams/src/02-compounding-vs-failfast.py
 Writes posts/11-verification-loops/diagrams/02-compounding-vs-failfast.svg.
-Every plotted value is computed here by importing snippets/unverified_cost.py, which builds post 23's illustrative
+Every plotted value is computed here by importing unverified_cost.py, which builds post 23's illustrative
 twelve-iteration run (6,000 input tokens on the first request, 3,100 more on each turn); the values are asserted
 against the snippet output the body quotes. Marked "computed, illustrative": a model of a run, not a measurement.
 Roles: forfeited tokens are error (red); the run itself is ink.
@@ -38,7 +38,7 @@ fig = Figure(
     "per iteration rise in a straight line from 6,000 at iteration 1 to 40,100 at iteration 12, with a reference "
     "line where the error enters, at iteration 2, and iterations 2 to 12 shaded red as forfeit without a gate. Right, input tokens forfeit on one scale: with no gate, caught at "
     "iteration 12, 270,600 of the run's 276,600; with a gate on every step, caught at iteration 2, 9,100.",
-    subtitle="Computed by snippets/unverified_cost.py on post 23's running example; illustrative, not measured.",
+    subtitle="Computed by unverified_cost.py on post 23's running example; illustrative, not measured.",
     data_w=True)
 
 left, right = fig.row(2)
