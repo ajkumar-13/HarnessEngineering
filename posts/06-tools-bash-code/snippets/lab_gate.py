@@ -1,9 +1,7 @@
 """Post 06, Make it run: the plan's lab, one more deny-listed command and one more schema violation.
 
-Run from the series root:  uv run python posts/06-tools-bash-code/snippets/lab_gate.py
-
 Two tests in the style of the companion's tests/test_registry.py, written against its ToolRegistry and bash tool
-imported unchanged from code/06-tools-and-bash/src. Each asserts that the call is rejected and that the injected
+imported unchanged from snippets/project/tools-and-bash/src. Each asserts that the call is rejected and that the injected
 runner was never reached, which is what "rejected before execution" means. They can be pasted into the
 companion's suite as they stand; here they run as a script. Standard library only.
 """
@@ -12,7 +10,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "06-tools-and-bash" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "06-tools-bash-code" / "snippets" / "project" / "tools-and-bash" / "src"))
 from tools import ToolRegistry, make_bash_tool  # noqa: E402
 
 

@@ -6,7 +6,7 @@ A section 3 boundary form of hrn_fig_design.md: the deny-list is a gate (purple)
 orange); the blocked call is a red stub ending at the gate with the word "blocked"; the operating-system boundary
 of post 14 is a gate-coloured frame around the runner, dashed because this companion does not build it. The
 verdicts are computed here with the companion's make_bash_tool() and its shipped DENY list and a runner that
-records and runs nothing (as snippets/deny_list_bypass.py does), and asserted against the post's quoted output.
+records and runs nothing (as deny_list_bypass.py does), and asserted against the post's quoted output.
 """
 import sys
 from pathlib import Path
@@ -14,7 +14,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 POST = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(POST.parents[1] / "code" / "06-tools-and-bash" / "src"))
+sys.path.insert(0, str(POST.parents[1] / "posts" / "06-tools-bash-code" / "snippets" / "project" / "tools-and-bash" / "src"))
 from figkit import Box, Figure  # noqa: E402
 from tools import DENY, make_bash_tool  # noqa: E402
 

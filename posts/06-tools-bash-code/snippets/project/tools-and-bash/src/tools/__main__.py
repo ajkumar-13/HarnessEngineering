@@ -1,4 +1,4 @@
-"""Offline demo: `python -m tools`.
+"""Offline demo of the tools package.
 
 Builds a registry with a sandboxed bash tool, then shows three dispatches — a
 safe command (runs), a dangerous command (blocked by the deny-list), and a

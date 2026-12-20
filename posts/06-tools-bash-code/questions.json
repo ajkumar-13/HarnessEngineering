@@ -440,7 +440,7 @@
         "three-gates"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-20",
       "prompt": "Through the companion's `dispatch()`, the call `{\"command\": \"cat /tmp/nope\"}` comes back as `(exit 1) cat: /tmp/nope: No such file or directory`. Which gate caught the problem?",
       "select": "single",
       "options": [
@@ -469,7 +469,7 @@
           "feedback": "Strict mode constrains the call's shape while it is generated; it cannot know whether a file exists, and this call's shape was valid."
         }
       ],
-      "explanation": "Section 7 separates three kinds of wrongness: schema-invalid (the validator), schema-valid but semantically wrong (the tool at run time) and schema-valid and dangerous (a deny-list, then a sandbox). `snippets/three_gates.py` shows this call is the only one of the three that reaches the runner.",
+      "explanation": "Section 7 separates three kinds of wrongness: schema-invalid (the validator), schema-valid but semantically wrong (the tool at run time) and schema-valid and dangerous (a deny-list, then a sandbox). `three_gates.py` shows this call is the only one of the three that reaches the runner.",
       "hints": [
         "Is anything wrong with the call's shape?",
         "Which string would a refused call start with?"
@@ -490,7 +490,7 @@
         "validation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-21",
       "prompt": "OpenAI's strict mode compiles a tool's schema into a grammar, so a call it generates always has the schema's shape. In a word or a phrase, what does it still leave for the harness to check?",
       "answer": {
         "model": "Semantic validity: whether the call makes sense, its meaning (a path that exists, an argument that is right), which the harness still has to check.",
@@ -500,7 +500,7 @@
           "(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)^(?!\\s*(nothing|none)\\b)(?![\\s\\S]*\\b(guarantees?|covers?|ensures?)\\s+(the\\s+|its\\s+)?(safety|correctness|danger)\\b)(?![\\s\\S]*\\b(not|no|never|isn't|without)\\s+(the\\s+|its\\s+|any\\s+|for\\s+)?(safety|safe|danger|dangerous|harm|correct(ness)?|right)\\b)[\\s\\S]*\\b(safety|safe|dangerous|danger|harmful|destructive|(correct(ness)?|right(ness)?)\\s+(of\\s+)?(the\\s+)?(values?|arguments?|args|paths?|inputs?)|(values?|arguments?|args|inputs?|paths?)\\s+(are|is)\\s+(correct|right|sensible|real))\\b"
         ]
       },
-      "explanation": "Strict mode guarantees shape, not sense: a schema-valid call can still name a file that does not exist or an argument that is wrong for the task. The ladder of output guarantees in `ctx-021` ends at grammar-constrained decoding, and even that rung leaves the meaning to the application, so the harness still validates semantics (and safety) on every call.",
+      "explanation": "Strict mode guarantees shape, not sense: a schema-valid call can still name a file that does not exist or an argument that is wrong for the task. The ladder of output guarantees in Context Engineering ends at grammar-constrained decoding, and even that rung leaves the meaning to the application, so the harness still validates semantics (and safety) on every call.",
       "hints": [
         "Shape is one half of correctness; name the other half."
       ]
@@ -562,7 +562,7 @@
         "bash"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-20",
       "prompt": "Which of these commands passes the companion's shipped deny-list and reaches the runner?",
       "select": "single",
       "options": [
@@ -591,7 +591,7 @@
           "feedback": "The pattern `\\bmkfs\\b` matches `mkfs` before the dot."
         }
       ],
-      "explanation": "The deny-list matches spellings, not effects. `snippets/deny_list_bypass.py` runs the shipped patterns: `rm -rf /` is blocked while `rm --recursive --force /`, `find / -delete` and a Python one-liner calling `shutil.rmtree` pass. The boundary that holds is the operating-system sandbox of post 14.",
+      "explanation": "The deny-list matches spellings, not effects. `deny_list_bypass.py` runs the shipped patterns: `rm -rf /` is blocked while `rm --recursive --force /`, `find / -delete` and a Python one-liner calling `shutil.rmtree` pass. The boundary that holds is the operating-system sandbox of post 14.",
       "hints": [
         "Three of these four appear, word for word or by pattern, in the list of twelve.",
         "Which option deletes files without using the word `rm`?"

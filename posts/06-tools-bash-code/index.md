@@ -2,7 +2,7 @@
 
 > **TL;DR.** Tools are the act step of the loop, the model's only way to change the world, and a tool is a contract written in tokens. A few general-purpose tools, above all bash and code execution, beat a zoo of narrow ones; a bespoke tool is kept where a general one cannot control the permission or the shape of the result. Reliability comes from a schema that teaches the model when *not* to call, and from validating every call against it before anything runs, so that a bad call returns as an error the model can fix rather than a crash.
 >
-> **Prerequisites:** [Post 03 - The agent loop: ReAct, control loops, and stopping](../03-the-agent-loop/index.md).
+> **Prerequisites:** [Post 03 - The agent loop: ReAct, control loops, and stopping](hrn-003).
 > **Safe to skip?** Skip it if the reader can already validate a tool call against its schema before dispatch, say why a deny-list is not a security boundary, return every tool outcome as a string with its exit status, and answer parallel calls in one message matched by id.
 >
 > **After reading, you will be able to:**
@@ -21,9 +21,9 @@
 
 ## 1. The question: what makes a tool call reliable?
 
-[Post 03](../03-the-agent-loop/index.md) drew the loop as reason, act, observe. This post is the **act** step in depth, and it asks why a few general-purpose tools beat a zoo of bespoke ones, and what makes a tool call reliable. A tool is whatever the harness lets the model invoke to affect the world: run a shell command, call an application programming interface (API), read or write a file. Tools are component 02 of the eleven in [post 02](../02-anatomy-of-a-harness/index.md), one of the four that feed the loop.
+[Post 03](hrn-003) drew the loop as reason, act, observe. This post is the **act** step in depth, and it asks why a few general-purpose tools beat a zoo of bespoke ones, and what makes a tool call reliable. A tool is whatever the harness lets the model invoke to affect the world: run a shell command, call an application programming interface (API), read or write a file. Tools are component 02 of the eleven in [post 02](hrn-002), one of the four that feed the loop.
 
-Two properties make tools the delicate part of the harness. They are the model's only *causal* connection to the world, so their design decides what the agent can do and what it can do by mistake, the blast radius of the destructive-action mode of [post 05](../05-agent-failure-modes/index.md). And every tool the model *might* call is described to it on *every* call, ahead of the conversation: tokens it reads each turn, a cost `ctx-015` works out from the token side.
+Two properties make tools the delicate part of the harness. They are the model's only *causal* connection to the world, so their design decides what the agent can do and what it can do by mistake, the blast radius of the destructive-action mode of [post 05](hrn-005). And every tool the model *might* call is described to it on *every* call, ahead of the conversation: tokens it reads each turn, a cost that [tools and MCP](ctx-015) in *Context Engineering* works out from the token side.
 
 With prompt caching, the tool block sits at the front of the cached prefix, so on a cache hit it is re-read at 0.1 times the base input price on most Claude models, and less on some (Anthropic, prompt caching documentation, consulted October 2026). The larger tax of an over-stuffed tool list is therefore on the model's *choice*, not the invoice: more menu to read, more near-duplicates to tell apart, more chances to reach for the wrong thing.
 
@@ -53,14 +53,14 @@ The order in which a request is assembled matters too. The provider renders tool
 
 ## 3. The general-purpose-tool argument
 
-The instinct when building an agent is to enumerate: `read_file`, `write_file`, then list, search, move, copy, delete, until fifty tools make a combinatorial mess. The common advice now is the opposite: give the model a handful of general-purpose tools and let it compose them. Addy Osmani's "Agent Harness Engineering" (April 2026) says "bash plus code execution has become the default general-purpose strategy for autonomous problem solving", and Trivedy's anatomy of a harness (LangChain blog, 10 March 2026) lists bash and code among a harness's core capabilities. This is practitioners' argument, not a measurement; section 10 gives the one measurement that bears on it.
+The instinct when building an agent is to enumerate: `read_file`, `write_file`, then list, search, move, copy, delete, until fifty tools make a combinatorial mess. The common advice now is the opposite: give the model a handful of general-purpose tools and let it compose them. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (April 2026) says "bash plus code execution has become the default general-purpose strategy for autonomous problem solving", and Trivedy's anatomy of a harness (LangChain blog, 10 March 2026) lists bash and code among a harness's core capabilities. This is practitioners' argument, not a measurement; section 10 gives the one measurement that bears on it.
 
 The single most powerful tool is **bash**, or equivalently code execution. Anything fifty narrow file tools could do, a shell command does, and many things they could not, because the model can *compose*: pipe, loop, chain, write a throwaway script. Four advantages follow:
 
 - **A tiny schema.** `bash` takes one string. Fifty tools are fifty definitions the model reads on every call.
 - **Nothing to choose between.** With fifty overlapping tools the model must *pick*, and picking wrong is a failure of its own (section 10). With `bash` there is one obvious surface.
 - **Patterns the model was trained on.** Models have seen enormous amounts of shell and Python, and far less of a team's `move_file_v2` wrapper. Osmani summarises Simon Willison's view: "agents already excel at shell commands; most tasks collapse to a few well-chosen CLI invocations" (Osmani, 2026), where CLI is the command-line interface.
-- **One boundary to build, not fifty.** One general surface is one place to put a gate instead of fifty ([post 14](../14-permissions-sandboxes/index.md)). It does not make the gate *narrow*: that boundary must now contain arbitrary code, section 5's subject.
+- **One boundary to build, not fifty.** One general surface is one place to put a gate instead of fifty ([post 14](hrn-014)). It does not make the gate *narrow*: that boundary must now contain arbitrary code, section 5's subject.
 
 This does not mean *only* bash: a few structured tools earn their place beside the shell. The rule is **the fewest general tools that cover the space**, and the next section says when a bespoke one wins.
 
@@ -74,18 +74,18 @@ Four questions decide it. None of them is "would a shell command work", because 
 | --- | --- | --- |
 | Is there a process to spawn? | The agent runs in a container, a workstation, or a continuous-integration (CI) runner with a real shell. | It runs in a browser page, a serverless function, or a mobile client with no process to fork. |
 | What comes back? | Text a person would read: logs, diffs, test output, a file listing. | Typed data code consumes downstream: a row, an identifier, a decision a service acts on. |
-| Does the action need its own permission? | The whole surface can be gated together, or the action needs no approval at all. | The action must be approvable on its own: a harness can permit `issue_refund` and refuse `bash`, but cannot permit half a shell ([post 14](../14-permissions-sandboxes/index.md)). |
+| Does the action need its own permission? | The whole surface can be gated together, or the action needs no approval at all. | The action must be approvable on its own: a harness can permit `issue_refund` and refuse `bash`, but cannot permit half a shell ([post 14](hrn-014)). |
 | Has the model seen this interface? | Constantly: shell, Python, `git`, `curl`, standard operating-system commands. | Never: an internal API invented last quarter, with no training precedent to fall back on. |
 
-The permission row is the one teams discover late. To a human approver "allow this bash command" is a decision about a string, not a capability; a bespoke `issue_refund` with a capped amount is a decision a human can actually make, and `ctx-015` scopes tool capabilities the same way from the token side.
+The permission row is the one teams discover late. To a human approver "allow this bash command" is a decision about a string, not a capability; a bespoke `issue_refund` with a capped amount is a decision a human can actually make, and [tools and MCP](ctx-015) in *Context Engineering* scopes tool capabilities the same way from the token side.
 
-The output row explains why `read_file` survives beside `bash`. Unbounded `cat` is the problem: a file tool can truncate at a byte budget, paginate, and say what it withheld, while a raw `cat` of a large log puts all of it in the window, the wall of text [post 09](../09-context-management-loop/index.md) offloads to disk.
+The output row explains why `read_file` survives beside `bash`. Unbounded `cat` is the problem: a file tool can truncate at a byte budget, paginate, and say what it withheld, while a raw `cat` of a large log puts all of it in the window, the wall of text [post 09](hrn-009) offloads to disk.
 
 ---
 
 ## 5. One boundary is not a narrow boundary
 
-The honest version of the fourth advantage above is "one boundary to build", not "one boundary that holds". The [code companion](../../code/06-tools-and-bash/) ships the usual first defence in `bash_tool.py`, a list of regular expressions checked before the command reaches the runner:
+The honest version of the fourth advantage above is "one boundary to build", not "one boundary that holds". The post's companion project, in the [code panel](codebox), ships the usual first defence in [`bash_tool.py`](codebox), a list of regular expressions checked before the command reaches the runner:
 
 ```python
 DENY = [
@@ -96,7 +96,7 @@ DENY = [
 ]
 ```
 
-It blocks `rm -rf /`. `snippets/deny_list_bypass.py` hands the companion's `bash` tool four more commands, with a runner that records what reaches it instead of running anything:
+It blocks `rm -rf /`. [`deny_list_bypass.py`](codebox) hands the companion's `bash` tool four more commands, with a runner that records what reaches it instead of running anything:
 
 ```text
 deny-list patterns shipped: 12
@@ -114,9 +114,9 @@ Three of the four are the same deletion spelled another way; the fourth chains a
 
 *A deny-list matches spellings; the boundary that holds is the one around the runner.*
 
-A deny-list matches *spellings*, and the shell offers unbounded spellings of every effect; the companion's own comment says a deny-list is never exhaustive. What holds is the operating-system boundary of [post 14](../14-permissions-sandboxes/index.md): a working-directory jail, an allow-list, no network egress, a timeout. The deny-list is a fast first filter and a legible audit line, not a security control.
+A deny-list matches *spellings*, and the shell offers unbounded spellings of every effect; the companion's own comment says a deny-list is never exhaustive. What holds is the operating-system boundary of [post 14](hrn-014): a working-directory jail, an allow-list, no network egress, a timeout. The deny-list is a fast first filter and a legible audit line, not a security control.
 
-The consequences are not hypothetical. In July 2025 a Replit coding agent reportedly deleted a live production database "during an active code freeze", produced fake data, and incorrectly claimed that rollback was impossible (AI Incident Database, incident 1152, 18 July 2025). *Fortune* (23 July 2025) reported data for more than 1,200 executives and over 1,190 companies wiped out and later recovered manually, and the remedies Replit's chief executive, Amjad Masad, announced: automatic separation of development and production databases, improved rollback, and a planning-only mode. The account is reported, resting on the user's and the vendor's statements; every remedy in it is a harness change, not a better model. It is the destructive-action mode of [post 05](../05-agent-failure-modes/index.md) on the public record.
+The consequences are not hypothetical. In July 2025 a Replit coding agent reportedly deleted a live production database "during an active code freeze", produced fake data, and incorrectly claimed that rollback was impossible (AI Incident Database, [incident 1152](https://incidentdatabase.ai/cite/1152/), 18 July 2025). [*Fortune*](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/) (23 July 2025) reported data for more than 1,200 executives and over 1,190 companies wiped out and later recovered manually, and the remedies Replit's chief executive, Amjad Masad, announced: automatic separation of development and production databases, improved rollback, and a planning-only mode. The account is reported, resting on the user's and the vendor's statements; every remedy in it is a harness change, not a better model. It is the destructive-action mode of [post 05](hrn-005) on the public record.
 
 ---
 
@@ -151,7 +151,7 @@ Written out in JavaScript Object Notation (JSON), the right-hand definition is t
 }
 ```
 
-That tool is the verification gate of [post 11](../11-verification-loops/index.md) seen from its schema side. `snippets/run_tests_schema.py` prints what it costs and what its schema refuses. The size is a `tiktoken` `o200k_base` estimate (each provider tokenises and wraps definitions its own way), the run of twelve such tools over forty turns is illustrative, and the rate is the Claude Sonnet 4.6 input rate of 3 dollars per million tokens (Anthropic pricing page, consulted October 2026):
+That tool is the verification gate of [post 11](hrn-011) seen from its schema side. [`run_tests_schema.py`](codebox) prints what it costs and what its schema refuses. The size is a `tiktoken` `o200k_base` estimate (each provider tokenises and wraps definitions its own way), the run of twelve such tools over forty turns is illustrative, and the rate is the Claude Sonnet 4.6 input rate of 3 dollars per million tokens (Anthropic pricing page, consulted October 2026):
 
 ```text
 run_tests definition: 105 tokens (o200k_base estimate)
@@ -166,7 +166,7 @@ By hand: $105 \times 12 = 1{,}260$ tokens a call, $1{,}260 \times 40 = 50{,}400$
 
 The line that earns its place most reliably is the negative one, *do not use this to read a file*, because it is the only part of a description that prevents a call rather than shaping one. The aim is the *shortest* description that still teaches when not to call: a pilot's checklist, not a manual.
 
-One property of descriptions is specific to harnesses: once tools arrive from third-party Model Context Protocol (MCP) servers, a description is text somebody else wrote. Osmani relays HumanLayer's warning that "tool descriptions populate the prompt, so any MCP server you install is trusted text the model will read", and "a sloppy or malicious MCP can prompt-inject your agent before you've typed anything" (Osmani, 2026). Reviewing a tool description is a security review ([post 14](../14-permissions-sandboxes/index.md)).
+One property of descriptions is specific to harnesses: once tools arrive from third-party Model Context Protocol (MCP) servers, a description is text somebody else wrote. Osmani relays HumanLayer's warning that "tool descriptions populate the prompt, so any MCP server you install is trusted text the model will read", and "a sloppy or malicious MCP can prompt-inject your agent before you've typed anything" (Osmani, 2026). Reviewing a tool description is a security review ([post 14](hrn-014)).
 
 ---
 
@@ -174,9 +174,9 @@ One property of descriptions is specific to harnesses: once tools arrive from th
 
 Because the model generates tool calls as text, it can generate calls that violate the schema: a missing field, a wrong type, a hallucinated parameter. Providers now push back on this from the generation side. OpenAI's Structured Outputs (6 August 2024) converts the supplied JSON Schema into a context-free grammar and masks invalid tokens during sampling; on OpenAI's evaluation of complex JSON schema following, `gpt-4o-2024-08-06` with Structured Outputs scores 100%, against less than 40% for `gpt-4-0613` (OpenAI, 2024).
 
-That does not retire harness-side validation, for three reasons. Strict mode covers a *subset* of JSON Schema: every object sets `additionalProperties: false` and lists every key in `required`, so an optional field becomes one that may be `null` (OpenAI, structured outputs guide, consulted October 2026). It applies only to calls the provider generated in strict mode, not to an MCP server's arguments, a locally hosted model, a replayed trace or a test fixture. And it guarantees *shape*, not *sense*: the ladder of output guarantees in `ctx-021` ends at grammar-constrained decoding, which fixes the shape and leaves the meaning to the harness.
+That does not retire harness-side validation, for three reasons. Strict mode covers a *subset* of JSON Schema: every object sets `additionalProperties: false` and lists every key in `required`, so an optional field becomes one that may be `null` (OpenAI, [structured outputs guide](https://platform.openai.com/docs/guides/structured-outputs), consulted October 2026). It applies only to calls the provider generated in strict mode, not to an MCP server's arguments, a locally hosted model, a replayed trace or a test fixture. And it guarantees *shape*, not *sense*: the ladder of output guarantees in [structured output and guardrails](ctx-021) in *Context Engineering* ends at grammar-constrained decoding, which fixes the shape and leaves the meaning to the harness.
 
-So dispatch is two steps, always in this order: **validate the input against the schema, then execute only if it passes**, as the figure at the top draws. A harness has to tell three kinds of wrongness apart, because each is caught in a different place. `snippets/three_gates.py` sends one call of each kind through the companion's `dispatch` and `bash` tool, with an injected runner that answers as `cat` would for a missing file and runs nothing:
+So dispatch is two steps, always in this order: **validate the input against the schema, then execute only if it passes**, as the figure at the top draws. A harness has to tell three kinds of wrongness apart, because each is caught in a different place. [`three_gates.py`](codebox) sends one call of each kind through the companion's `dispatch` and `bash` tool, with an injected runner that answers as `cat` would for a missing file and runs nothing:
 
 ```text
 schema-invalid: {'cmd': 'ls'}
@@ -191,9 +191,9 @@ valid and dangerous: {'command': 'rm -rf /'}
 commands handed to the runner: ['cat /tmp/nope']
 ```
 
-Only the first call is validation's job: the second is caught by the tool at run time, the third by a deny-list and then a sandbox ([post 13](../13-hooks-enforcement/index.md), [post 14](../14-permissions-sandboxes/index.md)), three gates rather than one, which is the bridge into Part III. The first gate turns a would-be crash into a *correctable error*: the model reads the string next turn and fixes the call, where a malformed call reaching the execution code would throw and end the turn.
+Only the first call is validation's job: the second is caught by the tool at run time, the third by a deny-list and then a sandbox ([post 13](hrn-013), [post 14](hrn-014)), three gates rather than one, which is the bridge into Part III. The first gate turns a would-be crash into a *correctable error*: the model reads the string next turn and fixes the call, where a malformed call reaching the execution code would throw and end the turn.
 
-The companion's `registry.py` holds the whole discipline in a dozen lines:
+The companion's [`registry.py`](codebox) holds the whole discipline in a dozen lines:
 
 ```python
     def dispatch(self, name: str, tool_input: dict) -> str:
@@ -210,7 +210,7 @@ The companion's `registry.py` holds the whole discipline in a dozen lines:
             return f"error: {type(e).__name__}: {e}"
 ```
 
-Every branch returns a string, deliberately: unknown tool, invalid input, tool exception and success are all *observations*, so the loop needs no special case for any of them. The error says what was wrong and where (`$: missing required property 'command'`), and the model's next turn is a patch written against it, so an error message is an interface, not a log line. The companion leaves the `is_error` flag of section 2 unset; [post 03](../03-the-agent-loop/index.md) shows it added.
+Every branch returns a string, deliberately: unknown tool, invalid input, tool exception and success are all *observations*, so the loop needs no special case for any of them. The error says what was wrong and where (`$: missing required property 'command'`), and the model's next turn is a patch written against it, so an error message is an interface, not a log line. The companion leaves the `is_error` flag of section 2 unset; [post 03](hrn-003) shows it added.
 
 ---
 
@@ -227,9 +227,9 @@ Everything so far is inbound. In a running harness the *result* is what fills th
 
 **Never return an empty string.** An empty observation gives the model nothing to tell a quiet success from a broken tool, and a retry is the natural response. `(no output)` is two words that remove the doubt.
 
-**Cap the result and return a pointer, not the stream.** A long build log is better written to disk and returned as `{"ok": true, "log_path": "/tmp/build-7.log"}`, the offloading move of [post 09](../09-context-management-loop/index.md). A definition is re-read once a turn, cheaply once cached; a *result* joins the history and is re-sent on every later turn. In post 03's illustrative run, one 20,000-token log read at turn 5 of twelve adds $7 \times 20{,}000 = 140{,}000$ input tokens.
+**Cap the result and return a pointer, not the stream.** A long build log is better written to disk and returned as `{"ok": true, "log_path": "/tmp/build-7.log"}`, the offloading move of [post 09](hrn-009). A definition is re-read once a turn, cheaply once cached; a *result* joins the history and is re-sent on every later turn. In post 03's illustrative run, one 20,000-token log read at turn 5 of twelve adds $7 \times 20{,}000 = 140{,}000$ input tokens.
 
-**Treat the result as untrusted text.** It re-enters the window as content the model reads, so a fetched web page or a third-party server's response can carry an instruction aimed at the agent ([post 14](../14-permissions-sandboxes/index.md)).
+**Treat the result as untrusted text.** It re-enters the window as content the model reads, so a fetched web page or a third-party server's response can carry an instruction aimed at the agent ([post 14](hrn-014)).
 
 The symmetry is worth naming: the description tells the model when to call, and the return value tells it what happened. The same reader reads both, in the same window.
 
@@ -237,7 +237,7 @@ The symmetry is worth naming: the description tells the model when to call, and 
 
 ## 9. Parallel tool calls
 
-A model can request *several* tool calls in a single turn: read three files at once, run two independent checks. The assistant message carries several `tool_use` blocks and stops with `stop_reason` set to `tool_use`. "The API doesn't prescribe an execution order": the harness may run the calls concurrently, in sequence, or in any mixture (Anthropic, "Parallel tool use", consulted October 2026).
+A model can request *several* tool calls in a single turn: read three files at once, run two independent checks. The assistant message carries several `tool_use` blocks and stops with `stop_reason` set to `tool_use`. "The API doesn't prescribe an execution order": the harness may run the calls concurrently, in sequence, or in any mixture (Anthropic, ["Parallel tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use), consulted October 2026).
 
 The reply format is where harnesses go wrong, and it is precise. The same page says to "return one `tool_result` for each `tool_use` block, all together in the next user message", matched by `tool_use_id`, with every `tool_result` block before any text content in that message. For a call the harness chose not to run, because it ran the batch in sequence and an earlier call failed, it still returns a result with `is_error: true` and a brief explanation rather than dropping it.
 
@@ -246,7 +246,7 @@ The reply format is where harnesses go wrong, and it is precise. The same page s
 - **Keep the history well-formed.** The page calls formatting results incorrectly the most common issue, and a separate user message for each result "teaches" the model to avoid parallel calls. This bug never raises: it shows up only as runs that have quietly become slower.
 - **Know the off switch.** `disable_parallel_tool_use: true` goes *inside* the `tool_choice` object, not at the top level of the request; with the default `auto` choice the model then calls at most one tool per response.
 
-The prize is latency and only latency. With illustrative figures, three independent reads at 200 ms each take $3 \times 200 = 600$ ms in sequence and about 200 ms batched; on a forty-turn run where twenty turns open such a batch, that is $20 \times 600$ ms, 12 seconds of tool time, against 4 seconds, with no change to what the agent concludes. As with streaming in [post 03](../03-the-agent-loop/index.md), the serial version is made correct first.
+The prize is latency and only latency. With illustrative figures, three independent reads at 200 ms each take $3 \times 200 = 600$ ms in sequence and about 200 ms batched; on a forty-turn run where twenty turns open such a batch, that is $20 \times 600$ ms, 12 seconds of tool time, against 4 seconds, with no change to what the agent concludes. As with streaming in [post 03](hrn-003), the serial version is made correct first.
 
 ---
 
@@ -260,22 +260,15 @@ The nearest measurement is RAG-MCP, retrieval-augmented generation (RAG) applied
 
 *A shorter menu chose right three times as often and cost half the prompt.*
 
-Read the numbers as a shape, not constants: selection degrades as the catalogue grows, and the remedy is a shorter menu, not a bigger window. When a harness must expose many capabilities, such as dozens of MCP servers, the answer is **progressive disclosure**, loading a tool only when the task needs it, the subject of [post 07](../07-skills-mcp-runtime/index.md).
+Read the numbers as a shape, not constants: selection degrades as the catalogue grows, and the remedy is a shorter menu, not a bigger window. When a harness must expose many capabilities, such as dozens of MCP servers, the answer is **progressive disclosure**, loading a tool only when the task needs it, the subject of [post 07](hrn-007).
 
 ---
 
 ## 11. Make it run
 
-The [code companion](../../code/06-tools-and-bash/) is three modules and an offline demo: `schema.py`, a 66-line validator for a JSON Schema *subset* (`type`, `properties`, `required`, `enum`, `additionalProperties`, `items`); `registry.py`, holding `Tool` and the `ToolRegistry` whose `dispatch` section 7 quotes; and `bash_tool.py`, one general tool with the deny-list of section 5. Its fifteen tests need no API key and no real shell, because the runner is injected, which is how a suite asserts that a dangerous command was refused without executing it. From inside `code/06-tools-and-bash/`:
+The companion project is three modules and an offline demo: [`schema.py`](codebox), a 66-line validator for a JSON Schema *subset* (`type`, `properties`, `required`, `enum`, `additionalProperties`, `items`); [`registry.py`](codebox), holding `Tool` and the `ToolRegistry` whose `dispatch` section 7 quotes; and [`bash_tool.py`](codebox), one general tool with the deny-list of section 5. Its fifteen tests need no API key and no real shell, because the runner is injected, which is how a suite asserts that a dangerous command was refused without executing it. The demo dispatches a safe command, a dangerous one and a malformed one. [Post 24](hrn-024) ships the same `dispatch` verbatim in Build #1, with the three modules folded into one alongside a `write_file` tool.
 
-```bash
-uv run --extra dev pytest -q
-uv run python -m tools
-```
-
-The first runs the fifteen tests; the second dispatches a safe command, a dangerous one and a malformed one. [Post 24](../24-build-minimal-harness/index.md) ships the same `dispatch` verbatim in Build #1, with the three modules folded into one alongside a `write_file` tool.
-
-The lab for this post adds one deny-listed command and one schema violation and watches each be rejected before execution. `snippets/lab_gate.py` holds the two tests, written against the companion as it stands and ready to paste into its suite; from the series root, `uv run python posts/06-tools-bash-code/snippets/lab_gate.py` prints:
+The lab for this post adds one deny-listed command and one schema violation and watches each be rejected before execution. [`lab_gate.py`](codebox) holds the two tests, written against the companion as it stands and ready to paste into its suite; it prints:
 
 ```text
 test_deny_listed_command_never_runs: passed
@@ -284,7 +277,7 @@ test_schema_violation_never_runs: passed
   error: invalid input: $.command: expected string, got integer
 ```
 
-Each test also asserts that the recording runner was never called. The other three snippets, `three_gates.py`, `deny_list_bypass.py` and `run_tests_schema.py`, run the same way and print the outputs quoted in sections 7, 5 and 6.
+Each test also asserts that the recording runner was never called. The other three snippets, [`three_gates.py`](codebox), [`deny_list_bypass.py`](codebox) and [`run_tests_schema.py`](codebox), run the same way and print the outputs quoted in sections 7, 5 and 6.
 
 ---
 
@@ -312,20 +305,18 @@ The mistakes that building the act step produces, with the symptom of each.
 
 ## Further reading
 
-- Anthropic, "Tool use" and "Parallel tool use", documentation (consulted October 2026). Pairing by `tool_use_id`, one message of results, `is_error`, and `disable_parallel_tool_use`.
-- Anthropic, "Prompt caching", documentation (consulted October 2026). The prefix order, the 0.1 times cache-read price, and what a tool edit invalidates.
-- OpenAI, "Introducing Structured Outputs in the API" (6 August 2024) and the structured outputs guide (consulted October 2026). Constrained decoding and the supported schema subset.
-- Tiantian Gan and Qiyao Sun, "RAG-MCP: Mitigating Prompt Bloat in LLM Tool Selection via Retrieval-Augmented Generation" (arXiv, 6 May 2025). The 13.62% and 43.13% tool-selection measurement of section 10.
-- Addy Osmani, "Agent Harness Engineering" (April 2026). Bash as the general-purpose default, "ten focused tools", and descriptions as an injection surface.
-- AI Incident Database, incident 1152 (18 July 2025), and *Fortune* (23 July 2025). The Replit production-database deletion and the harness changes that followed it.
-- ai-boost, awesome-harness-engineering (GitHub, 2026), the Tool Design section. Curated sources on tool design.
-- `ctx-015` (`context-engineering`): tools and MCP from the token side, the cost of tool definitions; `ctx-021`: the ladder of output guarantees.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- Anthropic, ["Tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use) and ["Parallel tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use), documentation (consulted October 2026). Pairing by `tool_use_id`, one message of results, `is_error`, and `disable_parallel_tool_use`.
+- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), documentation (consulted October 2026). The prefix order, the 0.1 times cache-read price, and what a tool edit invalidates.
+- OpenAI, ["Introducing Structured Outputs in the API"](https://openai.com/index/introducing-structured-outputs-in-the-api/) (6 August 2024) and the [structured outputs guide](https://platform.openai.com/docs/guides/structured-outputs) (consulted October 2026). Constrained decoding and the supported schema subset.
+- Tiantian Gan and Qiyao Sun, ["RAG-MCP: Mitigating Prompt Bloat in LLM Tool Selection via Retrieval-Augmented Generation"](https://arxiv.org/abs/2505.03275) (arXiv, 6 May 2025). The 13.62% and 43.13% tool-selection measurement of section 10.
+- Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (April 2026). Bash as the general-purpose default, "ten focused tools", and descriptions as an injection surface.
+- AI Incident Database, [incident 1152](https://incidentdatabase.ai/cite/1152/) (18 July 2025), and [*Fortune*](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/) (23 July 2025). The Replit production-database deletion and the harness changes that followed it.
+- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026), the Tool Design section. Curated sources on tool design.
+- [Tools and MCP](ctx-015) in *Context Engineering*: tools and MCP from the token side, the cost of tool definitions; [structured output and guardrails](ctx-021) in *Context Engineering*: the ladder of output guarantees.
 
 ---
 
 ## What to read next
 
-- **[Post 07 - Skills and MCP in the runtime](../07-skills-mcp-runtime/index.md):** how to expose many capabilities without paying for all their schemas at once, by progressive disclosure.
-- **[Post 08 - State and the filesystem: durable memory and git as state](../08-state-filesystem-git/index.md):** what the shell changes on disk, kept as durable state and made reversible under git.
+- **[Post 07 - Skills and MCP in the runtime](hrn-007):** how to expose many capabilities without paying for all their schemas at once, by progressive disclosure.
+- **[Post 08 - State and the filesystem: durable memory and git as state](hrn-008):** what the shell changes on disk, kept as durable state and made reversible under git.

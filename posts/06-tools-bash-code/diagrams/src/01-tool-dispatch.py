@@ -2,11 +2,11 @@
 
 Run from the series root:  uv run python posts/06-tools-bash-code/diagrams/src/01-tool-dispatch.py
 Writes posts/06-tools-bash-code/diagrams/01-tool-dispatch.svg.
-The stages are the companion's own order (code/06-tools-and-bash): ToolRegistry.dispatch() validates against the
+The stages are the companion's own order (snippets/project/tools-and-bash): ToolRegistry.dispatch() validates against the
 schema, then calls the bash tool, which checks its deny-list, hands the command to the runner, and shapes the
 result with the exit prefix. Roles as hrn_fig_design.md: the model's request blue, gates purple, actions orange,
 the observation green, a refused call red. The three calls are section 7's; every string the figure prints is
-computed here by the companion's dispatch() with an injected runner that runs nothing (as snippets/three_gates.py
+computed here by the companion's dispatch() with an injected runner that runs nothing (as three_gates.py
 does) and asserted to appear in the post's quoted output.
 """
 import sys
@@ -15,7 +15,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 POST = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(POST.parents[1] / "code" / "06-tools-and-bash" / "src"))
+sys.path.insert(0, str(POST.parents[1] / "posts" / "06-tools-bash-code" / "snippets" / "project" / "tools-and-bash" / "src"))
 from figkit import Figure  # noqa: E402
 from tools import DENY, ToolRegistry, make_bash_tool  # noqa: E402
 

@@ -1,13 +1,11 @@
 """Post 06, section 6: what the run_tests definition costs per call, and what its schema refuses.
 
-Run from the series root:  uv run python posts/06-tools-bash-code/snippets/run_tests_schema.py
-
 The definition is the post's run_tests tool. Its size is counted with tiktoken's o200k_base encoding, an
 estimate: each provider tokenises with its own vocabulary and wraps tool definitions in its own text. The run
 (twelve tools of this size, forty turns) is illustrative. The rate is the Claude Sonnet 4.6 input rate, 3
 dollars per million tokens, and a cache read is 0.1 times that (Anthropic pricing and prompt caching pages,
 consulted October 2026). The two calls are checked with the companion's validate(), imported unchanged from
-code/06-tools-and-bash/src/tools/schema.py.
+snippets/project/tools-and-bash/src/tools/schema.py.
 """
 import json
 import sys
@@ -17,7 +15,7 @@ import tiktoken
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "06-tools-and-bash" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "06-tools-bash-code" / "snippets" / "project" / "tools-and-bash" / "src"))
 from tools import validate  # noqa: E402
 
 RUN_TESTS = {

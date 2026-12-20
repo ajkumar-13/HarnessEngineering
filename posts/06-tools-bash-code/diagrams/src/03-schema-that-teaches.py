@@ -5,7 +5,7 @@ Writes posts/06-tools-bash-code/diagrams/03-schema-that-teaches.svg.
 A section 3 form of hrn_fig_design.md, two cards side by side (never a Venn diagram). The right-hand definition is
 read from the post's own JSON fence; the left-hand one is the post's pytest_invoke (two-word description, one free
 args string). Token sizes are counted with tiktoken's o200k_base encoding over the compact JSON, as
-snippets/run_tests_schema.py counts them, and the right-hand count is asserted against the post's quoted output.
+run_tests_schema.py counts them, and the right-hand count is asserted against the post's quoted output.
 The verdicts on the stray call {"scope": "everything"} come from the companion's validate(), imported unchanged.
 Markers 1 to 4 are the four rules of section 6, asserted present in the body.
 """
@@ -19,7 +19,7 @@ import tiktoken
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 POST = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(POST.parents[1] / "code" / "06-tools-and-bash" / "src"))
+sys.path.insert(0, str(POST.parents[1] / "posts" / "06-tools-bash-code" / "snippets" / "project" / "tools-and-bash" / "src"))
 from figkit import Box, Figure  # noqa: E402
 from tools import validate  # noqa: E402
 
