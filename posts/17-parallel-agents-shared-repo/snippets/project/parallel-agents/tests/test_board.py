@@ -1,4 +1,4 @@
-"""Offline tests for the file-based task board. Run: python -m pytest -q"""
+"""Offline tests for the file-based task board."""
 import pytest
 
 from parallel_agents.task_board import TaskBoard, worktree_for

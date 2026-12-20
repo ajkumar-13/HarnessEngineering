@@ -1,8 +1,6 @@
 """Post 17, Make it run: the companion's task board drained by eight threads, with no double claim.
 
-Run from the series root:  uv run python posts/17-parallel-agents-shared-repo/snippets/claim_race.py
-
-The board is `TaskBoard` from code/17-parallel-agents/src, imported unchanged. Each trial adds 400 tasks to a
+The board is `TaskBoard` from snippets/project/parallel-agents/src, imported unchanged. Each trial adds 400 tasks to a
 fresh board in a temporary directory, releases eight agent threads together through a `threading.Barrier`, and
 lets every agent call `claim` until it returns None. A double claim is a task that two agents were both told
 they own. The trials are repeated because a race that is rare in one trial is still a race. Which agent wins
@@ -17,7 +15,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "17-parallel-agents" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "17-parallel-agents-shared-repo" / "snippets" / "project" / "parallel-agents" / "src"))
 from parallel_agents import TaskBoard  # noqa: E402
 
 TASKS, THREADS, TRIALS = 400, 8, 8

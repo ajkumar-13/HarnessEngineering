@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/17-parallel-agents-shared-repo/di
 Writes posts/17-parallel-agents-shared-repo/diagrams/01-shared-repo-swarm.svg.
 A state form (hrn_fig_design.md section 4): the board's three directories are state cards, green; the .claims
 token directory is a gate, purple, because its job is to exclude; the agents are act cards, orange. The board
-drawn is computed: the script drives the companion's TaskBoard (code/17-parallel-agents/src, unchanged) through
+drawn is computed: the script drives the companion's TaskBoard (snippets/project/parallel-agents/src, unchanged) through
 the sequence the figure shows, asserts every directory listing it draws, and asserts that a second exclusive
 create of grace's token raises FileExistsError.
 """
@@ -18,7 +18,7 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Box, Figure  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(POST.parents[1] / "code" / "17-parallel-agents" / "src"))
+sys.path.insert(0, str(POST.parents[1] / "posts" / "17-parallel-agents-shared-repo" / "snippets" / "project" / "parallel-agents" / "src"))
 from parallel_agents import TaskBoard  # noqa: E402
 
 AGENTS = ("ada", "linus", "grace")

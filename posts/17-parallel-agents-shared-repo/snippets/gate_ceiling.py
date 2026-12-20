@@ -1,7 +1,5 @@
 """Post 17, sections 8 and 10: the merge-gate ceiling and the chance of a failure somewhere in a round.
 
-Run from the series root:  uv run python posts/17-parallel-agents-shared-repo/snippets/gate_ceiling.py
-
 Closed forms, with illustrative inputs:
 
   throughput   N agents each produce a verified branch every T minutes; one serialised merge gate takes G

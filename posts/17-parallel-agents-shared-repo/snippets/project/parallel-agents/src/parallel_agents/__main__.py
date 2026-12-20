@@ -1,6 +1,6 @@
 """Demo: three agents drain a shared task board with no central coordinator.
 
-Run:  python -m parallel_agents
+The main module of the parallel_agents package.
 Offline: a local temporary directory stands in for the shared repo.
 """
 from __future__ import annotations

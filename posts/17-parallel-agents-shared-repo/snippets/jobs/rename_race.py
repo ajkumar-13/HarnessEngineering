@@ -1,7 +1,5 @@
 """Post 17, section 2: the two rename-only boards the companion replaced, raced the way its test races it.
 
-Run from the series root:  uv run python posts/17-parallel-agents-shared-repo/snippets/jobs/rename_race.py
-
 Two claim functions that use the rename as the whole claim, each on a fresh 400-task board drained by eight
 threads behind a barrier, as in claim_race.py:
 

@@ -1,8 +1,6 @@
 """Post 17, sections 4 and 9: a lease sweeper and a fourth state on top of the companion's board.
 
-Run from the series root:  uv run python posts/17-parallel-agents-shared-repo/snippets/leases.py
-
-The board is `TaskBoard` from code/17-parallel-agents/src, imported unchanged; the lease, the sweeper and the
+The board is `TaskBoard` from snippets/project/parallel-agents/src, imported unchanged; the lease, the sweeper and the
 `quarantine/` state are this snippet's, because the companion ships none of them. A lease is the claim file's
 modification time: the claimer stamps it when it takes the task and again to renew it. The stamp is needed
 because `os.rename` keeps a file's modification time, so a claim would otherwise look as old as the task.
@@ -24,7 +22,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "17-parallel-agents" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "17-parallel-agents-shared-repo" / "snippets" / "project" / "parallel-agents" / "src"))
 from parallel_agents import TaskBoard  # noqa: E402
 
 EPOCH = 1_800_000_000          # the simulated clock's zero, as a file time

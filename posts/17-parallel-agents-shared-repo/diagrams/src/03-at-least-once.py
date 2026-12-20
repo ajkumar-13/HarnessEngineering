@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/17-parallel-agents-shared-repo/diagrams/src/03-at-least-once.py
 Writes posts/17-parallel-agents-shared-repo/diagrams/03-at-least-once.svg.
 A timeline (hrn_fig_design.md section 4), computed: the script imports
-posts/17-parallel-agents-shared-repo/snippets/leases.py, runs its simulate() (the companion's TaskBoard with the
+leases.py, runs its simulate() (the companion's TaskBoard with the
 snippet's lease and sweeper on a simulated clock), and draws every event of the at-least-once scene at its
 simulated time, asserting each one against the snippet's log. Roles: claims and work orange (act), the lease and
 the sweeper purple (gate), done/ and the file green (state), the refused completion red (error).
@@ -46,7 +46,7 @@ fig = Figure(
     "settings.toml and completes the task into done. At 1,800 agent A wakes and does the same work, which finds "
     "settings.toml unchanged, and its completion is refused because it no longer holds the claim. One task, two "
     "executions, one effect.",
-    subtitle=f"Computed: snippets/leases.py on the companion's board; simulated seconds, a {LEASE}-second lease.",
+    subtitle=f"Computed: leases.py on the companion's board; simulated seconds, a {LEASE}-second lease.",
     data_w=True)
 
 X0, X1, TMAX = 216, 864, 1800          # 0.36 units a second, so 300-second ticks land on the 4-unit grid
