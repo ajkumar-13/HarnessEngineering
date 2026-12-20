@@ -300,7 +300,7 @@
         "layers"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-21",
       "prompt": "Which of these complaints point at the harness, rather than at the scaffold, the model or orchestration? Select all that apply.",
       "select": "multiple",
       "options": [
@@ -314,7 +314,7 @@
           "key": "b",
           "text": "\"It retrieved the wrong file for the question.\"",
           "correct": false,
-          "feedback": "What reached the window is window assembly, a scaffold problem that the sibling series treats (`ctx-009`)."
+          "feedback": "What reached the window is window assembly, a scaffold problem that Context Engineering, the sibling series, treats."
         },
         {
           "key": "c",
@@ -358,7 +358,7 @@
         "debugging"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-20",
       "prompt": "`no_progress(calls, window)` is the check behind exit (4): it should return `True` only when the last `window` tool calls are identical. With `window=3`, the version below stops the post's stuck run a turn early, and it would stop a healthy run that happens to repeat one call. Fix it.",
       "kind": "fix",
       "language": "python",
@@ -366,7 +366,7 @@
       "solution": "def no_progress(calls, window=3):\n    \"\"\"True when the last `window` tool calls are all identical: exit (4), no progress.\n\n    calls is the list of tool-call signatures so far, oldest first, e.g. (\"edit_file\", \"app.py\").\n    \"\"\"\n    if len(calls) < window:\n        return False\n    last = calls[-window:]\n    return all(call == last[0] for call in last)\n",
       "tests": "r = (\"read_file\", \"app.py\")\nt = (\"run_tests\", \"\")\ne = (\"edit_file\", \"app.py: the same patch again\")\n\n# 1. the stuck run of the post: read, test, then the same edit; window 3 fires on turn 5, not before\nassert no_progress([r, t, e], 3) is False\nassert no_progress([r, t, e, e], 3) is False\nassert no_progress([r, t, e, e, e], 3) is True\n\n# 2. only the latest calls count: a repeat earlier in the run, or a new call at the end, is progress\nassert no_progress([e, e, e, t], 3) is False\nassert no_progress([e, r, e, e], 3) is False\n\n# 3. too few calls to judge, and other windows\nassert no_progress([], 3) is False\nassert no_progress([e], 3) is False\nassert no_progress([e, e], 3) is False\nassert no_progress([e, e], 2) is True\nassert no_progress([r, e, e, e, e], 5) is False\nassert no_progress([e, e, e, e, e], 5) is True\nprint(\"all tests passed\")\n",
       "expected_output": "all tests passed\n",
-      "explanation": "The starter compares only the last two calls and ignores `window`, so it fires on the first repeat. Exit (4) fires when the last `window` calls are all the same: in the post's stuck run that is turn 5 with a window of 3, which is where `snippets/harness_loop.py` stops.",
+      "explanation": "The starter compares only the last two calls and ignores `window`, so it fires on the first repeat. Exit (4) fires when the last `window` calls are all the same: in the post's stuck run that is turn 5 with a window of 3, which is where `harness_loop.py` stops.",
       "hints": [
         "Use the `window` argument: the check must look at exactly the last `window` calls.",
         "Return False when there are fewer than `window` calls, then compare each of the last `window` calls with the first of them."
@@ -417,13 +417,13 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-20",
       "prompt": "In the post's scripted doom loop, the same failing edit starts on turn 3. Turn $n$ reads $4{,}000 + 1{,}200(n - 1)$ tokens and writes 400 (illustrative sizes). If the no-progress window is widened from 3 to 5, on which turn does exit (4) fire, and how many tokens, read plus written, has the run used by then?",
       "stimulus": {
         "kind": "code",
         "language": "python",
         "content": "r = run_loop(ScriptedModel(), \"Fix the failing test in app.py.\", max_iters=1_000, window=5)\nprint(r[\"exit\"], r[\"turn\"], r[\"read\"] + r[\"written\"])",
-        "caption": "A call to snippets/harness_loop.py that answers the question."
+        "caption": "A call to `harness_loop.py` that answers the question."
       },
       "answer": {
         "parts": [

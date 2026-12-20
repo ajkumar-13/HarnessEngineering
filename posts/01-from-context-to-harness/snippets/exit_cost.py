@@ -4,8 +4,6 @@ Runs the loop of harness_loop.py against its scripted doom loop (the same failin
 turn 3 on) with one exit enabled at a time, and prints the tokens each run reads and writes.
 The sizes are illustrative: a 4,000-token stable prefix, 1,200 tokens appended per turn,
 400 written per turn.
-
-Run from the series root:  python posts/01-from-context-to-harness/snippets/exit_cost.py
 """
 from harness_loop import ScriptedModel, run_loop
 

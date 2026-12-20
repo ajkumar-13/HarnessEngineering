@@ -7,6 +7,7 @@ Both values are cited, not run: Trivedy, "Improving Deep Agents with harness eng
 and the grade written beside the gain (hrn_fig_design.md section 5). The task equivalents (about 47 and about 59
 of 89) and the gain are computed here from the cited rates and asserted against the body.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -15,6 +16,7 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
 
 # label, cited resolve rate in %, rank as the source words it; source: Trivedy, LangChain, 17 February 2026
 CITED = [("default harness", 52.8, "just outside the top 30"), ("tuned harness", 66.5, "the top 5")]

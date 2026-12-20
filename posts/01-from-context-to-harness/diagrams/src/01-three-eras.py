@@ -9,6 +9,7 @@ sections 1 and 2. Every one is asserted against the body below. The axis is line
 (hrn_fig_design.md section 4); nothing is drawn in a role colour, because no part of the figure is a model call,
 an action, state or a gate.
 """
+import re
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
 
 # era name, first year, last year, bottleneck, unit of work (section 1)
 ERAS = [

@@ -2,9 +2,9 @@
 
 Run from the series root:  uv run python posts/01-from-context-to-harness/diagrams/src/04-exit-cost.py
 Writes posts/01-from-context-to-harness/diagrams/04-exit-cost.svg.
-Every plotted value is computed by the post's snippets: the curve is run_loop() of snippets/harness_loop.py
+Every plotted value is computed by the post's snippets: the curve is run_loop() of harness_loop.py
 against its scripted doom loop with the cap set to 1, 2, ... 12 (the total each shorter run pays is the running
-total after that turn), and the three exit marks are the rows snippets/exit_cost.py prints. The sizes are
+total after that turn), and the three exit marks are the rows exit_cost.py prints. The sizes are
 illustrative, so the curve is dashed and labelled "illustrative" (hrn_fig_design.md section 5); the exits are
 gates, so their marks are gate-coloured diamonds.
 """
@@ -46,7 +46,7 @@ fig = Figure(
     "Three gate-coloured diamonds mark where each exit stops the run: no progress, window of 3, on turn 5 at "
     "34,000 tokens; the 40,000-token budget on turn 6 at 44,400; the iteration cap of 12 on turn 12 at 132,000. "
     "A dotted line marks the 40,000-token budget. Values computed by the post's snippets.",
-    subtitle="One scripted doom loop, illustrative sizes. Computed by snippets/harness_loop.py and exit_cost.py.",
+    subtitle="One scripted doom loop, illustrative sizes. Computed by harness_loop.py and exit_cost.py.",
     data_w=True)
 
 body = fig.panel(fig.row(1)[0])

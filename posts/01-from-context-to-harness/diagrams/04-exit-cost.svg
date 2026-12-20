@@ -137,7 +137,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="633">The later the exit fires, the more the stuck run costs</text>
-<text x="40" y="76" class="t-subtitle" data-w="719">One scripted doom loop, illustrative sizes. Computed by snippets/harness_loop.py and exit_cost.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="652">One scripted doom loop, illustrative sizes. Computed by harness_loop.py and exit_cost.py.</text>
 <g data-grid="skip">
 <path d="M96,428H800M96,342.29H800M96,256.57H800M96,170.86H800" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick" data-w="8">0</text>

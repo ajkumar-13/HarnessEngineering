@@ -4,8 +4,6 @@ one_call() is the unit of work of context engineering: one request object, one a
 run_loop() is the unit of work of harness engineering: the same call inside a loop that
 decides how many times to make it and when to stop. ScriptedModel stands in for a provider
 API, so nothing here needs a key or a network.
-
-Run from the series root:  uv run python posts/01-from-context-to-harness/snippets/harness_loop.py
 """
 
 PREFIX, APPEND, WRITE = 4_000, 1_200, 400   # illustrative token sizes, section 6 of the post
