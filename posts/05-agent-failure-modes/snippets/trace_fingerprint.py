@@ -1,9 +1,7 @@
 """Post 05, section 6: find the failure modes in an archive of finished runs, from the trace alone.
 
-Run from the series root:  uv run python posts/05-agent-failure-modes/snippets/trace_fingerprint.py
-
 The archive is made here: seven scripted runs of the companion loop, run() from
-code/03-agent-loop/src/agent_loop/loop.py, imported unchanged, with stub tools that execute nothing. Each run
+post 03's snippets/project/agent-loop/src/agent_loop/loop.py, imported unchanged, with stub tools that execute nothing. Each run
 keeps what a run log keeps: its transcript, its stop reason, the downstream check's verdict, and the
 reviewer's findings. The fingerprint is the companion's own _signature(). Thresholds are illustrative.
 Standard library only.
@@ -13,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import ScriptedModel, StopReason, Tool, ToolUse, run, text_response, tool_response  # noqa: E402
 from agent_loop.loop import _signature  # noqa: E402
 

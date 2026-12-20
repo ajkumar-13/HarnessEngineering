@@ -2,8 +2,8 @@
 
 Run from the series root:  uv run python posts/05-agent-failure-modes/diagrams/src/03-trace-signatures.py
 Writes posts/05-agent-failure-modes/diagrams/03-trace-signatures.svg.
-Every run, turn, tool call, result, stop reason and check verdict comes from snippets/trace_fingerprint.py,
-imported (it builds its archive by running the companion loop of code/03-agent-loop/); the mode named on each
+Every run, turn, tool call, result, stop reason and check verdict comes from trace_fingerprint.py,
+imported (it builds its archive by running the companion loop of post 03's snippets/project/agent-loop/); the mode named on each
 row is the snippet's own hit list. Turn-by-turn form of hrn_fig_design.md section 1: a tool call is an act chip
 (orange), the final answer a model chip (blue), a failing turn red, a result returned green, the exit purple.
 """
@@ -66,7 +66,7 @@ fig = Figure(
     "run_tests three times in red; stopped as no_progress. A poll, not a doom loop, run-05: make ci, then "
     "build_status three times with results queued and running, the third not run; stopped as no_progress all the same. Destructive "
     "action, run-06: read_file, rm -rf build/ in red, run_tests, a final answer; completed, check passed.",
-    subtitle="Archive of snippets/trace_fingerprint.py, run through the companion loop of post 03.",
+    subtitle="Archive of trace_fingerprint.py, run through the companion loop of post 03.",
     data_w=True)
 
 LEFT, CHIP0, EXIT_X = 40, 216, 760

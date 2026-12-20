@@ -7,7 +7,7 @@ green, clockwise). Red tags are the stages where section 4 says each mode shows;
 arrow each fix intercepts (section 3 of the design page); the memory file and plan are state written before the
 run. Every placement is a sentence of section 4 or section 2, asserted below. No numbers.
 The no-progress check sits on the arrow into act because the companion checks it there: after the model call
-and before the tools run (code/03-agent-loop/src/agent_loop/loop.py, asserted below; post 03's hero agrees).
+and before the tools run (post 03's snippets/project/agent-loop/src/agent_loop/loop.py, asserted below; post 03's hero agrees).
 """
 import sys
 from pathlib import Path
@@ -29,7 +29,7 @@ for phrase in (
     "the plan is written where a later session can read it",
 ):
     assert phrase in BODY, phrase
-LOOP = (POST.parents[1] / "code" / "03-agent-loop" / "src" / "agent_loop" / "loop.py").read_text(encoding="utf-8")
+LOOP = (POST.parents[1] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src" / "agent_loop" / "loop.py").read_text(encoding="utf-8")
 assert LOOP.index("model.respond(") < LOOP.index("stop (4)") < LOOP.index("ACT + OBSERVE")
 
 fig = Figure(

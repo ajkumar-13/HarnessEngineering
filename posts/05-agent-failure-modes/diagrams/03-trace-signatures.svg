@@ -145,7 +145,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="435">The shape of a run names the mode</text>
-<text x="40" y="76" class="t-subtitle" data-w="605">Archive of snippets/trace_fingerprint.py, run through the companion loop of post 03.</text>
+<text x="40" y="76" class="t-subtitle" data-w="538">Archive of trace_fingerprint.py, run through the companion loop of post 03.</text>
 <text x="40" y="132" class="t-label f-red-ink b" data-w="134">victory declaration</text>
 <text x="40" y="152" class="t-note" data-w="44">run-02</text>
 <rect x="216" y="116" width="104" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>

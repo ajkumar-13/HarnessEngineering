@@ -263,7 +263,7 @@
         "trace"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-20",
       "prompt": "In an archive of finished runs, a run that declared victory falsely and a run that really finished carry the same stop reason, `COMPLETED`. What has to be joined to the stop reason to tell them apart?",
       "answer": {
         "model": "The verdict of a downstream check on the work: whether its tests or verification passed.",
@@ -271,7 +271,7 @@
           "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|without|never|isn'?t|doesn'?t need|does not need|don'?t need|do not need)\\s+(an?\\s+|the\\s+|any\\s+)?(downstream\\s+|external\\s+|separate\\s+)?(checks?|tests?|verif\\w*|verdicts?|ci)\\b)(?![\\s\\S]*\\b(checks?|tests?|verification)\\s+(is|are)\\s+(not|irrelevant|unnecessary))(?!(?:(?!\\b(?:not|unlike|rather\\s+than|instead\\s+of|than|besides|beyond|other\\s+than)\\b)[\\s\\S])*?\\b(signatures?|fingerprints?|tokens?|iterations?|tool[- ]calls?|turn counts?|(the\\s+)?(model|agent)'?s?\\s+own\\s+\\w+|self[- ]?(evaluat|assess|report|check|verif|grad|review)\\w*)\\b)(?=[\\s\\S]*\\b(checks?|checked|tests?|test suite|verif\\w*|verdicts?|ci|continuous integration|grader|ground truth|evaluat\\w*|reviews?)\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Victory declaration is a join, not a pattern: runs the harness called `COMPLETED` whose downstream check disagreed. Nothing in the stop reason or the call signatures separates a false finish from a true one; only the check's verdict does, which is what `snippets/trace_fingerprint.py` shows with run-02 and run-01.",
+      "explanation": "Victory declaration is a join, not a pattern: runs the harness called `COMPLETED` whose downstream check disagreed. Nothing in the stop reason or the call signatures separates a false finish from a true one; only the check's verdict does, which is what `trace_fingerprint.py` shows with run-02 and run-01.",
       "hints": [
         "The stop reason records what the model claimed; something else records what was true."
       ]
@@ -423,7 +423,7 @@
         "cost-order"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-21",
       "prompt": "Put these diagnostic tests in the order the post walks them, cheapest first.",
       "items": [
         {
@@ -450,7 +450,7 @@
         "d"
       ],
       "partial_credit": true,
-      "explanation": "The stop reason is free because the loop records it; signatures are one pass over the transcript; quality against turn index needs a metric; an LLM judge over sampled runs is the dearest, so it comes last. The idea follows `ctx-006`'s checklist, which orders its questions by the evidence each needs.",
+      "explanation": "The stop reason is free because the loop records it; signatures are one pass over the transcript; quality against turn index needs a metric; an LLM judge over sampled runs is the dearest, so it comes last. The idea follows the checklist in Context Engineering's post on context failure modes, which orders its questions by the evidence each needs.",
       "hints": [
         "One of them the loop already records for free.",
         "The last one calls a model."
@@ -471,7 +471,7 @@
         "outside-the-six"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-21",
       "prompt": "Which of these failures fall outside the six runtime failure modes? Select all that apply.",
       "select": "multiple",
       "options": [
@@ -491,7 +491,7 @@
           "key": "c",
           "text": "The key fact sits in the middle of a long window and the answer ignores it.",
           "correct": true,
-          "feedback": "Correct. A context-layer failure, lost-in-the-middle, from `ctx-006`: what the model sees on one call."
+          "feedback": "Correct. A context-layer failure, lost-in-the-middle, as Context Engineering defines it: what the model sees on one call."
         },
         {
           "key": "d",
@@ -662,8 +662,8 @@
         "fingerprint"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "In the archive that `snippets/trace_fingerprint.py` builds, run-03 stopped as `max_iters`, not `no_progress`, yet the snippet counts it as a doom loop. Why?",
+      "updated": "2026-12-20",
+      "prompt": "In the archive that `trace_fingerprint.py` builds, run-03 stopped as `max_iters`, not `no_progress`, yet the snippet counts it as a doom loop. Why?",
       "select": "single",
       "options": [
         {

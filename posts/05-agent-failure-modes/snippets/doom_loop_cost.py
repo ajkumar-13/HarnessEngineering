@@ -1,8 +1,6 @@
 """Post 05, section 3: what one doom loop costs with and without the no-progress exit.
 
-Run from the series root:  uv run python posts/05-agent-failure-modes/snippets/doom_loop_cost.py
-
-The loop is the companion's own, run() from code/03-agent-loop/src/agent_loop/loop.py, imported unchanged.
+The loop is the companion's own, run() from post 03's snippets/project/agent-loop/src/agent_loop/loop.py, imported unchanged.
 The model is scripted: its transcript grows by an illustrative 4,000 tokens a turn (one response plus one
 tool result) and is re-read on every call, so turn k reads 4,000 x k input tokens. It reads a file, runs the
 tests, makes an edit, and from turn 4 runs the same failing tests on every turn. Standard library only.
@@ -11,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import ScriptedModel, Tool, run, tool_response  # noqa: E402
 
 PER_TURN = 4_000          # illustrative tokens added to the transcript per turn
