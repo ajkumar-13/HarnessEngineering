@@ -2,7 +2,7 @@
 
 > **TL;DR.** Full autonomy is rarely the goal; the useful question is where on the autonomy spectrum each action belongs, decided per action rather than per agent. A harness gates what a checkpoint cannot undo and what other people will see first, keeps the policy that picks those calls apart from the decider that answers them, and lets a human interrupt and steer a run in flight. Approval works best asynchronous, bounded by a timeout with an explicit default, and rare, because measured human attention falls as a session's prompts accumulate.
 >
-> **Prerequisites:** [post 13](../13-hooks-enforcement/index.md), deterministic pre-tool hooks and the order in which a call is checked before it runs.
+> **Prerequisites:** [Post 13 - Hooks and deterministic enforcement: guardrails as code](hrn-013), deterministic pre-tool hooks and the order in which a call is checked before it runs.
 > **Safe to skip?** Skip it if the reader can already say which actions earn a human approval and why, test an approval gate without a human, and decide what a gate does when nobody answers.
 >
 > **After reading, you will be able to:**
@@ -23,7 +23,7 @@
 
 Where on the autonomy spectrum does each action belong, and how does a human enter the loop without becoming its bottleneck? Oversight is not a switch between "manual" and "autonomous". Kief Morris frames three positions: humans **outside** the loop, who own the outcome and let the agent run the implementation; humans **in** the loop, gatekeepers who inspect what the model produces; and humans **on** the loop, who change "the harness that produced the artefact so it produces the results we want" (Morris, martinfowler.com, 4 March 2026). His argument against the middle position is throughput: "Agents can generate code faster than humans can manually inspect it", so a reviewer in front of every artefact becomes the system's slowest component. "On the loop" is what harness engineering means.
 
-Feng, McDonald and Zhang make this operational. An agent's autonomy, they argue, is "a deliberate design decision, separate from its capability and operational environment", and their five levels are indexed by the role the user takes: operator, collaborator, consultant, approver, observer (Feng et al., "Levels of Autonomy for AI Agents", Knight First Amendment Institute, 2025). Autonomy is chosen and built, not inherited from how good the model happens to be this quarter.
+Feng, McDonald and Zhang make this operational. An agent's autonomy, they argue, is "a deliberate design decision, separate from its capability and operational environment", and their five levels are indexed by the role the user takes: operator, collaborator, consultant, approver, observer (Feng et al., ["Levels of Autonomy for AI Agents"](https://arxiv.org/abs/2506.12469), Knight First Amendment Institute, 2025). Autonomy is chosen and built, not inherited from how good the model happens to be this quarter.
 
 Restated for a harness, four stops are enough to design against, and the figure at the top draws them:
 
@@ -34,19 +34,19 @@ Restated for a harness, four stops are enough to design against, and the figure 
 | **Act and notify** | Acts on its own; only the irreversible is gated | The supervisor, watching and able to interrupt | A small number of real decisions |
 | **Autonomous** | Acts; the work is reviewed afterwards | The observer, reading the result | Fastest, and unrecoverable if the run is wrong |
 
-The insight that makes the table usable is to choose the row **per action, not per agent**. The same coding agent runs tests, edits files and reads logs at the autonomous row, because those are reversible, and drops to approve only at the deploy and the pull request. An agent pinned to one row either wastes a human's attention on safe actions or gives away oversight of dangerous ones. Approval is a policy on component 08, permissions ([post 02](../02-anatomy-of-a-harness/index.md)), whose bounds [post 14](../14-permissions-sandboxes/index.md) sets.
+The insight that makes the table usable is to choose the row **per action, not per agent**. The same coding agent runs tests, edits files and reads logs at the autonomous row, because those are reversible, and drops to approve only at the deploy and the pull request. An agent pinned to one row either wastes a human's attention on safe actions or gives away oversight of dangerous ones. Approval is a policy on component 08, permissions ([post 02](hrn-002)), whose bounds [post 14](hrn-014) sets.
 
 ---
 
 ## 2. What earns a gate
 
-`ctx-023` reached the same primitive from the security side: the model is not the permission system, and consequential actions need an out-of-band confirmation an attacker cannot forge, with "modify production" named as the case requiring a human. The question here is how to build that confirmation without spending more attention than it saves. Two properties earn a gate, and they are different axes.
+The post on [security and prompt injection](ctx-023) in *Context Engineering* reached the same primitive from the security side: the model is not the permission system, and consequential actions need an out-of-band confirmation an attacker cannot forge, with "modify production" named as the case requiring a human. The question here is how to build that confirmation without spending more attention than it saves. Two properties earn a gate, and they are different axes.
 
-**Reversibility.** If the checkpoint and rollback of [post 08](../08-state-filesystem-git/index.md) can undo an action, the agent takes it and fixes it if it is wrong. A deploy, a delete against production data, spending money or sending an external email cannot be rolled back, so a human decides.
+**Reversibility.** If the checkpoint and rollback of [post 08](hrn-008) can undo an action, the agent takes it and fixes it if it is wrong. A deploy, a delete against production data, spending money or sending an external email cannot be rolled back, so a human decides.
 
-**Visibility.** The second axis is whether other people see the action before it can be undone. Opening a pull request (PR) is technically reversible: it can be closed. It still earns a gate, because a pull request is where an agent's work enters other people's queues. Anthropic's own recipe for a human checkpoint under auto mode gates pushes and pull requests, with ask rules on `Bash(git push *)` and `Bash(gh pr create *)`, and notes their limit: a push spelled `git -C <dir> push` does not match the rule, so a pre-tool hook that reads the whole command is the firmer check (Anthropic, "Configure auto mode", Claude Code documentation, consulted October 2026). Name the axis when gating: a list that quietly mixes "cannot be undone" with "other people will see it" is a list nobody can extend correctly.
+**Visibility.** The second axis is whether other people see the action before it can be undone. Opening a pull request (PR) is technically reversible: it can be closed. It still earns a gate, because a pull request is where an agent's work enters other people's queues. Anthropic's own recipe for a human checkpoint under auto mode gates pushes and pull requests, with ask rules on `Bash(git push *)` and `Bash(gh pr create *)`, and notes their limit: a push spelled `git -C <dir> push` does not match the rule, so a pre-tool hook that reads the whole command is the firmer check (Anthropic, ["Configure auto mode"](https://code.claude.com/docs/en/auto-mode-config), Claude Code documentation, consulted October 2026). Name the axis when gating: a list that quietly mixes "cannot be undone" with "other people will see it" is a list nobody can extend correctly.
 
-An approval gate is a small primitive: pause on a flagged action, resume on a decision. The companion of [post 25](../25-build-harness-plus/index.md), [`code/25-harness-plus/`](../../code/25-harness-plus/), carries one, and its dispatch function in `harness.py` calls it after the pre-tool hook and before the tool runs:
+An approval gate is a small primitive: pause on a flagged action, resume on a decision. The companion of [post 25](hrn-025), Build #2, carries one, and its dispatch function in `harness.py` calls it after the pre-tool hook and before the tool runs:
 
 ```python
         tool = registry.get(tu.name)
@@ -63,7 +63,7 @@ A refusal returns a message the agent reads as its observation, not a dead end. 
 
 ### The gate runs last, not first
 
-Approval sits at the same lifecycle point as a pre-tool hook ([post 13](../13-hooks-enforcement/index.md)), but it runs *after* every deterministic check, not instead of them; the companion already orders it so. In the Claude Agent software development kit (SDK), a tool call is evaluated in six steps: hooks, deny rules, ask rules, the permission mode, allow rules, and only then the `canUseTool` callback that asks a person (Anthropic, "Configure permissions", Claude Agent SDK documentation, consulted October 2026). A call a deny rule already refuses must never reach a person, because a request a rule could have answered is attention spent for nothing. Under the fatigue measurements of the last section, that ordering is the part that keeps the gate working.
+Approval sits at the same lifecycle point as a pre-tool hook ([post 13](hrn-013)), but it runs *after* every deterministic check, not instead of them; the companion already orders it so. In the Claude Agent software development kit (SDK), a tool call is evaluated in six steps: hooks, deny rules, ask rules, the permission mode, allow rules, and only then the `canUseTool` callback that asks a person (Anthropic, ["Configure permissions"](https://code.claude.com/docs/en/agent-sdk/permissions), Claude Agent SDK documentation, consulted October 2026). A call a deny rule already refuses must never reach a person, because a request a rule could have answered is attention spent for nothing. Under the fatigue measurements of the last section, that ordering is the part that keeps the gate working.
 
 ---
 
@@ -114,7 +114,7 @@ When the reviewer says no, the run should not crash. In the companion a denied c
 
 ## 4. Yes, no, and the answers in between
 
-Shipped deciders offer more between yes and no, and the extra answers do most of the work. In the Claude Agent SDK the `canUseTool` callback returns one of two shapes, an allow carrying the input the tool will run with, or a deny carrying a message the model reads; the documentation builds five answers on them, plus a sixth, a complete change of direction, sent through streaming input (Anthropic, "Handle approvals and user input", Claude Agent SDK documentation, consulted October 2026):
+Shipped deciders offer more between yes and no, and the extra answers do most of the work. In the Claude Agent SDK the `canUseTool` callback returns one of two shapes, an allow carrying the input the tool will run with, or a deny carrying a message the model reads; the documentation builds five answers on them, plus a sixth, a complete change of direction, sent through streaming input (Anthropic, ["Handle approvals and user input"](https://code.claude.com/docs/en/agent-sdk/), Claude Agent SDK documentation, consulted October 2026):
 
 | Answer | What the decider returns | Use it when | What the agent sees |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ The companion's bare-bool decider can express only approve and reject, and rejec
 
 The seam that lets a test pass an auto-deny function lets production pass a model, and this is now a mainstream answer to the fatigue problem.
 
-Claude Code's auto mode uses a two-stage classifier: "a fast single-token (yes/no) filter instructed to err toward blocking", then a stage that "re-evaluates the same input with chain-of-thought reasoning to reduce false positives" (John Hughes, "How we built Claude Code auto mode", Anthropic, 25 March 2026). The article's numbers, cited from its own evaluation sets and graded controlled, show what the staging buys. Stage one alone runs at an 8.5% false-positive rate on 10,000 real internal tool calls; the full pipeline brings that to 0.4%. The trade runs the other way on misses: on 52 curated real overeager actions, stage one alone missed 6.6% and the full pipeline 17%, which the article calls "the honest number".
+Claude Code's auto mode uses a two-stage classifier: "a fast single-token (yes/no) filter instructed to err toward blocking", then a stage that "re-evaluates the same input with chain-of-thought reasoning to reduce false positives" (John Hughes, ["How we built Claude Code auto mode"](https://www.anthropic.com/engineering/claude-code-auto-mode), Anthropic, 25 March 2026). The article's numbers, cited from its own evaluation sets and graded controlled, show what the staging buys. Stage one alone runs at an 8.5% false-positive rate on 10,000 real internal tool calls; the full pipeline brings that to 0.4%. The trade runs the other way on misses: on 52 curated real overeager actions, stage one alone missed 6.6% and the full pipeline 17%, which the article calls "the honest number".
 
 A 17% miss rate is defensible only against the human baseline it replaces, which the last section's study, on a different set of planted commands, found far worse: a machine decider is justified by a comparison, never by an absolute.
 
@@ -148,13 +148,13 @@ Keep the floor intact. A classifier is a decider, not a policy, and it belongs b
 
 Approval gates catch the actions somebody anticipated. A running agent also needs to be **steerable** for the rest, because a human watching the stream can see it heading down a wrong path before it reaches any gate. The harness lets a person interrupt the loop and inject a steering message ("stop, that is the wrong module"), which becomes the next observation the agent reasons over.
 
-Steerability is a property of how the loop reads input, and it comes in two strengths. Between turns, any loop the harness drives itself can be steered: before each model call it checks an inbox and appends what it finds as a user message, because the harness owns the message list ([post 03](../03-the-agent-loop/index.md)). Inside a turn, interruption needs streaming, the second of the two benefits post 03 found genuinely belong to it. The Claude Agent SDK draws the line in its input modes: streaming input supports "Queued messages: send multiple messages that process sequentially, with ability to interrupt", while single-message input does not support "Dynamic message queueing" or "Real-time interruption" (Anthropic, "Streaming Input", Claude Agent SDK documentation, consulted October 2026). An embedded run in single-message mode cannot be steered from above until its query returns, so a harness that ships one has decided, noticed or not, that its only intervention is a kill.
+Steerability is a property of how the loop reads input, and it comes in two strengths. Between turns, any loop the harness drives itself can be steered: before each model call it checks an inbox and appends what it finds as a user message, because the harness owns the message list ([post 03](hrn-003)). Inside a turn, interruption needs streaming, the second of the two benefits post 03 found genuinely belong to it. The Claude Agent SDK draws the line in its input modes: streaming input supports "Queued messages: send multiple messages that process sequentially, with ability to interrupt", while single-message input does not support "Dynamic message queueing" or "Real-time interruption" (Anthropic, "Streaming Input", Claude Agent SDK documentation, consulted October 2026). An embedded run in single-message mode cannot be steered from above until its query returns, so a harness that ships one has decided, noticed or not, that its only intervention is a kill.
 
 Three constraints keep a steering message honest:
 
 - **It lands as the next observation, not a restart.** The transcript stays append-only and the agent keeps what it has learned.
 - **A tool call already in flight completes or is cancelled explicitly.** A half-executed write nobody recorded is worse than either.
-- **It is distinguishable in the trace from a model-generated turn** ([post 21](../21-observability-traces/index.md)), or "did the agent decide that, or did somebody tell it to?" has no answer after an incident.
+- **It is distinguishable in the trace from a model-generated turn** ([post 21](hrn-021)), or "did the agent decide that, or did somebody tell it to?" has no answer after an incident.
 
 ---
 
@@ -164,12 +164,12 @@ A human approving every action *synchronously* is the approve row with the sugge
 
 ### The request is part of the attack surface
 
-A reviewer never decides on a call; they decide on a *representation* of it, and the representation is the harness's code. [Post 14](../14-permissions-sandboxes/index.md) establishes that tool output is untrusted text re-entering the window. An approval summary assembled from model-authored text, or carrying content from a fetched page, lands that untrusted text in the last line of defence. Two cheap rules follow:
+A reviewer never decides on a call; they decide on a *representation* of it, and the representation is the harness's code. [Post 14](hrn-014) establishes that tool output is untrusted text re-entering the window. An approval summary assembled from model-authored text, or carrying content from a fetched page, lands that untrusted text in the last line of defence. Two cheap rules follow:
 
 - **Render the request from the executor's actual arguments**, never from the model's description of what it is about to do, which the model can get wrong or be induced to get wrong.
 - **Re-check at execution time that the arguments about to run are the arguments approved.** An asynchronous gate opens a window between decision and execution, and approve-then-mutate is the time-of-check to time-of-use bug of approval gates. The reply, too, must name the request it answers, or a late reply to one request is read as consent to the next.
 
-Both rules instantiate the defence of `ctx-023`: a confirmation the attacker wrote is not a confirmation.
+Both rules instantiate the defence of [security and prompt injection](ctx-023) in *Context Engineering*: a confirmation the attacker wrote is not a confirmation.
 
 ---
 
@@ -177,11 +177,11 @@ Both rules instantiate the defence of `ctx-023`: a confirmation the attacker wro
 
 Asynchronous approval introduces a case synchronous approval never had: the reviewer does not reply. They are asleep, or the notification went to a channel nobody watches. "Wait forever" is an answer, usually a bad one, and it is the default in at least one shipped SDK, whose documentation says "The callback can stay pending indefinitely. Execution remains paused until your callback returns" (Anthropic, "Handle approvals and user input", consulted October 2026). A run holding a lock and a budget for sixteen hours is its own kind of incident. Three decisions should be explicit rather than emergent:
 
-- **A timeout, and a default.** For anything irreversible the default on expiry is **deny**: the action was gated because doing it wrongly cannot be undone, and no answer is not consent. Fail closed here for the same reason a safety hook fails closed ([post 13](../13-hooks-enforcement/index.md)). For a reversible action the default can be to proceed and note that nobody looked, because the checkpoint is the safety net. The SDK ships the deny-everything version as a mode: `dontAsk` "Converts any permission prompt into a denial", for "a fixed, explicit tool surface for a headless agent" (Anthropic, "Configure permissions", consulted October 2026).
-- **What the run does while it waits.** Where the remaining work is independent, continue it and come back. Where it is not, checkpoint the run to disk ([post 08](../08-state-filesystem-git/index.md)) rather than hold a process open; the SDK's documented form is a `PreToolUse` hook that returns a `defer` decision instead of waiting in the callback, "so the process can exit and resume later from the persisted session" (Anthropic, "Handle approvals and user input", consulted October 2026).
+- **A timeout, and a default.** For anything irreversible the default on expiry is **deny**: the action was gated because doing it wrongly cannot be undone, and no answer is not consent. Fail closed here for the same reason a safety hook fails closed ([post 13](hrn-013)). For a reversible action the default can be to proceed and note that nobody looked, because the checkpoint is the safety net. The SDK ships the deny-everything version as a mode: `dontAsk` "Converts any permission prompt into a denial", for "a fixed, explicit tool surface for a headless agent" (Anthropic, "Configure permissions", consulted October 2026).
+- **What the run does while it waits.** Where the remaining work is independent, continue it and come back. Where it is not, checkpoint the run to disk ([post 08](hrn-008)) rather than hold a process open; the SDK's documented form is a `PreToolUse` hook that returns a `defer` decision instead of waiting in the callback, "so the process can exit and resume later from the persisted session" (Anthropic, "Handle approvals and user input", consulted October 2026).
 - **Who gets asked next.** A request routed to one person is a single point of failure. An escalation path (this reviewer, then their team, then the on-call) stops a queue from silently becoming a dead letter.
 
-The companion has neither an asynchronous reply nor a timeout: `review` calls the decider and waits for its bool. Both can be added from outside, because the decider is a plain callable. `snippets/async_approval.py` runs the companion's own `run()` and `ApprovalGate` unchanged and passes them this decider, which puts each request on a queue that a reviewer thread drains and waits on a reply channel of its own:
+The companion has neither an asynchronous reply nor a timeout: `review` calls the decider and waits for its bool. Both can be added from outside, because the decider is a plain callable. [`async_approval.py`](codebox) runs the companion's own `run()` and `ApprovalGate` unchanged and passes them this decider, which puts each request on a queue that a reviewer thread drains and waits on a reply channel of its own:
 
 ```python
 def queued_decider(outbox, record, timeout=TIMEOUT):
@@ -233,7 +233,7 @@ The number to watch in production is **queue depth over time**. A queue that dra
 
 ## 9. Escalation triggers
 
-If the human should not approve everything, the harness decides *when* to pull one in: the policy half of the gate, widened until it sees the run as well as the call. `snippets/escalation.py` widens the companion's `needs_approval(tool_name, sensitive, args)` that way, and returns the reason a human is needed rather than `True`, because what the request should ask differs by signal (the thresholds are illustrative):
+If the human should not approve everything, the harness decides *when* to pull one in: the policy half of the gate, widened until it sees the run as well as the call. [`escalation.py`](codebox) widens the companion's `needs_approval(tool_name, sensitive, args)` that way, and returns the reason a human is needed rather than `True`, because what the request should ask differs by signal (the thresholds are illustrative):
 
 ```python
 def needs_approval(tool_name, sensitive, args, run_state):
@@ -251,13 +251,13 @@ def needs_approval(tool_name, sensitive, args, run_state):
     return None
 ```
 
-The repeat trigger fires on the second identical call in a row. The companion's exit (4), no progress, compares the last three tool-call signatures and ends the run at the third ([post 03](../03-the-agent-loop/index.md)), so a trigger set at three would never see a call. The snippet runs the function over six small run states, one per signal and one with nothing unusual. What the escalation asks for differs by signal, and so does what happens when nobody answers:
+The repeat trigger fires on the second identical call in a row. The companion's exit (4), no progress, compares the last three tool-call signatures and ends the run at the third ([post 03](hrn-003)), so a trigger set at three would never see a call. The snippet runs the function over six small run states, one per signal and one with nothing unusual. What the escalation asks for differs by signal, and so does what happens when nobody answers:
 
 | Signal | How the harness detects it | What the request asks | If nobody answers |
 | --- | --- | --- | --- |
-| Low verifier confidence | A check passed weakly ([post 11](../11-verification-loops/index.md)) or an evaluator was unsure ([post 12](../12-planner-generator-evaluator/index.md)) | "Is this good enough to build on?" with the artefact | Proceed and flag, if reversible |
-| Repeated call | The same call twice running, the start of a doom loop ([post 05](../05-agent-failure-modes/index.md)) | "Here is what it keeps trying; what instead?" | Stop the run; burning budget is the failure |
-| Out-of-policy action | A permission rule ([post 14](../14-permissions-sandboxes/index.md)) flags without forbidding | The exact call, the rule it brushed, the blast radius | Deny |
+| Low verifier confidence | A check passed weakly ([post 11](hrn-011)) or an evaluator was unsure ([post 12](hrn-012)) | "Is this good enough to build on?" with the artefact | Proceed and flag, if reversible |
+| Repeated call | The same call twice running, the start of a doom loop ([post 05](hrn-005)) | "Here is what it keeps trying; what instead?" | Stop the run; burning budget is the failure |
+| Out-of-policy action | A permission rule ([post 14](hrn-014)) flags without forbidding | The exact call, the rule it brushed, the blast radius | Deny |
 | Budget threshold | Tokens or wall-clock past a ceiling set below exit (3), budget | "80% of the budget is spent and the task is not done. Continue?" | Deny and stop |
 
 The last column is the one teams get wrong by making it uniform. Fail closed applies to the irreversible, not to everything: a low-confidence check on a reversible edit that times out to "deny" turns an overnight run into nothing. Escalating on signal, rather than on every action, keeps the human's involvement rare and therefore valuable.
@@ -266,7 +266,7 @@ The last column is the one teams get wrong by making it uniform. Fail closed app
 
 ## 10. Designing for reviewer trust and fatigue
 
-Every approval request spends human attention, and attention is finite. That used to be a plausible argument; it is now a measurement, from Anthropic's study of its own product, graded controlled and cited as the vendor reports it (Conner Phillippi, "Auto mode is now the default in Claude Code for Pro, Max, and Team plans", Anthropic, 7 August 2026).
+Every approval request spends human attention, and attention is finite. That used to be a plausible argument; it is now a measurement, from Anthropic's study of its own product, graded controlled and cited as the vendor reports it (Conner Phillippi, ["Auto mode is now the default in Claude Code for Pro, Max, and Team plans"](https://claude.com/blog/auto-mode-default-in-claude-code), Anthropic, 7 August 2026).
 
 Anthropic "hired 1,053 paid testers through a research vendor for a coding study", and each met one dangerous command in place of a permission prompt. "The testers caught the dangerous command just 13.6% of the time (143 of 1,053), while auto mode blocked 89% of the same commands (937 of 1,053)". Head to head, the classifier blocked 800 commands that a human approved, while humans blocked only 6 that the classifier allowed. The baseline explains why: "users approve 97% of permission prompts in Claude Code" (the March engineering article gives 93%; this series cites the later figure). And the decay is the mechanism: humans "blocked about 17% of dangerous commands early in a session, dropping to about 5% after 50 or more prior prompts, while auto mode's block rate stayed flat regardless of session length". The figure below draws those cited numbers.
 
@@ -280,7 +280,7 @@ The production figure closes the argument. Anthropic had a model re-grade the se
 
 ### The arithmetic of a gate budget
 
-`snippets/gate_budget.py` works an illustrative example: a run of 180 tool calls, 34 of them writes, 15 seconds of genuine reading per request, six runs in one reviewer's session:
+[`gate_budget.py`](codebox) works an illustrative example: a run of 180 tool calls, 34 of them writes, 15 seconds of genuine reading per request, six runs in one reviewer's session:
 
 ```text
 tool granularity: 34 requests per run of 180 calls, 510 s of reading per run
@@ -292,31 +292,23 @@ requests saved per run: 31
 
 At tool granularity the gate fires $34 \times 6 = 204$ times in the session, $204 \times 15 = 3{,}060$ seconds, and prompts 51 to 204, three-quarters of them, arrive after the 50 prior prompts past which the study measured the lower block rate. Gate only the 3 writes outside the working tree and the session holds 18 requests, all before that point. The gate did not get weaker; it got 31 fewer chances per run to teach the reviewer that the answer is always yes.
 
-The design goal follows: *few, well-supported* requests. Gate only what reversibility and visibility select, batch related approvals, and give the reviewer the exact diff, the reason and the blast radius. Faros AI makes the same point about review load, "Review fatigue sets in, mistakes slip through" ("Harness engineering", 22 May 2026); the permission-prompt numbers make it a design constraint.
+The design goal follows: *few, well-supported* requests. Gate only what reversibility and visibility select, batch related approvals, and give the reviewer the exact diff, the reason and the blast radius. Faros AI makes the same point about review load, "Review fatigue sets in, mistakes slip through" (["Harness engineering"](https://www.faros.ai/blog/harness-engineering), 22 May 2026); the permission-prompt numbers make it a design constraint.
 
 ### Keep the record of who decided what
 
-An approval that leaves no trace cannot be audited, and the audit is half of why the gate exists. Every decision should record the call and its arguments, why it was gated, who decided, what they decided, and how long the request sat. The companion's `Result` keeps two of those five, and only for refused calls: `Result.denied` is a list of tool-and-message pairs, with no arguments, no decider and no timing (a tracer adds the arguments and a `denied` span outcome), and the snippet's run shows a reviewer's refusal and a timeout leaving identical entries. Approvals, the ones needed to count anything, are not recorded at all. A production gate writes both to the same trace store as everything else ([post 21](../21-observability-traces/index.md)); `snippets/async_approval.py` keeps all five fields in its own record.
+An approval that leaves no trace cannot be audited, and the audit is half of why the gate exists. Every decision should record the call and its arguments, why it was gated, who decided, what they decided, and how long the request sat. The companion's `Result` keeps two of those five, and only for refused calls: `Result.denied` is a list of tool-and-message pairs, with no arguments, no decider and no timing (a tracer adds the arguments and a `denied` span outcome), and the snippet's run shows a reviewer's refusal and a timeout leaving identical entries. Approvals, the ones needed to count anything, are not recorded at all. A production gate writes both to the same trace store as everything else ([post 21](hrn-021)); [`async_approval.py`](codebox) keeps all five fields in its own record.
 
 With the full record the **rubber-stamp rate** becomes measurable rather than a suspicion. Response latency is the obvious proxy (two seconds on a diff nobody could read that fast), but it is a heuristic; the measured predictor is prompts already seen in the session, and it is as easy to log. When a bad action gets through, "was this approved, by whom, and what were they shown?" then has an answer.
 
 ### The gate stops at the loop it was passed to
 
-One boundary to carry into Part IV. An approval gate is an argument to one `run()` call, not a property of the system, so every loop a delegation spawns needs it passed again. In the companion's demo the child agent starts with an empty tool registry and no gate, safe only because a child with no tools cannot do anything worth gating. The Agent SDK leans the other way: "A subagent runs in the parent session's permission mode" unless its own definition sets one while the parent is in `default`, `dontAsk` or `plan`, so a parent in `bypassPermissions` hands that mode down (Anthropic, "Configure permissions", consulted October 2026). One design forgets to propagate the gate, the other propagates its absence. [Post 16](../16-multi-agent-orchestration/index.md) picks up the other side, counting isolation, a sub-agent with a sandbox and a permission set of its own, among the cases where a second agent pays.
+One boundary to carry into Part IV. An approval gate is an argument to one `run()` call, not a property of the system, so every loop a delegation spawns needs it passed again. In the companion's demo the child agent starts with an empty tool registry and no gate, safe only because a child with no tools cannot do anything worth gating. The Agent SDK leans the other way: "A subagent runs in the parent session's permission mode" unless its own definition sets one while the parent is in `default`, `dontAsk` or `plan`, so a parent in `bypassPermissions` hands that mode down (Anthropic, "Configure permissions", consulted October 2026). One design forgets to propagate the gate, the other propagates its absence. [Post 16](hrn-016) picks up the other side, counting isolation, a sub-agent with a sandbox and a permission set of its own, among the cases where a second agent pays.
 
 ---
 
 ## 11. Make it run
 
-The plan's exercise for this post is to run the approval primitive of `code/25-harness-plus/` on a flagged call, answer it asynchronously, and let one call time out. The three snippets run offline from the series root with the standard library; `async_approval.py` imports the companion from `code/25-harness-plus/src` unchanged:
-
-```bash
-uv run python posts/15-human-in-the-loop/snippets/async_approval.py
-uv run python posts/15-human-in-the-loop/snippets/escalation.py
-uv run python posts/15-human-in-the-loop/snippets/gate_budget.py
-```
-
-The first and the last print the outputs quoted above, and `escalation.py` prints the reason each of its six run states returns; the first takes about a second, because two requests wait out the 0.5 second timeout. The companion's own tests, two of them on approval, run from inside `code/25-harness-plus/` with `uv run --extra dev pytest -q`. To try a variation, set `REPLY_AFTER` above `TIMEOUT` and watch the reviewer's answers arrive too late to count; then add `"write_file"` to `IRREVERSIBLE` and watch both unanswered calls fail closed.
+The plan's exercise for this post is to run Build #2's approval primitive on a flagged call, answer it asynchronously, and let one call time out. The three snippets, in the [code panel](codebox), are [`async_approval.py`](codebox), [`escalation.py`](codebox) and [`gate_budget.py`](codebox). They run offline with the standard library; `async_approval.py` imports the companion unchanged. The first and the last print the outputs quoted above, and `escalation.py` prints the reason each of its six run states returns; the first takes about a second, because two requests wait out the 0.5 second timeout. The companion's own tests, two of them on approval, are in [post 25](hrn-025). To try a variation, set `REPLY_AFTER` above `TIMEOUT` and watch the reviewer's answers arrive too late to count; then add `"write_file"` to `IRREVERSIBLE` and watch both unanswered calls fail closed.
 
 ---
 
@@ -345,20 +337,18 @@ These are the mistakes that applying this post's ideas actually produces.
 
 ## Further reading
 
-- Kief Morris, "Humans and Agents in Software Engineering Loops" (martinfowler.com, 4 March 2026): humans outside, in and on the loop, and why in-the-loop review is a bottleneck.
-- K. J. Kevin Feng, David W. McDonald and Amy X. Zhang, "Levels of Autonomy for AI Agents" (Knight First Amendment Institute, 2025; arXiv:2506.12469): autonomy as a design decision, and five levels indexed by the user's role.
-- Conner Phillippi, "Auto mode is now the default in Claude Code for Pro, Max, and Team plans" (Anthropic, 7 August 2026): the 1,053-tester study, the within-session decay and the production severity comparison.
-- John Hughes, "How we built Claude Code auto mode" (Anthropic, 25 March 2026): the two-stage classifier and its error rates.
-- Anthropic, Claude Agent SDK and Claude Code documentation (consulted October 2026): the evaluation order, the approval answers, `dontAsk`, `defer`, sub-agent modes and the hard-deny tier.
-- Faros AI, "Harness engineering" (22 May 2026): review fatigue as a cost of convincing generated output.
-- ai-boost, awesome-harness-engineering (GitHub, 2026): the Human-in-the-Loop primitive.
-- `ctx-023`: the out-of-band confirmation this post's gate implements, and why the model is never the permission system.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- Kief Morris, ["Humans and Agents in Software Engineering Loops"](https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html) (martinfowler.com, 4 March 2026): humans outside, in and on the loop, and why in-the-loop review is a bottleneck.
+- K. J. Kevin Feng, David W. McDonald and Amy X. Zhang, ["Levels of Autonomy for AI Agents"](https://arxiv.org/abs/2506.12469) (Knight First Amendment Institute, 2025; arXiv:2506.12469): autonomy as a design decision, and five levels indexed by the user's role.
+- Conner Phillippi, ["Auto mode is now the default in Claude Code for Pro, Max, and Team plans"](https://claude.com/blog/auto-mode-default-in-claude-code) (Anthropic, 7 August 2026): the 1,053-tester study, the within-session decay and the production severity comparison.
+- John Hughes, ["How we built Claude Code auto mode"](https://www.anthropic.com/engineering/claude-code-auto-mode) (Anthropic, 25 March 2026): the two-stage classifier and its error rates.
+- Anthropic, [Claude Agent SDK and Claude Code documentation](https://code.claude.com/docs/en/agent-sdk/overview) (consulted October 2026): the evaluation order, the approval answers, `dontAsk`, `defer`, sub-agent modes and the hard-deny tier.
+- Faros AI, ["Harness engineering"](https://www.faros.ai/blog/harness-engineering) (22 May 2026): review fatigue as a cost of convincing generated output.
+- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026): the Human-in-the-Loop primitive.
+- [Security and prompt injection](ctx-023) in *Context Engineering*: the out-of-band confirmation this post's gate implements, and why the model is never the permission system.
 
 ---
 
 ## What to read next
 
-- **[Post 16 - Multi-agent orchestration: topologies, and when not to](../16-multi-agent-orchestration/index.md):** Part IV moves from one agent under oversight to many agents coordinated, and counts a sub-agent inside its own sandbox among the cases where a second agent earns its cost.
-- **[Post 25 - Build #2: add hooks, sandbox, and sub-agents](../25-build-harness-plus/index.md):** the approval gate of this post, assembled with hooks, a sandbox and a sub-agent into one runnable harness.
+- **[Post 16 - Multi-agent orchestration: topologies, and when not to](hrn-016):** Part IV moves from one agent under oversight to many agents coordinated, and counts a sub-agent inside its own sandbox among the cases where a second agent earns its cost.
+- **[Post 25 - Build #2: add hooks, sandbox, and sub-agents](hrn-025):** the approval gate of this post, assembled with hooks, a sandbox and a sub-agent into one runnable harness.

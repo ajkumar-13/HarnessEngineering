@@ -1,8 +1,6 @@
 """Post 15, Make it run: the companion's approval gate, answered asynchronously, with one call timing out.
 
-Run from the series root:  uv run python posts/15-human-in-the-loop/snippets/async_approval.py
-
-The gate is `ApprovalGate` from code/25-harness-plus/src, imported unchanged, and the loop is that companion's
+The gate is `ApprovalGate` from post 25's snippets/project/harness-plus/src, imported unchanged, and the loop is that companion's
 `run()`. The companion's gate is synchronous: `review` calls the decider and waits for a bool. What this snippet
 adds is a decider. It puts each request on a queue that a reviewer thread drains, waits on a reply channel of its
 own for at most TIMEOUT seconds, and when nobody answers it applies the when-nobody-answers policy: deny what a
@@ -19,7 +17,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "25-harness-plus" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src"))
 from harness_plus import (ApprovalGate, ScriptedModel, Tool, ToolRegistry,  # noqa: E402
                           Workspace, make_write_file_tool, run, text_response, tool_response)
 

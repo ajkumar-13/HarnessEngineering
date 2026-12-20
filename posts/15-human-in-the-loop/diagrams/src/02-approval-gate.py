@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/15-human-in-the-loop/diagrams/src/02-approval-gate.py
 Writes posts/15-human-in-the-loop/diagrams/02-approval-gate.svg.
 A timeline in the form of hrn_fig_design.md section 4, computed: the script imports
-posts/15-human-in-the-loop/snippets/async_approval.py, runs its simulate() (the companion's run() and ApprovalGate
+async_approval.py, runs its simulate() (the companion's run() and ApprovalGate
 with the queued decider), and asserts each call's outcome against the record and the result. The bar lengths are
 the snippet's configured REPLY_AFTER (0.1 s) and TIMEOUT (0.5 s); each measured wait is asserted to match them
 within 0.08 s, so the drawing does not depend on how fast the machine was. Roles: time at the gate purple, a call

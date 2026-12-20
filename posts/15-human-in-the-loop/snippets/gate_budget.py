@@ -1,7 +1,5 @@
 """Post 15: the arithmetic of a gate budget, at tool granularity and at argument granularity.
 
-Run from the series root:  uv run python posts/15-human-in-the-loop/snippets/gate_budget.py
-
 Every input is illustrative (a run of 180 tool calls, 34 of them writes, 3 of those outside the working tree,
 15 seconds of reading per request, six runs in one reviewer's session). The one cited number is the point after
 which Anthropic's study measured the lower human block rate: 50 or more prior prompts in a session ("Auto mode is

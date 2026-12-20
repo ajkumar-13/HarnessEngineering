@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/15-human-in-the-loop/diagrams/src/03-anatomy-of-a-gate.py
 Writes posts/15-human-in-the-loop/diagrams/03-anatomy-of-a-gate.svg.
 A boundary-and-gate form (hrn_fig_design.md section 3). The policy and the decider are the companion's
-ApprovalGate.needs_approval and its Decider (code/25-harness-plus/src/harness_plus/approval.py, read here and
+ApprovalGate.needs_approval and its Decider (post 25's snippets/project/harness-plus/src/harness_plus/approval.py, read here and
 asserted); the no-answer defaults are section 8's and the snippet's; the five record fields are section 10's.
 Roles: the tool call and the outcomes that run are orange (act), the policy, the decider and the no-answer default
 are purple (gates), a denial is red, the record is green (state). No numbers.
@@ -18,7 +18,7 @@ from figkit import Figure  # noqa: E402
 POST = Path(__file__).resolve().parents[2]
 ROOT = POST.parents[1]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-APPROVAL = (ROOT / "code" / "25-harness-plus" / "src" / "harness_plus" / "approval.py").read_text(encoding="utf-8")
+APPROVAL = (ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src" / "harness_plus" / "approval.py").read_text(encoding="utf-8")
 for phrase in ("def needs_approval(self, tool_name: str, sensitive: bool, args: dict) -> bool:",
                "Decider = Callable[[str, dict, str], bool]",
                'return False, f"denied by approver: {reason}"'):

@@ -1,8 +1,6 @@
 """Post 15: escalation triggers, the companion's approval policy widened until it can see the run.
 
-Run from the series root:  uv run python posts/15-human-in-the-loop/snippets/escalation.py
-
-The companion's policy, `ApprovalGate.needs_approval(tool_name, sensitive, args)` in code/25-harness-plus, sees one
+The companion's policy, `ApprovalGate.needs_approval(tool_name, sensitive, args)` in post 25's snippets/project/harness-plus, sees one
 call and returns a bool. This version also sees the run, and returns the reason a human is needed (or None),
 because what the request should ask differs by signal. The thresholds (0.6 confidence, 80% of the budget) are
 illustrative. Standard library only.

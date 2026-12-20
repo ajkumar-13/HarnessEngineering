@@ -184,8 +184,8 @@
         "companion"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In the companion `code/25-harness-plus/`, a `write_file` tool is registered with `sensitive=False`, and the run is given `ApprovalGate(decide=always_deny)`. The model calls `write_file`. What happens?",
+      "updated": "2026-12-21",
+      "prompt": "In Build #2, the companion of post 25, a `write_file` tool is registered with `sensitive=False`, and the run is given `ApprovalGate(decide=always_deny)`. The model calls `write_file`. What happens?",
       "select": "single",
       "options": [
         {
