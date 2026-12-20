@@ -1,9 +1,7 @@
 """Post 20: one tiny task in two shapes, with one shared tool function.
 
-Run from the series root:  uv run python posts/20-sdk-landscape/snippets/two_shapes.py
-
 Shape A is a loop that owns the control flow and takes tools and a goal: the `run()` of
-code/24-minimal-harness, imported unchanged, standing in for a batteries-included SDK. Shape B is a graph wired
+post 24's snippets/project/minimal-harness, imported unchanged, standing in for a batteries-included SDK. Shape B is a graph wired
 by hand: a small standard-library stand-in for a graph framework, with named nodes, explicit edges, a
 checkpointer that is a plain dictionary, and an interrupt before the node that acts. Neither is a vendor's code;
 the post's fences show the vendors' documented shapes. Both shapes run the same task with the same scripted
@@ -26,7 +24,7 @@ import tiktoken
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "24-minimal-harness" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "24-build-minimal-harness" / "snippets" / "project" / "minimal-harness" / "src"))
 from minimal_harness import ScriptedModel, Tool, ToolRegistry, run, text_response, tool_response  # noqa: E402
 
 ENC = tiktoken.get_encoding("o200k_base")
@@ -62,7 +60,7 @@ def act(state: dict) -> dict:
 
 
 def tool_result(call, observation: str) -> dict:
-    """The observation message, in the same shape code/24's loop appends."""
+    """The observation message, in the same shape the loop of post 24's companion appends."""
     return {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call.id, "content": observation}]}
 
 

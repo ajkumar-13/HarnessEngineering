@@ -1,8 +1,6 @@
 """Post 20: a small harness A/B over twenty fixed tasks, five seeds each, and why it does not settle the choice.
 
-Run from the series root:  uv run python posts/20-sdk-landscape/snippets/harness_ab.py
-
-The two arms are the two shapes of two_shapes.py with one model held fixed. Harness A is code/24's loop, which
+The two arms are the two shapes of two_shapes.py with one model held fixed. Harness A is the loop of post 24's companion, which
 accepts the model's first final answer. Harness B is the hand-wired graph with one more node: a cheap check that
 the answer appears in the file the agent read, and one retry when it does not. The model is a stand-in that reads
 the file and then answers; on each answer it errs with a per-task probability, and an error is either a made-up

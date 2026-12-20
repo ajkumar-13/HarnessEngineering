@@ -7,7 +7,7 @@ through Amazon Bedrock, Google Cloud and Microsoft Foundry (Agent SDK quickstart
 provider by default and takes custom model providers in its configuration (Codex "Advanced configuration"); the
 OpenAI Agents SDK documents non-OpenAI providers through built-in integration points ("Models"); LangGraph "does not
 abstract prompts or architecture", so its nodes call whatever model the team wires in; this series' builds drive one
-provider's client behind a `Model` protocol (code/24-minimal-harness models.py). The cells are categories, not
+provider's client behind a `Model` protocol (post 24's snippets/project/minimal-harness models.py). The cells are categories, not
 measured positions. Roles: products are neutral cards; nothing here is a model call, an action, state or a gate.
 No numbers.
 """

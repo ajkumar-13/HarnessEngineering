@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/20-sdk-landscape/diagrams/src/03-harness-ab.py
 Writes posts/20-sdk-landscape/diagrams/03-harness-ab.svg.
-Every plotted value is computed here by importing snippets/harness_ab.py and running it (its printed output is
+Every plotted value is computed here by importing harness_ab.py and running it (its printed output is
 discarded): the per-task resolved counts of both arms, the lift, its paired 95% interval, the stand-in's true lift and
 the task count for 80% power. The values are asserted against the snippet output the body quotes. Marked "computed,
 illustrative" on the figure: a model of an experiment, not a measurement. Roles: the two harnesses are neutral, so
@@ -46,7 +46,7 @@ fig = Figure(
     f"{sign(high)} points, crossing zero, and the true lift of {sign(truth)} points the stand-in was built with. "
     f"Below: A resolved {solved['A']} of 100 runs and B {solved['B']}; about {r['needed']} tasks would detect the "
     "true lift four times in five.",
-    subtitle="Twenty tasks, five seeds each, one model held fixed; computed by snippets/harness_ab.py, illustrative.",
+    subtitle="Twenty tasks, five seeds each, one model held fixed; computed by harness_ab.py, illustrative.",
     height=720, data_w=True)
 
 left, right = fig.row([1, 1])

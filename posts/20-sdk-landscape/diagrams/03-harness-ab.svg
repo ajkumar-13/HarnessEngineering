@@ -135,7 +135,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="483">A real lift of 6.2 points, measured as 1.0</text>
-<text x="40" y="76" class="t-subtitle" data-w="739">Twenty tasks, five seeds each, one model held fixed; computed by snippets/harness_ab.py, illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="672">Twenty tasks, five seeds each, one model held fixed; computed by harness_ab.py, illustrative.</text>
 <text x="40" y="120" class="t-head" data-w="275">Per task: B minus A, resolved of 5</text>
 <g data-grid="skip">
 <path d="M88,160V608M146.67,160V608M205.33,160V608M264,160V608M322.67,160V608M381.33,160V608M440,160V608" class="gridline"/>
