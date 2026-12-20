@@ -6,7 +6,7 @@ The loop of hrn_fig_design.md section 1 laid out as one turn from left to right:
 bound (exit (2), the `for` statement) and the reserve check (exit (3), this post's change); after it the check the
 companion makes, exit (1) through a verification gate, then exit (4). Reason blue, act orange, observe green, every
 exit and check purple (gate); the red dashed path is where a doom loop goes without exit (4): on to the cap. The
-companion's defaults are read from code/03-agent-loop and asserted; the exit names, the order and what each exit
+companion's defaults are read from post 03's snippets/project/agent-loop and asserted; the exit names, the order and what each exit
 leaves behind are asserted against the body and the snippet.
 """
 import inspect
@@ -16,7 +16,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 POST = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(POST.parents[1] / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(POST.parents[1] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from figkit import Box, Figure  # noqa: E402
 from agent_loop import StopReason, run  # noqa: E402
 

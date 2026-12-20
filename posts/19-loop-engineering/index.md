@@ -2,7 +2,7 @@
 
 > **TL;DR.** Once a model runs in a loop, the leverage moves from the prompt to the loop that prompts it. A well-engineered loop carries **layered exits**: the final answer, which verification confirms, and three guards (an iteration cap, a budget reserved before it is spent, no-progress detection), each of which leaves a position a second run can resume from. A bare `while not done` loop has only the first and takes the model's word for it. Loop engineering also retries transient failures instead of exiting on them, nests a verify loop inside a task loop, and caps spend that no single run can see.
 >
-> **Prerequisites:** [post 03](../03-the-agent-loop/index.md), the agent loop and its four exits.
+> **Prerequisites:** [Post 03 - The agent loop: ReAct, control loops, and stopping](hrn-003), the agent loop and its four exits.
 > **Safe to skip?** Skip it if the reader can already stop a run before the call that would cross its budget, say which stall signal a no-progress detector should compare, keep a provider's rate limit from eating the iteration cap, and resume a run that a guard stopped from a file rather than from its transcript.
 >
 > **After reading, you will be able to:**
@@ -21,28 +21,28 @@
 
 ## 1. The question: what does an engineered loop carry that a bare one does not?
 
-For most of the field's history, using a large language model (LLM) well meant writing a better prompt. Addy Osmani's "Loop Engineering" (O'Reilly Radar, 22 June 2026, first on his blog) argues that once a model runs in a loop the leverage point moves from the prompt to the loop itself. The practitioner is no longer prompting the agent at each step but designing the machine that prompts it, over and over, until it is done. That machine is what this series has been building, and **loop engineering** is the discipline of designing its control flow.
+For most of the field's history, using a large language model (LLM) well meant writing a better prompt. Addy Osmani's ["Loop Engineering"](https://www.oreilly.com/radar/loop-engineering/) (O'Reilly Radar, 22 June 2026, first on his blog) argues that once a model runs in a loop the leverage point moves from the prompt to the loop itself. The practitioner is no longer prompting the agent at each step but designing the machine that prompts it, over and over, until it is done. That machine is what this series has been building, and **loop engineering** is the discipline of designing its control flow.
 
 Osmani builds the case on two practitioners' lines, each linked to a post on X. Peter Steinberger: "You shouldn't be prompting coding agents anymore. You should be designing loops that prompt your agents." Boris Cherny, head of Claude Code at Anthropic: "I don't prompt Claude anymore. I have loops running that prompt Claude and figuring out what to do. My job is to write loops" (both quoted in Osmani, 2026). Neither is a claim about model capability. Both say where a practitioner's attention goes once the model is good enough to be driven rather than steered, and the answer is that it goes into the driver.
 
-One difference is worth naming. Osmani writes that loop engineering "sits one floor above the harness": the harness runs one agent, and the loop is "the harness but it runs on a timer, it spawns little helpers, and it feeds itself". This series places it inside instead: the loop is component 01 of the eleven ([post 02](../02-anatomy-of-a-harness/index.md)), and every exit designed here is enforced by the same runtime that dispatches the tools and applies the hooks. The practice does not change; where it is filed decides who owns the exits, and here the owner is the harness.
+One difference is worth naming. Osmani writes that loop engineering "sits one floor above the harness": the harness runs one agent, and the loop is "the harness but it runs on a timer, it spawns little helpers, and it feeds itself". This series places it inside instead: the loop is component 01 of the eleven ([post 02](hrn-002)), and every exit designed here is enforced by the same runtime that dispatches the tools and applies the hooks. The practice does not change; where it is filed decides who owns the exits, and here the owner is the harness.
 
-The interesting decisions are then structural rather than verbal: when the loop acts, what it feeds back, and above all **when it stops**. [Post 03](../03-the-agent-loop/index.md) argued that stop conditions are the main design surface of the loop, as the series' argument rather than a measurement. This post takes that seriously and designs the stopping deliberately.
+The interesting decisions are then structural rather than verbal: when the loop acts, what it feeds back, and above all **when it stops**. [Post 03](hrn-003) argued that stop conditions are the main design surface of the loop, as the series' argument rather than a measurement. This post takes that seriously and designs the stopping deliberately.
 
 ---
 
 ## 2. Layered exits
 
-A loop needs more than one way out, layered rather than pooled. The taxonomy of tosea.ai's guide (16 June 2026) names four: "a verifier that confirms the goal is met, a hard maximum-iteration cap, a token or time budget, and no-progress detection". They are the four exits of post 03, numbered as the series numbers them everywhere ([notation guide](../../notation_guide.md)):
+A loop needs more than one way out, layered rather than pooled. The taxonomy of tosea.ai's guide (16 June 2026) names four: "a verifier that confirms the goal is met, a hard maximum-iteration cap, a token or time budget, and no-progress detection". They are the four exits of post 03, numbered as the series numbers them everywhere:
 
-- **(1) Final answer.** The intended exit: the model finishes, and a check against ground truth confirms the work ([post 11](../11-verification-loops/index.md)). It is the only exit that means success.
+- **(1) Final answer.** The intended exit: the model finishes, and a check against ground truth confirms the work ([post 11](hrn-011)). It is the only exit that means success.
 - **(2) Iteration cap.** The backstop, so the loop ends even if nothing else fires.
 - **(3) Budget.** The cost ceiling in tokens or wall-clock seconds, provided it is checked *before* the spend rather than after it.
-- **(4) No progress.** The thrashing guard, which stops a doom loop ([post 05](../05-agent-failure-modes/index.md)) when successive iterations stop changing anything.
+- **(4) No progress.** The thrashing guard, which stops a doom loop ([post 05](hrn-005)) when successive iterations stop changing anything.
 
 The layering buys two things. The first is a split: exit (1) is the intended exit and the other three are guards, so a run that takes (2), (3) or (4) did not finish and is a run someone needs to look at. The second is an order. The companion of post 03 checks (1), (3) and (4) after each model call, in that order, and takes (2) when its `for` statement runs out of turns. Checking (1) first means a run that has just succeeded is not cut off by a guard tripped by the same call. Section 4 moves (3) in front of the call, which is the one change to that order this post makes; the figure at the top draws the result.
 
-These are the exits the loop reaches on its own. A human interrupting a run, or an approval that times out, stops it from outside, on the oversight surface of [post 15](../15-human-in-the-loop/index.md); a provider error turns out not to be an exit at all (section 6).
+These are the exits the loop reaches on its own. A human interrupting a run, or an approval that times out, stops it from outside, on the oversight surface of [post 15](hrn-015); a provider error turns out not to be an exit at all (section 6).
 
 The exits differ in what they mean, and more in what they oblige the run to leave behind:
 
@@ -53,15 +53,15 @@ The exits differ in what they mean, and more in what they oblige the run to leav
 | (3) budget | the next call would cross the ceiling | ran out of what the task was worth | the same, plus the spend to date |
 | (4) no progress | the chosen stall signal repeats | busy without moving | the same, plus the repeating signature |
 
-None of the numbers behind them should be guessed: post 03 sizes the cap and the budget from the run's token arithmetic, and [post 23](../23-economics-haas/index.md) derives a ceiling from what one run of the task is worth. This post takes those numbers as given and asks what the loop does with them.
+None of the numbers behind them should be guessed: post 03 sizes the cap and the budget from the run's token arithmetic, and [post 23](hrn-023) derives a ceiling from what one run of the task is worth. This post takes those numbers as given and asks what the loop does with them.
 
 ---
 
 ## 3. Loop engineering against a bare while-loop
 
-The naive loop is `while not model_says_done(): step()`. It has exactly one exit and it is the worst one: the model's own claim that it is finished, which is victory declaration ([post 05](../05-agent-failure-modes/index.md)) with no guard around it. It cannot stop for running out of budget, cannot notice that it is thrashing, and trusts the judgement Part III spent five posts learning not to trust.
+The naive loop is `while not model_says_done(): step()`. It has exactly one exit and it is the worst one: the model's own claim that it is finished, which is victory declaration ([post 05](hrn-005)) with no guard around it. It cannot stop for running out of budget, cannot notice that it is thrashing, and trusts the judgement Part III spent five posts learning not to trust.
 
-An engineered loop makes the exits explicit, ordered and named. It is still short; `snippets/run_loop.py` holds it:
+An engineered loop makes the exits explicit, ordered and named. It is still short; [`run_loop.py`](codebox) holds it:
 
 ```python
 def run_loop(step, goal_met, tokens_spent, *, max_iters=20, token_budget=200_000, window=3):
@@ -93,7 +93,7 @@ the same state every step         no_progress           3
 new states, no goal, cap 6          max_iters           6
 ```
 
-Every path out returns a *reason*, spelt as the series spells it in code and traces, which is what makes a run debuggable: "`budget` at iteration 11" says something a silent stop never could ([post 21](../21-observability-traces/index.md)). The difference from the bare loop is not lines of code; it is that the loop's behaviour is designed instead of accidental. Two of those lines are weaker than they look, and the next two sections take them apart.
+Every path out returns a *reason*, spelt as the series spells it in code and traces, which is what makes a run debuggable: "`budget` at iteration 11" says something a silent stop never could ([post 21](hrn-021)). The difference from the bare loop is not lines of code; it is that the loop's behaviour is designed instead of accidental. Two of those lines are weaker than they look, and the next two sections take them apart.
 
 ---
 
@@ -101,7 +101,7 @@ Every path out returns a *reason*, spelt as the series spells it in code and tra
 
 Exit (3) in that sketch runs *after* `step()`, and so does the companion's: `run()` adds the response's tokens to `tokens_used` and only then tests `tokens_used >= token_budget`. Such a loop cannot spend without bound, but it can overshoot the ceiling by a whole iteration, and because each request re-sends a growing history, the iteration that crosses the line is a late, expensive one. A ceiling enforced only in arrears is a notification, not a ceiling.
 
-The arithmetic is worth doing once, on the series' running example, which is illustrative rather than measured: the first request sends 6,000 input tokens and each later one 3,100 more, so request $n$ sends $6{,}000 + 3{,}100(n - 1)$ and the twelfth sends 40,100 ([post 23](../23-economics-haas/index.md)). With a ceiling of 200,000 input tokens, `snippets/layered_loop.py` runs the companion's `run()` and a controller that reserves before each call; the last three iterations go:
+The arithmetic is worth doing once, on the series' running example, which is illustrative rather than measured: the first request sends 6,000 input tokens and each later one 3,100 more, so request $n$ sends $6{,}000 + 3{,}100(n - 1)$ and the twelfth sends 40,100 ([post 23](hrn-023)). With a ceiling of 200,000 input tokens, [`layered_loop.py`](codebox) runs the companion's `run()` and a controller that reserves before each call; the last three iterations go:
 
 | Iteration | Tokens sent | Cumulative | Checked after the call | Reserved before the call |
 |---|---|---|---|---|
@@ -118,7 +118,7 @@ The arrears loop reports that it enforced a 200,000-token ceiling and bills 236,
             raise BudgetReserve(n)
 ```
 
-The estimate does not have to be exact; it has to be conservative, and the harness knows every term. A serviceable reserve is the history about to be sent (the harness has just assembled it), plus the largest tool result it allows back, plus the `max_tokens` it set for the reply. Keeping that reserve usable is one more argument for offloading large tool outputs to disk ([post 09](../09-context-management-loop/index.md)): a harness that lets a 60,000-token log into the history has to reserve for it on every later turn. Prompt caching errs the safe way after the first write, since a cached prefix is re-read at a tenth of the input rate (Anthropic pricing page, consulted October 2026), so a reserve stated in uncached tokens overestimates the money.
+The estimate does not have to be exact; it has to be conservative, and the harness knows every term. A serviceable reserve is the history about to be sent (the harness has just assembled it), plus the largest tool result it allows back, plus the `max_tokens` it set for the reply. Keeping that reserve usable is one more argument for offloading large tool outputs to disk ([post 09](hrn-009)): a harness that lets a 60,000-token log into the history has to reserve for it on every later turn. Prompt caching errs the safe way after the first write, since a cached prefix is re-read at a tenth of the input rate (Anthropic pricing page, consulted October 2026), so a reserve stated in uncached tokens overestimates the money.
 
 A wall-clock deadline needs the same treatment and more, because a call already in flight cannot be un-started. The check is "is there time for another iteration?", never "is the deadline past?".
 
@@ -128,11 +128,11 @@ A wall-clock deadline needs the same treatment and more, because a call already 
 
 Exit (4) compares this iteration with the last ones, and that comparison does all the work. `state == last` is the weakest version: it catches an agent repeating itself exactly and misses one wandering in productive-looking circles. Three better signals, in rising order of cost:
 
-- **The tool-call signature.** Tool name plus normalised arguments. The companion's `_signature` builds it with `json.dumps(..., sort_keys=True)`, so two identical calls whose arguments serialise in a different order do not read as progress; [post 05](../05-agent-failure-modes/index.md) walks the same check as the doom loop's trace signature.
-- **The effect on disk.** Did anything change: a diff, a new commit, a test that flipped? An agent whose calls change nothing is stalled however varied the calls look. The Ralph loop builds its detector on exactly this, counting iterations that leave no new commit, because a loop that commits once per task already has its progress record ([post 18](../18-long-horizon-ralph/index.md)).
+- **The tool-call signature.** Tool name plus normalised arguments. The companion's `_signature` builds it with `json.dumps(..., sort_keys=True)`, so two identical calls whose arguments serialise in a different order do not read as progress; [post 05](hrn-005) walks the same check as the doom loop's trace signature.
+- **The effect on disk.** Did anything change: a diff, a new commit, a test that flipped? An agent whose calls change nothing is stalled however varied the calls look. The Ralph loop builds its detector on exactly this, counting iterations that leave no new commit, because a loop that commits once per task already has its progress record ([post 18](hrn-018)).
 - **The verifier's score.** If the check reports a distance (failing tests, say) rather than a pass, no improvement across a window is a stall even when every iteration does something. It catches an agent doing genuinely different work that gets no closer.
 
-`snippets/stall_signals.py` runs each signal over four scripted traces, firing when the last three values are identical, the companion's window:
+[`stall_signals.py`](codebox) runs each signal over four scripted traces, firing when the last three values are identical, the companion's window:
 
 ```text
 trace                                  signature  effect on disk  verifier score
@@ -160,7 +160,7 @@ The classification is the design decision. Anthropic's application programming i
 | 400 `invalid_request_error` | a harness bug, or an organisation's spend limit reached | stop and surface it: retrying cannot fix either |
 | a `refusal` or `max_tokens` stop reason | a turn outcome, not an error | handle it as post 03 sets out; never retry blindly |
 
-Three rules make retries safe inside a loop that has exits. **Count attempts apart from iterations**, so a provider error retried twice is one iteration rather than three, and a flaky hour does not eat the cap that exists to bound *work*. The controller in `snippets/layered_loop.py` wraps the call:
+Three rules make retries safe inside a loop that has exits. **Count attempts apart from iterations**, so a provider error retried twice is one iteration rather than three, and a flaky hour does not eat the cap that exists to bound *work*. The controller in [`layered_loop.py`](codebox) wraps the call:
 
 ```python
         attempt = 0
@@ -177,17 +177,17 @@ Three rules make retries safe inside a loop that has exits. **Count attempts apa
                 time.sleep(delay)                    # spends wall-clock, not tokens
 ```
 
-A run whose provider stays down ends with the stop reason `error`, the fifth value [post 21](../21-observability-traces/index.md) records for a run that raised, rather than with a guard exit that would misreport why it stopped.
+A run whose provider stays down ends with the stop reason `error`, the fifth value [post 21](hrn-021) records for a run that raised, rather than with a guard exit that would misreport why it stopped.
 
 **Charge what was actually spent.** Read the meter from the provider's reported usage rather than from a count of successful responses, and charge an attempt whose fate is unknown, a timeout with no response, at its estimate.
 
-**Keep backoff inside the time budget.** Backoff consumes wall-clock without consuming tokens, which is why exit (3)'s two forms are not interchangeable: a run that sleeps twenty minutes between attempts is nowhere near its token ceiling and may be well past its deadline. A software development kit (SDK) that retries for the harness has already decided this: Anthropic's client SDK retries connection errors, rate limits and 5xx server errors twice by default with exponential backoff, configurable through `max_retries` (API errors page, consulted October 2026), and that wait comes out of the wall-clock budget without passing through the loop's counters ([post 20](../20-sdk-landscape/index.md)).
+**Keep backoff inside the time budget.** Backoff consumes wall-clock without consuming tokens, which is why exit (3)'s two forms are not interchangeable: a run that sleeps twenty minutes between attempts is nowhere near its token ceiling and may be well past its deadline. A software development kit (SDK) that retries for the harness has already decided this: Anthropic's client SDK retries connection errors, rate limits and 5xx server errors twice by default with exponential backoff, configurable through `max_retries` ([API errors page](https://docs.claude.com/en/api/errors), consulted October 2026), and that wait comes out of the wall-clock budget without passing through the loop's counters ([post 20](hrn-020)).
 
 ---
 
 ## 7. Composing loops
 
-Real systems are loops inside loops. The verification loop of [post 11](../11-verification-loops/index.md) gets *one step* right by generating and retrying until a check passes. The Ralph loop of [post 18](../18-long-horizon-ralph/index.md) makes *progress across steps*, one task per fresh context. Put the first inside the second and the result is the standard composition, drawn below.
+Real systems are loops inside loops. The verification loop of [post 11](hrn-011) gets *one step* right by generating and retrying until a check passes. The Ralph loop of [post 18](hrn-018) makes *progress across steps*, one task per fresh context. Put the first inside the second and the result is the standard composition, drawn below.
 
 ![An outer task loop containing an inner verify-and-retry loop: pick the next task, generate and check it through a purple gate with retries, then commit and advance. One run budget feeds both. The inner loop reports verified or unverified to the outer one, and a red unverified card marks the stall: busy retries look like progress unless the outer detector reads outcomes.](diagrams/02-nested-loops.svg)
 
@@ -204,7 +204,7 @@ Each loop carries all four exits at its own scale, and deciding what each means 
 
 Budget allocation is the part with no default answer. Two policies work, shown here with illustrative numbers. A **fixed per-task share** divides the run ceiling by the task count up front: 200,000 tokens across ten tasks is 20,000 each, predictable and wasteful, because a task that needs 30,000 fails while the headroom nine cheap tasks left sits unused. A **shared pool with a per-task cap** lets each task draw what it needs but never more than a set fraction, say a fifth, which spends the headroom and accepts that one pathological task can take that fifth before its cap stops it. The choice follows the interactive-against-background split of post 23: a run with a person waiting wants predictable per-task limits, a dispatched background run can afford the pool.
 
-The composition has one easily missed hazard. An inner loop that burns its attempts and fails presents as *progress* to a naive outer detector, because the state changed on every inner pass. The outer detector must watch the inner loop's **outcome**, not its activity: three tasks in a row ending unverified is a stalled run, however busy the transcript looks. Splitting the work across a planner, a generator and an evaluator ([post 12](../12-planner-generator-evaluator/index.md)) solves the same control problem by role rather than by depth.
+The composition has one easily missed hazard. An inner loop that burns its attempts and fails presents as *progress* to a naive outer detector, because the state changed on every inner pass. The outer detector must watch the inner loop's **outcome**, not its activity: three tasks in a row ending unverified is a stalled run, however busy the transcript looks. Splitting the work across a planner, a generator and an evaluator ([post 12](hrn-012)) solves the same control problem by role rather than by depth.
 
 ---
 
@@ -212,13 +212,13 @@ The composition has one easily missed hazard. An inner loop that burns its attem
 
 Exits (2), (3) and (4) mean the same thing: *the run did not finish, and something caught it.* What happens next has to be decided: defaulting to "raise and exit" throws away everything the run bought. A guard exit owes the next run three things.
 
-**A checkpoint of the work.** A run stopped at its ceiling has produced real partial progress: commits, files, a half-finished refactor. If that state is durable ([post 08](../08-state-filesystem-git/index.md)) the run is resumable; if not, the whole spend is forfeit, a strange outcome for a guard whose purpose was to save money. The checkpoint has to sit on an **iteration boundary**, because a guard that fires mid-tool-call leaves half-applied state nothing downstream can interpret, which is why the Ralph loop commits once per task. And the resumption is a **fresh context**, not a continuation: the transcript is gone, so the resumed run reads the spec and the handoff file to find out where it is.
+**A checkpoint of the work.** A run stopped at its ceiling has produced real partial progress: commits, files, a half-finished refactor. If that state is durable ([post 08](hrn-008)) the run is resumable; if not, the whole spend is forfeit, a strange outcome for a guard whose purpose was to save money. The checkpoint has to sit on an **iteration boundary**, because a guard that fires mid-tool-call leaves half-applied state nothing downstream can interpret, which is why the Ralph loop commits once per task. And the resumption is a **fresh context**, not a continuation: the transcript is gone, so the resumed run reads the spec and the handoff file to find out where it is.
 
 **A record of what it was doing.** The stop reason is necessary and not sufficient. "`budget` at iteration 10" plus a handoff file in post 08's four fields (spec, done, next, and a checkable state) is the difference between a person resuming in a minute and a person re-deriving the state from a trace. Post 08's other rule applies too: the handoff counts as written only once it has been read back.
 
 **An escalation when the reason warrants one.** Post 15's escalation triggers fire *before* these exits: on the second identical call, one turn ahead of exit (4), and at a budget threshold set below exit (3). When a guard exit fires anyway, a loop that stops silently and waits to be noticed wastes the time between the stall and its discovery, which can be longer than the run.
 
-`snippets/layered_loop.py` runs the whole sequence on the illustrative run above, migrating thirteen modules with one tool call each. The reserve refuses run 1's call 11, and run 1 writes the handoff and stops; run 2 is a fresh call to the companion's `run()` built from the file alone, and it finishes on exit (1). On the way, call 4 meets a rate limit and an overload, both retried without costing an iteration. The figure draws the two runs.
+[`layered_loop.py`](codebox) runs the whole sequence on the illustrative run above, migrating thirteen modules with one tool call each. The reserve refuses run 1's call 11, and run 1 writes the handoff and stops; run 2 is a fresh call to the companion's `run()` built from the file alone, and it finishes on exit (1). On the way, call 4 meets a rate limit and an overload, both retried without costing an iteration. The figure draws the two runs.
 
 ![Two runs, one bar per model call. Run 1 makes ten calls from 6,000 to 33,900 input tokens, call 4 retried twice; the purple reserve gate refuses call 11, 37,000 tokens, at 199,500 spent: exit (3), budget. A green handoff file records m01 to m10 done, m11 to m13 next. Run 2, built from the file, makes four calls, 42,600 tokens, and ends on exit (1).](diagrams/03-after-a-guard-exit.svg)
 
@@ -238,9 +238,9 @@ So there are three ceilings rather than one, enforced in different places:
 
 - **Per run**, which is exit (3): the loop's own reserve check, and the only one this post implements.
 - **Per agent per period**, which is Uber's kind of cap: a meter outside the loop that counts across runs and refuses to start the next one. Providers ship one: Anthropic's API returns a 400 once an organisation reaches a spend limit it set. It is the ceiling that bounds a scheduled job relaunching a well-behaved loop two hundred times overnight.
-- **Per fleet**, which is what a swarm of parallel agents needs ([post 17](../17-parallel-agents-shared-repo/index.md)): a shared pool that many concurrent loops draw from, so that ten agents each respecting a 200,000-token ceiling cannot quietly spend two million between them.
+- **Per fleet**, which is what a swarm of parallel agents needs ([post 17](hrn-017)): a shared pool that many concurrent loops draw from, so that ten agents each respecting a 200,000-token ceiling cannot quietly spend two million between them.
 
-One conversion trap sits under all three: a token count is not a cost. At the Claude Sonnet 4.6 rates on Anthropic's pricing page (consulted October 2026), input costs 3 dollars per million tokens, output 15 and a cache read 0.30, so one token can cost fifty times another. A token ceiling is a proxy for a money ceiling, the mapping is not fixed, and a run that shifts its mix towards output or invalidates its cached prefix costs more at the same token count (`ctx-005`). Meter in tokens, because that is what the loop can count; set the number from money.
+One conversion trap sits under all three: a token count is not a cost. At the Claude Sonnet 4.6 rates on Anthropic's pricing page (consulted October 2026), input costs 3 dollars per million tokens, output 15 and a cache read 0.30, so one token can cost fifty times another. A token ceiling is a proxy for a money ceiling, the mapping is not fixed, and a run that shifts its mix towards output or invalidates its cached prefix costs more at the same token count ([the economics of context](ctx-005) in *Context Engineering*). Meter in tokens, because that is what the loop can count; set the number from money.
 
 A runaway loop is how a small misconfiguration becomes a large bill or a night of wasted work: hoping a loop will stop is not loop engineering; making it unable to overrun is.
 
@@ -248,15 +248,7 @@ A runaway loop is how a small misconfiguration becomes a large bill or a night o
 
 ## 10. Make it run
 
-The plan's exercise for this post is to wrap the loop of post 03 in the controller and show a guard exit writing a handoff that a second run resumes from. The three snippets run offline from the series root with the standard library; `layered_loop.py` and `stall_signals.py` import the companion from `code/03-agent-loop/src` unchanged:
-
-```bash
-uv run python posts/19-loop-engineering/snippets/run_loop.py
-uv run python posts/19-loop-engineering/snippets/layered_loop.py
-uv run python posts/19-loop-engineering/snippets/stall_signals.py
-```
-
-The first and the last print the tables quoted above. `layered_loop.py`, the exercise, prints both budgets, the two retries, the handoff and both runs in under a second:
+The plan's exercise for this post is to wrap the loop of post 03 in the controller and show a guard exit writing a handoff that a second run resumes from. The three snippets, in the [code panel](codebox), are [`run_loop.py`](codebox), [`layered_loop.py`](codebox) and [`stall_signals.py`](codebox). They run offline with the standard library; `layered_loop.py` and `stall_signals.py` import post 03's companion unchanged. The first and the last print the tables quoted above. `layered_loop.py`, the exercise, prints both budgets, the two retries, the handoff and both runs in under a second:
 
 ```text
 illustrative run: request n sends 6,000 + 3,100 (n - 1) input tokens; ceiling 200,000
@@ -303,19 +295,17 @@ These are the mistakes that applying this post's ideas actually produces.
 
 ## Further reading
 
-- Addy Osmani, "Loop Engineering" (O'Reilly Radar, 22 June 2026, first published on his blog): the shift from prompting the agent to designing the loop that prompts it, the Steinberger and Cherny lines, and loop engineering placed "one floor above the harness".
-- tosea.ai, "What Is Loop Engineering? A Complete Guide from Prompt to Harness Engineering (2026)" (16 June 2026): layered exits, the verifier, the cap, the budget and no-progress detection.
-- Cobus Greyling, "Loop Engineering" (Medium, 9 June 2026): an unattended loop as five building blocks (scheduling, worktrees, skills, plugins and connectors, sub-agents) held together by persistent state, rather than as one long prompt.
-- Lucas Ropek, "Uber caps employee AI spending after blowing through budget in 4 months" (TechCrunch, 2 June 2026): the per-employee, per-tool, per-month ceiling that no per-run exit provides.
-- Anthropic, "Building effective agents" (19 December 2024): agents as "LLMs using tools based on environmental feedback in a loop", where "it's also common to include stopping conditions".
-- Anthropic, API errors page and pricing page (consulted October 2026): the error codes, the SDK's default retries, and the rates behind section 9.
-- `ctx-005` (`context-engineering`): the price of one call and prompt caching, the single-call basis for the run-level ceilings here.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- Addy Osmani, ["Loop Engineering"](https://www.oreilly.com/radar/loop-engineering/) (O'Reilly Radar, 22 June 2026, first published on his blog): the shift from prompting the agent to designing the loop that prompts it, the Steinberger and Cherny lines, and loop engineering placed "one floor above the harness".
+- tosea.ai, ["What Is Loop Engineering? A Complete Guide from Prompt to Harness Engineering (2026)"](https://tosea.ai/blog/loop-engineering-ai-agents-complete-guide-2026) (16 June 2026): layered exits, the verifier, the cap, the budget and no-progress detection.
+- Cobus Greyling, ["Loop Engineering"](https://cobusgreyling.medium.com/loop-engineering-62926dd6991c) (Medium, 9 June 2026): an unattended loop as five building blocks (scheduling, worktrees, skills, plugins and connectors, sub-agents) held together by persistent state, rather than as one long prompt.
+- Lucas Ropek, ["Uber caps employee AI spending after blowing through budget in 4 months"](https://techcrunch.com/2026/06/02/uber-caps-employee-ai-spending-after-blowing-through-budget-in-four-months/) (TechCrunch, 2 June 2026): the per-employee, per-tool, per-month ceiling that no per-run exit provides.
+- Anthropic, ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (19 December 2024): agents as "LLMs using tools based on environmental feedback in a loop", where "it's also common to include stopping conditions".
+- Anthropic, [API errors page](https://docs.claude.com/en/api/errors) and pricing page (consulted October 2026): the error codes, the SDK's default retries, and the rates behind section 9.
+- [The economics of context](ctx-005) in *Context Engineering*: the price of one call and prompt caching, the single-call basis for the run-level ceilings here.
 
 ---
 
 ## What to read next
 
-- **[Post 20 - The SDK and framework landscape: Agent SDK, LangGraph, and peers](../20-sdk-landscape/index.md):** what the major SDKs already decide about exits, retries and budgets, and how to read those defaults before adopting one.
-- **[Post 24 - Build #1: a minimal agent harness from scratch](../24-build-minimal-harness/index.md):** the loop, its layered exits and a verification gate assembled into one runnable harness.
+- **[Post 20 - The SDK and framework landscape: Agent SDK, LangGraph, and peers](hrn-020):** what the major SDKs already decide about exits, retries and budgets, and how to read those defaults before adopting one.
+- **[Post 24 - Build #1: a minimal agent harness from scratch](hrn-024):** the loop, its layered exits and a verification gate assembled into one runnable harness.

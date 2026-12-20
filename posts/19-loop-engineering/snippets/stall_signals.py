@@ -1,10 +1,8 @@
 """Post 19, what you compare decides what you detect: three stall signals over four scripted traces.
 
-Run from the series root:  uv run python posts/19-loop-engineering/snippets/stall_signals.py
-
 Each turn of a trace records the tool call the agent made, the state of the working tree after it (a hash of
 the files), and the verifier's score (failing tests). Each detector fires when the last three values of its
-signal are identical: the tool-call signature (the companion's own `_signature` from code/03-agent-loop,
+signal are identical: the tool-call signature (the companion's own `_signature` from post 03's snippets/project/agent-loop,
 imported unchanged), the effect on disk, and the verifier's score. The traces are scripted, not
 measured. Standard library only.
 """
@@ -14,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import ToolUse  # noqa: E402
 from agent_loop.loop import _signature  # noqa: E402
 

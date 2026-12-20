@@ -1,9 +1,7 @@
 """Post 19, Make it run: wrap the loop of post 03 in a controller that reserves budget before it spends, retries a
 transient failure, and turns a guard exit into a handoff that a second run resumes from.
 
-Run from the series root:  uv run python posts/19-loop-engineering/snippets/layered_loop.py
-
-The loop is `run()` from code/03-agent-loop/src, imported unchanged. `run()` checks its budget after the call
+The loop is `run()` from post 03's snippets/project/agent-loop/src, imported unchanged. `run()` checks its budget after the call
 it has already paid for, so the controller works at the call boundary instead: `Controlled` is a Model that
 wraps the scripted model, refuses a call that would cross the ceiling before making it, and retries a
 transient error with exponential backoff and jitter, counting attempts apart from iterations. The task is to
@@ -21,7 +19,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import DEFAULT_TOOLS, ScriptedModel, run, text_response, tool_response  # noqa: E402
 
 FIRST, GROWTH = 6_000, 3_100      # illustrative: request n sends FIRST + GROWTH * (n - 1) input tokens

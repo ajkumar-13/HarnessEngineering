@@ -15,7 +15,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 POST = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(POST.parents[1] / "code" / "11-verification-loop" / "src"))
+sys.path.insert(0, str(POST.parents[1] / "posts" / "11-verification-loops" / "snippets" / "project" / "verification-loop" / "src"))
 from figkit import Box, Figure  # noqa: E402
 from verification_loop import solve  # noqa: E402
 

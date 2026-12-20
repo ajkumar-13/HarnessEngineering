@@ -1,9 +1,7 @@
 """Post 19, the engineered loop: four layered exits around any step function, driven by four scripted runs.
 
-Run from the series root:  uv run python posts/19-loop-engineering/snippets/run_loop.py
-
 `run_loop` checks exit (1) first, then exit (3) in arrears (after the spend, as the companion in
-code/03-agent-loop does), then exit (4) over a window of three identical states, and takes exit (2) when its
+post 03's snippets/project/agent-loop does), then exit (4) over a window of three identical states, and takes exit (2) when its
 `for` runs out. The stop reasons are the series' spellings: completed, max_iters, budget, no_progress.
 Each scripted run is written to reach one exit. Standard library only.
 """
