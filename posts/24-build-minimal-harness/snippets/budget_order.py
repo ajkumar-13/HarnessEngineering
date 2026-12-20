@@ -1,8 +1,6 @@
 """Post 24, the exercise: where the budget check sits in Build #1's loop, and what it lets through.
 
-Run from the series root:  uv run python posts/24-build-minimal-harness/snippets/budget_order.py
-
-Imports run() from code/24-minimal-harness unchanged and drives it with ScriptedModel, whose per-response token
+Imports run() from snippets/project/minimal-harness unchanged and drives it with ScriptedModel, whose per-response token
 counts are set by hand, so every number below is computed from the companion and illustrative of the mechanism,
 not a measured price. It prints, in order: where the checks sit inside run(); the budget exit on the tool-call path;
 the budget exit on the gate-rejection path at three turn sizes (the table in the post); and the one path with no
@@ -14,7 +12,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "24-minimal-harness" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "24-build-minimal-harness" / "snippets" / "project" / "minimal-harness" / "src"))
 from minimal_harness import (ScriptedModel, ToolRegistry, VerifyResult, make_bash_tool, run,  # noqa: E402
                              text_response, tool_response)
 

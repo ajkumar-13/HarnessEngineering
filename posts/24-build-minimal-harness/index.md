@@ -1,8 +1,8 @@
 # 24 - Build #1: a minimal agent harness from scratch
 
-> **TL;DR.** The smallest real harness is four primitives the series has already built, a loop, a schema-validated tool registry, a verification gate and layered exits, assembled in [`code/24-minimal-harness/`](../../code/24-minimal-harness/) into 520 lines of Python, 451 of them engine. It writes code, checks it against tests before it accepts a final answer, and stops for a reason it can name. Every expensive dependency is a seam, so the ten tests run offline with no application programming interface (API) key, and the same seams are where a live model and Build #2's hardening plug in.
+> **TL;DR.** The smallest real harness is four primitives the series has already built, a loop, a schema-validated tool registry, a verification gate and layered exits, assembled in this post's companion project into 520 lines of Python, 451 of them engine. It writes code, checks it against tests before it accepts a final answer, and stops for a reason it can name. Every expensive dependency is a seam, so the ten tests run offline with no application programming interface (API) key, and the same seams are where a live model and Build #2's hardening plug in.
 >
-> **Prerequisites:** [post 03](../03-the-agent-loop/index.md), the loop and its four exits; [post 06](../06-tools-bash-code/index.md), the tool contract; [post 11](../11-verification-loops/index.md), the verification gate; [post 19](../19-loop-engineering/index.md), layered exits and budgets.
+> **Prerequisites:** [Post 03 - The agent loop: ReAct, control loops, and stopping](hrn-003), the loop and its four exits; [Post 06 - Tools as the agent's hands: bash, code, and schemas](hrn-006), the tool contract; [Post 11 - Verification loops: tests, self-critique, fail-fast](hrn-011), the verification gate; [Post 19 - Loop engineering: designing the loop that prompts the agent](hrn-019), layered exits and budgets.
 > **Safe to skip?** Skip it if the reader can already write a verified agent loop with layered exits from a blank file, test each exit offline, and say what such a suite cannot see.
 >
 > **After reading, you will be able to:**
@@ -21,11 +21,11 @@
 
 ## 1. The spec: what is the smallest real harness?
 
-What is the smallest harness that can be handed a coding task and trusted either to finish it correctly or to stop trying, and what does assembling it teach? [Post 20](../20-sdk-landscape/index.md) surveyed the software development kits (SDKs) that ship a harness prebuilt; this post, the first of the series' three builds, assembles one by hand. Writing the prebuilt half once is what makes [post 02](../02-anatomy-of-a-harness/index.md)'s seam between a prebuilt harness and the custom layer visible.
+What is the smallest harness that can be handed a coding task and trusted either to finish it correctly or to stop trying, and what does assembling it teach? [Post 20](hrn-020) surveyed the software development kits (SDKs) that ship a harness prebuilt; this post, the first of the series' three builds, assembles one by hand. Writing the prebuilt half once is what makes [post 02](hrn-002)'s seam between a prebuilt harness and the custom layer visible.
 
-Nothing here is new machinery. It is the loop of [post 03](../03-the-agent-loop/index.md), the tools of [post 06](../06-tools-bash-code/index.md), the verification of [post 11](../11-verification-loops/index.md) and the exits of [post 19](../19-loop-engineering/index.md), snapped together; in the eleven-component vocabulary, component 01, loop, component 02, tools, and component 06, verification. The sibling series ran the same exercise on retrieval in `ctx-028`; this is the runtime version of it.
+Nothing here is new machinery. It is the loop of [post 03](hrn-003), the tools of [post 06](hrn-006), the verification of [post 11](hrn-011) and the exits of [post 19](hrn-019), snapped together; in the eleven-component vocabulary, component 01, loop, component 02, tools, and component 06, verification. *Context Engineering* ran the same exercise on retrieval in [the RAG chatbot build](ctx-028); this is the runtime version of it.
 
-Build #1 reduces to five requirements, each traceable to an earlier post, and four of them preventing a failure mode the series has already named ([post 05](../05-agent-failure-modes/index.md)).
+Build #1 reduces to five requirements, each traceable to an earlier post, and four of them preventing a failure mode the series has already named ([post 05](hrn-005)).
 
 | The harness must | Because otherwise | Failure mode it prevents |
 |---|---|---|
@@ -33,9 +33,9 @@ Build #1 reduces to five requirements, each traceable to an earlier post, and fo
 | Validate every tool call against a schema before executing it | a malformed or hallucinated argument reaches the tool body | destructive action |
 | Check the work against ground truth before accepting a final answer | the run ends the moment the model claims to be finished | victory declaration |
 | Bound the run by iterations, by tokens and by a stall signal | a retrying loop burns the budget quietly and indefinitely | doom loop |
-| Return counters alongside the answer | a run nobody can cost is a run nobody can budget | none; this is the input to [post 23](../23-economics-haas/index.md) |
+| Return counters alongside the answer | a run nobody can cost is a run nobody can budget | none; this is the input to [post 23](hrn-023) |
 
-That is the whole product. Isolation, deterministic enforcement, human approval, sub-agents and tracing are all out of scope, and all five belong to [post 25](../25-build-harness-plus/index.md). The constraint that shapes the code more than any of them is a testing one: the whole thing has to run with the network off. That requirement decides the architecture, not merely the test suite.
+That is the whole product. Isolation, deterministic enforcement, human approval, sub-agents and tracing are all out of scope, and all five belong to [post 25](hrn-025). The constraint that shapes the code more than any of them is a testing one: the whole thing has to run with the network off. That requirement decides the architecture, not merely the test suite.
 
 ---
 
@@ -44,8 +44,7 @@ That is the whole product. Isolation, deterministic enforcement, human approval,
 Before any code, the shape. The package is four modules of engine, a demo and an export file, with one test file beside it. Read in this order, nothing is forward-referenced.
 
 ```text
-code/24-minimal-harness/
-├── README.md
+minimal-harness/
 ├── pyproject.toml                       # zero runtime dependencies
 ├── src/
 │   └── minimal_harness/
@@ -59,7 +58,7 @@ code/24-minimal-harness/
     └── test_harness.py        138       ten tests, no network, no key
 ```
 
-The counts are `wc -l`, comments and docstrings included, the measure [post 20](../20-sdk-landscape/index.md) uses for the same files, and `snippets/line_count.py` computes them: 520 lines in the package, 451 of them engine, and 332 "code lines" once blank lines, comment-only lines and docstrings are left out. Each engine module is one primitive from an earlier post: `harness.py` the loop of post 03 with the layered exits of posts 03 and 19 (the exits are positions inside the loop, not a separate component), `tools.py` the registry of post 06, `verify.py` the gate of post 11, and `models.py` the model seam of post 03.
+The counts are `wc -l`, comments and docstrings included, the measure [post 20](hrn-020) uses for the same files, and [`line_count.py`](codebox) computes them: 520 lines in the package, 451 of them engine, and 332 "code lines" once blank lines, comment-only lines and docstrings are left out. Each engine module is one primitive from an earlier post: [`harness.py`](codebox) the loop of post 03 with the layered exits of posts 03 and 19 (the exits are positions inside the loop, not a separate component), [`tools.py`](codebox) the registry of post 06, [`verify.py`](codebox) the gate of post 11, and [`models.py`](codebox) the model seam of post 03.
 
 The loop function itself, `run`, is 41 code lines, 59 by `wc -l`. Keeping it that small is not minimalism for its own sake: it is the only condition under which all of it can be read in one sitting and checked against what the harness claims to do.
 
@@ -69,7 +68,7 @@ The loop function itself, `run`, is 41 code lines, 59 by `wc -l`. Keeping it tha
 
 ## 3. The loop
 
-The engine is the ReAct (reason and act) loop from [post 03](../03-the-agent-loop/index.md), unchanged in shape: call the model, append its message, and if it asked for tools, run them and feed the results back. The loop keeps a `messages` list in the provider's native format, so swapping the scripted test model for a real one is a thin adapter rather than a rewrite. This is the model-plus-loop framing Anthropic gave in "Building effective agents" (Schluntz and Zhang, 19 December 2024), where agents are models "using tools based on environmental feedback in a loop" and "it's also common to include stopping conditions (such as a maximum number of iterations)"; the exits and the gate are the parts that make it survivable. The function opens like this in `harness.py`:
+The engine is the ReAct (reason and act) loop from [post 03](hrn-003), unchanged in shape: call the model, append its message, and if it asked for tools, run them and feed the results back. The loop keeps a `messages` list in the provider's native format, so swapping the scripted test model for a real one is a thin adapter rather than a rewrite. This is the model-plus-loop framing Anthropic gave in ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (Schluntz and Zhang, 19 December 2024), where agents are models "using tools based on environmental feedback in a loop" and "it's also common to include stopping conditions (such as a maximum number of iterations)"; the exits and the gate are the parts that make it survivable. The function opens like this in [`harness.py`](codebox):
 
 ```python
 def run(model: Model, registry: ToolRegistry, task: str, *,
@@ -104,7 +103,7 @@ If the `for` loop runs out of turns, `run` returns `StopReason.MAX_ITERS`, exit 
 
 One detail in the observe step is easy to skip past. Every tool result is wrapped as a `tool_result` block carrying the `tool_use_id` of the model's own request, because the Messages API pairs a call with its result by that identifier and rejects a result it cannot pair.
 
-A second detail decides what counts as a final answer. `ModelResponse.is_final()` in `models.py` is true when the response asked for no tools; it never reads the provider's stop reason, while the [notation guide](../../notation_guide.md) and post 03 define exit (1) by a terminal stop reason (`end_turn` or `stop_sequence`), a check post 03's companion also leaves out. Offline the two agree; live they can differ, as the section on making it live shows.
+A second detail decides what counts as a final answer. `ModelResponse.is_final()` in [`models.py`](codebox) is true when the response asked for no tools; it never reads the provider's stop reason, while post 03 defines exit (1) by a terminal stop reason (`end_turn` or `stop_sequence`), a check post 03's companion also leaves out. Offline the two agree; live they can differ, as the section on making it live shows.
 
 ### Every expensive thing is a seam
 
@@ -112,15 +111,15 @@ The single design decision that shapes the whole companion is that **nothing slo
 
 That is why the suite runs offline: the tests pass a `ScriptedModel` replaying a fixed list of responses, and a runner that returns a canned string instead of executing anything. The loop cannot tell the difference, which is the point. The thing under test is *the harness*; the model is not.
 
-The check is three questions: does the suite run with the network off, with `ANTHROPIC_API_KEY` unset, and with no test over a second? Build #1 answers yes to all three: `uv run --extra dev pytest -q` reports `10 passed in 0.17s` on the machine this post was checked on. The third question does the real work, because a harness can have a seam and still not use it, and a slow suite is usually talking to a network.
+The check is three questions: does the suite run with the network off, with `ANTHROPIC_API_KEY` unset, and with no test over a second? Build #1 answers yes to all three: its ten tests passed in 0.17 seconds on the machine this post was checked on. The third question does the real work, because a harness can have a seam and still not use it, and a slow suite is usually talking to a network.
 
-The seam has to be there from the first commit, because a harness that constructs its own model cannot be driven by a fake one, and adding the seam afterwards touches every call site. It also buys less than it looks like. [Post 14](../14-permissions-sandboxes/index.md) records that Build #2's sandbox once checked the first token of a command and then ran the raw string through a shell, a bypass nothing caught because every test injected a fake runner and nothing exercised the real executor. Seams make a harness testable; they do not make the code behind the seam tested, and the section on tests returns to that.
+The seam has to be there from the first commit, because a harness that constructs its own model cannot be driven by a fake one, and adding the seam afterwards touches every call site. It also buys less than it looks like. [Post 14](hrn-014) records that Build #2's sandbox once checked the first token of a command and then ran the raw string through a shell, a bypass nothing caught because every test injected a fake runner and nothing exercised the real executor. Seams make a harness testable; they do not make the code behind the seam tested, and the section on tests returns to that.
 
 ---
 
 ## 4. The bash and file tools
 
-Tools are the act step of the loop ([post 06](../06-tools-bash-code/index.md)). Build #1 ships two: a `write_file` tool that puts content into the workspace, and a deny-listed `bash` tool with an injectable runner. Both go through a `ToolRegistry` whose `dispatch` method in `tools.py` is the whole discipline in one place:
+Tools are the act step of the loop ([post 06](hrn-006)). Build #1 ships two: a `write_file` tool that puts content into the workspace, and a deny-listed `bash` tool with an injectable runner. Both go through a `ToolRegistry` whose `dispatch` method in [`tools.py`](codebox) is the whole discipline in one place:
 
 ```python
     def dispatch(self, name: str, tool_input: dict) -> str:
@@ -139,7 +138,7 @@ Tools are the act step of the loop ([post 06](../06-tools-bash-code/index.md)). 
 
 Eleven lines of code, identical to post 06's companion, and every branch returns a string. That is the property the loop depends on: a bad tool name, a malformed argument, a blocked command and an exception inside the tool all come back as observations the model can reason about, not as a traceback that ends the run.
 
-The schema is the other half. Here is the bash tool's, the end of `make_bash_tool` in `tools.py`:
+The schema is the other half. Here is the bash tool's, the end of `make_bash_tool` in [`tools.py`](codebox):
 
 ```python
     return Tool(
@@ -154,7 +153,7 @@ The schema is the other half. Here is the bash tool's, the end of `make_bash_too
 
 Two clauses in that JavaScript Object Notation (JSON) Schema object do the enforcement, and they catch opposite mistakes. `required` catches an argument the model left out. `additionalProperties: false` catches an argument the model invented, which is the more interesting of the two: a model used to other shell tools may well send a `cmd` key, and a validator that only checks the keys it knows about passes that call through with the real argument missing. The companion's `validate` checks both directions, and `test_validate_catches_missing_and_extra_properties` asserts both.
 
-These strings are the agent's entire view of a failed call. `snippets/dispatch_table.py` makes five failed calls against the companion's registry, the first three with a runner that only records the command, the last two through the real `subprocess_runner` with harmless Python one-liners:
+These strings are the agent's entire view of a failed call. [`dispatch_table.py`](codebox) makes five failed calls against the companion's registry, the first three with a runner that only records the command, the last two through the real `subprocess_runner` with harmless Python one-liners:
 
 ```text
 an unknown tool name: error: unknown tool 'grep_files'
@@ -173,7 +172,7 @@ The first three are refused before the runner is touched; the timeout is `subpro
 
 ## 5. The verification gate
 
-This is the component that separates Build #1 from a toy. A bare loop exits the moment the model stops calling tools, which is to say the moment it *claims* to be done. That is a victory declaration waiting to happen ([post 05](../05-agent-failure-modes/index.md)). The gate makes "done" mean "verified". Here is the gate block of `run`, verbatim:
+This is the component that separates Build #1 from a toy. A bare loop exits the moment the model stops calling tools, which is to say the moment it *claims* to be done. That is a victory declaration waiting to happen ([post 05](hrn-005)). The gate makes "done" mean "verified". Here is the gate block of `run`, verbatim:
 
 ```python
         # --- the model proposes a final answer: the GATE decides ------------
@@ -204,7 +203,7 @@ Thirteen lines of code, and three ideas in them.
 
 **A verifier is a function from a candidate to a verdict.** That contract is the reusable part of this build. Anything taking a `Candidate` and returning a `VerifyResult` is a gate, which is why swapping a test-runner gate for a schema check or a judge is a one-function change and not a change to the loop.
 
-**Success is silent, failures are verbose.** The principle is HumanLayer's ("Skill Issue: Harness Engineering for Coding Agents", 12 March 2026: "success is silent, and only failures produce verbose output"), the wording Osmani's in "Agent Harness Engineering" (April 2026), and [post 11](../11-verification-loops/index.md) builds its feedback loop on it. `VerifyResult(True)` carries an empty report. A rejection carries what the model needs, and the shipped verifier in `verify.py` builds it one failing case at a time:
+**Success is silent, failures are verbose.** The principle is HumanLayer's (["Skill Issue: Harness Engineering for Coding Agents"](https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents), 12 March 2026: "success is silent, and only failures produce verbose output"), the wording Osmani's in ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (April 2026), and [post 11](hrn-011) builds its feedback loop on it. `VerifyResult(True)` carries an empty report. A rejection carries what the model needs, and the shipped verifier in [`verify.py`](codebox) builds it one failing case at a time:
 
 ```python
         failures = []
@@ -225,14 +224,14 @@ That f-string is what gives the model something to fix: `is_palindrome('abc',) =
 
 ### Choosing the verifier
 
-Build #1 hard-codes function-test execution because the demo task is a pure function, the easiest gate there is. [Post 11](../11-verification-loops/index.md) gives the test for whether a task admits a gate at all; the table below is the narrower question of what plugs into this seam once it does.
+Build #1 hard-codes function-test execution because the demo task is a pure function, the easiest gate there is. [Post 11](hrn-011) gives the test for whether a task admits a gate at all; the table below is the narrower question of what plugs into this seam once it does.
 
 | Ground truth | The verifier, concretely | Cost per gate call | What Build #1 would need |
 |---|---|---|---|
 | Test cases against a written function | `python_function_tests`, shipped | microseconds, in-process | nothing; this is the default |
 | A real test suite | a function that shells out to `pytest -q` and reads the exit code | seconds, and a timeout of its own | a live runner and an on-disk workspace |
-| A schema, for structured output | `validate` from `tools.py`, pointed at the answer instead of a tool call | microseconds | a few lines; the validator already exists |
-| An independent judge, for prose | a second model call scoring against a written contract | one model call, plus a positive skew of its own | a second model and a rubric ([post 12](../12-planner-generator-evaluator/index.md)) |
+| A schema, for structured output | `validate` from [`tools.py`](codebox), pointed at the answer instead of a tool call | microseconds | a few lines; the validator already exists |
+| An independent judge, for prose | a second model call scoring against a written contract | one model call, plus a positive skew of its own | a second model and a rubric ([post 12](hrn-012)) |
 | None available | `verify=None` | free, and worth exactly that | an honest verdict field (see the section on tests) |
 
 The rows are in cost order, and that ordering is the advice: reach for the cheapest verifier that can settle the question, and add an expensive one only where the cheap one is silent.
@@ -241,7 +240,7 @@ The rows are in cost order, and that ordering is the advice: reach for the cheap
 
 ## 6. Layered stop conditions
 
-A loop that can retry indefinitely is a doom loop with extra steps. Build #1 carries the four layered exits of [post 03](../03-the-agent-loop/index.md) and [post 19](../19-loop-engineering/index.md), and its `StopReason` values are spelled exactly as the series spells the exits.
+A loop that can retry indefinitely is a doom loop with extra steps. Build #1 carries the four layered exits of [post 03](hrn-003) and [post 19](hrn-019), and its `StopReason` values are spelled exactly as the series spells the exits.
 
 | Exit | `StopReason` value | What fires it | What the result carries |
 |---|---|---|---|
@@ -279,7 +278,7 @@ When the gate rejects and the report goes back, the gate block calls `recent.cle
 
 A rejected final answer is a spent model call like any other, which is why the budget check appears twice: once inside the gate block, and once above the act step. It has not always. The series' audit of 4 September 2026 found the budget of Build #1 unenforceable, and the companion and this post were corrected the next day: the companion had checked the budget only on the tool-call path, so a model that kept declaring done and kept failing the gate never reached the check, and the run spent to `max_iters` instead. The stated ceiling had silently become an iteration ceiling, a different number with a different cost. The comment above the second check in the gate block records the fix, and `test_budget_stops_the_run_when_the_gate_keeps_rejecting` pins it.
 
-The order of the checks is the exercise of this post. `snippets/budget_order.py` reads where each decision sits in `run` and then drives the companion with scripted token counts, illustrative rather than any model's:
+The order of the checks is the exercise of this post. [`budget_order.py`](codebox) reads where each decision sits in `run` and then drives the companion with scripted token counts, illustrative rather than any model's:
 
 ```text
 inside run() in harness.py, in the order each turn meets them:
@@ -300,13 +299,13 @@ gate-rejection path, an always-rejecting gate, token_budget=2,000, max_iters=40:
 a final answer that passes the gate, token_budget=2,000: exit completed, iteration 2, 2,500 tokens, verified True
 ```
 
-Every budget check runs *after* the call it might have stopped, because `tokens_used` already includes the call that just returned: the check stops the run before the next call, not before the one that crossed the line. The overrun is at most one call, a bound in tokens rather than in percent: at 600 tokens a turn the fourth call takes the run from 1,800 to 2,400, 20% over, and a single 2,500-token call is 25% over on its own. That is the right trade for a minimal build, but it is not a hard ceiling; [post 19](../19-loop-engineering/index.md) reserves for the next call before making it and never crosses.
+Every budget check runs *after* the call it might have stopped, because `tokens_used` already includes the call that just returned: the check stops the run before the next call, not before the one that crossed the line. The overrun is at most one call, a bound in tokens rather than in percent: at 600 tokens a turn the fourth call takes the run from 1,800 to 2,400, 20% over, and a single 2,500-token call is 25% over on its own. That is the right trade for a minimal build, but it is not a hard ceiling; [post 19](hrn-019) reserves for the next call before making it and never crosses.
 
 The first lines of the output also correct an easy misreading of this design: the budget check does *not* fire before the final-answer branch. The gate comes first on every turn, and the one path with no budget check is a final answer that *passes* it, which returns `completed` however much it cost, as the last line shows at 2,500 tokens against a 2,000 ceiling. Discarding verified work already paid for, to enforce a ceiling already crossed, helps nobody.
 
 ### What the detector compares decides what it catches
 
-The no-progress signal is one function in `harness.py`:
+The no-progress signal is one function in [`harness.py`](codebox):
 
 ```python
 def _signature(tool_uses: list[ToolUse]) -> str:
@@ -314,7 +313,7 @@ def _signature(tool_uses: list[ToolUse]) -> str:
     return json.dumps([[tu.name, tu.input] for tu in tool_uses], sort_keys=True)
 ```
 
-It fingerprints the *requests*, never the observations; the loop does not compare results at all. That is the cheapest of the three stall signals of [post 19](../19-loop-engineering/index.md) (the tool-call signature, the effect on disk and the verifier's score), and it has the failure profile that goes with cheapness, in both directions. `snippets/stall_signal.py` drives the companion three ways with a runner that executes nothing:
+It fingerprints the *requests*, never the observations; the loop does not compare results at all. That is the cheapest of the three stall signals of [post 19](hrn-019) (the tool-call signature, the effect on disk and the verifier's score), and it has the failure profile that goes with cheapness, in both directions. [`stall_signal.py`](codebox) drives the companion three ways with a runner that executes nothing:
 
 ```text
 1. poll 'ci status', output changing ['build queued', 'build running']: exit no_progress at iteration 3
@@ -332,7 +331,7 @@ The two better signals are the observable effect, whether anything changed on di
 
 ## 7. Running it on a real task
 
-The demo is the smallest task that exercises the whole engine: write `is_palindrome`, get it wrong, get caught, fix it. From inside `code/24-minimal-harness/`, `uv run python -m minimal_harness` prints the raw message list, whose assistant turns are content-block dictionaries. `snippets/task_run.py` runs the same `main()` unchanged, keeps the `Result` it produces, and prints one line per iteration; it then runs the same script once more with `verify=None`, so that only the harness changes:
+The demo is the smallest task that exercises the whole engine: write `is_palindrome`, get it wrong, get caught, fix it. The companion's [`__main__.py`](codebox) prints the raw message list, whose assistant turns are content-block dictionaries. [`task_run.py`](codebox) runs the same `main()` unchanged, keeps the `Result` it produces, and prints one line per iteration; it then runs the same script once more with `verify=None`, so that only the harness changes:
 
 ```text
 the companion's demo, with the palindrome gate:
@@ -363,13 +362,13 @@ The figure lays the two runs side by side. Four moments in them matter.
 
 **`completed` and `verified` are two fields**, deliberately: one says the loop reached its intended exit, the other that the gate said yes. Build #1 gets this half right: the lower run reports `verified True` with no gate at all, which the next section takes apart.
 
-**The counters are on the result** because the budget exit needs them anyway, and a run nobody meters is a run nobody can budget ([post 23](../23-economics-haas/index.md)). The demo's token counts are set by hand; live, they come from the adapter.
+**The counters are on the result** because the budget exit needs them anyway, and a run nobody meters is a run nobody can budget ([post 23](hrn-023)). The demo's token counts are set by hand; live, they come from the adapter.
 
 ---
 
 ## 8. Tests: what the suite pins down, and what it cannot see
 
-A harness is trustworthy only if it can be shown to stop. "It has stop conditions" is a claim; a test that drives the loop into each exit on purpose is evidence. The suite is one file and it does exactly that. Here is its stall-detector test from `tests/test_harness.py`:
+A harness is trustworthy only if it can be shown to stop. "It has stop conditions" is a claim; a test that drives the loop into each exit on purpose is evidence. The suite is one file and it does exactly that. Here is its stall-detector test from [`test_harness.py`](codebox):
 
 ```python
 def test_no_progress_detection():
@@ -405,7 +404,7 @@ The two budget tests are the pair worth studying, because for a long time only t
 
 Naming this is part of shipping the suite, because ten green tests otherwise read as covering far more than they do.
 
-- **The live model and the real shell are never executed.** Every test injects a double, so `AnthropicModel` and `subprocess_runner` have no coverage by construction. That is the same hole that let Build #2 ship its sandbox bypass ([post 14](../14-permissions-sandboxes/index.md)): the seam buying the fast suite is also the seam hiding the code behind it.
+- **The live model and the real shell are never executed.** Every test injects a double, so `AnthropicModel` and `subprocess_runner` have no coverage by construction. That is the same hole that let Build #2 ship its sandbox bypass ([post 14](hrn-014)): the seam buying the fast suite is also the seam hiding the code behind it.
 - **`ScriptedModel` ignores the messages it is given.** No test can therefore detect a prompt regression, a transcript the provider would reject, a lost `tool_use_id` pairing, or a context grown past the window. The harness could be assembling nonsense and every test would still pass.
 - **The deny list is tested against the deny list.** `test_bash_tool_denies_dangerous_commands` asserts that `rm -rf /` is refused. It says nothing about what is not on the list, and the section on what was left out has the answer.
 - **One test pins a field that lies.** `test_no_verifier_means_final_answer_completes` asserts `res.verified is True` for a run in which nothing verified anything, because `run` computes `verdict = verify(candidate) if verify else VerifyResult(True)`; the lower run of the figure above is the same lie on the demo task. The state the two fields exist to make visible, work finished but unchecked, is the one state they cannot express. The fix is a three-valued field: true on a pass, false on a rejection, `None` when no gate ran. A boolean that defaults to the good value lies in precisely the case it was invented for.
@@ -423,7 +422,7 @@ The central design claim of the section on the loop is that four seams make the 
 | Workspace | `Workspace`, a dictionary of path to contents | a real directory, which Build #1 does not ship | files outlive the run, and can be overwritten or deleted |
 | Verifier | `python_function_tests`, in-process | a shell-out to the project's own suite | seconds per gate call, and a timeout to set |
 
-The right-hand column is the price of leaving the offline suite. The live wiring is one file; nothing in the package changes. `snippets/live_wiring.py` builds it from the companion:
+The right-hand column is the price of leaving the offline suite. The live wiring is one file; nothing in the package changes. [`live_wiring.py`](codebox) builds it from the companion:
 
 ```python
 workspace = Workspace()
@@ -450,13 +449,13 @@ messages: 1, first from user
 keys sent: ['max_tokens', 'messages', 'model', 'tools']
 ```
 
-`claude-sonnet-5` is the default in `models.py`, and it is a real identifier: Anthropic's "Claude Sonnet 5" model page lists it as a legacy model, still available, with Claude Sonnet 5.5 as the current Sonnet (consulted October 2026). The adapter passes the harness's `messages` list through unchanged, adds `system` only when one is set, and sums `usage.input_tokens + usage.output_tokens` into the response's token count.
+`claude-sonnet-5` is the default in [`models.py`](codebox), and it is a real identifier: Anthropic's ["Claude Sonnet 5"](https://platform.claude.com/docs/en/models/sonnet-5/overview) model page lists it as a legacy model, still available, with Claude Sonnet 5.5 as the current Sonnet (consulted October 2026). The adapter passes the harness's `messages` list through unchanged, adds `system` only when one is set, and sums `usage.input_tokens + usage.output_tokens` into the response's token count.
 
-Two of its defaults matter the moment it goes live. `max_tokens` is 1,024, so a long answer can be cut off; the response then carries no tool call, `is_final()` calls it a final answer, and the gate judges a truncated candidate. With a gate, that costs a rejection and a retry; with `verify=None`, the truncated text is returned as `completed`. Reading the response's stop reason, as post 03's `snippets/stop_reasons.py` does, is the fix.
+Two of its defaults matter the moment it goes live. `max_tokens` is 1,024, so a long answer can be cut off; the response then carries no tool call, `is_final()` calls it a final answer, and the gate judges a truncated candidate. With a gate, that costs a rejection and a retry; with `verify=None`, the truncated text is returned as `completed`. Reading the response's stop reason, as post 03's [`stop_reasons.py`](codebox) does, is the fix.
 
-That wiring swaps three of the four seams and leaves the fourth alone, because the workspace is the one seam Build #1 ships no live implementation for. `Workspace` is a dictionary, so making files durable means writing a filesystem-backed version and pointing both `write_file` and the verifier at it ([post 08](../08-state-filesystem-git/index.md)).
+That wiring swaps three of the four seams and leaves the fourth alone, because the workspace is the one seam Build #1 ships no live implementation for. `Workspace` is a dictionary, so making files durable means writing a filesystem-backed version and pointing both `write_file` and the verifier at it ([post 08](hrn-008)).
 
-"Swap the model" is therefore one line of code plus an install and a credential, a real claim rather than an aspiration, because the seam was there from the first commit. It is not a free one: swapping the model, the runner and the verifier each enlarges the blast radius, and the runner enlarges it a great deal. `subprocess_runner` runs the model's string through a shell, and the only thing in front of it is a list of eight regular expressions. That is a pre-filter, not a boundary ([post 14](../14-permissions-sandboxes/index.md)), and the next section shows how much it misses.
+"Swap the model" is therefore one line of code plus an install and a credential, a real claim rather than an aspiration, because the seam was there from the first commit. It is not a free one: swapping the model, the runner and the verifier each enlarges the blast radius, and the runner enlarges it a great deal. `subprocess_runner` runs the model's string through a shell, and the only thing in front of it is a list of eight regular expressions. That is a pre-filter, not a boundary ([post 14](hrn-014)), and the next section shows how much it misses.
 
 The seams make going live cheap, and going live is exactly when the layers Build #1 lacks are needed: that is the argument for the next post.
 
@@ -466,13 +465,13 @@ The seams make going live cheap, and going live is exactly when the layers Build
 
 What Build #1 deliberately omits is as important as what it includes, and the omissions divide into two kinds.
 
-**Things that are missing because Build #2 adds them.** There are no hooks, no permission model, no sandbox, no sub-agents, no human approval and no observability. Those are not oversights; they are the subject of [post 25](../25-build-harness-plus/index.md), which hardens this harness into one that can run unattended. Figure 03 shows where each layer attaches to the tool-call path this post built.
+**Things that are missing because Build #2 adds them.** There are no hooks, no permission model, no sandbox, no sub-agents, no human approval and no observability. Those are not oversights; they are the subject of [post 25](hrn-025), which hardens this harness into one that can run unattended. Figure 03 shows where each layer attaches to the tool-call path this post built.
 
 ![Two lanes of one tool-call path, model, loop, registry, bash tool, runner. Top, Build #1: validation in the registry, 8 deny-list patterns in the bash tool, a runner with shell=True. Bottom, Build #2: a hook and an approval gate on the arrow from the loop to the registry, a sandbox frame around a bash tool with an allow-list of 4 programs and a runner without a shell, a delegate tool for a sub-agent, and a tracer around everything.](diagrams/03-where-build-2-attaches.svg)
 
 *Build #2 changes what a tool call passes through, not the loop's turn: the hook and the approval are new parameters of `run()`, the sandbox and the sub-agent arrive as tools in the registry.*
 
-**Things that are missing because a minimal build has to stop somewhere.** These are worth naming individually, because each is a decision rather than an accident. The largest is that the bash tool has a deny list, not a sandbox: it refuses eight regular-expression patterns, and `subprocess_runner` executes whatever passes with `shell=True`. `snippets/dispatch_table.py` runs four obvious payloads the list does not name against the shipped tool, with the recording runner:
+**Things that are missing because a minimal build has to stop somewhere.** These are worth naming individually, because each is a decision rather than an accident. The largest is that the bash tool has a deny list, not a sandbox: it refuses eight regular-expression patterns, and `subprocess_runner` executes whatever passes with `shell=True`. [`dispatch_table.py`](codebox) runs four obvious payloads the list does not name against the shipped tool, with the recording runner:
 
 ```text
 the deny list has 8 patterns; four payloads it does not name:
@@ -482,12 +481,12 @@ the deny list has 8 patterns; four payloads it does not name:
   R=rm; $R -rf /           reached the runner: True  (ran)
 ```
 
-All four reach the runner, and under `subprocess_runner` all four would execute. A deny list stops the commands it names; an allow-list and an operating-system boundary bound the ones it does not ([post 14](../14-permissions-sandboxes/index.md)). This is the risk the Open Worldwide Application Security Project (OWASP) calls excessive agency, in its top ten for large language model (LLM) applications (2025 edition), where it is LLM06; it is the single largest gap in the build. The rest are smaller:
+All four reach the runner, and under `subprocess_runner` all four would execute. A deny list stops the commands it names; an allow-list and an operating-system boundary bound the ones it does not ([post 14](hrn-014)). This is the risk the Open Worldwide Application Security Project (OWASP) calls excessive agency, in its top ten for large language model (LLM) applications (2025 edition), where it is LLM06; it is the single largest gap in the build. The rest are smaller:
 
-- **No isolation around the verifier.** `python_function_tests` execs candidate code in the harness's own interpreter, a blast radius nobody should accept near untrusted input ([post 14](../14-permissions-sandboxes/index.md)).
-- **An in-memory workspace.** `Workspace` is a dictionary of paths to contents, not a filesystem. It keeps the tests hermetic and means nothing survives the run, so Build #1 has no durable state, no checkpointing and no resumability ([post 08](../08-state-filesystem-git/index.md)).
-- **No context management.** The `messages` list grows for the whole run and is re-sent in full every turn. At twelve iterations that is fine; at two hundred it is the context rot of [post 09](../09-context-management-loop/index.md), and the fix is offloading and compaction rather than anything in this file.
-- **One task, one run.** There is no memory file and no ratchet ([post 10](../10-continual-learning-ratchet/index.md)), so the harness cannot get better over time. Each run starts exactly as ignorant as the last.
+- **No isolation around the verifier.** `python_function_tests` execs candidate code in the harness's own interpreter, a blast radius nobody should accept near untrusted input ([post 14](hrn-014)).
+- **An in-memory workspace.** `Workspace` is a dictionary of paths to contents, not a filesystem. It keeps the tests hermetic and means nothing survives the run, so Build #1 has no durable state, no checkpointing and no resumability ([post 08](hrn-008)).
+- **No context management.** The `messages` list grows for the whole run and is re-sent in full every turn. At twelve iterations that is fine; at two hundred it is the context rot of [post 09](hrn-009), and the fix is offloading and compaction rather than anything in this file.
+- **One task, one run.** There is no memory file and no ratchet ([post 10](hrn-010)), so the harness cannot get better over time. Each run starts exactly as ignorant as the last.
 - **A verdict field that cannot say "unchecked".** The three-valued fix from the section on tests, unshipped.
 
 Read that list as a map rather than as a disclaimer: each entry is a post in this series, and the shape of a real harness is Build #1 with those pieces added back in the order the risk demands them.
@@ -498,7 +497,7 @@ Read that list as a map rather than as a disclaimer: each entry is a post in thi
 
 Every file in the companion is one earlier post made executable, so an SDK's feature list reads differently after writing them: each bullet now names a file the reader has written.
 
-The build also shows what the series' central claim means, on a scale small enough to check by hand. The two runs of `task_run.py` hold the scripted model, its script, the tools and the task fixed, and change only the harness. The difference between shipping a bug and shipping a correct function is thirteen lines of gate, two extra iterations and 26 more tokens. Nothing about the model changed, and the output did. That is `Agent = Model + Harness` in a form that runs (Trivedy, "The Anatomy of an Agent Harness", 10 March 2026, popularised by Osmani, April 2026). It is a demonstration, not evidence: the model is a script that was written to fail once, so the run grades nothing about a real model, and the measured case for the harness is [post 04](../04-harness-beats-model/index.md)'s. What it does make concrete is where the rest of the series works: everything after this post adds capability or subtracts risk on the harness side of that equation.
+The build also shows what the series' central claim means, on a scale small enough to check by hand. The two runs of [`task_run.py`](codebox) hold the scripted model, its script, the tools and the task fixed, and change only the harness. The difference between shipping a bug and shipping a correct function is thirteen lines of gate, two extra iterations and 26 more tokens. Nothing about the model changed, and the output did. That is `Agent = Model + Harness` in a form that runs (Trivedy, ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness), 10 March 2026, popularised by Osmani, April 2026). It is a demonstration, not evidence: the model is a script that was written to fail once, so the run grades nothing about a real model, and the measured case for the harness is [post 04](hrn-004)'s. What it does make concrete is where the rest of the series works: everything after this post adds capability or subtracts risk on the harness side of that equation.
 
 What the build still cannot do is the other half of the lesson. It cannot contain a command it did not anticipate, it cannot survive a context longer than a few dozen turns, it cannot remember anything between runs, it cannot say what it did after the fact, and it cannot honestly report that nothing checked its work. Five gaps, each with a post, and the next one starts on the first of them.
 
@@ -506,25 +505,9 @@ What the build still cannot do is the other half of the lesson. It cannot contai
 
 ## 12. Make it run
 
-The plan's exercise for this post is to run the companion's ten tests with no API key, then set a small token budget and confirm where the budget check sits relative to the final-answer branch, so that the overrun is at most one iteration. The tests and the demo run from inside `code/24-minimal-harness/`:
+The plan's exercise for this post is to run the companion's ten tests with no API key, then set a small token budget and confirm where the budget check sits relative to the final-answer branch, so that the overrun is at most one iteration. The companion's ten tests pass, and its demo prints the message list, then `stop_reason : completed` and `verified    : True` among its counters. The six snippets, in the [code panel](codebox), are [`budget_order.py`](codebox), [`line_count.py`](codebox), [`task_run.py`](codebox), [`dispatch_table.py`](codebox), [`stall_signal.py`](codebox) and [`live_wiring.py`](codebox). They use the standard library and import the companion unchanged.
 
-```bash
-uv run --extra dev pytest -q
-uv run python -m minimal_harness
-```
-
-The first prints `10 passed`; the second prints the demo's message list, then `stop_reason : completed` and `verified    : True` among its counters. The six snippets run from the series root with the standard library, importing the companion unchanged:
-
-```bash
-uv run python posts/24-build-minimal-harness/snippets/budget_order.py
-uv run python posts/24-build-minimal-harness/snippets/line_count.py
-uv run python posts/24-build-minimal-harness/snippets/task_run.py
-uv run python posts/24-build-minimal-harness/snippets/dispatch_table.py
-uv run python posts/24-build-minimal-harness/snippets/stall_signal.py
-uv run python posts/24-build-minimal-harness/snippets/live_wiring.py
-```
-
-`budget_order.py` is the exercise. Each snippet finishes in a few seconds; `dispatch_table.py` takes the longest, because one of its commands is made to time out. To try a variation, add a turn size just under the ceiling, such as `1999`, to the `per_turn` loop in `budget_order.py` and watch the overrun approach a whole call. Running live means installing the companion's `anthropic` extra, setting `ANTHROPIC_API_KEY`, and calling `go_live()` from `live_wiring.py`; nothing in this post does.
+[`budget_order.py`](codebox) is the exercise. Each snippet finishes in a few seconds; [`dispatch_table.py`](codebox) takes the longest, because one of its commands is made to time out. To try a variation, add a turn size just under the ceiling, such as `1999`, to the `per_turn` loop in `budget_order.py` and watch the overrun approach a whole call. Running live means installing the companion's `anthropic` extra, setting `ANTHROPIC_API_KEY`, and calling `go_live()` from [`live_wiring.py`](codebox); nothing in this post does.
 
 ---
 
@@ -553,21 +536,19 @@ These are the mistakes that applying this post's ideas actually produces.
 
 ## Further reading
 
-- The four primitives this build assembles: [post 03](../03-the-agent-loop/index.md) (the loop, its turn structure and the four exits), [post 06](../06-tools-bash-code/index.md) (schema validation and the return-value contract), [post 11](../11-verification-loops/index.md) (ground truth and verbose failure reports) and [post 19](../19-loop-engineering/index.md) (layered exits, reserving before spending, and stall signals).
-- Erik Schluntz and Barry Zhang, "Building effective agents" (Anthropic, 19 December 2024). The model-plus-loop framing this engine follows, including stopping conditions such as a maximum number of iterations.
-- Vivek Trivedy, "The Anatomy of an Agent Harness" (LangChain blog, 10 March 2026). The source of `Agent = Model + Harness`.
-- Addy Osmani, "Agent Harness Engineering" (April 2026). The equation popularised, and "success is silent, failures are verbose" as reported from HumanLayer, "Skill Issue: Harness Engineering for Coding Agents" (12 March 2026).
-- Databricks, "What is an AI Agent Harness?" (17 June 2026). Eight foundational components of a harness, a useful list to hold this build against; the prebuilt-against-custom split is this series' own.
-- OWASP, "OWASP Top 10 for LLM Applications" (2025). LLM06, excessive agency, the risk category the deny-listed bash tool sits squarely inside.
-- Anthropic, "Claude Sonnet 5" model page (consulted October 2026). The identifier the companion's live adapter uses, and its legacy status.
-- The companion code, [`code/24-minimal-harness/`](../../code/24-minimal-harness/): offline, ten tests, a one-command demo.
-- `ctx-028` (`context-engineering`, "Build #1: RAG chatbot from scratch"): the same exercise on the retrieval side.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- The four primitives this build assembles: [post 03](hrn-003) (the loop, its turn structure and the four exits), [post 06](hrn-006) (schema validation and the return-value contract), [post 11](hrn-011) (ground truth and verbose failure reports) and [post 19](hrn-019) (layered exits, reserving before spending, and stall signals).
+- Erik Schluntz and Barry Zhang, ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (Anthropic, 19 December 2024). The model-plus-loop framing this engine follows, including stopping conditions such as a maximum number of iterations.
+- Vivek Trivedy, ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain blog, 10 March 2026). The source of `Agent = Model + Harness`.
+- Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (April 2026). The equation popularised, and "success is silent, failures are verbose" as reported from HumanLayer, ["Skill Issue: Harness Engineering for Coding Agents"](https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents) (12 March 2026).
+- Databricks, ["What is an AI Agent Harness?"](https://www.databricks.com/blog/ai-harness) (17 June 2026). Eight foundational components of a harness, a useful list to hold this build against; the prebuilt-against-custom split is this series' own.
+- OWASP, ["OWASP Top 10 for LLM Applications"](https://owasp.org/www-project-top-10-for-large-language-model-applications/) (2025). LLM06, excessive agency, the risk category the deny-listed bash tool sits squarely inside.
+- Anthropic, ["Claude Sonnet 5"](https://platform.claude.com/docs/en/models/sonnet-5/overview) model page (consulted October 2026). The identifier the companion's live adapter uses, and its legacy status.
+- The companion project, in the [code panel](codebox): offline, ten tests, a one-command demo.
+- [The RAG chatbot build](ctx-028) in *Context Engineering*: the same exercise on the retrieval side.
 
 ---
 
 ## What to read next
 
-- **[Post 25 - Build #2: add hooks, sandbox, and sub-agents](../25-build-harness-plus/index.md):** this harness hardened with a hook, a sandbox, an approval gate, a sub-agent and tracing, starting from the deny list's gaps.
-- **[Post 26 - Capstone: a long-running, trusted coding-agent harness](../26-capstone-coding-agent/index.md):** the long-running coding agent this build grows into, with the gate kept and the guards named as seams where they would wire in.
+- **[Post 25 - Build #2: add hooks, sandbox, and sub-agents](hrn-025):** this harness hardened with a hook, a sandbox, an approval gate, a sub-agent and tracing, starting from the deny list's gaps.
+- **[Post 26 - Capstone: a long-running, trusted coding-agent harness](hrn-026):** the long-running coding agent this build grows into, with the gate kept and the guards named as seams where they would wire in.

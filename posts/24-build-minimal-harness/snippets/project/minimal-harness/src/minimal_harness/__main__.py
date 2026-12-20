@@ -1,4 +1,4 @@
-"""Offline demo: ``python -m minimal_harness``.
+"""Offline demo of the minimal_harness package.
 
 Watch the whole harness run one task with a scripted model (no API key): the
 agent writes a buggy function, the verification gate rejects it, the failure

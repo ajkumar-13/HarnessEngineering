@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/24-build-minimal-harness/diagrams
 Writes posts/24-build-minimal-harness/diagrams/03-where-build-2-attaches.svg.
 
 A boundary-and-gate form (hrn_fig_design.md section 3): two lanes of the same path, model to loop to registry to
-bash tool to runner. Top, Build #1 as code/24-minimal-harness ships it; below, Build #2 as code/25-harness-plus
+bash tool to runner. Top, Build #1 as snippets/project/minimal-harness ships it; below, Build #2 as post 25's snippets/project/harness-plus
 ships it, with the hook and the approval gate as gate diamonds on the arrow they intercept, the sandbox as a gate
 frame around the bash tool and its runner, the sub-agent as one more tool in the registry, and the tracer as a
 state frame around the run (observability is state in post 02's map). Every fact drawn is read from the two
@@ -18,9 +18,9 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
-CODE = Path(__file__).resolve().parents[4] / "code"
-sys.path.insert(0, str(CODE / "24-minimal-harness" / "src"))
-sys.path.insert(0, str(CODE / "25-harness-plus" / "src"))
+POSTS = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(POSTS / "24-build-minimal-harness" / "snippets" / "project" / "minimal-harness" / "src"))
+sys.path.insert(0, str(POSTS / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src"))
 from figkit import Box, Figure  # noqa: E402
 import minimal_harness  # noqa: E402
 import harness_plus.harness as plus  # noqa: E402
@@ -49,7 +49,7 @@ fig = Figure(
     "frame around the bash tool, whose allow-list is echo, ls, cat and git, and a runner that executes an argument "
     "list without a shell; 4, a delegate tool in the registry that runs a sub-agent in its own loop; and a brace "
     "under the lane for the tracer, one span per run, iteration and call.",
-    subtitle="Top, code/24-minimal-harness as shipped; below, code/25-harness-plus, hook and approval in checking order.",
+    subtitle="Top, Build #1 as shipped; below, Build #2, hook and approval in checking order.",
     data_w=True)
 
 XS = {"model": (40, 96), "loop": (168, 96), "registry": (440, 136), "bash": (624, 128), "runner": (784, 124)}

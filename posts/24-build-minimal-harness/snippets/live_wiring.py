@@ -1,8 +1,6 @@
 """Post 24: the live wiring of Build #1, and the request it would send, recorded offline.
 
-Run from the series root:  uv run python posts/24-build-minimal-harness/snippets/live_wiring.py
-
-Builds the live configuration from code/24-minimal-harness unchanged: AnthropicModel, the real subprocess_runner
+Builds the live configuration from snippets/project/minimal-harness unchanged: AnthropicModel, the real subprocess_runner
 behind the deny-listed bash tool, the write_file tool and the palindrome gate. It never goes live. Instead of the
 Anthropic client it hands AnthropicModel a recorder (through the adapter's own _client field), makes one respond()
 call, and prints the keyword arguments the adapter would pass to messages.create. go_live() is the one call that
@@ -15,7 +13,7 @@ from types import SimpleNamespace
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "24-minimal-harness" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "24-build-minimal-harness" / "snippets" / "project" / "minimal-harness" / "src"))
 from minimal_harness import (AnthropicModel, ToolRegistry, Workspace, run,  # noqa: E402
                              make_bash_tool, make_write_file_tool,
                              subprocess_runner, python_function_tests)

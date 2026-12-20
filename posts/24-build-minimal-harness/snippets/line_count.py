@@ -1,10 +1,8 @@
 """Post 24: how big Build #1 is, counted rather than estimated.
 
-Run from the series root:  uv run python posts/24-build-minimal-harness/snippets/line_count.py
-
 Two measures, both stated on each line. "wc -l" counts newline characters, so comments, docstrings and blank
 lines are included (the measure post 20's build_cost.py uses for the same files). "code lines" leaves out blank
-lines, lines that are only a comment, and docstrings. The companion under code/24-minimal-harness is read and
+lines, lines that are only a comment, and docstrings. The companion under snippets/project/minimal-harness is read and
 imported unchanged; nothing is written.
 """
 import inspect
@@ -16,7 +14,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-COMPANION = ROOT / "code" / "24-minimal-harness"
+COMPANION = ROOT / "posts" / "24-build-minimal-harness" / "snippets" / "project" / "minimal-harness"
 sys.path.insert(0, str(COMPANION / "src"))
 from minimal_harness import harness, tools  # noqa: E402
 

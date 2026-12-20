@@ -1,8 +1,6 @@
 """Post 24: the companion's demo, one line per iteration, then the same script with the gate taken out.
 
-Run from the series root:  uv run python posts/24-build-minimal-harness/snippets/task_run.py
-
-Runs main() of code/24-minimal-harness/src/minimal_harness/__main__.py unchanged, with its own printing
+Runs main() of snippets/project/minimal-harness/src/minimal_harness/__main__.py unchanged, with its own printing
 captured, and keeps the Result that main() gets back from run(). The demo's scripted model, task, tools and
 verifier are the companion's. A second run passes the same script through run() with verify=None, so only the
 harness changes. Token counts are the ones the demo sets by hand on each scripted response, not a live model's.
@@ -14,7 +12,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "24-minimal-harness" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "24-build-minimal-harness" / "snippets" / "project" / "minimal-harness" / "src"))
 import minimal_harness.__main__ as demo  # noqa: E402
 
 REAL_RUN = demo.run

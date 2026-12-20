@@ -5,7 +5,7 @@ Writes posts/24-build-minimal-harness/diagrams/02-task-run-sequence.svg.
 
 The turn-by-turn form of hrn_fig_design.md section 1: one column per iteration, the model's output (model, blue)
 above what the harness did with it (an observation, state, green; a verdict of the gate, gate, purple), a failed
-check red where it happened, the exit named at the end. Computed: the script imports snippets/task_run.py and runs
+check red where it happened, the exit named at the end. Computed: the script imports task_run.py and runs
 it (its printing is discarded), which runs the companion's own demo unchanged and then the same script with
 verify=None. Every byte count, report, iteration count and token total is read from those two Results, asserted,
 and checked against the post's quotation of the snippet's output.
@@ -51,7 +51,7 @@ fig = Figure(
     f"passes, exit (1) completed, verified, {gated.iterations} iterations, {gated.tokens_used} tokens. Bottom, the "
     f"same script with verify=None: iteration 1 the same; iteration 2 the final answer ends the run as completed "
     f"and reported verified after {bare.iterations} iterations and {bare.tokens_used} tokens, and the bug ships.",
-    subtitle="Computed by snippets/task_run.py from the companion's demo; its token counts are set by hand.",
+    subtitle="Computed by task_run.py from the companion's demo; its token counts are set by hand.",
     height=720, data_w=True)
 
 X0, CW, GAP = 120, 184, 16

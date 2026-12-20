@@ -156,7 +156,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="460">Build #1 is four primitives in 451 lines</text>
-<text x="40" y="76" class="t-subtitle" data-w="675">Module sizes by wc -l, counted by snippets/line_count.py; the four exits are the only ways out.</text>
+<text x="40" y="76" class="t-subtitle" data-w="608">Module sizes by wc -l, counted by line_count.py; the four exits are the only ways out.</text>
 <rect x="336" y="120" width="288" height="232" rx="8" class="f-surface"/>
 <rect x="336" y="120" width="288" height="232" rx="8" class="w15 nofill s-ink-muted" data-fit="skip"/>
 <text x="352" y="148" class="t-value f-ink-muted" data-w="17">01</text>

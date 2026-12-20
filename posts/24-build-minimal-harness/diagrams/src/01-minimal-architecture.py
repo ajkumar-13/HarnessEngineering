@@ -6,7 +6,7 @@ Writes posts/24-build-minimal-harness/diagrams/01-minimal-architecture.svg.
 The loop (component 01) is at the centre with its three steps in their roles (reason model, act act, observe
 state); the tool registry (component 02, tools) is act; the verification gate (component 06) and the four exits are
 gate; the report the gate sends back is error; the model seam is a neutral card, because the figure is about the
-harness around the model. Every number is computed: the module sizes by snippets/line_count.py (wc -l), the
+harness around the model. Every number is computed: the module sizes by line_count.py (wc -l), the
 defaults by reading run()'s signature, the deny-list size from the companion's DENY. All are asserted against the
 values the post states.
 """
@@ -49,7 +49,7 @@ fig = Figure(
     f"write_file, and returns an observation. Along the bottom the loop's four exits: (1) completed, when "
     f"the gate passes; (2) max_iters, {MAX_ITERS} by default; (3) budget, token_budget reached; (4) no_progress, "
     f"{WINDOW} identical turns of tool calls.",
-    subtitle="Module sizes by wc -l, counted by snippets/line_count.py; the four exits are the only ways out.",
+    subtitle="Module sizes by wc -l, counted by line_count.py; the four exits are the only ways out.",
     data_w=True)
 
 # the loop, centre

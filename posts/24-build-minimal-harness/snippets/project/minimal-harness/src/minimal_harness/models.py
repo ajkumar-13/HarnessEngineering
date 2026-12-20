@@ -78,7 +78,7 @@ class ScriptedModel:
 class AnthropicModel:
     """Real adapter over the Anthropic Messages API.
 
-    Requires ``pip install .[anthropic]`` and an ``ANTHROPIC_API_KEY``. Not
+    Requires the ``anthropic`` extra and an ``ANTHROPIC_API_KEY``. Not
     covered by the offline test suite. The message format the harness maintains
     is already Anthropic-native, so this simply forwards it.
     """

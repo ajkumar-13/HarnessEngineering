@@ -145,7 +145,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="503">The gate overrules the first claim of done</text>
-<text x="40" y="76" class="t-subtitle" data-w="701">Computed by snippets/task_run.py from the companion's demo; its token counts are set by hand.</text>
+<text x="40" y="76" class="t-subtitle" data-w="634">Computed by task_run.py from the companion's demo; its token counts are set by hand.</text>
 <text x="40" y="128" class="t-head" data-w="402">With the palindrome gate: the companion's demo</text>
 <text x="132" y="156" class="t-note" data-w="68">iteration 1</text>
 <text x="332" y="156" class="t-note" data-w="68">iteration 2</text>

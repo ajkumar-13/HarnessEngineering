@@ -1,8 +1,6 @@
 """Post 24: what Build #1's no-progress check compares, and the three runs that show its limits.
 
-Run from the series root:  uv run python posts/24-build-minimal-harness/snippets/stall_signal.py
-
-Imports run() from code/24-minimal-harness unchanged. The check fingerprints each turn's tool calls (name and
+Imports run() from snippets/project/minimal-harness unchanged. The check fingerprints each turn's tool calls (name and
 arguments) and stops when the last no_progress_window=3 fingerprints are identical; it never looks at what the
 tools returned. Three scripted runs, with a runner that executes nothing:
   1. a poll: the same command every turn while its output changes (a false positive);
@@ -15,7 +13,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "24-minimal-harness" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "24-build-minimal-harness" / "snippets" / "project" / "minimal-harness" / "src"))
 from minimal_harness import (ScriptedModel, ToolRegistry, VerifyResult, make_bash_tool, run,  # noqa: E402
                              text_response, tool_response)
 
