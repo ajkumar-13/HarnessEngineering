@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/16-multi-agent-orchestration/diagrams/src/03-the-coordination-tax.py
 Writes posts/16-multi-agent-orchestration/diagrams/03-the-coordination-tax.svg.
-A section 5 chart of hrn_fig_design.md, computed and illustrative: the script runs snippets/fan_out.py's main()
+A section 5 chart of hrn_fig_design.md, computed and illustrative: the script runs fan_out.py's main()
 (the same run the post quotes, about three seconds) and draws its read fan-out rows. Left, the input of each design
 in input-rate tokens, split into the shared prefix (paid once per call; written once and read five times when
 cached) and everything else; right, the simulated seconds of each call on one time axis, from the snippet's

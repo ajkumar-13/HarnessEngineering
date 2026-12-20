@@ -1,7 +1,5 @@
 """Post 16: a read fan-out and a write fan-out, each run by one agent and by a lead with four workers.
 
-Run from the series root:  uv run python posts/16-multi-agent-orchestration/snippets/fan_out.py
-
 Every agent here is a deterministic stand-in where a real harness calls a model: the workers parse their slice
 with plain code and the lead merges with plain code, so the answers are exact and the run is repeatable. What the
 snippet measures is what each role is shown. Every prompt is assembled as text and counted with tiktoken's

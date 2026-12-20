@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/16-multi-agent-orchestration/diagrams/src/02-read-vs-write-fan-out.py
 Writes posts/16-multi-agent-orchestration/diagrams/02-read-vs-write-fan-out.svg.
-A section 3 form of hrn_fig_design.md, computed: the script imports snippets/fan_out.py, runs its four read workers
+A section 3 form of hrn_fig_design.md, computed: the script imports fan_out.py, runs its four read workers
 and four write workers and both merges, and draws what they return. Every count and value on the figure comes from
 those calls and is asserted against the body. Roles: a dispatched worker is an action (orange), the shared settings
 file is state (green), the lead is neutral, and a disagreement is an error (red; dashed where the merge cannot see

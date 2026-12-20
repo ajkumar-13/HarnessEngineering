@@ -562,10 +562,10 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
+      "updated": "2026-12-21",
       "prompt": "A design review claims: \"Four workers will make this job four times faster, and it costs the same tokens as one agent because the work is the same.\" Critique both halves of the claim, and say when the token half could even come out in favour of the fan-out.",
       "kind": "critique",
-      "solution": "1. **Speed.** Parallelism gives the slowest worker, not the average, plus the lead's own calls. With pieces of 10, 10, 10 and 90 seconds and 5 seconds each to plan and merge, one agent takes 120 seconds and the fan-out 100, a 1.2 times speed-up, not 4. Uneven work makes the shortfall worse.\n2. **Tokens.** Every call carries the shared prefix of system prompt and tool schemas, so six calls pay it six times; the lead also reads the workers' results. In the post's read fan-out that is 18,065 input tokens against 11,659, and 1.7 times the dollars. Caching cuts the repeated prefix to one write and five reads, but only if the workers start after the first response begins; it brings the read case to about 1.2 times, not 1.\n3. **Writes.** If each worker must load a shared conventions document to stay consistent and the lead must reconcile conflicts, the gap widens: 6.5 times uncached in the post's write fan-out.\n4. **When the fan-out can win on tokens.** When each piece is a loop of tool calls, a single agent re-reads every earlier tool result on every later call, while a worker re-reads only its own; `ctx-013` works that case and fan-out comes out cheaper. The deciding question is whether each worker needs less than the whole.",
+      "solution": "1. **Speed.** Parallelism gives the slowest worker, not the average, plus the lead's own calls. With pieces of 10, 10, 10 and 90 seconds and 5 seconds each to plan and merge, one agent takes 120 seconds and the fan-out 100, a 1.2 times speed-up, not 4. Uneven work makes the shortfall worse.\n2. **Tokens.** Every call carries the shared prefix of system prompt and tool schemas, so six calls pay it six times; the lead also reads the workers' results. In the post's read fan-out that is 18,065 input tokens against 11,659, and 1.7 times the dollars. Caching cuts the repeated prefix to one write and five reads, but only if the workers start after the first response begins; it brings the read case to about 1.2 times, not 1.\n3. **Writes.** If each worker must load a shared conventions document to stay consistent and the lead must reconcile conflicts, the gap widens: 6.5 times uncached in the post's write fan-out.\n4. **When the fan-out can win on tokens.** When each piece is a loop of tool calls, a single agent re-reads every earlier tool result on every later call, while a worker re-reads only its own; Context Engineering works that case and fan-out comes out cheaper. The deciding question is whether each worker needs less than the whole.",
       "rubric": [
         {
           "criterion": "Explains that wall-clock is the slowest worker plus the lead's calls, with a worked example",
@@ -659,8 +659,8 @@
         "filesystem-bus"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "In the series' file-based task board (`code/17-parallel-agents/`), what makes it impossible for two agents to claim the same task?",
+      "updated": "2026-12-21",
+      "prompt": "In the series' file-based task board, the companion of post 17, what makes it impossible for two agents to claim the same task?",
       "select": "single",
       "options": [
         {

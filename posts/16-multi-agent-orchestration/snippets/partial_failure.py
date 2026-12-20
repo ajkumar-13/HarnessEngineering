@@ -1,7 +1,5 @@
 """Post 16: one fan-out with failing workers, and what each partial-failure policy does with the hole.
 
-Run from the series root:  uv run python posts/16-multi-agent-orchestration/snippets/partial_failure.py
-
 A lead fans four documents out to four workers. The workers are deterministic stand-ins where a real harness
 runs a model: each returns a one-line finding, except that the worker on doc-2 hits a rate limit on its first
 attempt (a transient failure a retry clears) and the worker on doc-4 finds its document unreadable (a failure no
