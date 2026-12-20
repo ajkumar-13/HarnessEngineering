@@ -1,7 +1,5 @@
 """Post 22: the harness A/B runner, the paired difference with its interval, and whether the result is callable.
 
-Run from the series root:  uv run python posts/22-evaluating-harnesses/snippets/ab_runner.py
-
 Every number is computed and illustrative: the arms are stand-ins, not agents. A task is a resolve probability p,
 spread evenly over 0.05 to 0.95 across the set (a fixed, seeded draw). Harness A runs the task once and keeps what
 it gets. Harness B is A plus a verification gate: the gate costs a check, catches three wrong results in ten,

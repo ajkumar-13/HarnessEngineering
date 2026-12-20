@@ -1,7 +1,5 @@
 """Post 22: validate the grader before trusting it, with an empty agent, an oracle, a re-grade and hand labels.
 
-Run from the series root:  uv run python posts/22-evaluating-harnesses/snippets/grader_check.py
-
 Six small tasks, each a fixture of files written to a fresh temporary directory, a grader that reads the files (the
 world, not a transcript), and a reference solution. Three graders are flawed on purpose, one of each kind the post
 names: one passes the empty run because its fixture already satisfies it, one rejects its own reference solution,

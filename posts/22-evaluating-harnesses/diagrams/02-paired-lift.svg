@@ -137,7 +137,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="672">A real 5.4-point lift that sixty tasks call one time in four</text>
-<text x="40" y="76" class="t-subtitle" data-w="635">60 tasks, 3 seeds, the model held fixed; computed by snippets/ab_runner.py, illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="568">60 tasks, 3 seeds, the model held fixed; computed by ab_runner.py, illustrative.</text>
 <text x="40" y="120" class="t-head" data-w="254">Per task: B minus A, of 3 seeds</text>
 <g data-grid="skip">
 <path d="M104,136V480M197.33,136V480M290.67,136V480M384,136V480" class="gridline"/>

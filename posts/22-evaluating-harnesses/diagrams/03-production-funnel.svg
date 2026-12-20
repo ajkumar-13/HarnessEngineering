@@ -132,7 +132,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="504">B wins the first pass and loses the ledger</text>
-<text x="40" y="76" class="t-subtitle" data-w="714">One illustrative week, 200 runs each; computed by snippets/funnel.py, human time at $120 an hour.</text>
+<text x="40" y="76" class="t-subtitle" data-w="646">One illustrative week, 200 runs each; computed by funnel.py, human time at $120 an hour.</text>
 <rect x="40" y="136" width="200" height="168" rx="8" class="card"/>
 <text x="56" y="200" class="t-head" data-w="126">runs attempted</text>
 <text x="56" y="232" class="t-label" data-w="10">A</text>

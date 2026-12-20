@@ -1,7 +1,5 @@
 """Post 22: pass@1, pass@k and pass^k from one matrix of repeated trials, and why each answers a different question.
 
-Run from the series root:  uv run python posts/22-evaluating-harnesses/snippets/pass_family.py
-
 The counts are illustrative: ten tasks, each run eight times (n = 8), with c successes per task. The estimators are
 the unbiased ones: pass@k = 1 - C(n - c, k) / C(n, k) averaged over tasks (Chen et al., 2021, "Evaluating Large
 Language Models Trained on Code") and pass^k = C(c, k) / C(n, k) averaged over tasks (Yao et al., 2024, tau-bench).

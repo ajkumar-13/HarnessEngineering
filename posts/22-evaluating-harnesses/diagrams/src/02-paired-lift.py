@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/22-evaluating-harnesses/diagrams/src/02-paired-lift.py
 Writes posts/22-evaluating-harnesses/diagrams/02-paired-lift.svg.
-Every plotted value is computed here by importing snippets/ab_runner.py and running it (its printed output is
+Every plotted value is computed here by importing ab_runner.py and running it (its printed output is
 discarded, after checking that the body quotes every line of it): the per-task paired differences, the lift, its
 paired 95% t interval, the interval with runs treated as independent (the lift plus or minus 1.96 naive standard
 errors), the stand-ins' true lift, and the share of fresh experiments that call the lift at 60 and at 312 tasks.
@@ -50,7 +50,7 @@ fig = Figure(
     f"same lift with runs treated as independent, interval {sign(n_low)} to {sign(n_high)}; and the true lift of "
     f"{sign(truth)} points the stand-ins were built with. Right, bottom: the share of 200 fresh experiments that "
     f"call the lift, {p60} percent at 60 tasks and {pbig} percent at {r['needed']} tasks.",
-    subtitle="60 tasks, 3 seeds, the model held fixed; computed by snippets/ab_runner.py, illustrative.",
+    subtitle="60 tasks, 3 seeds, the model held fixed; computed by ab_runner.py, illustrative.",
     height=720, data_w=True)
 
 left, right = fig.row([5, 6])

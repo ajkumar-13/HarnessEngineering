@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/22-evaluating-harnesses/diagrams/
 Writes posts/22-evaluating-harnesses/diagrams/03-production-funnel.svg.
 A section 3 form of hrn_fig_design.md: three neutral stages narrowing left to right (runs attempted, accepted,
 shipped), with a gate (purple) on each arrow between them, human review and the later revert, each labelled with
-the metric it yields. Every count, rate and dollar figure is computed here by importing snippets/funnel.py and
+the metric it yields. Every count, rate and dollar figure is computed here by importing funnel.py and
 asserted against the body's table; the week is illustrative, and the figure says so.
 """
 import contextlib
@@ -41,7 +41,7 @@ fig = Figure(
     f"and ${B['model']:,.0f}, human time ${A['human']:,.0f} and ${B['human']:,.0f}, dollars per merged pull "
     f"request {A['per_merged']:.2f} for A and {B['per_merged']:.2f} for B. B's nine extra merges cost about 119 "
     f"dollars each.",
-    subtitle="One illustrative week, 200 runs each; computed by snippets/funnel.py, human time at $120 an hour.",
+    subtitle="One illustrative week, 200 runs each; computed by funnel.py, human time at $120 an hour.",
     data_w=True)
 
 MID = 220

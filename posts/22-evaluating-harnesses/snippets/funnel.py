@@ -1,7 +1,5 @@
 """Post 22: one illustrative week through the staged production funnel, priced per merged pull request.
 
-Run from the series root:  uv run python posts/22-evaluating-harnesses/snippets/funnel.py
-
 Every input is illustrative: 200 runs a week per harness, the accepted and reverted counts, the model spend per
 run, and the human time, priced at a loaded $120 an hour (15 minutes to review an accepted result, 5 to triage a
 rejected one, 45 to redo one that was reverted). Faros AI's "dollars per merged PR" counts AI fees only; the ledger

@@ -1,7 +1,5 @@
 """Post 22: what an eval sweep costs in runs, wall-clock and model spend, at each cadence.
 
-Run from the series root:  uv run python posts/22-evaluating-harnesses/snippets/sweep_plan.py
-
 A run is post 03's twelve-iteration example (snippets/run_cost.py there): 276,600 input tokens re-read, priced at
 $3 per million, the Claude Sonnet 4.6 input rate (Anthropic pricing page, consulted October 2026). Output tokens are
 left out, so the spend is the input side only; post 23 prices the whole run. Four minutes of wall-clock per run and
