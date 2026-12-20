@@ -4,15 +4,13 @@ signature() is the companion's _signature (asserted equal below). no_progress() 
 scripted traces of (tool call, observation) per turn are fed to three detectors: the calls only, as the
 companion fingerprints them; the calls with each turn's observation folded in; and the folded fingerprint with
 a wider window of 6 for a tool that is legitimately polled. Every window is 3 unless that tool is the one polled.
-
-Run from the series root:  uv run python posts/03-the-agent-loop/snippets/no_progress.py
 """
 import json
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import ToolUse  # noqa: E402
 from agent_loop.loop import _signature  # noqa: E402
 

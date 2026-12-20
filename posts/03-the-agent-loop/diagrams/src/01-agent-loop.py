@@ -5,7 +5,7 @@ Writes posts/03-the-agent-loop/diagrams/01-agent-loop.svg.
 This is the series' reference drawing of the loop (hrn_fig_design.md section 1): reason (model, blue), act (act,
 orange), observe (state, green), clockwise, and the exits leaving as gate-coloured arrows labelled with what fires
 them. The stop check sits where the companion checks it, after each model call and before the tools run. The
-companion's settings are read from code/03-agent-loop (the defaults of run() and the StopReason values) and
+companion's settings are read from snippets/project/agent-loop (the defaults of run() and the StopReason values) and
 asserted; the exit names and conditions are section 7's and the notation guide's, asserted against the body.
 """
 import inspect
@@ -15,7 +15,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 POST = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(POST.parents[1] / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(POST.parents[1] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from figkit import Figure  # noqa: E402
 from agent_loop import StopReason, run  # noqa: E402
 

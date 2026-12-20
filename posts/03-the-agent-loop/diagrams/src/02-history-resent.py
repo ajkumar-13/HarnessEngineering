@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/03-the-agent-loop/diagrams/src/02-history-resent.py
 Writes posts/03-the-agent-loop/diagrams/02-history-resent.svg.
-Nothing here is typed in: the companion's run() (code/03-agent-loop) drives a ScriptedModel wrapped in a recorder
+Nothing here is typed in: the companion's run() (snippets/project/agent-loop) drives a ScriptedModel wrapped in a recorder
 that copies the messages it is sent on every call, and each column is one recorded request. Every request also
 carries the tools and the system prompt ahead of the messages, in the render order section 5 cites. Colours by role
 (hrn_fig_design.md section 0): the model's messages blue, tool results (the outcome of an action) orange, the head
@@ -15,7 +15,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 POST = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(POST.parents[1] / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(POST.parents[1] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from figkit import Figure  # noqa: E402
 from agent_loop import DEFAULT_TOOLS, ScriptedModel, run, text_response, tool_response  # noqa: E402
 

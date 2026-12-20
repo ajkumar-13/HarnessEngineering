@@ -5,8 +5,6 @@ turn appends 3,100 more, so request n sends 6,000 + 3,100 * (n - 1) and the twel
 a 20,000-token log is read at turn 5: it enters the history with that turn's result and is re-sent on every turn
 after it. The rate is $3 per million input tokens, the Claude Sonnet 4.6 input rate on Anthropic's pricing page
 (consulted October 2026); output tokens are left out.
-
-Run from the series root:  uv run python posts/03-the-agent-loop/snippets/run_cost.py
 """
 FIRST, GROWTH, LOG, LOG_TURN, RATE = 6_000, 3_100, 20_000, 5, 3.00   # tokens, tokens, tokens, turn, $ per million
 

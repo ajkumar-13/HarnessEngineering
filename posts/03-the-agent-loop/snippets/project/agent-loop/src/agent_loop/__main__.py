@@ -1,4 +1,4 @@
-"""Offline demo: `python -m agent_loop`.
+"""Offline demo of the agent_loop package.
 
 Runs the loop with a scripted model (no API key needed) so you can watch one
 reason -> act -> observe -> reason -> answer cycle and the transcript it builds.

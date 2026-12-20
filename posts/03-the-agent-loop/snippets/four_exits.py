@@ -1,16 +1,14 @@
 """Make the companion's scripted model trigger each of the four exits in turn, and read the stop reason.
 
-Each run drives run() from code/03-agent-loop/src/agent_loop/loop.py, unchanged, with a ScriptedModel written to
+Each run drives run() from snippets/project/agent-loop/src/agent_loop/loop.py, unchanged, with a ScriptedModel written to
 reach one exit: an answer on the first turn; distinct tool calls forever under a cap of 5; 50 tokens a turn
 under a budget of 120; and the identical call every turn under a no-progress window of 3.
-
-Run from the series root:  uv run python posts/03-the-agent-loop/snippets/four_exits.py
 """
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import DEFAULT_TOOLS, ScriptedModel, run, text_response, tool_response  # noqa: E402
 
 

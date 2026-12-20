@@ -1,18 +1,16 @@
 """The minimal control loop of post 03, run offline against the companion's scripted model.
 
-run() below is the companion's run() (code/03-agent-loop/src/agent_loop/loop.py) with exits (3) and (4)
+run() below is the companion's run() (snippets/project/agent-loop/src/agent_loop/loop.py) with exits (3) and (4)
 removed for legibility. It drives the companion's ScriptedModel and tools through the companion's demo task,
 then prints the answer and the one turn that went over the wire: the assistant message the model returned and
 the user message the harness sent back.
-
-Run from the series root:  uv run python posts/03-the-agent-loop/snippets/minimal_loop.py
 """
 import json
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import DEFAULT_TOOLS, ScriptedModel, text_response, tool_response  # noqa: E402
 
 

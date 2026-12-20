@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/03-the-agent-loop/diagrams/src/03-run-cost.py
 Writes posts/03-the-agent-loop/diagrams/03-run-cost.svg.
-Every plotted value comes from snippets/run_cost.py: the running sum of inputs() for each run, and the totals and
+Every plotted value comes from run_cost.py: the running sum of inputs() for each run, and the totals and
 dollars of table(). The sizes are illustrative (the series' running example), so every curve is dashed and the
 subtitle says "illustrative" (hrn_fig_design.md section 5); the $3 per million rate is cited in the post. The three
 runs are one neutral quantity, told apart by marker shape and a direct label, not by colour.
@@ -38,7 +38,7 @@ fig = Figure(
     "tokens, $0.25. The run to the cap, a square, ends at 276,600, $0.83. The run to the cap with a 20,000-token log "
     "read at turn 5, a diamond, follows it to turn 5 and then pulls away, ending at 416,600, $1.25. A dotted line marks "
     "turn 5. Dollars at $3 per million input tokens.",
-    subtitle="Illustrative sizes from snippets/run_cost.py; $3 per million input tokens (Claude Sonnet 4.6), October 2026.",
+    subtitle="Illustrative sizes from run_cost.py; $3 per million input tokens (Claude Sonnet 4.6), October 2026.",
     data_w=True)
 
 SHAPES = ["circle", "square", "diamond"]

@@ -2,7 +2,7 @@
 
 > **TL;DR.** A harness is a loop: the model reasons, the harness runs the tools it asked for and feeds the results back, and the model is called again, **reason, act, observe**, until something stops it. The model keeps nothing between calls, so the loop carries the whole history and re-sends it on every turn, which is also why a count of turns says little about cost. The hard part is the stopping: a final answer read from the provider's `stop_reason` field, an iteration cap, a budget, and no-progress detection, numbered in that order. This post builds the loop on the wire format of the Anthropic Messages application programming interface (API), runs it offline against the companion's scripted model, and sizes each exit.
 >
-> **Prerequisites:** [Post 02 - The anatomy of a harness](../02-anatomy-of-a-harness/index.md).
+> **Prerequisites:** [Post 02 - The anatomy of a harness](hrn-002).
 > **Safe to skip?** Skip it if the reader can already write a tool-calling loop that answers every `tool_use` block by id, stops on a terminal `stop_reason` rather than on a missing tool call, and carries a cap, a budget and a no-progress check that does not kill an agent polling a build.
 >
 > **After reading, you will be able to:**
@@ -21,9 +21,9 @@
 
 ## 1. The question: what turns a model call into an agent?
 
-A single call to a large language model (LLM) takes messages in and returns one response. What turns it into an agent is a **loop**: if the response asks for a tool, run the tool, hand the result back, and call the model again, until something says stop. That loop is the first of the eleven components that [post 02](../02-anatomy-of-a-harness/index.md) names, the one at the centre of the map.
+A single call to a large language model (LLM) takes messages in and returns one response. What turns it into an agent is a **loop**: if the response asks for a tool, run the tool, hand the result back, and call the model again, until something says stop. That loop is the first of the eleven components that [post 02](hrn-002) names, the one at the centre of the map.
 
-The pattern is **ReAct**, *reason and act*, introduced by Yao et al. (2023): interleave the model's reasoning with actions in an environment, feeding each observation back so the next reasoning step can use it. One turn of the loop is three moves:
+The pattern is **ReAct**, *reason and act*, introduced by [Yao et al. (2023)](https://arxiv.org/abs/2210.03629): interleave the model's reasoning with actions in an environment, feeding each observation back so the next reasoning step can use it. One turn of the loop is three moves:
 
 - **Reason.** The model reads everything so far and decides what to do next: call a tool, or give a final answer.
 - **Act.** If it asked for a tool, the harness executes it: runs the command, calls the service, reads the file.
@@ -31,7 +31,7 @@ The pattern is **ReAct**, *reason and act*, introduced by Yao et al. (2023): int
 
 ReAct ran against a simple Wikipedia API on the question-answering and fact-verification benchmarks HotpotQA and FEVER, and on the interactive benchmarks ALFWorld and WebShop it beat imitation-learning and reinforcement-learning baselines by 34 and 10 absolute points of success rate, prompted with only one or two in-context examples (Yao et al., 2023). It was a *prompting format*: the model wrote `Thought:` and `Action:` as plain text; the harness parsed the action and appended the `Observation:`. The pattern survived; the mechanism did not. A modern provider API returns structured tool-call blocks, so the interleaving is now part of the wire format (section 3).
 
-Anthropic's "Building effective agents" (19 December 2024) makes the key distinction. Workflows are "systems where LLMs and tools are orchestrated through predefined code paths"; agents are "systems where LLMs dynamically direct their own processes and tool usage". It recommends "finding the simplest solution possible, and only increasing complexity when needed", keeping agents for open-ended problems whose number of steps cannot be predicted (Anthropic, 2024); [post 16](../16-multi-agent-orchestration/index.md) applies the same default to the number of agents.
+Anthropic's ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (19 December 2024) makes the key distinction. Workflows are "systems where LLMs and tools are orchestrated through predefined code paths"; agents are "systems where LLMs dynamically direct their own processes and tool usage". It recommends "finding the simplest solution possible, and only increasing complexity when needed", keeping agents for open-ended problems whose number of steps cannot be predicted (Anthropic, 2024); [post 16](hrn-016) applies the same default to the number of agents.
 
 The figure at the top draws the loop and the question this post answers: once it turns, what stops it? The same article notes that "it's also common to include stopping conditions (such as a maximum number of iterations) to maintain control" (Anthropic, 2024). This post argues that those conditions are the main design surface of the loop and builds the four every real loop needs. An [animated version of the loop](diagrams/06-the-loop-turning.svg) walks one stage at a time, over a still that is the complete diagram.
 
@@ -39,7 +39,7 @@ The figure at the top draws the loop and the question this post answers: once it
 
 ## 2. The minimal control loop
 
-Stripped to its essentials, the loop is sixteen lines. This is the code companion's `run()` with exits (3) and (4) removed and a plain return value, for legibility, as `snippets/minimal_loop.py` runs it against the companion's scripted model:
+Stripped to its essentials, the loop is sixteen lines. This is the code companion's `run()` with exits (3) and (4) removed and a plain return value, for legibility, as [`minimal_loop.py`](codebox) runs it against the companion's scripted model:
 
 ```python
 def run(model, tools, task, *, system=None, max_iters=12):
@@ -62,13 +62,13 @@ def run(model, tools, task, *, system=None, max_iters=12):
 
 The body is trivial: call, check, execute, append. There are already two ways out, a final answer (the exit the loop is for) and the `for` running out of iterations (the backstop); section 7 adds two more. And the act step iterates `resp.tool_uses` in the plural, because one turn can ask for several tools, all of which must be answered together.
 
-The runnable, fuller version, with a scripted model so it executes offline with no API key, is the [code companion](../../code/03-agent-loop/); section 11 says what is in it and how to run it.
+The runnable, fuller version, with a scripted model so it executes offline with no API key, is the post's companion project, in the [code panel](codebox); section 11 says what is in it and how to run it.
 
 ---
 
 ## 3. Where the loop lives: one turn on the wire
 
-The sentence "the harness puts the tool's result back into the conversation" hides the only part of the loop a provider actually constrains. `uv run python posts/03-the-agent-loop/snippets/minimal_loop.py` runs the companion's demo task and prints one turn as it goes over the wire: the assistant message the model returned, then the user message the harness sent back.
+The sentence "the harness puts the tool's result back into the conversation" hides the only part of the loop a provider actually constrains. [`minimal_loop.py`](codebox) runs the companion's demo task and prints one turn as it goes over the wire: the assistant message the model returned, then the user message the harness sent back.
 
 ```text
 answer: The result is 20.  (4 messages, 2 model calls)
@@ -77,13 +77,13 @@ answer: The result is 20.  (4 messages, 2 model calls)
 {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "tu_1", "content": "20"}]}
 ```
 
-Two rules of the API govern that exchange, and they are the two a first loop gets wrong (Anthropic, "Handle tool calls" and "Stop reasons and fallback", 2026).
+Two rules of the API govern that exchange, and they are the two a first loop gets wrong (Anthropic, ["Handle tool calls"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) and ["Stop reasons and fallback"](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons), 2026).
 
 **Every tool call is answered by id.** The `tool_use` block carries an `id`; the `tool_result` that answers it repeats that id in `tool_use_id`. Pairing by position, or by tool name, breaks the moment a turn contains two calls to the same tool. The tool's *result* travels in a message with `"role": "user"`: there is no third role, and observations re-enter the conversation as though the user supplied them.
 
-**One turn's results go back in one message.** The reply to a `tool_use` turn is a single user message with a `tool_result` for every `tool_use` block of that turn, results before any text; the stop-reasons page advises adding none, since text after the results can make the model end its turn with an empty response. Anthropic's parallel tool use page calls bad result formatting the most common issue, and for parallel calls that means one user message per result: such a history "teaches" the model to avoid parallel calls, so the loop gets slower for reasons nothing in the trace explains (Anthropic, "Parallel tool use", 2026).
+**One turn's results go back in one message.** The reply to a `tool_use` turn is a single user message with a `tool_result` for every `tool_use` block of that turn, results before any text; the stop-reasons page advises adding none, since text after the results can make the model end its turn with an empty response. Anthropic's parallel tool use page calls bad result formatting the most common issue, and for parallel calls that means one user message per result: such a history "teaches" the model to avoid parallel calls, so the loop gets slower for reasons nothing in the trace explains (Anthropic, ["Parallel tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use), 2026).
 
-A third rule is the harness's own: **a tool never raises into the loop.** If a tool throws, or the model invents a tool, the harness returns the failure *as the observation*, so the model reads the error next turn and can correct itself; an exception that propagates ends the run on one bad argument. `snippets/tool_errors.py` answers one turn this way:
+A third rule is the harness's own: **a tool never raises into the loop.** If a tool throws, or the model invents a tool, the harness returns the failure *as the observation*, so the model reads the error next turn and can correct itself; an exception that propagates ends the run on one bad argument. [`tool_errors.py`](codebox) answers one turn this way:
 
 ```python
 def call_tools(tool_uses, tool_map):
@@ -114,7 +114,7 @@ one user message, 3 results, ids ['tu_1', 'tu_2', 'tu_3']
 companion calculator on 1 / 0: 'error: division by zero'
 ```
 
-The `is_error` flag, set "if the tool execution resulted in an error" in the documentation's words, marks the block as a failed call rather than as data. The companion does half of this: its calculator and its unknown-tool branch return error strings, as the last line shows, but neither sets the flag. Rejecting a malformed call before it reaches the tool is the earlier gate, schema validation, in [post 06](../06-tools-bash-code/index.md).
+The `is_error` flag, set "if the tool execution resulted in an error" in the documentation's words, marks the block as a failed call rather than as data. The companion does half of this: its calculator and its unknown-tool branch return error strings, as the last line shows, but neither sets the flag. Rejecting a malformed call before it reaches the tool is the earlier gate, schema validation, in [post 06](hrn-006).
 
 ---
 
@@ -130,9 +130,9 @@ The `is_final()` of section 2 asks whether the model requested any tools. That i
 | `stop_sequence` | A configured stop string was emitted. | End the turn, and read `stop_sequence` to see which one fired. |
 | `refusal` | The model declined to respond. | Read `stop_details` (the policy category); retry on a fallback model, or surface it and stop. |
 | `pause_turn` | A server-side tool loop reached its iteration limit. | Send the assistant content back as it is to continue. |
-| `model_context_window_exceeded` | The response filled the model's context window. | Treat it as truncated, and manage the context ([post 09](../09-context-management-loop/index.md)). |
+| `model_context_window_exceeded` | The response filled the model's context window. | Treat it as truncated, and manage the context ([post 09](hrn-009)). |
 
-The row that bites is `max_tokens`. A turn truncated at the output ceiling comes back with no `tool_use` block, so a loop whose exit (1) is "no tool call" returns a half-finished sentence as the agent's final answer, with no error anywhere and a `stop_reason` sitting unread in the response. `refusal`, `pause_turn` and `model_context_window_exceeded` fail the same test. Write exit (1) as a *terminal stop reason* rather than as an absence, and the whole class disappears. `snippets/stop_reasons.py` holds the check:
+The row that bites is `max_tokens`. A turn truncated at the output ceiling comes back with no `tool_use` block, so a loop whose exit (1) is "no tool call" returns a half-finished sentence as the agent's final answer, with no error anywhere and a `stop_reason` sitting unread in the response. `refusal`, `pause_turn` and `model_context_window_exceeded` fail the same test. Write exit (1) as a *terminal stop reason* rather than as an absence, and the whole class disappears. [`stop_reasons.py`](codebox) holds the check:
 
 ```python
 TERMINAL = {"end_turn", "stop_sequence"}
@@ -168,13 +168,13 @@ The model has **no memory between calls**: messages in, one response out, nothin
 
 *The model sees only what the harness sends; continuity is a history that grows by one call and one result per turn and is sent again in full.*
 
-The claim is about the *model*. The API around it may hold things: a cached prefix for a few minutes, or, in a managed runtime such as Claude Managed Agents, the whole session ([post 23](../23-economics-haas/index.md)). None of that is memory the model reasons over; where a provider runs the loop, the harness has moved to the provider's side, not vanished.
+The claim is about the *model*. The API around it may hold things: a cached prefix for a few minutes, or, in a managed runtime such as Claude Managed Agents, the whole session ([post 23](hrn-023)). None of that is memory the model reasons over; where a provider runs the loop, the harness has moved to the provider's side, not vanished.
 
 Statelessness has three consequences that shape the rest of the series:
 
-- **The history only grows.** Left unmanaged, it fills the context window and the model's quality degrades, the *context rot* that `ctx-003` and `ctx-006` describe. Managing that growing history at runtime (compaction, offloading, resets) is [post 09](../09-context-management-loop/index.md).
-- **State that must survive belongs on disk, not only in the list.** If the process dies, the in-memory history is gone. Durable state (files, git, handoff artefacts) is [post 08](../08-state-filesystem-git/index.md).
-- **Re-sending the same prefix every turn is what makes prompt caching matter.** Caching is a *prefix match*: the provider reuses the longest identical head of the request, rendered in the order tools, then system prompt, then messages (Anthropic, prompt caching documentation, 2025 to 2026). An append-only history keeps every earlier turn of that head identical, so each new call can reuse all of it. Anything that mutates the head, a timestamp in the system prompt or a re-sorted tool list, misses the cache on every turn after it (`ctx-005`).
+- **The history only grows.** Left unmanaged, it fills the context window and the model's quality degrades, the *context rot* that [how LLMs read context](ctx-003) and [context failure modes](ctx-006) in *Context Engineering* describe. Managing that growing history at runtime (compaction, offloading, resets) is [post 09](hrn-009).
+- **State that must survive belongs on disk, not only in the list.** If the process dies, the in-memory history is gone. Durable state (files, git, handoff artefacts) is [post 08](hrn-008).
+- **Re-sending the same prefix every turn is what makes prompt caching matter.** Caching is a *prefix match*: the provider reuses the longest identical head of the request, rendered in the order tools, then system prompt, then messages (Anthropic, prompt caching documentation, 2025 to 2026). An append-only history keeps every earlier turn of that head identical, so each new call can reuse all of it. Anything that mutates the head, a timestamp in the system prompt or a re-sorted tool list, misses the cache on every turn after it ([the economics of context](ctx-005) in *Context Engineering*).
 
 The loop's own state deserves the same care. Persist the messages, the step counter and the tokens spent after each turn, and a killed run can re-enter at step $k$ with its budgets intact. That is why the companion's `Result` carries `transcript`, `iterations` and `tokens_used`: every exit returns a reason *and* a state.
 
@@ -187,8 +187,8 @@ The model is a stateless function, though not a deterministic one: sampling mean
 Because the model is stateless, everything the next turn needs must be in what the harness sends. Three things ride along:
 
 - **The message history**: the user task and every assistant `tool_use` and user `tool_result` pair so far, sent after the tools and the system prompt. This is the backbone.
-- **Tool results**, appended as observations. A large result, such as a 2,000-line build log, is better *offloaded* to disk with only a pointer left in the history; otherwise it crowds out everything else and, as section 8 shows, is billed again on every later turn. That technique is [post 09](../09-context-management-loop/index.md)'s.
-- **A scratchpad, optionally**: a running plan or notes the model writes and re-reads, so its intent survives a long tool detour. Scratchpads and plan files are the *write* strategy of `ctx-008`, used here as loop state.
+- **Tool results**, appended as observations. A large result, such as a 2,000-line build log, is better *offloaded* to disk with only a pointer left in the history; otherwise it crowds out everything else and, as section 8 shows, is billed again on every later turn. That technique is [post 09](hrn-009)'s.
+- **A scratchpad, optionally**: a running plan or notes the model writes and re-reads, so its intent survives a long tool detour. Scratchpads and plan files are among the [write strategies](ctx-008) of *Context Engineering*, used here as loop state.
 
 That gives a test for debugging: when an agent "forgot" something mid-run, check whether it was in the messages sent on the failing turn. If it was not, the fault is in what the harness carried, not in the model.
 
@@ -196,9 +196,9 @@ That gives a test for debugging: when an agent "forgot" something mid-run, check
 
 ## 7. Stopping is the hard part
 
-Deciding **when to stop** is where a real loop earns its keep, because an agent running on its own fails in two expensive directions: it stops too early and ships half-done work, or it never stops. A production loop carries four exits, numbered the same way throughout the series (the [notation guide](../../notation_guide.md) has the record) and checked in this order.
+Deciding **when to stop** is where a real loop earns its keep, because an agent running on its own fails in two expensive directions: it stops too early and ships half-done work, or it never stops. A production loop carries four exits, numbered the same way throughout the series and checked in this order.
 
-**(1) Final answer: the exit the loop is for.** The model has finished, signalled by a terminal `stop_reason` and no tool call, as section 4 set out. Whether the work is *actually* done is a separate question, verification, the subject of [post 11](../11-verification-loops/index.md); a model that merely *declares* victory is the first failure mode of [post 05](../05-agent-failure-modes/index.md).
+**(1) Final answer: the exit the loop is for.** The model has finished, signalled by a terminal `stop_reason` and no tool call, as section 4 set out. Whether the work is *actually* done is a separate question, verification, the subject of [post 11](hrn-011); a model that merely *declares* victory is the first failure mode of [post 05](hrn-005).
 
 **(2) Iteration cap.** A blunt integer ceiling on turns, so that a loop which never reaches (1) still ends. No loop should run without one.
 
@@ -210,20 +210,20 @@ They are not four independent switches; the order carries meaning:
 
 | Exit | What it bounds | What it does not bound | How to set it |
 |---|---|---|---|
-| (1) final answer | nothing: it is the goal | whether the work is *correct* | verify it ([post 11](../11-verification-loops/index.md)) |
+| (1) final answer | nothing: it is the goal | whether the work is *correct* | verify it ([post 11](hrn-011)) |
 | (2) iteration cap | turns | tokens, seconds, money | well above the turn count the task class needs |
 | (3) budget | spend | turns, thrashing | what one run of this task is worth |
 | (4) no progress | repetition | slow but genuine progress | a window of $N$ identical turns |
 
-Check (1) first, so that a run which has just succeeded is not cut off by a guard it was about to satisfy. Check the budget before making the call that would breach it, not after: the companion checks `tokens_used >= token_budget` *after* the model call it has already paid for, so its ceiling can be crossed by a full turn. Section 11's run shows it: with 50 tokens a turn and a budget of 120, the companion stops on turn 3 having spent 150, a quarter over. In a long-context run one turn is tens of thousands of tokens. [Post 19](../19-loop-engineering/index.md) sharpens this into reserve-before-spend and treats every guard exit as a resumable handoff rather than a full stop.
+Check (1) first, so that a run which has just succeeded is not cut off by a guard it was about to satisfy. Check the budget before making the call that would breach it, not after: the companion checks `tokens_used >= token_budget` *after* the model call it has already paid for, so its ceiling can be crossed by a full turn. Section 11's run shows it: with 50 tokens a turn and a budget of 120, the companion stops on turn 3 having spent 150, a quarter over. In a long-context run one turn is tens of thousands of tokens. [Post 19](hrn-019) sharpens this into reserve-before-spend and treats every guard exit as a resumable handoff rather than a full stop.
 
-Why give stopping this weight? Faros AI's guide to harness engineering (22 May 2026) lists, among failure modes "inherent to AI models but solvable at the harness level" that it credits to Anthropic's research, victory declaration bias ("Agents frequently mark a task complete without verifying the outcome") and context anxiety (as the window fills, models "rush to finish") (Faros AI, 2026). Both are faults of an exit, (1) taken too early, not of reasoning, and both are fixed in the harness. Faros gives no frequencies, so the claim that stop conditions are the main design surface of the loop is this series' argument from which failures have been named, not a measurement comparing failure classes.
+Why give stopping this weight? Faros AI's [guide to harness engineering](https://www.faros.ai/blog/harness-engineering) (22 May 2026) lists, among failure modes "inherent to AI models but solvable at the harness level" that it credits to Anthropic's research, victory declaration bias ("Agents frequently mark a task complete without verifying the outcome") and context anxiety (as the window fills, models "rush to finish") (Faros AI, 2026). Both are faults of an exit, (1) taken too early, not of reasoning, and both are fixed in the harness. Faros gives no frequencies, so the claim that stop conditions are the main design surface of the loop is this series' argument from which failures have been named, not a measurement comparing failure classes.
 
 ---
 
 ## 8. Sizing the cap and the budget
 
-The claim that iterations are a poor proxy for cost is easy to assert and easy to check. Take the series' running example of a run, which [post 23](../23-economics-haas/index.md) sets out in full: illustrative sizes, a first request of 6,000 input tokens, and each turn appending about 3,100 more as the response and the observation join the history, so that request $n$ sends $6{,}000 + 3{,}100(n - 1)$ tokens and the twelfth sends 40,100. Because the whole history is re-sent every turn, the run is billed for the *sum* of those inputs, not the last one. `uv run python posts/03-the-agent-loop/snippets/run_cost.py` prices three runs of the task under the same cap of 12, at 3 dollars per million input tokens, the Claude Sonnet 4.6 input rate on Anthropic's pricing page (consulted October 2026; the rate moves, so re-derive it against the current page):
+The claim that iterations are a poor proxy for cost is easy to assert and easy to check. Take the series' running example of a run, which [post 23](hrn-023) sets out in full: illustrative sizes, a first request of 6,000 input tokens, and each turn appending about 3,100 more as the response and the observation join the history, so that request $n$ sends $6{,}000 + 3{,}100(n - 1)$ tokens and the twelfth sends 40,100. Because the whole history is re-sent every turn, the run is billed for the *sum* of those inputs, not the last one. [`run_cost.py`](codebox) prices three runs of the task under the same cap of 12, at 3 dollars per million input tokens, the Claude Sonnet 4.6 input rate on Anthropic's pricing page (consulted October 2026; the rate moves, so re-derive it against the current page):
 
 ```text
 run, max_iters=12                                 turns  input re-read  at $3/M
@@ -248,7 +248,7 @@ What number belongs in `max_iters`, then? A cap is a backstop, not a schedule: s
 
 ## 9. No-progress detection without false positives
 
-Exit (4) needs a mechanism, and the cheapest one that works is a fingerprint. Reduce each turn to a stable string built from the tool calls it asked for, keep the last $N$, and stop when that window collapses to a single distinct value. `snippets/no_progress.py` restates the companion's check (its `signature()` is asserted equal to the companion's `_signature`):
+Exit (4) needs a mechanism, and the cheapest one that works is a fingerprint. Reduce each turn to a stable string built from the tool calls it asked for, keep the last $N$, and stop when that window collapses to a single distinct value. [`no_progress.py`](codebox) restates the companion's check (its `signature()` is asserted equal to the companion's `_signature`):
 
 ```python
 def signature(tool_uses):
@@ -285,7 +285,7 @@ healthy edits                 never               never               never
 
 *Only the doom loop should stop; every other stop in the figure is a false positive, and each refinement removes some of them.*
 
-Whatever the choice, log the fingerprint alongside the exit reason. "no progress at iteration 7, signature `[["read_file", {"path": "src/main.py"}]]`" is a diagnosis; "no progress" alone is a mystery, and the trace-reading skill it feeds is [post 21](../21-observability-traces/index.md)'s.
+Whatever the choice, log the fingerprint alongside the exit reason. "no progress at iteration 7, signature `[["read_file", {"path": "src/main.py"}]]`" is a diagnosis; "no progress" alone is a mystery, and the trace-reading skill it feeds is [post 21](hrn-021)'s.
 
 ---
 
@@ -293,15 +293,15 @@ Whatever the choice, log the fingerprint alongside the exit reason. "no progress
 
 One implementation choice is worth naming early. A turn can be **batch** (call the model, wait for the complete response, then act) or **streaming** (read the response as it is generated, and start executing a tool call as soon as that call is complete, even while the model is still producing the rest of the response).
 
-"Complete" has a precise meaning. A tool's arguments do not arrive whole: they arrive as `input_json_delta` events carrying `partial_json` fragments, and Anthropic's streaming documentation says to accumulate the fragments and parse them once the block's `content_block_stop` event arrives; a per-tool `eager_input_streaming` flag enables fine-grained streaming of parameter values (Anthropic, "Streaming messages" and "Fine-grained tool streaming", 2026). That accumulating buffer, and the question of what the loop does with a call that is half received when the stream drops, is the extra state streaming costs. The figure below draws one turn scheduled both ways.
+"Complete" has a precise meaning. A tool's arguments do not arrive whole: they arrive as `input_json_delta` events carrying `partial_json` fragments, and Anthropic's streaming documentation says to accumulate the fragments and parse them once the block's `content_block_stop` event arrives; a per-tool `eager_input_streaming` flag enables fine-grained streaming of parameter values (Anthropic, ["Streaming messages"](https://platform.claude.com/docs/en/build-with-claude/streaming) and ["Fine-grained tool streaming"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming), 2026). That accumulating buffer, and the question of what the loop does with a call that is half received when the stream drops, is the extra state streaming costs. The figure below draws one turn scheduled both ways.
 
 ![Batch and streaming schedules of one turn whose response holds two tool calls, on one schematic time axis: batch starts both tools after the last token; streaming starts tool A when its block completes, while call B is still generated, saving the tail after that block.](diagrams/05-batch-vs-streaming.svg)
 
 *The model takes as long either way; streaming only moves the start of a tool forward to the end of its own block.*
 
-The model spends the same time generating either way; a streaming harness only starts a tool when its block is complete instead of after the last token. The saving is whatever the response holds after the first complete call, such as a second parallel call. Where the tool call ends the response, streaming saves nothing, which is [post 23](../23-economics-haas/index.md)'s point that a harness cannot dispatch a tool before its complete `tool_use` block has arrived.
+The model spends the same time generating either way; a streaming harness only starts a tool when its block is complete instead of after the last token. The saving is whatever the response holds after the first complete call, such as a second parallel call. Where the tool call ends the response, streaming saves nothing, which is [post 23](hrn-023)'s point that a harness cannot dispatch a tool before its complete `tool_use` block has arrived.
 
-Two benefits genuinely belong to streaming: a human watching sees output at once, and can **interrupt the run mid-turn**, which is the primitive underneath approvals and steering ([post 15](../15-human-in-the-loop/index.md)). One benefit often attributed to streaming is not its own: *interleaved thinking*, in which the model reasons between tool results within one assistant turn, is switched on by the request's thinking configuration (adaptive thinking, or a beta header on earlier Claude 4 models), not by streaming the response (Anthropic, extended thinking documentation, consulted October 2026). Streaming changes when the harness sees the tokens, not what the model does between them.
+Two benefits genuinely belong to streaming: a human watching sees output at once, and can **interrupt the run mid-turn**, which is the primitive underneath approvals and steering ([post 15](hrn-015)). One benefit often attributed to streaming is not its own: *interleaved thinking*, in which the model reasons between tool results within one assistant turn, is switched on by the request's thinking configuration (adaptive thinking, or a beta header on earlier Claude 4 models), not by streaming the response (Anthropic, [extended thinking documentation](https://platform.claude.com/docs/en/build-with-claude/extended-thinking), consulted October 2026). Streaming changes when the harness sees the tokens, not what the model does between them.
 
 Batch is simpler and the right default for building and understanding a loop; the companion is batch, and the loop's logic is identical either way. Start batch, and reach for streaming when latency or interruptibility, not correctness, is the bottleneck.
 
@@ -309,9 +309,9 @@ Batch is simpler and the right default for building and understanding a loop; th
 
 ## 11. Make it run: the companion and its four exits
 
-The [code companion](../../code/03-agent-loop/) implements sections 2 to 9 in their teaching form: `run()` in `loop.py` with all four exits and a `StopReason` for each (`completed`, `max_iters`, `budget`, `no_progress`), a `ScriptedModel` for offline runs and an `AnthropicModel` adapter for real ones, and two small tools, of which the calculator evaluates through an abstract-syntax-tree walker rather than `eval`. From inside `code/03-agent-loop/`, `uv run --extra dev pytest -q` runs its seven tests with no API key (pytest may be fetched once), and `uv run python -m agent_loop` prints one reason, act, observe, answer cycle with its transcript.
+The companion project implements sections 2 to 9 in their teaching form: `run()` in [`loop.py`](codebox) with all four exits and a `StopReason` for each (`completed`, `max_iters`, `budget`, `no_progress`), a `ScriptedModel` for offline runs and an `AnthropicModel` adapter for real ones, and two small tools, of which the calculator evaluates through an abstract-syntax-tree walker rather than `eval`. Its seven tests, in [`test_loop.py`](codebox), pass with no API key, and its demo, [`__main__.py`](codebox), prints one reason, act, observe, answer cycle with its transcript.
 
-The exercise the companion is built for is to make the scripted model trigger each exit in turn and read the stop reason each time. `snippets/four_exits.py` does it with the companion's `run()` unchanged, and `uv run python posts/03-the-agent-loop/snippets/four_exits.py` from the series root prints:
+The exercise the companion is built for is to make the scripted model trigger each exit in turn and read the stop reason each time. [`four_exits.py`](codebox) does it with the companion's `run()` unchanged, and prints:
 
 ```text
 run                               stop_reason  iterations  tokens_used
@@ -344,28 +344,26 @@ The mistakes that building this loop produces, with the symptom of each.
 1. **Running a loop with no cap.** If (1) is the only exit, a model that never finishes runs until something outside the harness kills it.
 2. **Using `max_iters` as a cost control.** Turns are not tokens: the same cap of 12 covers a five-fold spread in the bill. Add a real budget, (3), and check it before the call that would breach it.
 3. **Assuming the model remembers.** Only what the harness re-sends exists for it; "it forgot" means "it was not in the messages".
-4. **Conflating a final answer with a correct one.** Exit (1) means the model *thinks* it is done, not that it *is*; verification is a separate step ([post 11](../11-verification-loops/index.md)).
+4. **Conflating a final answer with a correct one.** Exit (1) means the model *thinks* it is done, not that it *is*; verification is a separate step ([post 11](hrn-011)).
 5. **Reaching for streaming to fix correctness.** Streaming changes when a tool starts and lets a human interrupt; it changes nothing about what the loop decides.
 
 ---
 
 ## Further reading
 
-- Yao, S. *et al.*, "ReAct: Synergizing Reasoning and Acting in Language Models" (ICLR 2023; arXiv 6 October 2022). The reason, act, observe pattern, with the HotpotQA, FEVER, ALFWorld and WebShop results of section 1.
-- Anthropic Engineering, "Building effective agents" (19 December 2024). Workflow against agent, the simplest-solution default, and stopping conditions.
-- Anthropic, "Stop reasons and fallback", Messages API documentation (2026). Every `stop_reason` value and what a loop should do with each, and the advice to add no text after `tool_result` blocks.
-- Anthropic, "Handle tool calls" and "Parallel tool use", tool use documentation (2026). The `tool_use_id` pairing, `is_error`, and why one message per result discourages parallel calls.
-- Anthropic, "Streaming messages", API documentation (2026). `input_json_delta` and `partial_json`, parsing at `content_block_stop`, and `eager_input_streaming`.
-- Faros AI, guide to harness engineering (22 May 2026, updated 15 July 2026). Victory declaration and context anxiety as harness-level failure modes, attributed to Anthropic's research.
-- ai-boost, awesome-harness-engineering (GitHub, 2026), the Agent Loop section. Curated loop sources: lifecycle hooks, checkpointing for resumption, stop conditions.
-- `ctx-005` (`context-engineering`): prompt caching and the stable prefix, which is why re-sending a growing history is affordable at all.
-- `ctx-008` (`context-engineering`): the *write* strategy, scratchpads and plan files, used here as loop state.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- Yao, S. *et al.*, ["ReAct: Synergizing Reasoning and Acting in Language Models"](https://arxiv.org/abs/2210.03629) (ICLR 2023; arXiv 6 October 2022). The reason, act, observe pattern, with the HotpotQA, FEVER, ALFWorld and WebShop results of section 1.
+- Anthropic Engineering, ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (19 December 2024). Workflow against agent, the simplest-solution default, and stopping conditions.
+- Anthropic, ["Stop reasons and fallback"](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons), Messages API documentation (2026). Every `stop_reason` value and what a loop should do with each, and the advice to add no text after `tool_result` blocks.
+- Anthropic, ["Handle tool calls"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls) and ["Parallel tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use), tool use documentation (2026). The `tool_use_id` pairing, `is_error`, and why one message per result discourages parallel calls.
+- Anthropic, ["Streaming messages"](https://platform.claude.com/docs/en/build-with-claude/streaming), API documentation (2026). `input_json_delta` and `partial_json`, parsing at `content_block_stop`, and `eager_input_streaming`.
+- Faros AI, [guide to harness engineering](https://www.faros.ai/blog/harness-engineering) (22 May 2026, updated 15 July 2026). Victory declaration and context anxiety as harness-level failure modes, attributed to Anthropic's research.
+- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026), the Agent Loop section. Curated loop sources: lifecycle hooks, checkpointing for resumption, stop conditions.
+- [The economics of context](ctx-005) in *Context Engineering*: prompt caching and the stable prefix, which is why re-sending a growing history is affordable at all.
+- [Write strategies](ctx-008) in *Context Engineering*: the *write* strategy, scratchpads and plan files, used here as loop state.
 
 ---
 
 ## What to read next
 
-- **[Post 04 - Why the harness beats the model: the evidence](../04-harness-beats-model/index.md):** the evidence, graded, that engineering this loop moves results more than swapping the model does.
-- **[Post 05 - Agent failure modes: victory declaration, context anxiety, doom loops](../05-agent-failure-modes/index.md):** the six named ways a loop goes wrong, and the component that fixes each.
+- **[Post 04 - Why the harness beats the model: the evidence](hrn-004):** the evidence, graded, that engineering this loop moves results more than swapping the model does.
+- **[Post 05 - Agent failure modes: victory declaration, context anxiety, doom loops](hrn-005):** the six named ways a loop goes wrong, and the component that fixes each.

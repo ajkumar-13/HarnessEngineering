@@ -4,8 +4,6 @@ The seven stop_reason values are those of Anthropic's "Stop reasons and fallback
 a response is built the way the API returns it (a tool_use turn carries a tool call; the others carry none),
 and two checks are asked whether the loop may stop with an answer: the naive one, "no tool call", and
 is_final(), "a terminal stop_reason and no tool call".
-
-Run from the series root:  uv run python posts/03-the-agent-loop/snippets/stop_reasons.py
 """
 from dataclasses import dataclass, field
 

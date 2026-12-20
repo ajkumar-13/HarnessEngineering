@@ -4,15 +4,13 @@ call_tools() answers every tool call of one turn by id, in one list for one user
 and a tool the model invented both become a tool_result with "is_error": true, so the run goes on and the
 model reads the failure on its next turn. The companion's calculator catches its own errors and returns
 "error: ..." as plain content, without the flag; the last line shows that string.
-
-Run from the series root:  uv run python posts/03-the-agent-loop/snippets/tool_errors.py
 """
 import json
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import Tool, ToolUse, calculator  # noqa: E402
 
 

@@ -134,7 +134,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="666">The same cap of 12 covers a five-fold spread in the bill</text>
-<text x="40" y="76" class="t-subtitle" data-w="748">Illustrative sizes from snippets/run_cost.py; $3 per million input tokens, Anthropic pricing, October 2026.</text>
+<text x="40" y="76" class="t-subtitle" data-w="698">Illustrative sizes from run_cost.py; $3 per million input tokens (Claude Sonnet 4.6), October 2026.</text>
 <g data-grid="skip">
 <path d="M96,428H568M96,328H568M96,228H568M96,128H568" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick" data-w="8">0</text>

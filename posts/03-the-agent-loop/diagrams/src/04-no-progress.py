@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/03-the-agent-loop/diagrams/src/04-no-progress.py
 Writes posts/03-the-agent-loop/diagrams/04-no-progress.svg.
-The traces, the three detectors and the firing turns all come from snippets/no_progress.py (first_fire over
+The traces, the three detectors and the firing turns all come from no_progress.py (first_fire over
 TRACES and DETECTORS), asserted against the table the post quotes. A turn-by-turn picture is a row of turns
 (hrn_fig_design.md section 1); each cell is the turn's observation, a tool result, so it is act-coloured. Where a
 detector fires, its mark goes under that turn: gate-coloured when stopping is right (the doom loop), red when it
@@ -41,7 +41,7 @@ fig = Figure(
     "folded in, a circle, the doom loop and the long build; with a window of 6 for build_status, a diamond, only the "
     "doom loop. Stopping the doom loop is drawn in the gate colour; the other stops are false positives, in red. "
     "No detector stops the healthy edits.",
-    subtitle="Where each no-progress detector fires, window 3 unless noted; traces from snippets/no_progress.py.",
+    subtitle="Where each no-progress detector fires, window 3 unless noted; traces from no_progress.py.",
     data_w=True)
 
 LX, CX, CW, CH, CS = 40, 184, 80, 40, 84          # label column, first cell, cell width and height, cell step
