@@ -5,7 +5,7 @@ Writes posts/25-build-harness-plus/diagrams/01-layered-harness.svg.
 
 Build #1's engine on the left (the loop, its tool registry and its four exits; no verifier, because this
 companion ships none). Each tool call leaves the act step and meets the pre-tool hook, then the approval gate,
-then registry.dispatch, in the order _gated_dispatch in code/25-harness-plus/src/harness_plus/harness.py runs
+then registry.dispatch, in the order _gated_dispatch in snippets/project/harness-plus/src/harness_plus/harness.py runs
 them (asserted below against the source). The sandbox is drawn inside the bash tool only, because it lives in
 Sandbox.make_bash_tool; the delegate tool starts a sub-agent drawn as a second loop in its own boundary; the
 tracer is the state-coloured frame around all of it. The tool names and the four outcome tags are read from the
@@ -19,8 +19,8 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
-HARNESS = (ROOT / "code" / "25-harness-plus" / "src" / "harness_plus" / "harness.py").read_text(encoding="utf-8")
-MAIN = (ROOT / "code" / "25-harness-plus" / "src" / "harness_plus" / "__main__.py").read_text(encoding="utf-8")
+HARNESS = (ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src" / "harness_plus" / "harness.py").read_text(encoding="utf-8")
+MAIN = (ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src" / "harness_plus" / "__main__.py").read_text(encoding="utf-8")
 order = [HARNESS.index(s) for s in ("hooks.check(", "approval.needs_approval(", "registry.dispatch(")]
 assert order == sorted(order), "the gate order in _gated_dispatch changed"
 for tag in ('"blocked"', '"denied"', '"refused"', '"ok"'):

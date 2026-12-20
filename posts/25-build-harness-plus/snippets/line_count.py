@@ -1,12 +1,10 @@
-"""Count the lines of code/25-harness-plus as `wc -l` counts them (newline characters per file).
-
-Run from the series root:  uv run python posts/25-build-harness-plus/snippets/line_count.py
+"""Count the lines of snippets/project/harness-plus as `wc -l` counts them (newline characters per file).
 """
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-PKG = ROOT / "code" / "25-harness-plus" / "src" / "harness_plus"
-TESTS = ROOT / "code" / "25-harness-plus" / "tests"
+PKG = ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src" / "harness_plus"
+TESTS = ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "tests"
 
 
 def wc(path):

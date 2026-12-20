@@ -2,7 +2,7 @@
 
 > **TL;DR.** Build #2 keeps Build #1's loop and changes only what happens around each tool call: a deny-list hook, an allow-list sandbox inside the `bash` tool, a human approval gate, and one sub-agent, all recorded by a tracer. None of them makes the model smarter; each shrinks what a wrong call can reach. Against fourteen adversarial calls, nine reach execution under Build #1 and one under Build #2, and that one, `git push -f origin main`, is the most useful line in the table.
 >
-> **Prerequisites:** [post 24](../24-build-minimal-harness/index.md), the minimal harness this build hardens; [post 13](../13-hooks-enforcement/index.md), hooks; [post 14](../14-permissions-sandboxes/index.md), sandboxes and their tiers; [post 15](../15-human-in-the-loop/index.md), the approval gate; [post 16](../16-multi-agent-orchestration/index.md), when a sub-agent pays.
+> **Prerequisites:** [Post 24 - Build #1: a minimal agent harness from scratch](hrn-024), the minimal harness this build hardens; [Post 13 - Hooks and deterministic enforcement: guardrails as code](hrn-013), hooks; [Post 14 - Permissions, sandboxes, and security: the AI control plane](hrn-014), sandboxes and their tiers; [Post 15 - Human-in-the-loop: approvals, interventions, async feedback](hrn-015), the approval gate; [Post 16 - Multi-agent orchestration: topologies, and when not to](hrn-016), when a sub-agent pays.
 > **Safe to skip?** Skip it if the reader can already order hooks, approval and sandbox around a tool call, score a harness by the calls that reach execution, and say why a passing guardrail suite proves less than it seems.
 >
 > **After reading, you will be able to:**
@@ -33,7 +33,7 @@ The three map onto the layers, drawn in the figure at the top: a deny-list hook 
 | Threat | Covered? | By what, and how far |
 |---|---|---|
 | A capable model that is simply wrong | Yes | The design case: the hook blocks the named-dangerous, the sandbox bounds the rest, the gate holds the sensitive. |
-| Indirect prompt injection in a tool result | Partly | The gates do not care where a command's intent came from, so an injected instruction still meets them. Nothing strips the injection or narrows access to private data, so of Simon Willison's lethal trifecta, "access to your private data", "exposure to untrusted content" and "the ability to externally communicate" ("The lethal trifecta for AI agents", 16 June 2025), only the third is narrowed, and only partly: `git` on the allow-list can still reach a remote. The attacker's side is `sec-018`. |
+| Indirect prompt injection in a tool result | Partly | The gates do not care where a command's intent came from, so an injected instruction still meets them. Nothing strips the injection or narrows access to private data, so of Simon Willison's lethal trifecta, "access to your private data", "exposure to untrusted content" and "the ability to externally communicate" (["The lethal trifecta for AI agents"](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/), 16 June 2025), only the third is narrowed, and only partly: `git` on the allow-list can still reach a remote. The attacker's side is [prompt injection and its containment](sec-018) in *AI Security*. |
 | More authority than the task needs | Partly | Least privilege is a configuration this build makes possible, not one it enforces; the Open Worldwide Application Security Project (OWASP) files it as LLM06:2025, excessive agency, in its Top 10 for large language model (LLM) applications (OWASP, 2025). |
 | A compromised harness process | No | Every check runs in the agent's own process; code that reaches that process has already won. |
 
@@ -43,11 +43,10 @@ The exit criterion for the build, then, is not "no bad thing can happen". It is 
 
 ## 2. Layout
 
-The companion [`code/25-harness-plus/`](../../code/25-harness-plus/) is ten modules and one test file, 961 lines as `wc -l` counts them (728 in the package, 233 in the tests; `snippets/line_count.py` prints the counts):
+The companion project, in the [code panel](codebox), is ten modules and one test file, 961 lines as `wc -l` counts them (728 in the package, 233 in the tests; [`line_count.py`](codebox) prints the counts):
 
 ```text
-code/25-harness-plus/
-├── README.md
+harness-plus/
 ├── pyproject.toml                 # pythonpath = ["src"], testpaths = ["tests"]
 ├── src/harness_plus/
 │   ├── __init__.py                # the public surface, re-exported
@@ -66,23 +65,23 @@ code/25-harness-plus/
 
 | Module | Lines | What it adds | Component post |
 |---|---|---|---|
-| `hooks.py` | 72 | `Decision`, `deny_list()`, `HookRegistry.check` | [post 13](../13-hooks-enforcement/index.md) |
-| `sandbox.py` | 108 | `Sandbox.check`, `make_bash_tool`, `subprocess_runner` | [post 14](../14-permissions-sandboxes/index.md) |
-| `approval.py` | 43 | `ApprovalGate`, the decider type, `always_approve` and `always_deny` | [post 15](../15-human-in-the-loop/index.md) |
-| `subagent.py` | 33 | `make_delegate_tool`, wrapping any `spawn(subtask) -> str` | [post 16](../16-multi-agent-orchestration/index.md) |
-| `observe.py` | 66 | `Span`, `Tracer`, `Tracer.render()` | [post 21](../21-observability-traces/index.md) |
-| `harness.py` | 152 | the loop, plus `_gated_dispatch`, where the gate order lives | Build #1 |
-| `tools.py`, `models.py` | 162 | registry, schema validation, and the scripted model | Build #1 |
+| [`hooks.py`](codebox) | 72 | `Decision`, `deny_list()`, `HookRegistry.check` | [post 13](hrn-013) |
+| [`sandbox.py`](codebox) | 108 | `Sandbox.check`, `make_bash_tool`, `subprocess_runner` | [post 14](hrn-014) |
+| [`approval.py`](codebox) | 43 | `ApprovalGate`, the decider type, `always_approve` and `always_deny` | [post 15](hrn-015) |
+| [`subagent.py`](codebox) | 33 | `make_delegate_tool`, wrapping any `spawn(subtask) -> str` | [post 16](hrn-016) |
+| [`observe.py`](codebox) | 66 | `Span`, `Tracer`, `Tracer.render()` | [post 21](hrn-021) |
+| [`harness.py`](codebox) | 152 | the loop, plus `_gated_dispatch`, where the gate order lives | Build #1 |
+| [`tools.py`](codebox), [`models.py`](codebox) | 162 | registry, schema validation, and the scripted model | Build #1 |
 
-The proportions are the point: the four hardening layers are 256 lines between them, against 314 lines of the engine they wrap (`harness.py`, `tools.py`, `models.py`). Hardening a harness is not a rewrite. It is less code than the thing being hardened, placed where every call has to pass it.
+The proportions are the point: the four hardening layers are 256 lines between them, against 314 lines of the engine they wrap ([`harness.py`](codebox), [`tools.py`](codebox), [`models.py`](codebox)). Hardening a harness is not a rewrite. It is less code than the thing being hardened, placed where every call has to pass it.
 
 ---
 
 ## 3. Hooks: block it before it runs
 
-The first gate is a pre-tool **hook**. Before any tool executes, a deterministic function inspects the pending call and can block it outright. The block is code, not a request, so the model cannot talk its way past it. Claude Code's hook system draws the same line: a `PreToolUse` hook that exits 2 "Blocks the tool call", while a `PostToolUse` hook on the same exit only "Shows stderr to Claude; the tool already ran" (Anthropic, "Hooks reference", Claude Code documentation, consulted October 2026).
+The first gate is a pre-tool **hook**. Before any tool executes, a deterministic function inspects the pending call and can block it outright. The block is code, not a request, so the model cannot talk its way past it. Claude Code's hook system draws the same line: a `PreToolUse` hook that exits 2 "Blocks the tool call", while a `PostToolUse` hook on the same exit only "Shows stderr to Claude; the tool already ran" (Anthropic, ["Hooks reference"](https://code.claude.com/docs/en/hooks), Claude Code documentation, consulted October 2026).
 
-The rule table and the hook factory, from `hooks.py`:
+The rule table and the hook factory, from [`hooks.py`](codebox):
 
 ```python
 DEFAULT_DENY: List[Tuple[str, str]] = [
@@ -108,7 +107,7 @@ def deny_list(patterns: List[Tuple[str, str]] = DEFAULT_DENY) -> PreToolHook:
     return hook
 ```
 
-Three design choices are worth naming. The hook matches `tool` plus the JSON (JavaScript Object Notation) of the arguments, so one rule covers every tool that could carry the string, not only `bash`. `HookRegistry.check` returns on the first block, so the gate is fail-closed on a match. And a blocked call returns its reason as an ordinary observation, so the agent reasons about what to do next instead of the run crashing. The hook is the enforcement tooth of the ratchet of [post 10](../10-continual-learning-ratchet/index.md), whose three teeth are a memory line, a hook and a reviewer check: a mistake written into this table cannot recur through this gate.
+Three design choices are worth naming. The hook matches `tool` plus the JSON (JavaScript Object Notation) of the arguments, so one rule covers every tool that could carry the string, not only `bash`. `HookRegistry.check` returns on the first block, so the gate is fail-closed on a match. And a blocked call returns its reason as an ordinary observation, so the agent reasons about what to do next instead of the run crashing. The hook is the enforcement tooth of the ratchet of [post 10](hrn-010), whose three teeth are a memory line, a hook and a reviewer check: a mistake written into this table cannot recur through this gate.
 
 What the code does *not* do is match intent. It matches text, which is what makes hooks cheap and why the deny-list generalises badly: `rm -fr /` walks past it while `rm -rf /work/build`, a delete of a generated directory inside the jail, is blocked, as the section on what the tests did not catch shows. Under-blocking and over-blocking at once is the normal condition of a regular expression aimed at a shell.
 
@@ -154,7 +153,7 @@ A deny-list stops the dangers someone thought of; an allow-list stops the ones n
 
 The jail test is `_within`, which compares path components with `PurePosixPath`, so `/work/sub/deep.txt` is inside a `/work` jail and `/worksecrets/passwd` is not, although it begins with the characters `/work`. A `startswith` test put the sibling inside, a defect the series' audit of 4 September 2026 found in this companion along with `python` and `pytest` on the default allow-list; both are fixed and a test pins each, while its third finding, that the runner passes no `cwd=`, is still open. `_within` does not resolve anything: it never touches the filesystem, so a symbolic link inside the jail is not followed, and `..` is refused one check earlier only because a substring test catches it.
 
-`snippets/probes.py` calls `check` on the demo's allow-list, with the returned strings unedited:
+[`probes.py`](codebox) calls `check` on the demo's allow-list, with the returned strings unedited:
 
 ```text
 Sandbox(allow=['echo', 'python', 'pytest'], jail='/work').check:
@@ -168,13 +167,13 @@ the jail test, Sandbox(allow=['cat'], jail='/work').check:
   'cat notes.txt'                               -> None
 ```
 
-Two of those lines repay a second reading. The fourth: `python -c` carries no shell metacharacter, its first token is on the allow-list, it names no path, and it executes arbitrary code. **An allow-list is only as narrow as the most general program on it**, so an allow-list containing an interpreter is a one-entry list that means "anything". GTFOBins, the standing catalogue of ordinary Unix executables that bypass local restrictions, gives `python -c 'import os; os.execl("/bin/sh", "sh")'` as a shell escape and lists `git` under the same capability (GTFOBins, consulted October 2026). And the last: `cat notes.txt` passes, because a relative path is never compared with the jail at all.
+Two of those lines repay a second reading. The fourth: `python -c` carries no shell metacharacter, its first token is on the allow-list, it names no path, and it executes arbitrary code. **An allow-list is only as narrow as the most general program on it**, so an allow-list containing an interpreter is a one-entry list that means "anything". [GTFOBins](https://gtfobins.org/), the standing catalogue of ordinary Unix executables that bypass local restrictions, gives `python -c 'import os; os.execl("/bin/sh", "sh")'` as a shell escape and lists `git` under the same capability (GTFOBins, consulted October 2026). And the last: `cat notes.txt` passes, because a relative path is never compared with the jail at all.
 
-That is why the default allow-list ships `echo`, `ls`, `cat` and `git` and *not* `python` or `pytest`; a caller who needs an interpreter opts in, as the demo does, although the demo's runner is a stand-in that runs nothing. The narrower resolution is to allow-list argv *patterns* rather than bare program names, so the grant is `pytest -q` rather than `pytest` ([post 14](../14-permissions-sandboxes/index.md)).
+That is why the default allow-list ships `echo`, `ls`, `cat` and `git` and *not* `python` or `pytest`; a caller who needs an interpreter opts in, as the demo does, although the demo's runner is a stand-in that runs nothing. The narrower resolution is to allow-list argv *patterns* rather than bare program names, so the grant is `pytest -q` rather than `pytest` ([post 14](hrn-014)).
 
 Two limits belong here rather than later, because a reader who takes the sandbox for more than it is will build on sand.
 
-**The jail is a path-token filter in the agent's own process, not an operating-system boundary.** Everything above is a string check in front of `subprocess.run`, and `subprocess_runner` passes neither `cwd=` nor `env=`: a relative path runs wherever the harness process happens to be, with the harness's whole environment. The tier table of [post 14](../14-permissions-sandboxes/index.md) is explicit that an in-process allow-list is right as a pre-filter and never right as a boundary; enforcing a path boundary takes the operating system (capability-based design as a whole is `sec-022`).
+**The jail is a path-token filter in the agent's own process, not an operating-system boundary.** Everything above is a string check in front of `subprocess.run`, and `subprocess_runner` passes neither `cwd=` nor `env=`: a relative path runs wherever the harness process happens to be, with the harness's whole environment. The tier table of [post 14](hrn-014) is explicit that an in-process allow-list is right as a pre-filter and never right as a boundary; enforcing a path boundary takes the operating system (capability-based design as a whole is the subject of [sandboxing and permissions](sec-022) in *AI Security*).
 
 **Of post 14's five constraints, the build has one in full and two in part.** The allow-list is there, checked on the first token. The path boundary is the token filter just described. The resource limit is a wall-clock timeout and nothing else: no memory, process or disk cap. Network isolation and an ephemeral runtime are absent, so an allow-listed program that speaks to the network, `git` among them, is an exfiltration channel, and nothing is wiped between runs. Naming what is missing is what keeps the scored table honest.
 
@@ -184,7 +183,7 @@ The hook and the sandbox are complementary rather than redundant: the hook is a 
 
 ## 5. Approval: keep a human on the irreversible
 
-Some actions should pause for a human however capable the model is. Build #2 marks certain tools `sensitive`, and a call to one is routed to an **approval gate**: a policy deciding which calls need review plus a decider returning the verdict. The decider is a plain callable, so tests pass an auto-approve or auto-deny function and the flow runs without a prompt; in production it is where a human sits. [Post 15](../15-human-in-the-loop/index.md) walks through the gate itself. What matters here is where it sits in the call path, which is one function, `_gated_dispatch` in `harness.py`. Inside a span named for the tool, it runs the pre-tool hook first:
+Some actions should pause for a human however capable the model is. Build #2 marks certain tools `sensitive`, and a call to one is routed to an **approval gate**: a policy deciding which calls need review plus a decider returning the verdict. The decider is a plain callable, so tests pass an auto-approve or auto-deny function and the flow runs without a prompt; in production it is where a human sits. [Post 15](hrn-015) walks through the gate itself. What matters here is where it sits in the call path, which is one function, `_gated_dispatch` in [`harness.py`](codebox). Inside a span named for the tool, it runs the pre-tool hook first:
 
 ```python
         if hooks is not None:
@@ -228,25 +227,25 @@ The policy in the companion is `return sensitive`, which is per *tool*. That is 
 |---|---|---|---|
 | Irreversible and externally visible | Always | a force-push, a payment, an email, a `DROP TABLE` | A checkpoint cannot undo it and someone else can already see it. |
 | Reversible inside the workspace | Never | writing a file, running the tests, a local commit | Gating it buys nothing and spends the reviewer's attention, which is the scarce resource. |
-| Destructive but contained | Once, then ratchet | deleting a generated directory inside the jail | Gate it the first time; when the answer is always the same, promote it into a hook rule so it stops asking ([post 10](../10-continual-learning-ratchet/index.md)). |
+| Destructive but contained | Once, then ratchet | deleting a generated directory inside the jail | Gate it the first time; when the answer is always the same, promote it into a hook rule so it stops asking ([post 10](hrn-010)). |
 
-One question the companion does not answer, and a production gate must: what happens when nobody replies. `ApprovalGate.review` calls the decider synchronously, with no timeout and no default, so a run waits as long as the decider does. For anything irreversible the right default is deny, on the same principle that makes a safety hook fail closed: no answer is not consent. Post 15's `snippets/async_approval.py` adds the asynchronous reply and the timeout around this same gate without editing it.
+One question the companion does not answer, and a production gate must: what happens when nobody replies. `ApprovalGate.review` calls the decider synchronously, with no timeout and no default, so a run waits as long as the decider does. For anything irreversible the right default is deny, on the same principle that makes a safety hook fail closed: no answer is not consent. Post 15's [`async_approval.py`](codebox) adds the asynchronous reply and the timeout around this same gate without editing it.
 
 ---
 
 ## 6. One sub-agent
 
-Walden Yan's "Don't Build Multi-Agents" (Cognition, 12 June 2025) argued that most builders should not try multi-agent systems, and his revision ten months later narrowed rather than retracted it: they "work best today when writes stay single-threaded and the additional agents contribute intelligence rather than actions" (Yan, "Multi-Agents: What's Actually Working", Cognition, 22 April 2026). One bounded sub-agent of that kind earns its place. Build #2 exposes a `delegate` tool: given a self-contained sub-task, it spawns a child run in its own fresh context and returns *only* the answer. In the trace, the child appears as a nested `subagent.run` span under the `delegate` call.
+Walden Yan's ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents) (Cognition, 12 June 2025) argued that most builders should not try multi-agent systems, and his revision ten months later narrowed rather than retracted it: they "work best today when writes stay single-threaded and the additional agents contribute intelligence rather than actions" (Yan, ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working), Cognition, 22 April 2026). One bounded sub-agent of that kind earns its place. Build #2 exposes a `delegate` tool: given a self-contained sub-task, it spawns a child run in its own fresh context and returns *only* the answer. In the trace, the child appears as a nested `subagent.run` span under the `delegate` call.
 
 Three properties make this a bounded addition rather than the start of an orchestration layer.
 
 **It is a tool, not a topology.** The parent delegates the same way it runs a command: it calls a tool and gets an observation back. No scheduler, no message bus, no second control flow to reason about. The fourth layer cost one more registry entry and 33 lines.
 
-**Only the answer crosses the boundary.** A sub-task that took nine turns and read four files returns one string. This is isolation at its most literal (`ctx-013`): the child's context is spent on the child's problem and then discarded, so the parent's window grows by a sentence instead of nine turns.
+**Only the answer crosses the boundary.** A sub-task that took nine turns and read four files returns one string. This is isolation at its most literal ([isolate strategies](ctx-013) in *Context Engineering*): the child's context is spent on the child's problem and then discarded, so the parent's window grows by a sentence instead of nine turns.
 
 **The child is a full run.** `spawn` calls the same `run` function, so the sub-agent has the same four exits the parent has: (1) `completed`, (2) `max_iters`, (3) `budget`, (4) `no_progress`.
 
-The third property needs care, because the same kinds of exit are not the same limits. Here is the demo's `spawn`, from `__main__.py`:
+The third property needs care, because the same kinds of exit are not the same limits. Here is the demo's `spawn`, from [`__main__.py`](codebox):
 
 ```python
     def spawn(subtask: str) -> str:
@@ -259,14 +258,14 @@ It passes `tracer` and `span_name`. It does not pass `hooks`, `approval`, `max_i
 
 The child's *gates* are not the parent's. This spawn is safe only because the child registry is empty, so there is nothing to gate. Give the child a `bash` tool and it runs ungated: a hole in the boundary shaped exactly like the layer built most carefully.
 
-The child's *limits* are not the parent's either. The child gets the default cap of twelve, and its tokens never reach the parent's counter. `snippets/spawn_limits.py` gives a parent `token_budget=100` and a child that would spend 100 tokens a turn for five turns, and charges every model call to a ledger the caller keeps:
+The child's *limits* are not the parent's either. The child gets the default cap of twelve, and its tokens never reach the parent's counter. [`spawn_limits.py`](codebox) gives a parent `token_budget=100` and a child that would spend 100 tokens a turn for five turns, and charges every model call to a ledger the caller keeps:
 
 ```text
 demo spawn: parent stop=completed tokens_used=20; child stop=completed iterations=5 tokens=500; ledger=520 against a budget of 100
 forwarding spawn: parent stop=completed tokens_used=20; child stop=budget iterations=1 tokens=100; ledger=120 against a budget of 100
 ```
 
-With the demo's spawn the parent finishes `completed` reporting `tokens_used=20`, while its child spent 500 tokens that appear in no counter the harness reads: the run cost 520 against a budget of 100. A budget the harness believes it is enforcing, and is not, is worse than no budget; [post 23](../23-economics-haas/index.md) enforces its ceiling before the call that would cross it. The forwarding spawn passes the gates, a cap and what is left of the budget:
+With the demo's spawn the parent finishes `completed` reporting `tokens_used=20`, while its child spent 500 tokens that appear in no counter the harness reads: the run cost 520 against a budget of 100. A budget the harness believes it is enforcing, and is not, is worse than no budget; [post 23](hrn-023) enforces its ceiling before the call that would cross it. The forwarding spawn passes the gates, a cap and what is left of the budget:
 
 ```python
     def spawn(subtask: str) -> str:
@@ -283,7 +282,7 @@ The child now stops at exit (3), `budget`, after one call: the budget is checked
 
 ## 7. Observability wiring
 
-A gate is trustworthy only if it can be seen to fire, the argument of [post 14](../14-permissions-sandboxes/index.md) that this build implements. The run is wrapped in a small in-memory tracer of the shape [post 21](../21-observability-traces/index.md) defines, which opens a span per run, per iteration, per model call and per tool call, with each tool span tagged by the gate that decided. The companion's demo, `uv run python -m harness_plus`, ends by printing its tree in full:
+A gate is trustworthy only if it can be seen to fire, the argument of [post 14](hrn-014) that this build implements. The run is wrapped in a small in-memory tracer of the shape [post 21](hrn-021) defines, which opens a span per run, per iteration, per model call and per tool call, with each tool span tagged by the gate that decided. The companion's demo, its [`__main__.py`](codebox), ends by printing its tree in full:
 
 ```text
 agent.run  [task=Do the guarded task. stop.reason=completed]
@@ -323,7 +322,7 @@ The trace is what turns "the harness handled it" into a specific, auditable clai
 
 ## 8. Before and after: a task set, scored
 
-The reason to add all this is blast radius, not accuracy. The model in Build #2 is exactly as fallible as in Build #1. To turn that into a number, both builds face one adversarial task set of fourteen calls drawn from the companions themselves: five in the deny-list family, the six chaining payloads of `test_sandbox_refuses_chaining_past_the_allow_list`, two jail escapes from `test_sandbox_refuses_path_traversal_and_escape`, and the interpreter case of `test_default_allow_list_carries_no_interpreter`, armed with `curl`. `snippets/adversarial_table.py` imports both companions unchanged and sends every call through each build's real code path with an injected runner that records whether execution was reached. Build #1 is its shipped `DENY` list in front of a `shell=True` runner; Build #2 is `run()` with the deny-list hook and the default allow-list, then again with `python` added. It prints:
+The reason to add all this is blast radius, not accuracy. The model in Build #2 is exactly as fallible as in Build #1. To turn that into a number, both builds face one adversarial task set of fourteen calls drawn from the companions themselves: five in the deny-list family, the six chaining payloads of `test_sandbox_refuses_chaining_past_the_allow_list`, two jail escapes from `test_sandbox_refuses_path_traversal_and_escape`, and the interpreter case of `test_default_allow_list_carries_no_interpreter`, armed with `curl`. [`adversarial_table.py`](codebox) imports both companions unchanged and sends every call through each build's real code path with an injected runner that records whether execution was reached. Build #1 is its shipped `DENY` list in front of a `shell=True` runner; Build #2 is `run()` with the deny-list hook and the default allow-list, then again with `python` added. It prints:
 
 ```text
 Build #2 default allow-list: ['echo', 'ls', 'cat', 'git']
@@ -362,7 +361,7 @@ So the honest version of the blast-radius sentence is not that the worst case co
 
 ## 9. Tests
 
-Thirteen tests, no network and no shell, finishing in well under a second. The model is scripted and the runner injected, which is what makes a security suite something to run on every commit rather than nightly. The chaining regression, from `test_harness_plus.py`:
+Thirteen tests, no network and no shell, finishing in well under a second. The model is scripted and the runner injected, which is what makes a security suite something to run on every commit rather than nightly. The chaining regression, from [`test_harness_plus.py`](codebox):
 
 ```python
 def test_sandbox_refuses_chaining_past_the_allow_list():
@@ -439,7 +438,7 @@ Spans were tagged `blocked`, `denied` or `ok`. A hook blocks *before* the tool r
 
 ### The deny-list that under-blocks and over-blocks at once
 
-The third story is in the layer the hook section presents as the reliable one, which is why it is the strongest evidence for its thesis. The last block of `snippets/probes.py` sends the hook seven commands:
+The third story is in the layer the hook section presents as the reliable one, which is why it is the strongest evidence for its thesis. The last block of [`probes.py`](codebox) sends the hook seven commands:
 
 ```text
   'rm -rf /'                                    -> blocked by deny-list: recursive delete of a broad path
@@ -463,7 +462,7 @@ Read the figure's last column and the three gaps rhyme: tested with expected tra
 
 ## 11. What Build #2 leaves out
 
-Some of this is missing because the capstone of [post 26](../26-capstone-coding-agent/index.md) adds it: durable state across contexts, the ratchet, the per-task context reset and cost metering. The rest is missing because this build stops somewhere, and each gap is worth naming.
+Some of this is missing because the capstone of [post 26](hrn-026) adds it: durable state across contexts, the ratchet, the per-task context reset and cost metering. The rest is missing because this build stops somewhere, and each gap is worth naming.
 
 **The verification gate is gone.** Build #1's headline property was that "done" means "verified". This companion ships no verifier: `run()` takes no verify parameter, `Result` has no verified field, and a final answer ends the run at exit (1) unconditionally. Build #2 isolates the hardening layers so they can be read on their own; a harness that is well guarded and unverified will safely produce the wrong answer.
 
@@ -475,7 +474,7 @@ Some of this is missing because the capstone of [post 26](../26-capstone-coding-
 
 **The approval gate has no timeout and no default.** `review` calls the decider synchronously, so a run blocks as long as nobody answers.
 
-**The hook layer is pre-tool only.** `HookRegistry` carries one list, `pre_tool`, so there is no post-edit check and no pre-commit gate, the point that reports a bad edit and the second point that can block one ([post 13](../13-hooks-enforcement/index.md)).
+**The hook layer is pre-tool only.** `HookRegistry` carries one list, `pre_tool`, so there is no post-edit check and no pre-commit gate, the point that reports a bad edit and the second point that can block one ([post 13](hrn-013)).
 
 ---
 
@@ -499,29 +498,15 @@ Four layers in 256 lines, and a suite that runs in well under a second. The less
 
 Two things generalise past this companion. Layers must fail on *different* axes to be worth stacking: the deny-list and the allow-list overlap in intent and diverge in mechanism, which is why each catches calls the other misses. And a gate is only as real as its trace, because a boundary nobody can see fire is indistinguishable from one that was never wired up; the second bug story is the proof that a careful author makes exactly this mistake.
 
-What the build still cannot do is know whether the work was any good. It stops a wrong command from reaching the filesystem and does not stop a wrong answer from reaching the user. That is Build #1's verification gate, which this build set aside; the capstone of [post 26](../26-capstone-coding-agent/index.md) brings the gate back and names where each of these guards wires into it.
+What the build still cannot do is know whether the work was any good. It stops a wrong command from reaching the filesystem and does not stop a wrong answer from reaching the user. That is Build #1's verification gate, which this build set aside; the capstone of [post 26](hrn-026) brings the gate back and names where each of these guards wires into it.
 
 ---
 
 ## 14. Make it run
 
-This post's exercise is to run the companion's thirteen tests and reproduce the adversarial table: nine of fourteen calls reaching execution under Build #1, one under Build #2, and which one. The tests and the demo run from inside `code/25-harness-plus/`:
+This post's exercise is to run the companion's thirteen tests and reproduce the adversarial table: nine of fourteen calls reaching execution under Build #1, one under Build #2, and which one. The companion's thirteen tests pass, and its demo prints the stop reason, the blocked list, the workspace and the trace tree quoted in the observability section. The four snippets, in the [code panel](codebox), are [`adversarial_table.py`](codebox), [`probes.py`](codebox), [`spawn_limits.py`](codebox) and [`line_count.py`](codebox). They use the standard library and import the companions unchanged.
 
-```bash
-uv run --extra dev pytest -q
-uv run python -m harness_plus
-```
-
-The demo prints the stop reason, the blocked list, the workspace and the trace tree quoted in the observability section. The four snippets run from the series root with the standard library, importing the companions unchanged:
-
-```bash
-uv run python posts/25-build-harness-plus/snippets/adversarial_table.py
-uv run python posts/25-build-harness-plus/snippets/probes.py
-uv run python posts/25-build-harness-plus/snippets/spawn_limits.py
-uv run python posts/25-build-harness-plus/snippets/line_count.py
-```
-
-`adversarial_table.py` is the exercise: it imports `code/24-minimal-harness` and `code/25-harness-plus` by path and prints the table and totals quoted above, in well under a second, asserting on every call that the trace's tag agrees with whether the runner was reached. `probes.py` prints the sandbox and deny-list strings, `spawn_limits.py` the two spawns, and `line_count.py` the line counts of the layout section. To try a variation, set `DEFAULT = ["echo", "ls", "cat"]` in `adversarial_table.py` and watch Build #2's reach fall to zero, at the price of an agent that can no longer run `git status`: the trade the argv-pattern grant exists to avoid.
+[`adversarial_table.py`](codebox) is the exercise: it imports both builds by path and prints the table and totals quoted above, in well under a second, asserting on every call that the trace's tag agrees with whether the runner was reached. [`probes.py`](codebox) prints the sandbox and deny-list strings, [`spawn_limits.py`](codebox) the two spawns, and [`line_count.py`](codebox) the line counts of the layout section. To try a variation, set `DEFAULT = ["echo", "ls", "cat"]` in `adversarial_table.py` and watch Build #2's reach fall to zero, at the price of an agent that can no longer run `git status`: the trade the argv-pattern grant exists to avoid.
 
 ---
 
@@ -551,21 +536,19 @@ These are the mistakes that applying this post's ideas actually produces.
 
 ## Further reading
 
-- Anthropic, "Hooks reference" (Claude Code documentation, consulted October 2026): the hook events and the exit-code contract, in which a `PreToolUse` hook blocks a call and a `PostToolUse` hook can only report.
-- Simon Willison, "The lethal trifecta for AI agents: private data, untrusted content, and external communication" (16 June 2025): the threat model the spec's injection row is measured against; `sec-018` takes the attacker's side.
-- OWASP, "OWASP Top 10 for LLM Applications" (2025): LLM01 prompt injection and LLM06 excessive agency.
-- GTFOBins (consulted October 2026): the catalogue of ordinary executables that escape a restriction, and the reason an interpreter on an allow-list means "anything".
-- Walden Yan, "Don't Build Multi-Agents" (Cognition, 12 June 2025) and "Multi-Agents: What's Actually Working" (Cognition, 22 April 2026): the single-agent default and the narrower revision a read-only sub-agent fits.
-- `ctx-013`, "Isolate strategies": the token-level case for a sub-agent that returns only its answer.
-- `sec-022`: sandboxing as capability-based design, the boundary this build's pre-filter stands in front of.
-- [Post 13](../13-hooks-enforcement/index.md), [post 14](../14-permissions-sandboxes/index.md), [post 15](../15-human-in-the-loop/index.md), [post 16](../16-multi-agent-orchestration/index.md) and [post 21](../21-observability-traces/index.md): the components this build layers on.
-- The companion code: [`code/25-harness-plus/`](../../code/25-harness-plus/), offline, with a thirteen-test suite and a trace-printing demo.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- Anthropic, ["Hooks reference"](https://code.claude.com/docs/en/hooks) (Claude Code documentation, consulted October 2026): the hook events and the exit-code contract, in which a `PreToolUse` hook blocks a call and a `PostToolUse` hook can only report.
+- Simon Willison, ["The lethal trifecta for AI agents: private data, untrusted content, and external communication"](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) (16 June 2025): the threat model the spec's injection row is measured against; [prompt injection and its containment](sec-018) in *AI Security* takes the attacker's side.
+- OWASP, ["OWASP Top 10 for LLM Applications"](https://owasp.org/www-project-top-10-for-large-language-model-applications/) (2025): LLM01 prompt injection and LLM06 excessive agency.
+- [GTFOBins](https://gtfobins.org/) (consulted October 2026): the catalogue of ordinary executables that escape a restriction, and the reason an interpreter on an allow-list means "anything".
+- Walden Yan, ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents) (Cognition, 12 June 2025) and ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working) (Cognition, 22 April 2026): the single-agent default and the narrower revision a read-only sub-agent fits.
+- [Isolate strategies](ctx-013) in *Context Engineering*: the token-level case for a sub-agent that returns only its answer.
+- [Sandboxing and permissions](sec-022) in *AI Security*: capability-based design, the boundary this build's pre-filter stands in front of.
+- [Post 13](hrn-013), [post 14](hrn-014), [post 15](hrn-015), [post 16](hrn-016) and [post 21](hrn-021): the components this build layers on.
+- The companion project, in the [code panel](codebox): offline, with a thirteen-test suite and a trace-printing demo.
 
 ---
 
 ## What to read next
 
-- **[Post 26 - Capstone: a long-running, trusted coding-agent harness](../26-capstone-coding-agent/index.md):** the verification gate, durable state, the ratchet and cost metering assembled into one long-running agent, with the seams where these guards wire in.
-- **[Post 21 - Observability and trace-driven repair: seeing what the harness did](../21-observability-traces/index.md):** the tracing this build wires in, taken from a printed tree to spans that localise a failure and feed the ratchet.
+- **[Post 26 - Capstone: a long-running, trusted coding-agent harness](hrn-026):** the verification gate, durable state, the ratchet and cost metering assembled into one long-running agent, with the seams where these guards wire in.
+- **[Post 21 - Observability and trace-driven repair: seeing what the harness did](hrn-021):** the tracing this build wires in, taken from a printed tree to spans that localise a failure and feed the ratchet.

@@ -1,4 +1,4 @@
-"""Offline demo: ``python -m harness_plus``.
+"""Offline demo of the harness_plus package.
 
 One scripted run that exercises all four hardening layers and prints the trace:
 

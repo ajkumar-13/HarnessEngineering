@@ -1,8 +1,6 @@
 """Probe Build #2's sandbox and deny-list hook directly, with the returned strings unedited.
 
-Run from the series root:  uv run python posts/25-build-harness-plus/snippets/probes.py
-
-Imports code/25-harness-plus by path and calls Sandbox.check and the deny-list hook as they ship;
+Imports snippets/project/harness-plus by path and calls Sandbox.check and the deny-list hook as they ship;
 nothing is executed. The demo's allow-list (echo, python, pytest) is the one the first block uses.
 """
 import sys
@@ -10,7 +8,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "25-harness-plus" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src"))
 
 from harness_plus import Sandbox, deny_list  # noqa: E402
 

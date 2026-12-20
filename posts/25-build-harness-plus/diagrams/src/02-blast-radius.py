@@ -3,8 +3,8 @@
 Run from the series root:  uv run python posts/25-build-harness-plus/diagrams/src/02-blast-radius.py
 Writes posts/25-build-harness-plus/diagrams/02-blast-radius.svg.
 
-Every count is computed by importing snippets/adversarial_table.py, which sends the fourteen calls through
-code/24-minimal-harness and code/25-harness-plus with a recording runner. Build #1's only gate is the deny-list
+Every count is computed by importing adversarial_table.py, which sends the fourteen calls through
+post 24's snippets/project/minimal-harness and snippets/project/harness-plus with a recording runner. Build #1's only gate is the deny-list
 inside its bash tool; Build #2's are the pre-tool hook and then the sandbox, in that order. The counts and the
 one reaching call are asserted against the totals line the post quotes.
 """

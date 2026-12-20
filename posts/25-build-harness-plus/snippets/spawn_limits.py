@@ -1,8 +1,6 @@
 """A sub-agent's limits are a parameter list: the demo's spawn against one that forwards them.
 
-Run from the series root:  uv run python posts/25-build-harness-plus/snippets/spawn_limits.py
-
-Imports code/25-harness-plus by path, unchanged. The parent has token_budget=100 and delegates once.
+Imports snippets/project/harness-plus by path, unchanged. The parent has token_budget=100 and delegates once.
 The child is a scripted model that would spend 100 tokens a turn for five turns.
   1. The demo's spawn passes only the tracer: the child gets the default limits and its tokens never
      reach the parent's counter.
@@ -15,7 +13,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "25-harness-plus" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src"))
 
 from harness_plus import (ApprovalGate, HookRegistry, ScriptedModel, ToolRegistry, Tracer,  # noqa: E402
                           deny_list, make_delegate_tool, run, text_response, tool_response)

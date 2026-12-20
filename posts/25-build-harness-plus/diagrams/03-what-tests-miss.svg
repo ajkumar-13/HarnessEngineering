@@ -134,7 +134,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="535">Each test passed; each defect sat next door</text>
-<text x="40" y="76" class="t-subtitle" data-w="543">The three defects of code/25-harness-plus that a green suite could not see.</text>
+<text x="40" y="76" class="t-subtitle" data-w="444">The three defects of Build #2 that a green suite could not see.</text>
 <text x="40" y="132" class="t-head" data-w="40">layer</text>
 <text x="232" y="132" class="t-head" data-w="147">the suite asserted</text>
 <text x="480" y="132" class="t-head" data-w="160">the defect next to it</text>

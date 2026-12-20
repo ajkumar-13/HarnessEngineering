@@ -16,7 +16,7 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / "code" / "25-harness-plus" / "src" / "harness_plus"
+SRC = ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src" / "harness_plus"
 sys.path.insert(0, str(SRC.parent))
 from harness_plus import deny_list  # noqa: E402
 
@@ -43,7 +43,7 @@ fig = Figure(
     "Tracer, fixed: the tests asserted the shape of the span tree; every sandbox refusal was tagged ok; shape, "
     "never contents. Deny-list hook, still in the code: the tests sent the phrases the patterns were written "
     "from; rm -fr / and git push -f walk past it; its own source.",
-    subtitle="The three defects of code/25-harness-plus that a green suite could not see.",
+    subtitle="The three defects of Build #2 that a green suite could not see.",
     data_w=True)
 
 COLS = [(40, 176), (232, 232), (480, 248), (744, 176)]

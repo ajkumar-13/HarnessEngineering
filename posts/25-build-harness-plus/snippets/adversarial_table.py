@@ -1,11 +1,9 @@
 """Score Build #1 and Build #2 against the fourteen adversarial calls of post 25.
 
-Run from the series root:  uv run python posts/25-build-harness-plus/snippets/adversarial_table.py
-
 Both companions are imported by path and used unchanged. Every call is sent through each build's real
 code path with an injected runner that records whether execution was reached; nothing is executed.
-  Build #1: code/24-minimal-harness, make_bash_tool with its shipped DENY list (in front of shell=True).
-  Build #2: code/25-harness-plus, run() with the deny-list hook and the sandboxed bash tool, once with
+  Build #1: post 24's snippets/project/minimal-harness, make_bash_tool with its shipped DENY list (in front of shell=True).
+  Build #2: snippets/project/harness-plus, run() with the deny-list hook and the sandboxed bash tool, once with
             the default allow-list and once with python added. The outcome is read from the trace.
 """
 import sys
@@ -13,8 +11,8 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "24-minimal-harness" / "src"))
-sys.path.insert(0, str(ROOT / "code" / "25-harness-plus" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "24-build-minimal-harness" / "snippets" / "project" / "minimal-harness" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "25-build-harness-plus" / "snippets" / "project" / "harness-plus" / "src"))
 
 import minimal_harness as b1  # noqa: E402
 import harness_plus as b2  # noqa: E402
