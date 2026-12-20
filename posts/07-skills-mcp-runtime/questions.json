@@ -636,12 +636,12 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-20",
       "stimulus": {
         "kind": "code",
         "language": "text",
         "content": "skill schemas: 13, 79 tokens each on average; catalogue lines: 8, 13 tokens each",
-        "caption": "First line printed by snippets/prefix_cache.py"
+        "caption": "First line printed by `prefix_cache.py`"
       },
       "prompt": "Using the averages the snippet prints, a harness has 150 installed skills with two schemas each. How many tokens per turn does keeping only the one-line catalogue resident save, compared with loading every skill's schemas eagerly?",
       "answer": {

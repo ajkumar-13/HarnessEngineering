@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-append-vs-swap-title" aria-describedby="hrn-02-append-vs-swap-desc">
 <title id="hrn-02-append-vs-swap-title">Swapping the tool block throws the cache away</title>
-<desc id="hrn-02-append-vs-swap-desc">A line chart of tokens reused from the prompt cache on each of six turns, for the same run built three ways. Eager loading, all 13 skill schemas in the tool block, reuses 0, then 1,427, 1,454, 1,480, 1,504 and 1,528, and is billed 2,681 token-equivalents. Swap, which rebuilds the tool block, reuses nothing on turns 1 to 5 and 506 on turn 6, billed 3,397. Append reuses 0, 405, 667, 693, 861 and 885, billed 1,489. Cache reads count 0.1 and writes 1.25 of the base rate. Illustrative counts from snippets/prefix_cache.py.</desc>
+<desc id="hrn-02-append-vs-swap-desc">A line chart of tokens reused from the prompt cache on each of six turns, for the same run built three ways. Eager loading, all 13 skill schemas in the tool block, reuses 0, then 1,427, 1,454, 1,480, 1,504 and 1,528, and is billed 2,681 token-equivalents. Swap, which rebuilds the tool block, reuses nothing on turns 1 to 5 and 506 on turn 6, billed 3,397. Append reuses 0, 405, 667, 693, 861 and 885, billed 1,489. Cache reads count 0.1 and writes 1.25 of the base rate. Illustrative counts from prefix_cache.py.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -140,7 +140,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="581">Swapping the tool block throws the cache away</text>
-<text x="40" y="76" class="t-subtitle" data-w="741">Same six-turn run, three ways; billed in token-equivalents. Illustrative counts, snippets/prefix_cache.py.</text>
+<text x="40" y="76" class="t-subtitle" data-w="674">Same six-turn run, three ways; billed in token-equivalents. Illustrative counts, prefix_cache.py.</text>
 <g data-grid="skip">
 <path d="M96,428H744M96,353H744M96,278H744M96,203H744M96,128H744" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick" data-w="8">0</text>

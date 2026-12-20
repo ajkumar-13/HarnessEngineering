@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/07-skills-mcp-runtime/diagrams/src/02-append-vs-swap.py
 Writes posts/07-skills-mcp-runtime/diagrams/02-append-vs-swap.svg.
 A section 5 chart of hrn_fig_design.md. Every plotted value is computed by run() and billed() of the post's
-snippet snippets/prefix_cache.py; its token counts are illustrative (tiktoken o200k_base as a stand-in), so every
+snippet prefix_cache.py; its token counts are illustrative (tiktoken o200k_base as a stand-in), so every
 line is dashed and the subtitle says so. Swap is the failure (error red), append keeps what was appended (state
 green), eager is the neutral baseline (ink); each also differs by marker shape.
 """
@@ -34,8 +34,8 @@ fig = Figure(
     "Eager loading, all 13 skill schemas in the tool block, reuses 0, then 1,427, 1,454, 1,480, 1,504 and 1,528, "
     "and is billed 2,681 token-equivalents. Swap, which rebuilds the tool block, reuses nothing on turns 1 to 5 and "
     "506 on turn 6, billed 3,397. Append reuses 0, 405, 667, 693, 861 and 885, billed 1,489. Cache reads count 0.1 "
-    "and writes 1.25 of the base rate. Illustrative counts from snippets/prefix_cache.py.",
-    subtitle="Same six-turn run, three ways; billed in token-equivalents. Illustrative counts, snippets/prefix_cache.py.",
+    "and writes 1.25 of the base rate. Illustrative counts from prefix_cache.py.",
+    subtitle="Same six-turn run, three ways; billed in token-equivalents. Illustrative counts, prefix_cache.py.",
     data_w=True)
 
 body = fig.panel(fig.row(1)[0])

@@ -5,7 +5,7 @@ Writes posts/07-skills-mcp-runtime/diagrams/03-mcp-dispatch.svg.
 A section 3 boundary of hrn_fig_design.md, host side in full: the model (blue), the client (neutral, part of the
 harness), the tool running in the server (act, orange), the process boundary as a gate line, the validation gate
 (purple diamond) on the way back, the observation (state green) and the error path (red). The request frame and
-the outcomes are what snippets/mcp_dispatch.py prints, captured and asserted below; no numbers.
+the outcomes are what mcp_dispatch.py prints, captured and asserted below; no numbers.
 """
 import contextlib
 import io
@@ -43,7 +43,7 @@ fig = Figure(
     "or HTTP. In the server process the tool runs (3) and the result returns (4). Back in the host the result passes "
     "a validation gate (5) and becomes the next observation for the model (6). A timeout or a result of the wrong "
     "shape becomes an error observation instead of a crash. The request frame is shown as code.",
-    subtitle="Host side in full; the server only runs the tool. Frame printed by snippets/mcp_dispatch.py.",
+    subtitle="Host side in full; the server only runs the tool. Frame printed by mcp_dispatch.py.",
     data_w=True)
 
 # the two processes and the boundary between them

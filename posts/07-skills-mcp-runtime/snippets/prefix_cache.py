@@ -1,6 +1,5 @@
 """Append against swap: how much of each request a prefix cache can reuse, in token counts.
 
-Run from the series root:  uv run python posts/07-skills-mcp-runtime/snippets/prefix_cache.py
 The six-turn run of skill_registry.py is rendered three ways (eager, swap, append) as the provider renders a
 request: tools, then system, then messages. Tokens are counted with tiktoken's o200k_base encoding, a stand-in
 (Claude's tokenizer is not public), so every count is illustrative. A request reuses the cache only when the

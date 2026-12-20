@@ -5,8 +5,8 @@ Writes posts/07-skills-mcp-runtime/diagrams/01-progressive-disclosure.svg.
 A section 4 timeline of hrn_fig_design.md: turns left to right; the request drawn top to bottom in the order the
 provider renders it (tools, system, messages); state green for the skills that are loaded; the base tools are act
 orange. Everything is computed by the post's snippets: which skill loads on which turn comes from
-SkillRegistry.disclose() over TASKS (snippets/skill_registry.py), and the tokens sent and reused per turn from
-run("append") in snippets/prefix_cache.py, whose counts are illustrative (tiktoken o200k_base as a stand-in).
+SkillRegistry.disclose() over TASKS (skill_registry.py), and the tokens sent and reused per turn from
+run("append") in prefix_cache.py, whose counts are illustrative (tiktoken o200k_base as a stand-in).
 """
 import sys
 from pathlib import Path
@@ -49,7 +49,7 @@ fig = Figure(
     "invoice PDF, and stay to turn 6; the sql skill's sql_query and sql_schema are appended on turn 4, when the task "
     "names the database. Tokens sent per turn: 405, 667, 693, 861, 885, 910; reused from the cache: 0, 405, 667, "
     "693, 861, 885. Below, the 8 skills on disk, pdf and sql loaded, 6 dormant. Illustrative counts.",
-    subtitle="One run of snippets/skill_registry.py; tokens from prefix_cache.py (illustrative counts).",
+    subtitle="One run of skill_registry.py; tokens from prefix_cache.py (illustrative counts).",
     data_w=True)
 
 X0, CW = 240, 112                      # first turn column and column width

@@ -138,7 +138,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="586">Skills load when a task asks, and stay appended</text>
-<text x="40" y="76" class="t-subtitle" data-w="616">One run of snippets/skill_registry.py; tokens from prefix_cache.py (illustrative counts).</text>
+<text x="40" y="76" class="t-subtitle" data-w="549">One run of skill_registry.py; tokens from prefix_cache.py (illustrative counts).</text>
 <text x="296" y="124" text-anchor="middle" class="t-head" data-w="49">turn 1</text>
 <text x="296" y="144" text-anchor="middle" class="t-note" data-w="48">reports</text>
 <text x="408" y="124" text-anchor="middle" class="t-head" data-w="49">turn 2</text>

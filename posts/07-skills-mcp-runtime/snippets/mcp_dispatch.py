@@ -1,6 +1,5 @@
 """One MCP tool call inside the act step: the JSON-RPC frame the client sends, and what the loop gets back.
 
-Run from the series root:  uv run python posts/07-skills-mcp-runtime/snippets/mcp_dispatch.py
 No server and no SDK: StubClient prints the request a real client would write to the transport and returns a
 canned result in the specification's shape; DownClient times out, as an unreachable server does.
 """

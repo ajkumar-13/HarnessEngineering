@@ -1,6 +1,5 @@
 """A progressive-disclosure skill registry: a catalogue of eight skills, two of them disclosed on demand.
 
-Run from the series root:  uv run python posts/07-skills-mcp-runtime/snippets/skill_registry.py
 Standard library only. prefix_cache.py imports SKILLS, BASE_TOOLS, TASKS and the registry from here.
 """
 import re
