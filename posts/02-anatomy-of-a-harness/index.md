@@ -2,7 +2,7 @@
 
 > **TL;DR.** A harness looks amorphous, "everything around the model", until its parts are named. This series names eleven components around one core, the **loop**: four that *feed* the model, four that *govern* it, and two that work at a larger *scale*. Four of the eleven make a system a harness at all; the other seven are standard but optional. The map turns "my agent is flaky" into a located complaint, and separates the prebuilt harness a team inherits from the custom layer it must build.
 >
-> **Prerequisites:** [Post 01 - From context to harness: the third era](../01-from-context-to-harness/index.md).
+> **Prerequisites:** [Post 01 - From context to harness: the third era](hrn-001).
 > **Safe to skip?** Skip it if the reader can already name the eleven components and the group each belongs to, say which four are constitutive, and tell the mechanism a software development kit (SDK) ships from the policy a team writes on it.
 >
 > **After reading, you will be able to:**
@@ -21,11 +21,11 @@
 
 ## 1. The question: why does a harness need a map?
 
-"My agent is flaky" is not a diagnosis, and "use a bigger model" is not necessarily the fix: [post 01](../01-from-context-to-harness/index.md) took a first look at the evidence that the harness can be the bigger lever. The value of an anatomy is that it turns a vague complaint into a located one. Once a team can say *which component* is failing, it knows which lever to pull.
+"My agent is flaky" is not a diagnosis, and "use a bigger model" is not necessarily the fix: [post 01](hrn-001) took a first look at the evidence that the harness can be the bigger lever. The value of an anatomy is that it turns a vague complaint into a located one. Once a team can say *which component* is failing, it knows which lever to pull.
 
-The map has a centre and three groups. The centre is the **loop**, the thing that makes a system an agent rather than a single call to a large language model (LLM). Around it, components divide by what they do to the model: some **feed** it information and capability, some **govern** what it may do and record what it did, and two work at a larger **scale** than one running agent. The hero figure draws this layout. The component set overlaps heavily with other published breakdowns (Osmani, 2026; Trivedy, 2026; Databricks, 2026; ai-boost, 2026); the eleven names and the three groups are this series' own, and the next section sets the counts side by side.
+The map has a centre and three groups. The centre is the **loop**, the thing that makes a system an agent rather than a single call to a large language model (LLM). Around it, components divide by what they do to the model: some **feed** it information and capability, some **govern** what it may do and record what it did, and two work at a larger **scale** than one running agent. The hero figure draws this layout. The component set overlaps heavily with other published breakdowns ([Osmani, 2026](https://addyosmani.com/blog/agent-harness-engineering/); [Trivedy, 2026](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness); Databricks, 2026; ai-boost, 2026); the eleven names and the three groups are this series' own, and the next section sets the counts side by side.
 
-Two numbering systems appear on this page, so they are worth separating once. A two-digit number from 01 to 11 is a component, numbered as the hero figure, the [notation guide](../../notation_guide.md) and the [cheatsheet](../../CHEATSHEET.md) number them. "Post NN" is a post of this series. Component 02 is therefore treated in post 06, and nothing has gone wrong.
+Two numbering systems appear on this page, so they are worth separating once. A two-digit number from 01 to 11 is a component, numbered as the hero figure numbers them. "Post NN" is a post of this series. Component 02 is therefore treated in post 06, and nothing has gone wrong.
 
 One seam needs closing before the walk starts, because post 01 drew a different picture. Post 01 nests four rings: model, scaffold, harness, orchestration. That is the *vocabulary*, and it answers "what kind of thing is this?". The eleven components are the *parts list*, and they answer "what is it made of?". The two pictures interlock rather than compete. The scaffold ring is where the system prompt, the tool descriptions and the step-to-step memory are **authored**; the harness ring is the runtime that **executes** them, which is why context management (04) and memory (05) appear here although post 01 files their content under the scaffold. Orchestration (09) is the one component that lives in the ring above the harness, which is why this post calls it part of the scale tier rather than taking it out of the list or renumbering everything after it.
 
@@ -38,7 +38,7 @@ There is nothing sacred about eleven. Every source splits the same ground differ
 | Source | How it counts | What it names that this map does not | Where that lands here |
 |---|---|---|---|
 | This series | 11 components around one loop, with orchestration in the scale tier | n/a | n/a |
-| Osmani (19 April 2026) | 6 things a harness includes | System prompts and instruction files; bundled infrastructure (filesystem, sandbox, browser) | Prompts and instruction files are authored in the scaffold ([post 01](../01-from-context-to-harness/index.md)); the bundled infrastructure splits across state (03), permissions (08) and tools (02) |
+| Osmani (19 April 2026) | 6 things a harness includes | System prompts and instruction files; bundled infrastructure (filesystem, sandbox, browser) | Prompts and instruction files are authored in the scaffold ([post 01](hrn-001)); the bundled infrastructure splits across state (03), permissions (08) and tools (02) |
 | Databricks (2026) | 8 building blocks | System prompts; guardrails and human-in-the-loop controls as one block | System prompts are authored in the scaffold; human approval is a *policy* on permissions (08), and gets post 15 to itself |
 | Trivedy, LangChain (10 March 2026) | 6 capabilities, derived backwards from behaviour | Sandboxes bundled with executing and verifying work; "Battling Context Rot" as a heading | Verification (06) and permissions (08) split what it bundles; context rot is the problem context management (04) exists to solve |
 | ai-boost (2026) | 12 "Design Primitives" headings | Planning and task decomposition; debugging and developer experience; human-in-the-loop | Planning is a loop *shape*, treated in posts 12 and 19; debugging is what observability (11) buys; human-in-the-loop is post 15 |
@@ -51,7 +51,7 @@ Two boundaries are drawn on purpose rather than inherited. **Hooks (07)** is a c
 
 ## 3. The core: the loop
 
-Everything hangs off the loop, so it comes first. A harness calls the model, reads the actions the model asks for, executes them, feeds the results back, and repeats. This is the **reason, act, observe** cycle, the pattern named by the ReAct line of work (Yao et al., 2022). [Post 03](../03-the-agent-loop/index.md) is entirely about it.
+Everything hangs off the loop, so it comes first. A harness calls the model, reads the actions the model asks for, executes them, feeds the results back, and repeats. This is the **reason, act, observe** cycle, the pattern named by the ReAct line of work ([Yao et al., 2022](https://arxiv.org/abs/2210.03629)). [Post 03](hrn-003) is entirely about it.
 
 The most important part of the loop is the least glamorous: **when it stops.** A loop that never stops burns money; a loop that stops too early ships half-done work. A well-built loop carries four layered exits, numbered the same way throughout this series: (1) final answer, the intended exit, which verification then confirms; (2) iteration cap, a hard ceiling on turns; (3) budget, a ceiling in tokens or wall-clock seconds; (4) no progress, the stall detector that fires when successive turns stop changing anything. Post 03 owns the four exits and argues the claim this series is built on: many agent failures are stopping-condition faults rather than reasoning faults, a claim that rests on named failures, not on a measurement.
 
@@ -63,19 +63,19 @@ Eleven equal-looking boxes leave an obvious question open: how few of them can a
 
 What the same paper rules *out* is as useful as what it rules in. A harness does not require a multi-agent architecture, any learning or fine-tuning, a specific model, or a user interface (UI); in the paper's words, "a harness can be a faceless library". The definition is then turned into an inclusion and exclusion test, applied to six real systems (Claude Code, Codex command-line interface (CLI), Aider, Cline, OpenHands and SWE-agent), and used to separate a harness from an agent framework, an agent SDK, an integrated development environment (IDE) plugin, an evaluation harness and an orchestrator (de Macedo, 2026).
 
-Laid over this map, the four conditions land on components **01** (loop), **02** (tools), **04** (context management) and **06** (verification). The fourth condition is the loosest fit, and the mapping is this series' choice: the paper's "limits" are the loop's exits, its "deterministic actions" overlap hooks (07), and the series files the condition under verification, its fullest form, although the paper's test is met by any one of the three: "a cap on tool calls or a deterministic check passes". Four of the eleven are constitutive; the other seven are standard in production and optional in principle. That is a sharper claim than "most production harnesses have these parts", because it is falsifiable: a system missing any of the four is something else, a generator, a wrapper or a pipeline. [Post 20](../20-sdk-landscape/index.md) takes up the two nearest neighbours, the agent framework and the agent SDK, and sorts them by how much of the loop they own. The test also explains a common shape of demo: a loop, tools and a verifier, and no context management. It looks complete, works on short runs, and degrades on long ones, because the missing part is the one long runs need.
+Laid over this map, the four conditions land on components **01** (loop), **02** (tools), **04** (context management) and **06** (verification). The fourth condition is the loosest fit, and the mapping is this series' choice: the paper's "limits" are the loop's exits, its "deterministic actions" overlap hooks (07), and the series files the condition under verification, its fullest form, although the paper's test is met by any one of the three: "a cap on tool calls or a deterministic check passes". Four of the eleven are constitutive; the other seven are standard in production and optional in principle. That is a sharper claim than "most production harnesses have these parts", because it is falsifiable: a system missing any of the four is something else, a generator, a wrapper or a pipeline. [Post 20](hrn-020) takes up the two nearest neighbours, the agent framework and the agent SDK, and sorts them by how much of the loop they own. The test also explains a common shape of demo: a loop, tools and a verifier, and no context management. It looks complete, works on short runs, and degrades on long ones, because the missing part is the one long runs need.
 
 ---
 
 ## 5. Four components that feed the model
 
-These decide what capability and information the model has on each turn. They are where this series overlaps most with context engineering, and where the lens differs, as [post 01](../01-from-context-to-harness/index.md) set out: the sibling series designs one call, this one the runtime around the calls.
+These decide what capability and information the model has on each turn. They are where this series overlaps most with context engineering, and where the lens differs, as [post 01](hrn-001) set out: the sibling series designs one call, this one the runtime around the calls.
 
-**02, tools (post 06).** The agent's hands; also called tools and code execution. By 2026 the common practice is a small set of general-purpose tools, above all bash and code execution, in preference to a large set of narrow, bespoke ones, because the model can compose general tools into actions nobody pre-built. Osmani puts it as "bash plus code execution has become the default general-purpose strategy for autonomous problem solving" (Osmani, 2026; Trivedy, 2026). Skills and Model Context Protocol (MCP) servers extend this surface at runtime ([post 07](../07-skills-mcp-runtime/index.md)).
+**02, tools (post 06).** The agent's hands; also called tools and code execution. By 2026 the common practice is a small set of general-purpose tools, above all bash and code execution, in preference to a large set of narrow, bespoke ones, because the model can compose general tools into actions nobody pre-built. Osmani puts it as "bash plus code execution has become the default general-purpose strategy for autonomous problem solving" (Osmani, 2026; Trivedy, 2026). Skills and Model Context Protocol (MCP) servers extend this surface at runtime ([post 07](hrn-007)).
 
 **03, state (post 08).** The model's context window is small and expensive; the filesystem is large and cheap. Writing intermediate results, plans and artefacts to disk gives the agent a durable record outside the window, and keeping that state under **git** adds versioning and rollback: an agent can check out, try, and revert (Osmani, 2026).
 
-**04, context management (post 09).** A long-running loop fills its window and begins to degrade. The token-level account of that degradation, *context rot*, is the sibling series' (`ctx-006`, which catalogues the context failure modes this group inherits). The harness fights it actively at runtime, and [post 09](../09-context-management-loop/index.md) sets the corrective moves out as a ladder of rising aggressiveness: **offload** a big tool output to disk and hand back a pointer (write a 2,000-line log to a file, say, and return its path), **clear** tool results that have already been acted on, **compact** the older turns into a summary, and **reset** the window entirely behind a handoff file. Osmani describes three of them as compaction, tool-call offloading and full context resets, crediting the last to Anthropic (Osmani, 2026). The lower rungs lose less, so they are tried first.
+**04, context management (post 09).** A long-running loop fills its window and begins to degrade. The token-level account of that degradation, *context rot*, belongs to the sibling series: [context failure modes](ctx-006) in *Context Engineering* catalogues the failures this group inherits. The harness fights it actively at runtime, and [post 09](hrn-009) sets the corrective moves out as a ladder of rising aggressiveness: **offload** a big tool output to disk and hand back a pointer (write a 2,000-line log to a file, say, and return its path), **clear** tool results that have already been acted on, **compact** the older turns into a summary, and **reset** the window entirely behind a handoff file. Osmani describes three of them as compaction, tool-call offloading and full context resets, crediting the last to Anthropic (Osmani, 2026). The lower rungs lose less, so they are tried first.
 
 **05, memory (post 10).** Feeding knowledge *across* sessions, not just within one; also called memory and continual learning. A memory file injected at the start of every session, and the discipline of turning each failure into a durable rule, **the ratchet**, are what let a harness get better over time rather than repeat the same mistakes (Osmani, 2026).
 
@@ -89,7 +89,7 @@ These decide what the model may do, whether its work is real, and what can be se
 
 **07, hooks (post 13).** Some rules are too important to leave to the model's judgement. A hook is deterministic code that runs at a lifecycle point (before a tool call, after a file edit, before a commit) to enforce a rule unconditionally. Osmani's examples: run the type check, the linter and the tests after every edit; block `rm -rf`, `git push --force` and `DROP TABLE`; require approval before opening a pull request (PR) or pushing to `main` (Osmani, 2026). Hooks are the enforcement tooth of the ratchet, one of its three.
 
-**08, permissions (post 14).** An agent with real tools has a real blast radius. A sandbox, an isolated workspace where an agent acts "without affecting anything outside the environment" (Databricks, 2026), and declarative permission rules bound what a run can touch, so a mistake, or a prompt injection that reaches a tool, is contained. Which actions a human must approve is a policy on this component, and [post 15](../15-human-in-the-loop/index.md) treats it.
+**08, permissions (post 14).** An agent with real tools has a real blast radius. A sandbox, an isolated workspace where an agent acts "without affecting anything outside the environment" (Databricks, 2026), and declarative permission rules bound what a run can touch, so a mistake, or a prompt injection that reaches a tool, is contained. Which actions a human must approve is a policy on this component, and [post 15](hrn-015) treats it.
 
 **11, observability (post 21).** A team cannot improve what it cannot see. A trace of each run (inputs, outputs, tokens, latency, tool calls, sub-agent spans, and the reason the loop stopped) is what lets an engineer localise the failing component. Osmani reports a next step as an open problem named by Trivedy: agents that analyse their own traces to find and fix harness-level failures (Osmani, 2026). The component is numbered last and lands in Part V, nineteen posts after this one, because tracing is easiest to teach once there is a full harness to trace. That is a teaching order, not a build order: observability is the component a team regrets deferring.
 
@@ -99,9 +99,9 @@ These decide what the model may do, whether its work is real, and what can be se
 
 The last two are not about one running agent; they are about many agents, or one agent running longer than a single window allows.
 
-**09, orchestration (post 16).** Coordinating several agents as units. The clean boundary from post 01 is that a harness drives one model through its loop, while an orchestrator coordinates many agents one level up. It is powerful and easy to overuse, and the default this series takes from Anthropic's "Building effective agents" is "finding the simplest solution possible, and only increasing complexity when needed" (Anthropic, 2024): one agent first.
+**09, orchestration (post 16).** Coordinating several agents as units. The clean boundary from post 01 is that a harness drives one model through its loop, while an orchestrator coordinates many agents one level up. It is powerful and easy to overuse, and the default this series takes from Anthropic's ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) is "finding the simplest solution possible, and only increasing complexity when needed" (Anthropic, 2024): one agent first.
 
-That default is often argued qualitatively, which makes it easy to wave away. It prices out. Anthropic's account of the multi-agent research system it built (13 June 2025) gives both halves of the trade in numbers: "agents typically use about 4× more tokens than chat interactions, and multi-agent systems use about 15× more tokens than chats" (Anthropic, 2025). Applied to an illustrative task whose chat form costs 40,000 tokens, `uv run python posts/02-anatomy-of-a-harness/snippets/coordination_tax.py` prints:
+That default is often argued qualitatively, which makes it easy to wave away. It prices out. Anthropic's account of the multi-agent research system it built (13 June 2025) gives both halves of the trade in numbers: "agents typically use about 4× more tokens than chat interactions, and multi-agent systems use about 15× more tokens than chats" (Anthropic, 2025). Applied to an illustrative task whose chat form costs 40,000 tokens, [`coordination_tax.py`](codebox) prints:
 
 ```text
 shape                          multiplier    tokens  above chat
@@ -117,23 +117,23 @@ coordination tax, orchestrator over single agent: 440,000 tokens, 11 chats
 
 The coordination tax is the gap between the last two rows, which the chart above draws to scale: 440,000 tokens, eleven chats' worth of spend ($15 \times 40{,}000 - 4 \times 40{,}000 = 440{,}000$). The honest other half of the same report is why the pattern survives at all. Token usage "by itself explains 80% of the variance" in performance on the BrowseComp evaluation, and the multi-agent system "outperformed single-agent Claude Opus 4 by 90.2%" on Anthropic's internal research evaluation (Anthropic, 2025). Spending more tokens is a large part of what buys the improvement, which is why the advice is *only with a real reason* rather than *never*. The report names the reason: multi-agent systems "excel especially for breadth-first queries", work whose independent paths will not fit in one window. Anything narrower is one agent with sub-tasks.
 
-**10, long-horizon patterns (post 18).** For work that outgrows one context window, such as building a whole project across many sessions, the harness resets to a fresh context against a written specification and repeats, carrying state on disk. The simplest form is the **Ralph loop** (Huntley, 2025); the practice of designing such loops is loop engineering ([post 19](../19-loop-engineering/index.md)).
+**10, long-horizon patterns (post 18).** For work that outgrows one context window, such as building a whole project across many sessions, the harness resets to a fresh context against a written specification and repeats, carrying state on disk. The simplest form is the **Ralph loop** ([Huntley, 2025](https://ghuntley.com/ralph/)); the practice of designing such loops is loop engineering ([post 19](hrn-019)).
 
 ---
 
 ## 8. Reading the map as a diagnostic
 
-A map is worth carrying only if it shortens a search. The way to use this one is to translate the sentence a colleague actually says into a group, and then into a component. The table below does that for the six failure modes catalogued in [post 05](../05-agent-failure-modes/index.md), plus the complaint that arrives when there is no trace.
+A map is worth carrying only if it shortens a search. The way to use this one is to translate the sentence a colleague actually says into a group, and then into a component. The table below does that for the six failure modes catalogued in [post 05](hrn-005), plus the complaint that arrives when there is no trace.
 
 | What the team hears | Failure mode (post 05) | Group | Component to change | Treated in |
 |---|---|---|---|---|
-| "It said it was done, and it wasn't." | victory declaration | governs | 06 verification, on exit (1) | [post 11](../11-verification-loops/index.md) |
-| "It gets rushed and sloppy near the end of a long run." | context anxiety | feeds | 04 context management: compact or reset | [post 09](../09-context-management-loop/index.md) |
-| "It tried the whole thing in one go and made a mess." | one-shotting | governs | 06 verification: a planner, generator, evaluator split | [post 12](../12-planner-generator-evaluator/index.md) |
-| "It has been going in circles for twenty minutes." | doom loop | core | 01 loop: the no-progress exit (4) | [post 03](../03-the-agent-loop/index.md) |
-| "It keeps ignoring a convention the team agreed last week." | silent drift | feeds, then governs | 05 memory file, enforced by a 07 hook | [post 10](../10-continual-learning-ratchet/index.md) |
-| "It ran a force-push nobody asked for." | destructive action | governs | 07 deny-list hook, plus an 08 sandbox | [post 14](../14-permissions-sandboxes/index.md) |
-| "It failed, and nobody can say where." | none | governs | 11 observability | [post 21](../21-observability-traces/index.md) |
+| "It said it was done, and it wasn't." | victory declaration | governs | 06 verification, on exit (1) | [post 11](hrn-011) |
+| "It gets rushed and sloppy near the end of a long run." | context anxiety | feeds | 04 context management: compact or reset | [post 09](hrn-009) |
+| "It tried the whole thing in one go and made a mess." | one-shotting | governs | 06 verification: a planner, generator, evaluator split | [post 12](hrn-012) |
+| "It has been going in circles for twenty minutes." | doom loop | core | 01 loop: the no-progress exit (4) | [post 03](hrn-003) |
+| "It keeps ignoring a convention the team agreed last week." | silent drift | feeds, then governs | 05 memory file, enforced by a 07 hook | [post 10](hrn-010) |
+| "It ran a force-push nobody asked for." | destructive action | governs | 07 deny-list hook, plus an 08 sandbox | [post 14](hrn-014) |
+| "It failed, and nobody can say where." | none | governs | 11 observability | [post 21](hrn-021) |
 
 Three of those rows are worth reading twice, because they are the easiest to get wrong. "It gets sloppy near the end" is easily treated as a model problem when it is often a window problem: the same model that was careful early in the run is reading a crowded window late in it. "It keeps ignoring a convention" spans two groups on purpose: writing the rule into a memory file is a *feed* fix and it can be ignored, so the durable version pairs it with an enforcement hook. And "it failed and nobody can say where" is not a symptom of the failing component at all; it is a symptom of the missing one.
 
@@ -152,7 +152,7 @@ Not every component is a team's to write. A distinction this series uses through
 
 *Tools, hooks and permissions appear on both sides: the harness ships the machinery, and the team supplies the policy it runs.*
 
-The figure shows three components on both sides of the seam. That is not sloppy bookkeeping; it is the shape of the split. An SDK gives a team a *hook system*, and the team writes the *hooks*; it gives a *permission model*, and the team writes the *policy*; it gives *tool dispatch*, and the team writes the *tools*. The mechanism is inherited and the policy is the team's, which is why hearing that a team uses an SDK says much less about its system than it seems to. Evaluations sit on the custom side alone: they are not one of the eleven components but the discipline that checks them ([post 22](../22-evaluating-harnesses/index.md)), and no vendor can ship a team's task set.
+The figure shows three components on both sides of the seam. That is not sloppy bookkeeping; it is the shape of the split. An SDK gives a team a *hook system*, and the team writes the *hooks*; it gives a *permission model*, and the team writes the *policy*; it gives *tool dispatch*, and the team writes the *tools*. The mechanism is inherited and the policy is the team's, which is why hearing that a team uses an SDK says much less about its system than it seems to. Evaluations sit on the custom side alone: they are not one of the eleven components but the discipline that checks them ([post 22](hrn-022)), and no vendor can ship a team's task set.
 
 Three questions settle ownership for any component on the map:
 
@@ -160,17 +160,17 @@ Three questions settle ownership for any component on the map:
 2. **Would getting it wrong fail silently?** If yes, own the policy and test it. A permission set that is too broad emits no error message; neither does a hook that never fires.
 3. **Could a competitor copy it from the team's public documentation?** If yes, it is prebuilt in all but name. If not, it is custom by definition: the team's conventions, its evaluations, its enforcement rules.
 
-The smallest instantiation of this map in the series is [`code/24-minimal-harness/`](../../code/24-minimal-harness/), the companion to post 24. It builds three components from scratch and inherits nothing; four engine modules carry them, alongside a demo and one test file:
+The smallest instantiation of this map in the series is Build #1, the companion project of [post 24](hrn-024). It builds three components from scratch and inherits nothing; four engine modules carry them, alongside a demo and one test file:
 
 ```text
-code/24-minimal-harness/src/minimal_harness/
+minimal-harness/src/minimal_harness/
 ├── harness.py    # 01  the loop, and its four layered exits
 ├── tools.py      # 02  schema-validated registry, deny-listed bash
 ├── verify.py     # 06  the verification gate
 └── models.py     #     the provider seam; ScriptedModel keeps it offline
 ```
 
-In `harness.py` the loop's exits are an enumeration, `StopReason`, whose four values are spelled `completed`, `max_iters`, `budget` and `no_progress`, and `completed` is returned only when the final answer has passed the verification gate. Hold that against the constitutive test and something instructive falls out: Build #1 meets three of the four conditions and skips the third. There is no compaction anywhere in `harness.py`; its default cap of 12 iterations is what keeps the transcript short enough not to need managing. The governing components arrive separately, in [`code/25-harness-plus/`](../../code/25-harness-plus/), as five small modules: `hooks.py` (07), `sandbox.py` (08), `approval.py` (post 15's policy on 08), `observe.py` (11), and one that belongs to the scale tier, `subagent.py` (09). Both companions run offline against a scripted model, so neither needs a network or an application programming interface (API) key.
+In `harness.py` the loop's exits are an enumeration, `StopReason`, whose four values are spelled `completed`, `max_iters`, `budget` and `no_progress`, and `completed` is returned only when the final answer has passed the verification gate. Hold that against the constitutive test and something instructive falls out: Build #1 meets three of the four conditions and skips the third. There is no compaction anywhere in `harness.py`; its default cap of 12 iterations is what keeps the transcript short enough not to need managing. The governing components arrive separately, in Build #2, the companion of [post 25](hrn-025), as five small modules: `hooks.py` (07), `sandbox.py` (08), `approval.py` (post 15's policy on 08), `observe.py` (11), and one that belongs to the scale tier, `subagent.py` (09). Both companions run offline against a scripted model, so neither needs a network or an application programming interface (API) key.
 
 The practical consequence is that harness engineering is rarely "build a loop from scratch". It is more often *choosing a prebuilt harness well and then engineering the custom layer that makes it trustworthy for the task.* Posts 24 to 26 build one anyway, because doing it once shows what the prebuilt ones do.
 
@@ -202,21 +202,21 @@ The index below is the key between the numbers on the hero figure, the numbering
 
 | # | Component | Group | Treated in | Part |
 |---|---|---|---|---|
-| 01 | Loop | core | [post 03](../03-the-agent-loop/index.md) | I |
-| 02 | Tools | feeds | [post 06](../06-tools-bash-code/index.md) | II |
-| 03 | State | feeds | [post 08](../08-state-filesystem-git/index.md) | II |
-| 04 | Context management | feeds | [post 09](../09-context-management-loop/index.md) | II |
-| 05 | Memory | feeds | [post 10](../10-continual-learning-ratchet/index.md) | II |
-| 06 | Verification | governs | [post 11](../11-verification-loops/index.md) | III |
-| 07 | Hooks | governs | [post 13](../13-hooks-enforcement/index.md) | III |
-| 08 | Permissions | governs | [post 14](../14-permissions-sandboxes/index.md) | III |
-| 09 | Orchestration | scale | [post 16](../16-multi-agent-orchestration/index.md) | IV |
-| 10 | Long-horizon patterns | scale | [post 18](../18-long-horizon-ralph/index.md) | IV |
-| 11 | Observability | governs | [post 21](../21-observability-traces/index.md) | V |
+| 01 | Loop | core | [post 03](hrn-003) | I |
+| 02 | Tools | feeds | [post 06](hrn-006) | II |
+| 03 | State | feeds | [post 08](hrn-008) | II |
+| 04 | Context management | feeds | [post 09](hrn-009) | II |
+| 05 | Memory | feeds | [post 10](hrn-010) | II |
+| 06 | Verification | governs | [post 11](hrn-011) | III |
+| 07 | Hooks | governs | [post 13](hrn-013) | III |
+| 08 | Permissions | governs | [post 14](hrn-014) | III |
+| 09 | Orchestration | scale | [post 16](hrn-016) | IV |
+| 10 | Long-horizon patterns | scale | [post 18](hrn-018) | IV |
+| 11 | Observability | governs | [post 21](hrn-021) | V |
 
-Note what the table does *not* say. The four *governs* components do not all sit in Part III: verification, hooks and permissions do, and observability lands in Part V. Five further posts treat how components **combine** rather than any single one: [post 07](../07-skills-mcp-runtime/index.md) (skills and MCP extend the tool surface at runtime), [post 12](../12-planner-generator-evaluator/index.md) (splitting the loop's roles), [post 15](../15-human-in-the-loop/index.md) (human approval as a policy on 08), [post 17](../17-parallel-agents-shared-repo/index.md) (many agents on one repository, coordinating through the repository itself rather than through a lead), and [post 19](../19-loop-engineering/index.md) (designing the loop that drives everything else). Five more treat the discipline around the map rather than its parts: [post 04](../04-harness-beats-model/index.md) (the evidence), [post 05](../05-agent-failure-modes/index.md) (the failure catalogue), [post 20](../20-sdk-landscape/index.md) (the prebuilt and custom split read as a purchasing decision), [post 22](../22-evaluating-harnesses/index.md) (evaluation) and [post 23](../23-economics-haas/index.md) (economics). Posts 24 to 26 assemble the whole map into working code.
+Note what the table does *not* say. The four *governs* components do not all sit in Part III: verification, hooks and permissions do, and observability lands in Part V. Five further posts treat how components **combine** rather than any single one: [post 07](hrn-007) (skills and MCP extend the tool surface at runtime), [post 12](hrn-012) (splitting the loop's roles), [post 15](hrn-015) (human approval as a policy on 08), [post 17](hrn-017) (many agents on one repository, coordinating through the repository itself rather than through a lead), and [post 19](hrn-019) (designing the loop that drives everything else). Five more treat the discipline around the map rather than its parts: [post 04](hrn-004) (the evidence), [post 05](hrn-005) (the failure catalogue), [post 20](hrn-020) (the prebuilt and custom split read as a purchasing decision), [post 22](hrn-022) (evaluation) and [post 23](hrn-023) (economics). Posts 24 to 26 assemble the whole map into working code.
 
-The [cheatsheet](../../CHEATSHEET.md) carries the eleven components, the loop's four exits and the failure-mode-to-fix table on one printable page, and every later post opens by pointing at the component it fills in.
+Every later post opens by pointing at the component it fills in.
 
 ---
 
@@ -245,20 +245,18 @@ These are the mistakes that applying this post's ideas actually produces.
 
 ## Further reading
 
-- Addy Osmani, "Agent Harness Engineering" (personal blog, 19 April 2026; reposted on O'Reilly Radar, 15 May 2026, with the author's permission). The six things a harness includes, the ratchet, the hook examples, and the estimated layered breakdown of Claude Code that he reports from Fareed Khan. The two postings are one article, not two sources.
-- Viv Trivedy, "The Anatomy of an Agent Harness" (LangChain blog, 10 March 2026). Six harness capabilities derived backwards from wanted behaviour, and the origin of `Agent = Model + Harness`.
-- Sanderson Oliveira de Macedo, "What makes a harness a harness: necessary and sufficient conditions for an agent harness" (arXiv:2606.10106, 8 June 2026). The constitutive definition, the inclusion and exclusion test, and the boundaries against frameworks, SDKs and orchestrators.
-- Databricks, "What is an AI Agent Harness?" (Databricks blog, 2026). The same ground split into eight building blocks, with sandboxes and guardrails each treated at length.
-- ai-boost, "awesome-harness-engineering" (GitHub, 2026). The community reading list this map is checked against; it splits the field into twelve Design Primitives headings.
-- Anthropic Engineering, "Building effective agents" (19 December 2024). The simplest-system-that-works default, and the workflow-versus-agent distinction.
-- Anthropic Engineering, "How we built our multi-agent research system" (13 June 2025). The 4× and 15× token multipliers, and the evaluation results that make the trade concrete.
-- Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" (arXiv, 2022; ICLR 2023). The reason, act, observe loop at the core of the map.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (personal blog, 19 April 2026; reposted on O'Reilly Radar, 15 May 2026, with the author's permission). The six things a harness includes, the ratchet, the hook examples, and the estimated layered breakdown of Claude Code that he reports from Fareed Khan. The two postings are one article, not two sources.
+- Viv Trivedy, ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain blog, 10 March 2026). Six harness capabilities derived backwards from wanted behaviour, and the origin of `Agent = Model + Harness`.
+- Sanderson Oliveira de Macedo, ["What makes a harness a harness: necessary and sufficient conditions for an agent harness"](https://arxiv.org/abs/2606.10106) (arXiv:2606.10106, 8 June 2026). The constitutive definition, the inclusion and exclusion test, and the boundaries against frameworks, SDKs and orchestrators.
+- Databricks, ["What is an AI Agent Harness?"](https://www.databricks.com/blog/ai-harness) (Databricks blog, 2026). The same ground split into eight building blocks, with sandboxes and guardrails each treated at length.
+- ai-boost, ["awesome-harness-engineering"](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026). The community reading list this map is checked against; it splits the field into twelve Design Primitives headings.
+- Anthropic Engineering, ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (19 December 2024). The simplest-system-that-works default, and the workflow-versus-agent distinction.
+- Anthropic Engineering, ["How we built our multi-agent research system"](https://www.anthropic.com/engineering/multi-agent-research-system) (13 June 2025). The 4× and 15× token multipliers, and the evaluation results that make the trade concrete.
+- Yao et al., ["ReAct: Synergizing Reasoning and Acting in Language Models"](https://arxiv.org/abs/2210.03629) (arXiv, 2022; ICLR 2023). The reason, act, observe loop at the core of the map.
 
 ---
 
 ## What to read next
 
-- **[Post 03 - The agent loop: ReAct, control loops, and stopping](../03-the-agent-loop/index.md):** the core of the map, and the four exits a loop stops on.
-- **[Post 20 - The SDK and framework landscape: Agent SDK, LangGraph, and peers](../20-sdk-landscape/index.md):** the prebuilt and custom split as a purchasing decision, with each product shape read in the eleven-component vocabulary.
+- **[Post 03 - The agent loop: ReAct, control loops, and stopping](hrn-003):** the core of the map, and the four exits a loop stops on.
+- **[Post 20 - The SDK and framework landscape: Agent SDK, LangGraph, and peers](hrn-020):** the prebuilt and custom split as a purchasing decision, with each product shape read in the eleven-component vocabulary.

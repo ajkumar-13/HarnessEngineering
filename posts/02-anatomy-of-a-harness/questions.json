@@ -257,8 +257,8 @@
         "companion"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "The minimal harness of `code/24-minimal-harness/` meets three of the four constitutive conditions. Which condition does it not meet?",
+      "updated": "2026-12-21",
+      "prompt": "The minimal harness, the companion of post 24, meets three of the four constitutive conditions. Which condition does it not meet?",
       "answer": {
         "model": "Context management: there is no compaction anywhere in harness.py, and its default cap of 12 iterations keeps the transcript short instead.",
         "accept": [
@@ -583,13 +583,13 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-21",
       "prompt": "Run the post's snippet for a task whose chat form costs 25,000 tokens (illustrative). How many tokens does the single agent in a loop use, how many does the orchestrator with sub-agents use, and what is the coordination tax between them?",
       "stimulus": {
         "kind": "code",
         "language": "python",
-        "content": "import sys\nsys.path.insert(0, \"posts/02-anatomy-of-a-harness/snippets\")  # run from the series root\nfrom coordination_tax import rows, coordination_tax\nfor row in rows(25_000):\n    print(row)\nprint(coordination_tax(25_000))",
-        "caption": "A call to snippets/coordination_tax.py with a 25,000-token chat."
+        "content": "from coordination_tax import rows, coordination_tax\nfor row in rows(25_000):\n    print(row)\nprint(coordination_tax(25_000))",
+        "caption": "A call to `coordination_tax.py` with a 25,000-token chat."
       },
       "answer": {
         "parts": [

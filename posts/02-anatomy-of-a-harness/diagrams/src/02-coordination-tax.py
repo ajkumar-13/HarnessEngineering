@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/02-anatomy-of-a-harness/diagrams/src/02-coordination-tax.py
 Writes posts/02-anatomy-of-a-harness/diagrams/02-coordination-tax.svg.
 
-Every value is computed by the post's snippet, snippets/coordination_tax.py: the cited multipliers (about 4x and
+Every value is computed by the post's snippet, coordination_tax.py: the cited multipliers (about 4x and
 15x the tokens of a chat; Anthropic, "How we built our multi-agent research system", 13 June 2025) applied to an
 illustrative 40,000-token chat. Because the base is illustrative, the bars are dashed outlines with the word
 "illustrative" (hrn_fig_design.md section 5); one series, so ink and neutral, no role colour.

@@ -1,7 +1,5 @@
 """The coordination tax of orchestration, priced with Anthropic's cited token multipliers.
 
-Run from the series root:  uv run python posts/02-anatomy-of-a-harness/snippets/coordination_tax.py
-
 The multipliers are cited: agents use about 4x the tokens of a chat interaction and multi-agent
 systems about 15x (Anthropic, "How we built our multi-agent research system", 13 June 2025).
 The 40,000-token chat is illustrative. Standard library only; no network.
