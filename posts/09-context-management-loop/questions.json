@@ -115,7 +115,7 @@
         "tool-result-pairing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-20",
       "prompt": "A transcript holds the goal and then 40 turns, each an assistant message with one `tool_use` block followed by a user message with its `tool_result`: 81 messages. A compactor keeps `messages[-5:]` verbatim and summarises the rest. What does the next request look like?",
       "select": "single",
       "options": [
@@ -144,7 +144,7 @@
           "feedback": "A compaction rewrites the message list, so the cache keeps at most the tools and system prompt; and this request is not valid at all."
         }
       ],
-      "explanation": "In an agentic transcript every user turn after the first carries the result of the call just before it, so a cut by count lands between a call and its result half the time. `snippets/compact.py` prints exactly this case: `messages[-5:]` starts on a user turn with the orphaned `tool_result` tu_38.",
+      "explanation": "In an agentic transcript every user turn after the first carries the result of the call just before it, so a cut by count lands between a call and its result half the time. `compact.py` prints exactly this case: `messages[-5:]` starts on a user turn with the orphaned `tool_result` tu_38.",
       "hints": [
         "Work out which message index the slice starts at, and what role it has.",
         "A user message in this transcript carries the result of the message before it."
@@ -223,8 +223,8 @@
         "trace"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Running `uv run python posts/09-context-management-loop/snippets/transcript.py` prints the output shown. The test runs' tool results are failing build logs. What percentage of the whole run, sent as one request, are those build logs? Give one decimal place.",
+      "updated": "2026-12-21",
+      "prompt": "Running `transcript.py` prints the output shown. The test runs' tool results are failing build logs. What percentage of the whole run, sent as one request, are those build logs? Give one decimal place.",
       "stimulus": {
         "kind": "code",
         "language": "text",
@@ -236,7 +236,7 @@
         "unit": "%"
       },
       "precision_note": "$227{,}592 / 463{,}530 = 0.4910$, so 49.1%. Dividing by the tool-result total instead ($227{,}592 / 331{,}604$, 68.6%) answers a different question and falls outside the tolerance.",
-      "explanation": "The tool-result share decides the branch: here half of the whole run is build logs, a single kind of output that offloading at the tool boundary removes, which is why the managed run of `snippets/ladder.py` never needs to clear before call 97.",
+      "explanation": "The tool-result share decides the branch: here half of the whole run is build logs, a single kind of output that offloading at the tool boundary removes, which is why the managed run of `ladder.py` never needs to clear before call 97.",
       "hints": [
         "The share is of the whole request, not of the tool results.",
         "Divide the run_tests line by the whole-run total."
@@ -346,7 +346,7 @@
         "deep-vs-shallow"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-20",
       "prompt": "Compacting a 160,000-token session to 130,000 tokens takes 62.5 later calls to pay for itself; compacting it to 25,000 takes 4.2. What makes the shallow compaction so slow to pay back?",
       "select": "single",
       "options": [
@@ -375,7 +375,7 @@
           "feedback": "With a breakpoint at the end of the system prompt, neither compaction touches that entry."
         }
       ],
-      "explanation": "The table of `snippets/cache_cost.py` splits the event: the same summary call in both columns, then a write premium of 15,250 for the deep compaction against 146,500 for the shallow one, while the shallow one saves 3,000 a call against 13,500. Compact rarely and deeply.",
+      "explanation": "The table of `cache_cost.py` splits the event: the same summary call in both columns, then a write premium of 15,250 for the deep compaction against 146,500 for the shallow one, while the shallow one saves 3,000 a call against 13,500. Compact rarely and deeply.",
       "hints": [
         "Compare which line of the cost table differs most between the two columns."
       ]
@@ -676,8 +676,8 @@
         "batching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "`snippets/ladder.py` prints the rungs that fired in the managed run (shown). After the clear at call 97, 3% of that call matched the call before byte for byte; after the clear at call 123, 76% did. Why?",
+      "updated": "2026-12-20",
+      "prompt": "`ladder.py` prints the rungs that fired in the managed run (shown). After the clear at call 97, 3% of that call matched the call before byte for byte; after the clear at call 123, 76% did. Why?",
       "stimulus": {
         "kind": "code",
         "language": "text",

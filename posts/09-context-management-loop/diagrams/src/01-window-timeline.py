@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/09-context-management-loop/diagrams/src/01-window-timeline.py
 Writes posts/09-context-management-loop/diagrams/01-window-timeline.svg.
-Every plotted value comes from snippets/ladder.py (table(): the input tokens of each call of the generated run,
+Every plotted value comes from ladder.py (table(): the input tokens of each call of the generated run,
 unmanaged and managed, and the rungs that fired), asserted against the output the post quotes. The sizes and the
 window are illustrative, so both curves are dashed and the subtitle says so (hrn_fig_design.md section 5). The two
 runs are one neutral quantity told apart by ink against muted ink and a direct label; the triggers are gates
@@ -47,7 +47,7 @@ fig = Figure(
     "triangles; clears spent tool results at call 97 and call 123 after crossing the soft trigger at 160,000 tokens; "
     "and compacts at call 138 on the hard trigger at 190,000, falling to 8,447 tokens. The triggers are purple "
     "dotted lines and the window a muted dotted line.",
-    subtitle="Input tokens per call of one generated run, from snippets/ladder.py; sizes and window are illustrative.",
+    subtitle="Input tokens per call of one generated run, from ladder.py; sizes and window are illustrative.",
     data_w=True)
 
 full = fig.panel(fig.row(1)[0])

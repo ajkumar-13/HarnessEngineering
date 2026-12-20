@@ -138,7 +138,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="626">A loop fills its own window; the ladder pushes back</text>
-<text x="40" y="76" class="t-subtitle" data-w="726">Input tokens per call of one generated run, from snippets/ladder.py; sizes and window are illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="659">Input tokens per call of one generated run, from ladder.py; sizes and window are illustrative.</text>
 <g data-grid="skip">
 <path d="M96,428H640M96,359.82H640M96,291.64H640M96,223.45H640M96,155.27H640" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick" data-w="8">0</text>

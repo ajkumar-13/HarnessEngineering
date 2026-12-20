@@ -2,8 +2,8 @@
 
 Run from the series root:  uv run python posts/09-context-management-loop/diagrams/src/02-safe-cut.py
 Writes posts/09-context-management-loop/diagrams/02-safe-cut.svg.
-The messages, the naive cut and the safe cut come from snippets/compact.py run over the first 40 turns of
-snippets/transcript.py, as the post quotes it: messages[-5:] starts on turn 38's tool_result, whose tool_use is
+The messages, the naive cut and the safe cut come from compact.py run over the first 40 turns of
+transcript.py, as the post quotes it: messages[-5:] starts on turn 38's tool_result, whose tool_use is
 cut away; compact(keep_last=5) walks back one message to turn 38's assistant turn and returns 7 messages. A turn
 is drawn as hrn_fig_design.md section 1 draws one: the model's call blue, the observation (the tool's result)
 green; the naive cut is an error (red), the safe cut a gate (purple).
@@ -45,7 +45,7 @@ fig = Figure(
     "the call tu_38 and its result, leaving tool_result tu_38 orphaned. A purple line one message earlier marks the "
     "safe cut, before the call tu_38. The bottom row is the compacted request, 7 messages: one user brief of earlier "
     "turns, then turn 38's call and result onward, so the roles still alternate.",
-    subtitle="Turns 37 to 40 of the generated run, cut by snippets/compact.py with keep_last=5.",
+    subtitle="Turns 37 to 40 of the generated run, cut by compact.py with keep_last=5.",
     data_w=True)
 
 X0, LEAD, CW, GAP, CH = 40, 136, 84, 8, 64

@@ -1,7 +1,5 @@
 """Post 09: the whole ladder on one run, managed against unmanaged (the Lab/gate of the post).
 
-Run from the series root:  uv run python posts/09-context-management-loop/snippets/ladder.py
-
 The same generated transcript (transcript.py) is sent twice, call by call. Unmanaged, every tool result
 is appended as it comes. Managed, the policy of section 5 runs before each call: every tool output is
 offloaded at the tool boundary when it is over 4,000 characters (offload.py); at the soft trigger, 80

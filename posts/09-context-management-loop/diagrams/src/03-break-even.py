@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/09-context-management-loop/diagrams/src/03-break-even.py
 Writes posts/09-context-management-loop/diagrams/03-break-even.svg.
-Every value comes from snippets/cache_cost.py (table(): the event cost and the saving per later call of a deep
+Every value comes from cache_cost.py (table(): the event cost and the saving per later call of a deep
 and a shallow compaction of a 160,000-token session at Claude Sonnet 4.6's multipliers), asserted against the
 output the post quotes. The net cost after n later calls is event - n * saved, a straight line. The sizes are
 illustrative, so both lines are dashed and the subtitle says so (hrn_fig_design.md section 5); the two
@@ -46,7 +46,7 @@ fig = Figure(
     "starts at 56,250 and falls by 13,500 a call, crossing zero after 4.2 calls, marked with a hollow circle. The "
     "shallow compaction, to 130,000 tokens, in muted ink, starts at 187,500 and falls by 3,000 a call, crossing zero "
     "after 62.5 calls, marked with a hollow square. A dotted line marks zero, break even.",
-    subtitle="Net cost after compacting a 160,000-token session; snippets/cache_cost.py, illustrative sizes.",
+    subtitle="Net cost after compacting a 160,000-token session; cache_cost.py, illustrative sizes.",
     data_w=True)
 
 full = fig.panel(fig.row(1)[0])

@@ -1,7 +1,5 @@
 """Post 09: the generated transcript every other snippet of the post runs over.
 
-Run from the series root:  uv run python posts/09-context-management-loop/snippets/transcript.py
-
 One coding task, turn by turn, in the shape the Anthropic Messages API uses: an assistant message
 carrying a tool_use block, then a user message carrying its tool_result. Everything is generated
 here with a fixed seed, so every run prints the same numbers; no model is called and nothing touches

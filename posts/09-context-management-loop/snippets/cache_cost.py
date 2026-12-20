@@ -1,7 +1,5 @@
 """Post 09, section 7: what a compaction costs the prompt cache, deep against shallow.
 
-Run from the series root:  uv run python posts/09-context-management-loop/snippets/cache_cost.py
-
 Costs are in token-equivalents: tokens times their price relative to base input. The multipliers are
 Claude Sonnet 4.6's on Anthropic's pricing and prompt-caching pages (consulted October 2026): base input
 $3 per million tokens, output $15 (5x), a five-minute cache write $3.75 (1.25x), a cache read $0.30

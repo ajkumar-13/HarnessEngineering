@@ -1,7 +1,5 @@
 """Post 09, section 5: the rolling compactor, and the cut that keeps the request valid.
 
-Run from the series root:  uv run python posts/09-context-management-loop/snippets/compact.py
-
 compact() folds the head of the message list into one brief and keeps the last turns verbatim, cutting
 only where no tool call is left open. summarise() is a deterministic stand-in for the model call a real
 harness makes with the summarisation prompt of section 5: it keeps the named fields of that brief (the

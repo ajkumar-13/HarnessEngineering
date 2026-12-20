@@ -139,7 +139,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="410">Cut where no tool call is left open</text>
-<text x="40" y="76" class="t-subtitle" data-w="594">Turns 37 to 40 of the generated run, cut by snippets/compact.py with keep_last=5.</text>
+<text x="40" y="76" class="t-subtitle" data-w="527">Turns 37 to 40 of the generated run, cut by compact.py with keep_last=5.</text>
 <text x="40" y="128" class="t-head" data-w="474">Before: the request the 41st call would send, 81 messages</text>
 <rect x="40" y="184" width="136" height="64" rx="4" class="card"/>
 <text x="108" y="208" text-anchor="middle" class="t-label" data-w="59">goal and</text>

@@ -1,7 +1,5 @@
 """Post 09, sections 3 and 4: the two rungs that act on observations, offload and clear.
 
-Run from the series root:  uv run python posts/09-context-management-loop/snippets/offload.py
-
 offload_if_big() is the offloader of section 3: a large tool output goes to a scratch directory and the
 window gets a pointer with the head and the tail. clear_spent() is the clear rung of section 4: tool
 results already acted on become one-line stubs, except the most recent few and those of tools whose

@@ -134,7 +134,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="683">A deep compaction pays back fast; a shallow one barely</text>
-<text x="40" y="76" class="t-subtitle" data-w="673">Net cost after compacting a 160,000-token session; snippets/cache_cost.py, illustrative sizes.</text>
+<text x="40" y="76" class="t-subtitle" data-w="605">Net cost after compacting a 160,000-token session; cache_cost.py, illustrative sizes.</text>
 <g data-grid="skip">
 <path d="M96,353H664M96,259.25H664M96,165.5H664" class="gridline"/>
 <text x="88" y="357" text-anchor="end" class="t-tick" data-w="8">0</text>

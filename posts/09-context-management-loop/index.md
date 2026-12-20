@@ -1,8 +1,8 @@
 # 09 - Context management inside the loop: compaction, offloading, resets
 
-> **TL;DR.** A running agent fills its own window: every turn appends the model's output and the tool results, so left alone the window grows until quality degrades, the context rot of `ctx-006`, now happening while the loop runs. The harness pushes back with a ladder of moves tried cheapest first: **offload** a big output to disk (lossless), **clear** tool results already acted on (nearly lossless), **compact** older turns into a summary (lossy), and **reset** the window behind a handoff file (total). Every rung but offloading at the tool boundary rewrites the cached prefix, so each is priced against the prompt cache before the word "cheap" is trusted.
+> **TL;DR.** A running agent fills its own window: every turn appends the model's output and the tool results, so left alone the window grows until quality degrades, the context rot of the [context failure modes](ctx-006) in *Context Engineering*, now happening while the loop runs. The harness pushes back with a ladder of moves tried cheapest first: **offload** a big output to disk (lossless), **clear** tool results already acted on (nearly lossless), **compact** older turns into a summary (lossy), and **reset** the window behind a handoff file (total). Every rung but offloading at the tool boundary rewrites the cached prefix, so each is priced against the prompt cache before the word "cheap" is trusted.
 >
-> **Prerequisites:** [post 08](../08-state-filesystem-git/index.md), state and the filesystem.
+> **Prerequisites:** [Post 08 - State and the filesystem: durable memory and git as state](hrn-008), state and the filesystem.
 > **Safe to skip?** Skip it if the reader can already offload, clear, compact and reset a long agent run, cut a message history without orphaning a tool result, and price a compaction against the prompt cache.
 >
 > **After reading, you will be able to:**
@@ -21,27 +21,27 @@
 
 ## 1. The question: how does a running harness keep its window from rotting?
 
-The sibling series established that a context window is not a bucket but a sequence the model attends to unevenly: information in the deep middle is used less well than information at the ends (lost-in-the-middle, `ctx-003`), and as a window fills with tools, retrieved chunks and history, accuracy falls (`ctx-006`). The name for that decay is *context rot*, and it is measured rather than asserted: Chroma's report (Hong, Troynikov and Huber, 14 July 2025) evaluated 18 large language models (LLMs) and found that performance degrades as input length grows, "often in surprising and non-uniform ways", even on simple tasks the same models handle when the input is short. That series studied the phenomenon in a *single* assembled prompt.
+The sibling series established that a context window is not a bucket but a sequence the model attends to unevenly: information in the deep middle is used less well than information at the ends (lost-in-the-middle, [how LLMs read context](ctx-003) in *Context Engineering*), and as a window fills with tools, retrieved chunks and history, accuracy falls ([context failure modes](ctx-006) in *Context Engineering*). The name for that decay is *context rot*, and it is measured rather than asserted: Chroma's report (Hong, Troynikov and Huber, 14 July 2025) evaluated 18 large language models (LLMs) and found that performance degrades as input length grows, "often in surprising and non-uniform ways", even on simple tasks the same models handle when the input is short. That series studied the phenomenon in a *single* assembled prompt.
 
-In a harness the rot is **dynamic**. The loop appends to the window every turn (the model's reasoning, each tool's output, every observation), so a window that started lean is bloated later whatever the harness does, and how fast depends on what the tools return rather than on how many turns have passed. This is the setting of *context anxiety*, the failure mode of [post 05](../05-agent-failure-modes/index.md) in which a model wraps up early as the window fills (named by Anthropic, Rajasekaran, 24 March 2026, who also reports Opus 4.5 largely removing it). The window fills itself; the harness's job is to push back, and it can only because [post 08](../08-state-filesystem-git/index.md) gave the loop somewhere to put things. Every move in this post takes something out of the window, and the disk is what makes that safe.
+In a harness the rot is **dynamic**. The loop appends to the window every turn (the model's reasoning, each tool's output, every observation), so a window that started lean is bloated later whatever the harness does, and how fast depends on what the tools return rather than on how many turns have passed. This is the setting of *context anxiety*, the failure mode of [post 05](hrn-005) in which a model wraps up early as the window fills (named by Anthropic, Rajasekaran, 24 March 2026, who also reports Opus 4.5 largely removing it). The window fills itself; the harness's job is to push back, and it can only because [post 08](hrn-008) gave the loop somewhere to put things. Every move in this post takes something out of the window, and the disk is what makes that safe.
 
-The figure at the top is one generated run of 140 calls, sent twice by `snippets/ladder.py` with illustrative sizes. Unmanaged, its 2,000-line build logs push the request past an illustrative 200,000-token window at call 54. Managed, the one lossy move fires once, at call 138. The rest of the post builds that policy rung by rung.
+The figure at the top is one generated run of 140 calls, sent twice by [`ladder.py`](codebox) with illustrative sizes. Unmanaged, its 2,000-line build logs push the request past an illustrative 200,000-token window at call 54. Managed, the one lossy move fires once, at call 138. The rest of the post builds that policy rung by rung.
 
 ---
 
 ## 2. Reading the window: telling rot from a live run
 
-A harness that cannot report its own window fill cannot trigger on it. Five signals, all ordinary trace attributes ([post 21](../21-observability-traces/index.md)), separate the cases.
+A harness that cannot report its own window fill cannot trigger on it. Five signals, all ordinary trace attributes ([post 21](hrn-021)), separate the cases.
 
 | Signal | What to log | What it says |
 |---|---|---|
 | **Window fill** | input tokens divided by the model's limit, on every call | The number every trigger below depends on. Log it per call, not per run. |
 | **Tool-result share** | tool-result tokens as a fraction of input tokens per call | High, and the offload or clear rungs will help; low, and history itself is the weight, the compact case. |
 | **Re-read rate** | repeat reads of a path already read this run | The direct symptom of a lost decision: the agent no longer sees, or no longer trusts, what it already learned. |
-| **Turn length against fill** | output tokens per assistant turn, plotted against fill | Turns getting shorter as fill climbs is one shape context anxiety can take in a trace ([post 05](../05-agent-failure-modes/index.md)). |
+| **Turn length against fill** | output tokens per assistant turn, plotted against fill | Turns getting shorter as fill climbs is one shape context anxiety can take in a trace ([post 05](hrn-005)). |
 | **Edits applied** | cleared tool uses and tokens freed, as the provider reports them | Whether the policy fired at all, and what it bought. Anthropic's context-editing responses carry exactly this. |
 
-The tool-result share is the one to instrument first, because it decides the branch. For the generated run, `uv run python posts/09-context-management-loop/snippets/transcript.py` reports tool results at 72% of the whole run sent as one request, 227,592 tokens of it build logs. A window that is mostly stale tool output has a cheap fix; one that is mostly genuine history does not. No measured cut-off separates the two; "high" is a judgement made per run.
+The tool-result share is the one to instrument first, because it decides the branch. For the generated run, [`transcript.py`](codebox) reports tool results at 72% of the whole run sent as one request, 227,592 tokens of it build logs. A window that is mostly stale tool output has a cheap fix; one that is mostly genuine history does not. No measured cut-off separates the two; "high" is a judgement made per run.
 
 ---
 
@@ -49,7 +49,7 @@ The tool-result share is the one to instrument first, because it decides the bra
 
 The cheapest and safest move handles a sudden spike: a single tool that returns a wall of text, a build log or a database dump, two thousand lines that crowd out what the model needs and ride along on every later call.
 
-The fix is **tool-output offloading**. Addy Osmani's "Agent Harness Engineering" (19 April 2026) describes it: "The harness keeps the head and tail tokens above a threshold and offloads the full output to the filesystem, where the agent can read it on demand" (Osmani, 2026). The window gets a *pointer*, a short note plus a way to get the rest.
+The fix is **tool-output offloading**. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) describes it: "The harness keeps the head and tail tokens above a threshold and offloads the full output to the filesystem, where the agent can read it on demand" (Osmani, 2026). The window gets a *pointer*, a short note plus a way to get the rest.
 
 ```python
 def offload_if_big(output, scratch, name, *, limit=4000):
@@ -69,7 +69,7 @@ def offload_if_big(output, scratch, name, *, limit=4000):
             + "\nlast 15 lines:\n" + "\n".join(lines[-15:]))
 ```
 
-Running `uv run python posts/09-context-management-loop/snippets/offload.py` from the series root applies it to the build log of turn 9 of the generated run and prints:
+[`offload.py`](codebox) applies it to the build log of turn 9 of the generated run and prints:
 
 ```text
 offload: a build log of 2,000 lines, 35,907 tokens, becomes a pointer of 486 tokens
@@ -81,7 +81,7 @@ offload: a build log of 2,000 lines, 35,907 tokens, becomes a pointer of 486 tok
 
 Three details are the whole technique. **The threshold is a break-even, not a taste**: an output is worth offloading once carrying it costs more than the pointer plus the one re-read it will probably provoke; here the 4,000-character limit is 1,446 tokens of log against a pointer of 486. **Return the head *and* the tail**, because a failing build's error is at the end; a head-only pointer is the wrong default for the case offloading most exists to serve. And **a pointer must be actionable**: path, size, and the shape of the query that gets the rest. A pointer that says only "output truncated" teaches the model that its tools are unreliable.
 
-The path handling matters too. If `name` comes from a model-supplied identifier, an unguarded join lets `../` write outside the scratch directory, the blast-radius problem of [post 14](../14-permissions-sandboxes/index.md); the sanitiser makes it a plain file name, and the containment check catches what it misses.
+The path handling matters too. If `name` comes from a model-supplied identifier, an unguarded join lets `../` write outside the scratch directory, the blast-radius problem of [post 14](hrn-014); the sanitiser makes it a plain file name, and the containment check catches what it misses.
 
 This move is **lossless**: nothing is thrown away, only relocated, and it is the one to reach for first. The last two lines of the output show why *where* it runs matters (section 8): at the tool boundary the log never enters the prefix; swapped in later, the pointer breaks the cache at the log's position.
 
@@ -91,11 +91,11 @@ This move is **lossless**: nothing is thrown away, only relocated, and it is the
 
 A tool result has a short useful life. The agent reads a file, reasons about it, edits, and moves on; the lines stay in the transcript, re-sent on every later call. The *decision* made from them matters; the raw bytes do not.
 
-So once a tool result has been acted on, replace it with a stub: `[cleared: read_file, 52 lines; re-run the call if needed]`. The agent keeps its own reasoning about the file, the part that carried the meaning, and the file is one call away if it is needed again. `ctx-012` treats the same move from the token side; this section is the runtime half.
+So once a tool result has been acted on, replace it with a stub: `[cleared: read_file, 52 lines; re-run the call if needed]`. The agent keeps its own reasoning about the file, the part that carried the meaning, and the file is one call away if it is needed again. The post on [compress strategies](ctx-012) in *Context Engineering* treats the same move from the token side; this section is the runtime half.
 
 ### The provider's version is the reference policy
 
-Anthropic's context editing implements this rung on the server, behind the beta header `context-management-2025-06-27`, as the strategy `clear_tool_uses_20250919` ("Context editing", Claude Platform documentation, consulted October 2026). The mechanism matters more than the names, which drift: the edit is applied to the prompt before it reaches the model, oldest tool results first, each replaced by placeholder text, while the client keeps its full history. Its parameters *are* this section's policy.
+Anthropic's context editing implements this rung on the server, behind the beta header `context-management-2025-06-27`, as the strategy `clear_tool_uses_20250919` (["Context editing"](https://platform.claude.com/docs/en/build-with-claude/context-editing), Claude Platform documentation, consulted October 2026). The mechanism matters more than the names, which drift: the edit is applied to the prompt before it reaches the model, oldest tool results first, each replaced by placeholder text, while the client keeps its full history. Its parameters *are* this section's policy.
 
 | Parameter | Default | What it decides |
 |---|---|---|
@@ -119,11 +119,11 @@ One row corrects the naive version. `clear_at_least` exists because clearing "In
 
 The response's `context_management.applied_edits` reports each edit with `cleared_tool_uses` and `cleared_input_tokens`, which is the "edits applied" signal of section 2.
 
-Anthropic's announcement, "Managing context on the Claude Developer Platform" (29 September 2025), gives the numbers behind the rung: on an internal agentic-search evaluation, "Context editing alone delivered a 29% improvement" and combining it with the memory tool "improved performance by 39% over baseline"; in a 100-turn web-search evaluation it let runs finish that would otherwise have exhausted the window "while reducing token consumption by 84%". These are **reported**: a vendor's own evaluation, whose tasks and baseline cannot be checked.
+Anthropic's announcement, ["Managing context on the Claude Developer Platform"](https://claude.com/blog/context-management) (29 September 2025), gives the numbers behind the rung: on an internal agentic-search evaluation, "Context editing alone delivered a 29% improvement" and combining it with the memory tool "improved performance by 39% over baseline"; in a 100-turn web-search evaluation it let runs finish that would otherwise have exhausted the window "while reducing token consumption by 84%". These are **reported**: a vendor's own evaluation, whose tasks and baseline cannot be checked.
 
 ### The rule that decides whether clearing is safe at all
 
-`keep` and oldest-first govern *when* to clear, not *what* is safe to clear, and a stub that says "re-run the call if needed" is a lie for a result that cannot be cheaply re-obtained. Only clear results that are **deterministic and cheap to re-issue**: a file read, a grep, a directory listing, a test run. A non-deterministic query, a timestamped snapshot, a metered call, or anything with a side effect (a payment confirmation, a created ticket's identifier) must not be cleared, because the stub promises a recovery path that does not exist and the agent will act on that promise. Those get **summarised**, the one case in this post where the cheaper rung is the wrong answer (`ctx-012` states the same rule). `exclude_tools` is that rule as configuration. In the generated run, the live latency readings of `query_metrics` and the ticket of `create_ticket` are excluded, and they are exactly what the compaction's brief later has to carry.
+`keep` and oldest-first govern *when* to clear, not *what* is safe to clear, and a stub that says "re-run the call if needed" is a lie for a result that cannot be cheaply re-obtained. Only clear results that are **deterministic and cheap to re-issue**: a file read, a grep, a directory listing, a test run. A non-deterministic query, a timestamped snapshot, a metered call, or anything with a side effect (a payment confirmation, a created ticket's identifier) must not be cleared, because the stub promises a recovery path that does not exist and the agent will act on that promise. Those get **summarised**, the one case in this post where the cheaper rung is the wrong answer ([compress strategies](ctx-012) in *Context Engineering* state the same rule). `exclude_tools` is that rule as configuration. In the generated run, the live latency readings of `query_metrics` and the ticket of `create_ticket` are excluded, and they are exactly what the compaction's brief later has to carry.
 
 ---
 
@@ -131,7 +131,7 @@ Anthropic's announcement, "Managing context on the Claude Developer Platform" (2
 
 Offloading and clearing handle *observations*. Sometimes the window fills with **history itself**, dozens of ordinary turns, and the move is **compaction**: replace the older turns with a summary.
 
-The keyword is **lossy**: a summary is smaller *because it discards detail*, and the detail might have mattered. So compaction is governed by an **information-loss budget**: decide, in advance, what must survive a summary and what may be dropped. This is the runtime edge of the *compress* strategy of `ctx-012`; the harness concerns are *when* it fires, *what* the summary is required to keep, and *where* it is safe to cut.
+The keyword is **lossy**: a summary is smaller *because it discards detail*, and the detail might have mattered. So compaction is governed by an **information-loss budget**: decide, in advance, what must survive a summary and what may be dropped. This is the runtime edge of the [compress strategies](ctx-012) in *Context Engineering*; the harness concerns are *when* it fires, *what* the summary is required to keep, and *where* it is safe to cut.
 
 ### The contract is the prompt
 
@@ -184,7 +184,7 @@ def compact(messages, summarise, *, keep_last=6):
     return [brief] + tail                     # user, then the assistant turn the tail starts with
 ```
 
-The summariser is an injected callable, so the prompt above is what changes when the loss budget does, and the system prompt is pinned outside the message list, so a compactor can never fold an instruction into the summary it is meant to obey. In `snippets/compact.py` the callable is a deterministic stand-in that keeps the contract's named fields (a model would write the brief); run over the first 40 turns of the generated run, `uv run python posts/09-context-management-loop/snippets/compact.py` begins:
+The summariser is an injected callable, so the prompt above is what changes when the loss budget does, and the system prompt is pinned outside the message list, so a compactor can never fold an instruction into the summary it is meant to obey. In [`compact.py`](codebox) the callable is a deterministic stand-in that keeps the contract's named fields (a model would write the brief); run over the first 40 turns of the generated run, [`compact.py`](codebox) begins:
 
 ```text
 naive cut, messages[-5:]: starts with a user turn; orphaned tool_result: ['tu_38']
@@ -200,21 +200,21 @@ The figure below draws the first two lines: the naive cut lands on turn 38's res
 
 *A cut by count orphans a result half the time; walking back to an assistant turn never does.*
 
-A server-side compactor takes the cut out of the caller's hands, and Anthropic documents two kinds ("Compaction", Claude Platform documentation, consulted October 2026). *At a token threshold* (strategy `compact_20260112`, beta header `compact-2026-01-12`), the API summarises older context once input tokens reach a trigger that defaults to 150,000, returns a `compaction` block, and ignores everything before it once the caller appends the response. *On demand* (`compact-2026-09-04`), the caller requests the summary and puts the returned block first in `messages`; the documentation recommends this kind wherever it is available. The boundary bug above is a reason to use the provider's compactor where there is one.
+A server-side compactor takes the cut out of the caller's hands, and Anthropic documents two kinds (["Compaction"](https://platform.claude.com/docs/en/build-with-claude/compaction), Claude Platform documentation, consulted October 2026). *At a token threshold* (strategy `compact_20260112`, beta header `compact-2026-01-12`), the API summarises older context once input tokens reach a trigger that defaults to 150,000, returns a `compaction` block, and ignores everything before it once the caller appends the response. *On demand* (`compact-2026-09-04`), the caller requests the summary and puts the returned block first in `messages`; the documentation recommends this kind wherever it is available. The boundary bug above is a reason to use the provider's compactor where there is one.
 
 ### When to fire it
 
-`ctx-012` sets two triggers as its policy, a starting point rather than a measured law: a **soft trigger at 80%** of the budget, where the cheap moves run, and a **hard trigger at 95%**, where older turns are summarised; both move down when tool outputs are large and variable. The gap keeps the lossy move from being the first thing that happens when a window gets busy: in the generated run the soft trigger clears at calls 97 and 123, and the hard trigger compacts once, at call 138.
+The post on [compress strategies](ctx-012) in *Context Engineering* sets two triggers as its policy, a starting point rather than a measured law: a **soft trigger at 80%** of the budget, where the cheap moves run, and a **hard trigger at 95%**, where older turns are summarised; both move down when tool outputs are large and variable. The gap keeps the lossy move from being the first thing that happens when a window gets busy: in the generated run the soft trigger clears at calls 97 and 123, and the hard trigger compacts once, at call 138.
 
-The hard trigger cannot sit as high as it reads: at 95% of a 200,000-token window only 10,000 tokens remain for the summarisation instruction and the brief, so the trigger has to leave headroom for the summary call, which is why `ctx-012` measures both against the window less an output reserve. Anthropic's server-side rungs use **absolute** triggers (100,000 input tokens for context editing, 150,000 for threshold compaction), easier to reason about when one policy runs against several windows. And trigger on *fill*, not turn count: twenty terse turns and five turns carrying build logs are not the same window.
+The hard trigger cannot sit as high as it reads: at 95% of a 200,000-token window only 10,000 tokens remain for the summarisation instruction and the brief, so the trigger has to leave headroom for the summary call, which is why that post measures both against the window less an output reserve. Anthropic's server-side rungs use **absolute** triggers (100,000 input tokens for context editing, 150,000 for threshold compaction), easier to reason about when one policy runs against several windows. And trigger on *fill*, not turn count: twenty terse turns and five turns carrying build logs are not the same window.
 
 ---
 
 ## 6. Reset: wipe the window behind a handoff (total)
 
-When the task has outgrown a single context, or rot has set in and a summary cannot rescue it, the most aggressive move is a **full reset**: write a handoff file, discard the window, and resume in a fresh one. That such a rung is needed is a reported finding. Anthropic's "Effective harnesses for long-running agents" (Young, 26 November 2025) says of an agent with compaction available, "However, compaction isn't sufficient", and its harness carried each fresh context across on files and git (Anthropic, 2025). Its successor, "Harness design for long-running application development" (Rajasekaran, 24 March 2026), defines the move, "clearing the context window entirely and starting a fresh agent, combined with a structured handoff that carries the previous agent's state and the next steps", and contrasts it with compaction, which "doesn't give the agent a clean slate". The same article dropped resets once Opus 4.5 largely stopped showing context anxiety: a harness fits the model it runs (Anthropic, 2026).
+When the task has outgrown a single context, or rot has set in and a summary cannot rescue it, the most aggressive move is a **full reset**: write a handoff file, discard the window, and resume in a fresh one. That such a rung is needed is a reported finding. Anthropic's ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (Young, 26 November 2025) says of an agent with compaction available, "However, compaction isn't sufficient", and its harness carried each fresh context across on files and git (Anthropic, 2025). Its successor, ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps) (Rajasekaran, 24 March 2026), defines the move, "clearing the context window entirely and starting a fresh agent, combined with a structured handoff that carries the previous agent's state and the next steps", and contrasts it with compaction, which "doesn't give the agent a clean slate". The same article dropped resets once Opus 4.5 largely stopped showing context anxiety: a harness fits the model it runs (Anthropic, 2026).
 
-This is the handoff file of [post 08](../08-state-filesystem-git/index.md) doing context-management duty, and the loss is **total**: everything not written to the handoff is gone. That is why it is the last resort, and why "the handoff must be complete" needs a definition.
+This is the handoff file of [post 08](hrn-008) doing context-management duty, and the loss is **total**: everything not written to the handoff is gone. That is why it is the last resort, and why "the handoff must be complete" needs a definition.
 
 **The handoff contract.** Post 08's four sections (spec, done, next, state) plus two, six fields in all; a run that cannot fill one is not ready to reset:
 
@@ -229,13 +229,13 @@ This is the handoff file of [post 08](../08-state-filesystem-git/index.md) doing
 
 **The failure signature.** An incomplete handoff shows up in a trace as repeated work at the start of every fresh window: the resumed session re-derives a decision the previous one had settled. If each reset costs three turns of rediscovery, the handoff is short a field.
 
-Done over and over against a written spec, the reset *is* the **Ralph loop** of [post 18](../18-long-horizon-ralph/index.md). It is the hardest move to picture, because its point is what is *not* carried over; [an animated version](diagrams/05-context-reset.svg) fills a window, clears it on one frame, and leaves the handoff file standing.
+Done over and over against a written spec, the reset *is* the **Ralph loop** of [post 18](hrn-018). It is the hardest move to picture, because its point is what is *not* carried over; [an animated version](diagrams/05-context-reset.svg) fills a window, clears it on one frame, and leaves the handoff file standing.
 
 ---
 
 ## 7. What each move costs the prompt cache
 
-Every rung so far has been priced in tokens saved; the line item most harnesses fail to budget for is the **prompt cache**. Prompt caching works on an exact **prefix** match: an entry is a hash of everything up to a breakpoint, so a change to any block at or before the breakpoint misses it, and the render order is tools, then system, then messages, each level invalidating the levels after it ("Prompt caching", Claude Platform documentation, consulted October 2026). Two consequences are more precise than "compaction is a cache miss".
+Every rung so far has been priced in tokens saved; the line item most harnesses fail to budget for is the **prompt cache**. Prompt caching works on an exact **prefix** match: an entry is a hash of everything up to a breakpoint, so a change to any block at or before the breakpoint misses it, and the render order is tools, then system, then messages, each level invalidating the levels after it (["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), Claude Platform documentation, consulted October 2026). Two consequences are more precise than "compaction is a cache miss".
 
 **A rewrite of the message list is not a *full* miss.** Tools and system render before messages, so a breakpoint at the end of the system prompt survives a compaction. The threshold-compaction page says so: with that breakpoint, "The system prompt cache remains valid and is read from cache" and "Only the compaction summary needs to be written as a new cache entry". What is lost is the message history's cache, from the rewrite onward; the compaction in section 5 kept 773 tokens, the tools and the system prompt.
 
@@ -243,7 +243,7 @@ Every rung so far has been priced in tokens saved; the line item most harnesses 
 
 ### The arithmetic
 
-Take a session at 160,000 tokens and two candidate compactions, with a brief of 5,000 tokens (illustrative sizes). Costs are in *token-equivalents*, tokens times their price relative to base input, so a 0.1× read of 160,000 tokens costs 16,000. Without a compaction every later call reads the 160,000 from cache; with one, the summary call reads that same cached prefix warm and writes the brief, the first call after it writes the new prefix in place of that read, and every call after that reads the shorter prefix. `uv run python posts/09-context-management-loop/snippets/cache_cost.py` prints:
+Take a session at 160,000 tokens and two candidate compactions, with a brief of 5,000 tokens (illustrative sizes). Costs are in *token-equivalents*, tokens times their price relative to base input, so a 0.1× read of 160,000 tokens costs 16,000. Without a compaction every later call reads the 160,000 from cache; with one, the summary call reads that same cached prefix warm and writes the brief, the first call after it writes the new prefix in place of that read, and every call after that reads the shorter prefix. [`cache_cost.py`](codebox) prints:
 
 ```text
 multipliers: output 5x, cache write 1.25x, cache read 0.1x of base input
@@ -268,17 +268,17 @@ The summary call is read *warm*: issued against the still-cached prefix with a t
 
 *The shallow compaction pays nearly the deep one's bill and earns a fraction of its saving.*
 
-Clearing pays a version of the same bill, because oldest-first lands the rewrite near the front: the clear that `snippets/offload.py` runs after turn 40 rewrote the run's first tool result, and the next call shares a prefix of only 4,465 of 51,775 tokens with the last, against 99% without it. The snippets report that byte-identical prefix, the most a cache can return: the API writes entries only at breakpoints and looks back at most 20 blocks for one. It is still the better rung (no model call, nothing paraphrased), but a few cleared results per turn buy a fraction of the headroom for the same invalidation. Batch the clears. The run-level economics of the stable prefix are [post 23](../23-economics-haas/index.md)'s.
+Clearing pays a version of the same bill, because oldest-first lands the rewrite near the front: the clear that [`offload.py`](codebox) runs after turn 40 rewrote the run's first tool result, and the next call shares a prefix of only 4,465 of 51,775 tokens with the last, against 99% without it. The snippets report that byte-identical prefix, the most a cache can return: the API writes entries only at breakpoints and looks back at most 20 blocks for one. It is still the better rung (no model call, nothing paraphrased), but a few cleared results per turn buy a fraction of the headroom for the same invalidation. Batch the clears. The run-level economics of the stable prefix are [post 23](hrn-023)'s.
 
 ---
 
 ## 8. Prevention: keeping bytes out of the prefix
 
-**Progressive disclosure** ([post 07](../07-skills-mcp-runtime/index.md), with the Model Context Protocol, MCP) belongs alongside these: loading a skill's tools only when a turn needs them is context management applied to *tool schemas*.
+**Progressive disclosure** ([post 07](hrn-007), with the Model Context Protocol, MCP) belongs alongside these: loading a skill's tools only when a turn needs them is context management applied to *tool schemas*.
 
 The useful axis is not which move runs but *when* it acts. **Preventative** moves act before bytes enter the prefix: progressive disclosure keeps schemas out, and offloading at the tool boundary keeps large outputs out. **Corrective** moves act on bytes already there: clearing, compaction and reset all rewrite a prefix that has been built and cached. Offloading sits on both sides of that line. Run inside the tool wrapper it is preventative and costs nothing in cache terms (95% of the next call read from cache, in section 3's output); run after the output has been appended it is a clear, with a clear's bill (46%).
 
-That is a second reason to build the preventative moves first: they are the only moves that leave the cached prefix untouched, and they make the corrective rungs run less often. Progressive disclosure earns that on one condition: a newly loaded schema must be *appended* to the conversation rather than swapped into the tool block, which renders first, so a swap invalidates the whole prefix and costs more than the schemas it keeps out ([post 07](../07-skills-mcp-runtime/index.md)). Anthropic's caching documentation now describes a beta for exactly that, `inline-tools-2026-09-15`, which sends a new tool's definition in a mid-conversation system message and leaves `tools` as first sent.
+That is a second reason to build the preventative moves first: they are the only moves that leave the cached prefix untouched, and they make the corrective rungs run less often. Progressive disclosure earns that on one condition: a newly loaded schema must be *appended* to the conversation rather than swapped into the tool block, which renders first, so a swap invalidates the whole prefix and costs more than the schemas it keeps out ([post 07](hrn-007)). Anthropic's caching documentation now describes a beta for exactly that, `inline-tools-2026-09-15`, which sends a new tool's definition in a mid-conversation system message and leaves `tools` as first sent.
 
 ---
 
@@ -296,23 +296,13 @@ The four moves form an escalation ladder, and the rule is to take the cheapest r
 
 *Only offloading at the tool boundary leaves the cached prefix whole; every other rung rewrites it, so each rewrite should be large.*
 
-With the cache column of the figure attached, offloading is cheap in three senses (no model call, nothing paraphrased, no cache damage), clearing in two, and compaction and reset in none. "Take the cheapest rung that works" survives, with a rule underneath it: a rung that rewrites the prefix should rewrite enough to be worth the invalidation. Above the ladder sit two meta-rules: **prefer prevention**, and **measure before trusting**: compaction and resets are lossy, and the only way to know a loss budget is right is to evaluate the agent with and without them ([post 22](../22-evaluating-harnesses/index.md)). A summary that silently drops a load-bearing fact is a bug found only by looking for it.
+With the cache column of the figure attached, offloading is cheap in three senses (no model call, nothing paraphrased, no cache damage), clearing in two, and compaction and reset in none. "Take the cheapest rung that works" survives, with a rule underneath it: a rung that rewrites the prefix should rewrite enough to be worth the invalidation. Above the ladder sit two meta-rules: **prefer prevention**, and **measure before trusting**: compaction and resets are lossy, and the only way to know a loss budget is right is to evaluate the agent with and without them ([post 22](hrn-022)). A summary that silently drops a load-bearing fact is a bug found only by looking for it.
 
 ---
 
 ## 10. Make it run
 
-Every snippet runs offline from the series root over the same generated transcript, with `tiktoken` (in the root environment) counting tokens; its `cl100k_base` encoding is an OpenAI tokenizer standing in for the provider's, so the counts are illustrative too:
-
-```bash
-uv run python posts/09-context-management-loop/snippets/transcript.py
-uv run python posts/09-context-management-loop/snippets/offload.py
-uv run python posts/09-context-management-loop/snippets/compact.py
-uv run python posts/09-context-management-loop/snippets/cache_cost.py
-uv run python posts/09-context-management-loop/snippets/ladder.py
-```
-
-The first four print what sections 2, 3, 5 and 7 quote or cite. The last is the whole ladder on one run, the figure at the top of the post: the policy of section 5 before every call, offload at the tool boundary, a clear at the soft trigger when it frees at least 10,000 tokens, a compaction at the hard trigger. It prints tokens before and after each rung and how much of the rewritten request that call reads from cache:
+Five snippets, in the [code panel](codebox), run offline over the same generated transcript: [`transcript.py`](codebox), [`offload.py`](codebox), [`compact.py`](codebox), [`cache_cost.py`](codebox) and [`ladder.py`](codebox). They count tokens with `tiktoken`; its `cl100k_base` encoding is an OpenAI tokenizer standing in for the provider's, so the counts are illustrative too. The first four print what sections 2, 3, 5 and 7 quote or cite. The last is the whole ladder on one run, the figure at the top of the post: the policy of section 5 before every call, offload at the tool boundary, a clear at the soft trigger when it frees at least 10,000 tokens, a compaction at the hard trigger. It prints tokens before and after each rung and how much of the rewritten request that call reads from cache:
 
 ```text
 window 200,000 (illustrative); soft trigger 160,000; hard trigger 190,000; calls 2 to 141
@@ -353,21 +343,19 @@ These are the mistakes that applying this post's ideas actually produces.
 
 ## Further reading
 
-- Hong, Troynikov and Huber, "Context Rot: How Increasing Input Tokens Impacts LLM Performance" (Chroma, 14 July 2025): the 18-model evaluation behind the term.
-- Anthropic, "Context editing" (Claude Platform documentation): the clearing strategy, its parameters, and its note on cache invalidation.
-- Anthropic, "Managing context on the Claude Developer Platform" (29 September 2025): the reported evaluation numbers for context editing and the memory tool.
-- Anthropic, "Compaction" (Claude Platform documentation): compaction at a threshold and on demand.
-- Anthropic Engineering, Justin Young, "Effective harnesses for long-running agents" (26 November 2025), and Prithvi Rajasekaran, "Harness design for long-running application development" (24 March 2026): compaction not being sufficient, and the reset with a structured handoff.
-- Anthropic, "Prompt caching" and "Pricing" (Claude Platform documentation): prefix matching and the multipliers.
-- Addy Osmani, "Agent Harness Engineering" (19 April 2026): compaction, tool-call offloading with head and tail, and full resets as runtime moves.
-- ai-boost, "awesome-harness-engineering" (GitHub, 2026): the Context Delivery and Compaction section.
-- `ctx-003` (how models read a window), `ctx-006` (the context failure modes and context rot) and `ctx-012` (compress strategies, tool-result clearing, and the 80 and 95% triggers).
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- Hong, Troynikov and Huber, ["Context Rot: How Increasing Input Tokens Impacts LLM Performance"](https://www.trychroma.com/research/context-rot) (Chroma, 14 July 2025): the 18-model evaluation behind the term.
+- Anthropic, ["Context editing"](https://platform.claude.com/docs/en/build-with-claude/context-editing) (Claude Platform documentation): the clearing strategy, its parameters, and its note on cache invalidation.
+- Anthropic, ["Managing context on the Claude Developer Platform"](https://claude.com/blog/context-management) (29 September 2025): the reported evaluation numbers for context editing and the memory tool.
+- Anthropic, ["Compaction"](https://platform.claude.com/docs/en/build-with-claude/compaction) (Claude Platform documentation): compaction at a threshold and on demand.
+- Anthropic Engineering, Justin Young, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (26 November 2025), and Prithvi Rajasekaran, ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps) (24 March 2026): compaction not being sufficient, and the reset with a structured handoff.
+- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) (Claude Platform documentation): prefix matching and the multipliers.
+- Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026): compaction, tool-call offloading with head and tail, and full resets as runtime moves.
+- ai-boost, ["awesome-harness-engineering"](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026): the Context Delivery and Compaction section.
+- [How LLMs read context](ctx-003), [context failure modes](ctx-006) and [compress strategies](ctx-012) in *Context Engineering*: how models read a window, context rot, and tool-result clearing with the 80 and 95% triggers.
 
 ---
 
 ## What to read next
 
-- **[Post 10 - Continual learning and the ratchet: every mistake becomes a rule](../10-continual-learning-ratchet/index.md):** state that persists *across* tasks, the memory file and failures turned into durable rules.
-- **[Post 18 - Long-horizon and multi-context execution: Ralph loops and context bridging](../18-long-horizon-ralph/index.md):** the reset move as an architecture, Ralph loops over a written spec.
+- **[Post 10 - Continual learning and the ratchet: every mistake becomes a rule](hrn-010):** state that persists *across* tasks, the memory file and failures turned into durable rules.
+- **[Post 18 - Long-horizon and multi-context execution: Ralph loops and context bridging](hrn-018):** the reset move as an architecture, Ralph loops over a written spec.
