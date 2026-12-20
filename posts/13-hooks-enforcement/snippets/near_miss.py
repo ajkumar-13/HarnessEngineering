@@ -1,9 +1,7 @@
 """Post 13, section 7: near-miss tests for a deny-list, run against the companion's shipped patterns and a fix.
 
-Run from the series root:  uv run python posts/13-hooks-enforcement/snippets/near_miss.py
-
 Each case is a command one step away from a rule, with the verdict a correct guard should give. The companion's
-deny_list() is imported unchanged from code/13-hooks/src; the fixed list replaces its rm and force-push patterns and
+deny_list() is imported unchanged from snippets/project/hooks/src; the fixed list replaces its rm and force-push patterns and
 keeps the other three. Nothing is executed: a hook only returns a verdict. Standard library only.
 """
 import sys
@@ -11,7 +9,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "13-hooks" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "13-hooks-enforcement" / "snippets" / "project" / "hooks" / "src"))
 from hook_system.hooks import DEFAULT_DENY, deny_list  # noqa: E402
 
 # (command, should it run?)

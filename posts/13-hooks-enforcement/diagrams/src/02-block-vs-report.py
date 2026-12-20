@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/13-hooks-enforcement/diagrams/src/02-block-vs-report.py
 Writes posts/13-hooks-enforcement/diagrams/02-block-vs-report.svg.
-Every outcome is computed here by running snippets/block_vs_report.py's own functions (imported) in a temporary
+Every outcome is computed here by running block_vs_report.py's own functions (imported) in a temporary
 directory: the gate's reason, the executor's call count, whether the marker file survived, the post-edit report and
 whether the broken edit stayed on disk. Turn-by-turn form of hrn_fig_design.md section 1: the model's proposal
 blue, the act orange, the pre-tool hook a purple gate, the post-edit hook a neutral card (it reports, as in the
@@ -40,12 +40,12 @@ ERROR = problems[0].rsplit(": ", 2)[-2] + ": " + problems[0].rsplit(": ", 1)[-1]
 
 fig = Figure(
     "02-block-vs-report", "A block lands before the act; a report lands after it",
-    "Two runs from snippets/block_vs_report.py, turns left to right, with a dashed line marking the act. Top, "
+    "Two runs from block_vs_report.py, turns left to right, with a dashed line marking the act. Top, "
     "pre-tool: the model proposes rm -rf workspace; the purple pre-tool hook blocks it, recursive delete of the "
     "workspace; the executor, drawn dashed, is never called, 0 calls; marker.txt still exists. Bottom, post-edit: "
     "the model proposes an edit to calc.py; nothing stands in front of it; act writes calc.py and it stays; the "
     "post-edit hook runs the tests and reports AssertionError: add(2, 2) != 4.",
-    subtitle="Computed by running snippets/block_vs_report.py with the hooks of code/13-hooks.",
+    subtitle="Computed by running block_vs_report.py with the companion's hooks.",
     data_w=True)
 
 XS, CW, CH = [128, 328, 528, 728], 176, 84

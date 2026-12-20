@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/13-hooks-enforcement/diagrams/src/03-gates-and-reports.py
 Writes posts/13-hooks-enforcement/diagrams/03-gates-and-reports.svg.
-The registry is code/13-hooks/src/hook_system (imported unchanged). Three pre-tool hooks (a stand-in secret scan
+The registry is snippets/project/hooks/src/hook_system (imported unchanged). Three pre-tool hooks (a stand-in secret scan
 that allows, the companion's deny_list(), a stand-in permission check) see rm -rf /; three post-edit hooks (a
 stand-in typecheck that finds a problem, the companion's post_edit_tests() with a failing runner, a stand-in
 formatter that finds nothing) see an edit. Which hooks were called, the reason returned and the problems collected
@@ -15,7 +15,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 POST = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(POST.parents[1] / "code" / "13-hooks" / "src"))
+sys.path.insert(0, str(POST.parents[1] / "posts" / "13-hooks-enforcement" / "snippets" / "project" / "hooks" / "src"))
 from figkit import Box, Figure  # noqa: E402
 from hook_system.hooks import ALLOW, HookRegistry, deny_list, post_edit_tests  # noqa: E402
 
@@ -61,7 +61,7 @@ fig = Figure(
     "One reason returns: blocked: recursive delete of a broad path. Right, post-edit, an edit to app.py meets "
     "three neutral report hooks, and all three run: typecheck reports a problem, tests report tests failed after "
     "editing app.py: 3 failed, the formatter finds nothing. Both problems return together as one observation.",
-    subtitle="Three hooks at each point, run through HookRegistry from code/13-hooks.",
+    subtitle="Three hooks at each point, run through the companion's HookRegistry.",
     data_w=True)
 
 left, right = fig.row(2)

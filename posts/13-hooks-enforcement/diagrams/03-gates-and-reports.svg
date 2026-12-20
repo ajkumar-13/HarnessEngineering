@@ -140,7 +140,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="716">Gates stop at the first block; reports collect every problem</text>
-<text x="40" y="76" class="t-subtitle" data-w="537">Three hooks at each point, run through HookRegistry from code/13-hooks.</text>
+<text x="40" y="76" class="t-subtitle" data-w="509">Three hooks at each point, run through the companion's HookRegistry.</text>
 <text x="40" y="120" class="t-head" data-w="201">pre-tool: first block wins</text>
 <rect x="40" y="136" width="248" height="40" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="56" y="160" class="t-code" data-w="69">rm -rf /</text>

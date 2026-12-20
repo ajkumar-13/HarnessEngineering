@@ -1,8 +1,6 @@
 """Post 13, section 7: an escape hatch for a pre-tool hook, a named, reasoned, single-use override with a log.
 
-Run from the series root:  uv run python posts/13-hooks-enforcement/snippets/override.py
-
-with_override wraps any pre-tool hook of the companion (code/13-hooks/src, imported unchanged): a blocked call
+with_override wraps any pre-tool hook of the companion (snippets/project/hooks/src, imported unchanged): a blocked call
 passes only when a token names the exact rule that blocked it and carries a reason, and the token is spent by
 that one call. Not shipped in the companion. Standard library only.
 """
@@ -12,7 +10,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "13-hooks" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "13-hooks-enforcement" / "snippets" / "project" / "hooks" / "src"))
 from hook_system.hooks import ALLOW, Decision, deny_list  # noqa: E402
 
 

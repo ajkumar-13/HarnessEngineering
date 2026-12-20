@@ -2,7 +2,7 @@
 
 > **TL;DR.** Verification still runs through the model's cooperation, and some rules must hold whatever the model decides. A **hook** is deterministic code the harness runs at a fixed lifecycle point (session start, before a tool, after an edit, before a commit) to enforce a rule unconditionally, turning "please don't" into *can't*. Only the two points in front of an action can block it; the other two supply or report. Hooks are the enforcement tooth of the ratchet, kept for failures that must be structurally impossible, and kept fast and silent unless they fire.
 >
-> **Prerequisites:** [post 11](../11-verification-loops/index.md), the verification gate on the loop's final answer.
+> **Prerequisites:** [Post 11 - Verification loops: tests, self-critique, fail-fast](hrn-011), the verification gate on the loop's final answer.
 > **Safe to skip?** Skip it if the reader can already say which hook events can block and why a policy hook exits 2 rather than 1, keep a deny-list in-process and test it with near misses, and give a guard a logged, single-use override.
 >
 > **After reading, you will be able to:**
@@ -21,36 +21,36 @@
 
 ## 1. The question: which rules are too important to leave to the model?
 
-Everything in this Part so far has routed through the model. The verification loop of [post 11](../11-verification-loops/index.md) checks the work and hands a failure back for the model to fix; the evaluator of [post 12](../12-planner-generator-evaluator/index.md) is another model call. That is fine for judgement, but some rules cannot depend on it. "Never force-push to main." "Never commit a secret." These must hold on every run, including the run where the model is confused, distracted near a full window, or steered by a hostile instruction that reached it through a tool result ([post 07](../07-skills-mcp-runtime/index.md)).
+Everything in this Part so far has routed through the model. The verification loop of [post 11](hrn-011) checks the work and hands a failure back for the model to fix; the evaluator of [post 12](hrn-012) is another model call. That is fine for judgement, but some rules cannot depend on it. "Never force-push to main." "Never commit a secret." These must hold on every run, including the run where the model is confused, distracted near a full window, or steered by a hostile instruction that reached it through a tool result ([post 07](hrn-007)).
 
 A rule that lives only in a prompt is a *request*. The model can forget it, reason around it, or be talked out of it, and the failure is silent: the rule can hold on many runs and break on the next, with nothing in the transcript to mark which kind of run it is.
 
-Occupational safety has ranked controls of that shape for decades. The hierarchy of controls of the United States National Institute for Occupational Safety and Health (NIOSH) orders five kinds from most to least effective: elimination, substitution, engineering controls, administrative controls, and personal protective equipment. Administrative controls establish work practices (training, job rotation, limits on access) and sit near the bottom because, like protective equipment, they "require significant and ongoing effort by workers and their supervisors" (NIOSH, "Hierarchy of Controls", 10 April 2024). A rule in a system prompt is an administrative control. A hook is an engineering control, and the sandbox of [post 14](../14-permissions-sandboxes/index.md) is closer to substitution.
+Occupational safety has ranked controls of that shape for decades. The hierarchy of controls of the United States National Institute for Occupational Safety and Health (NIOSH) orders five kinds from most to least effective: elimination, substitution, engineering controls, administrative controls, and personal protective equipment. Administrative controls establish work practices (training, job rotation, limits on access) and sit near the bottom because, like protective equipment, they "require significant and ongoing effort by workers and their supervisors" (NIOSH, ["Hierarchy of Controls"](https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html), 10 April 2024). A rule in a system prompt is an administrative control. A hook is an engineering control, and the sandbox of [post 14](hrn-014) is closer to substitution.
 
-So the harness stops asking. A **hook** is deterministic code that runs at a fixed point in the run and enforces the rule in the harness, not in the model: component 07, hooks, one of the four in [post 02](../02-anatomy-of-a-harness/index.md) that govern the loop. The model can propose `rm -rf /` as often as it likes, and the command still never runs, because the rule now lives somewhere the model cannot reach.
+So the harness stops asking. A **hook** is deterministic code that runs at a fixed point in the run and enforces the rule in the harness, not in the model: component 07, hooks, one of the four in [post 02](hrn-002) that govern the loop. The model can propose `rm -rf /` as often as it likes, and the command still never runs, because the rule now lives somewhere the model cannot reach.
 
 ---
 
 ## 2. The four lifecycle points, and which two can block
 
-Addy Osmani's "Agent Harness Engineering" (April 2026) places hooks at four points: "before a tool call, after a file edit, before commit, on session start". Vendors expose more: Claude Code's "Hooks reference" lists 33 events (Anthropic, consulted October 2026). The four are this series' reduction of that longer list, the points every harness needs whatever its vendor, and they are *not* equally powerful:
+Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (April 2026) places hooks at four points: "before a tool call, after a file edit, before commit, on session start". Vendors expose more: Claude Code's ["Hooks reference"](https://code.claude.com/docs/en/hooks) lists 33 events (Anthropic, consulted October 2026). The four are this series' reduction of that longer list, the points every harness needs whatever its vendor, and they are *not* equally powerful:
 
-- **Session start.** Once, before the loop begins. Inject the memory file ([post 10](../10-continual-learning-ratchet/index.md)), load project configuration, run startup checks. It cannot block; it *supplies*.
+- **Session start.** Once, before the loop begins. Inject the memory file ([post 10](hrn-010)), load project configuration, run startup checks. It cannot block; it *supplies*.
 - **Pre-tool.** Before any tool executes. The hook sees the proposed call and can **block** it: a deny-list match, a permission check, a path outside the working directory. It is the only point *inside the loop* where a hook can stop a tool call.
 - **Post-edit.** After a file changes. Run a typecheck, the tests, a formatter. It **cannot undo the edit**, because the write already happened; it can only report, as an observation the model must deal with.
 - **Pre-commit.** Before a commit or a pull request (PR). Require the tests green, scan for secrets. This is usually not a harness event at all but the ordinary git hook, one layer below the agent, which is why it still fires when the agent is not the thing committing; section 4 takes up its documented bypass.
 
 Two of the four can block, and they block different things: pre-tool refuses a tool call inside the loop, pre-commit refuses a commit one layer below it. Session start is how a rule arrives; post-edit is how the harness finds out that one was broken. Getting that backwards is how a hook set ends up decorative.
 
-"Supplies" is literal. Session start is one of four Claude Code events whose plain-text standard output is added to the model's context, and its matcher filters on *how* the session started: `startup`, `resume`, `clear`, `compact` or `fork` (Anthropic, "Hooks reference", consulted October 2026). Compaction ([post 09](../09-context-management-loop/index.md)) can summarise away the rules the ratchet accumulated, and a hook matched to `compact` re-injects them. `ctx-026` places six of Claude Code's events on the loop; this post groups them by what they can do.
+"Supplies" is literal. Session start is one of four Claude Code events whose plain-text standard output is added to the model's context, and its matcher filters on *how* the session started: `startup`, `resume`, `clear`, `compact` or `fork` (Anthropic, "Hooks reference", consulted October 2026). Compaction ([post 09](hrn-009)) can summarise away the rules the ratchet accumulated, and a hook matched to `compact` re-injects them. [The modern agentic workflow](ctx-026) in *Context Engineering* places six of Claude Code's events on the loop; this post groups them by what they can do.
 
-**The stop gate.** One extra event matters enough to name. Claude Code lets a hook block several events, including `UserPromptSubmit`, `SubagentStop` and `Stop`. A blocking `Stop` hook is the deterministic answer to victory declaration ([post 05](../05-agent-failure-modes/index.md)): a hook that runs the tests when the agent tries to finish and exits 2 with `tests are red: 3 failing in the parser suite` refuses the loop exit (1), final answer, and the message becomes the next observation. That is the verification gate of post 11, attached through the host's hook system instead of written into the loop. A gate that never passes is an infinite loop, so Claude Code ends the turn after eight consecutive continuations forced by stop hooks and passes a `stop_hook_active` flag (Anthropic, "Hooks reference", consulted October 2026); a harness of its own pairs the gate with exit (2), iteration cap, and exit (3), budget, of [post 03](../03-the-agent-loop/index.md).
+**The stop gate.** One extra event matters enough to name. Claude Code lets a hook block several events, including `UserPromptSubmit`, `SubagentStop` and `Stop`. A blocking `Stop` hook is the deterministic answer to victory declaration ([post 05](hrn-005)): a hook that runs the tests when the agent tries to finish and exits 2 with `tests are red: 3 failing in the parser suite` refuses the loop exit (1), final answer, and the message becomes the next observation. That is the verification gate of post 11, attached through the host's hook system instead of written into the loop. A gate that never passes is an infinite loop, so Claude Code ends the turn after eight consecutive continuations forced by stop hooks and passes a `stop_hook_active` flag (Anthropic, "Hooks reference", consulted October 2026); a harness of its own pairs the gate with exit (2), iteration cap, and exit (3), budget, of [post 03](hrn-003).
 
 The blocking asymmetry is written into the runtime. `PreToolUse` can deny a call outright: the hook exits 2, or returns a `permissionDecision` of `deny`, and the tool never runs. `PostToolUse` cannot: an exit of 2 there shows the hook's standard error to the model, because "the tool already ran". Any *other* non-zero exit, without valid JavaScript Object Notation (JSON) on standard output, is a "non-blocking error": the action goes ahead, the user sees a notice in the transcript, and the model sees nothing. The reference is plain: "If your hook is meant to enforce a policy, use exit 2" (Anthropic, "Hooks reference", consulted October 2026). Exit 1, the conventional failure code, gives a policy hook that tells the person and never the model. "Post-edit" is not a distinct event either; it is a post-tool hook with a matcher scoped to the editing tools.
 
 So the honest framing is: **pre-tool prevents, post-edit corrects.** A post-edit hook does not protect a run from a bad edit; it guarantees the run *finds out* about one at once, without relying on the model to check. To prevent a bad edit, gate at pre-tool with a matcher of `Edit|Write` and check the target path before the write: outside the working tree, a vendored directory, a lockfile, a test file the agent may not weaken. Post-edit then covers only what cannot be known beforehand: whether the file still typechecks and passes its tests.
 
-`snippets/block_vs_report.py` runs both halves with the [code companion](../../code/13-hooks/) in a temporary directory. It sends `rm -rf workspace` at a workspace holding a marker file, first through the companion's shipped deny-list and then with one rule added, and it writes a broken `calc.py` under a post-edit test runner:
+[`block_vs_report.py`](codebox) runs both halves with the post's companion project in a temporary directory. It sends `rm -rf workspace` at a workspace holding a marker file, first through the companion's shipped deny-list and then with one rule added, and it writes a broken `calc.py` under a post-edit test runner:
 
 ```text
 shipped deny-list:     'rm -rf workspace' -> ran: bash rm -rf workspace
@@ -81,7 +81,7 @@ post-edit hook: (path: str, content: str) -> str | None     # a problem, or noth
 
 A pre-tool hook returns a **verdict**. A post-edit hook returns a **finding**. Collapsing them into one type invites code that treats a post-edit failure as a block, which the runtime cannot honour.
 
-The composition rules differ too. Pre-tool hooks are evaluated in order and **the first block wins**: there is no point asking the rest about a command already ruled out, and stopping early keeps the hot path cheap. From the companion's `hooks.py`:
+The composition rules differ too. Pre-tool hooks are evaluated in order and **the first block wins**: there is no point asking the rest about a command already ruled out, and stopping early keeps the hot path cheap. From the companion's [`hooks.py`](codebox):
 
 ```python
     def check_tool(self, tool: str, args: str) -> Decision:
@@ -120,7 +120,7 @@ esac
 exit 0                                            # silent on success
 ```
 
-The script illustrates the vendor's shape; this post does not run it. Three details repay attention. The exit code is 2 rather than 1. The tool input is *parsed* rather than interpolated, because it is model-chosen text that may repeat an instruction from a tool result: a hook that splices it into a shell string is a command-injection sink inside the harness's own trust boundary ([post 14](../14-permissions-sandboxes/index.md)). And the timeout is explicit, because the default for a command hook is 600 seconds (Anthropic, "Hooks reference", consulted October 2026), which is not a budget so much as the absence of one.
+The script illustrates the vendor's shape; this post does not run it. Three details repay attention. The exit code is 2 rather than 1. The tool input is *parsed* rather than interpolated, because it is model-chosen text that may repeat an instruction from a tool result: a hook that splices it into a shell string is a command-injection sink inside the harness's own trust boundary ([post 14](hrn-014)). And the timeout is explicit, because the default for a command hook is 600 seconds (Anthropic, "Hooks reference", consulted October 2026), which is not a budget so much as the absence of one.
 
 The last piece is what the model sees. A blocked call does not raise, and it does not return nothing; it returns its reason, in the channel a successful call would have used:
 
@@ -138,7 +138,7 @@ def gated_call(
     return execute(tool, args)
 ```
 
-So the reason string is part of the design. `"blocked: force-push"` tells the model what rule it hit and lets it choose another route. `"error"` tells it nothing, and a model that cannot tell a blocked action from a broken tool may retry the blocked one: a doom loop ([post 05](../05-agent-failure-modes/index.md)) manufactured by the harness's own guardrail.
+So the reason string is part of the design. `"blocked: force-push"` tells the model what rule it hit and lets it choose another route. `"error"` tells it nothing, and a model that cannot tell a blocked action from a broken tool may retry the blocked one: a doom loop ([post 05](hrn-005)) manufactured by the harness's own guardrail.
 
 ---
 
@@ -146,9 +146,9 @@ So the reason string is part of the design. `"blocked: force-push"` tells the mo
 
 Hooks are for rules that are **cheap to check and must never be broken**, where the right answer is always the same:
 
-- **A deny-list at pre-tool.** Block the dangerous command outright: `rm -rf` on a broad path, a force-push, `DROP TABLE`, a fork bomb, `mkfs`. This is the direct fix for destructive action ([post 05](../05-agent-failure-modes/index.md)). Judgement is not a safety control; a pattern match is.
+- **A deny-list at pre-tool.** Block the dangerous command outright: `rm -rf` on a broad path, a force-push, `DROP TABLE`, a fork bomb, `mkfs`. This is the direct fix for destructive action ([post 05](hrn-005)). Judgement is not a safety control; a pattern match is.
 - **Checks at post-edit.** Run the typecheck, the linter and the fast tests after every edit, and feed a failure back as an observation. The edit stands; what the harness has bought is that no broken edit survives to the next turn unnoticed.
-- **Approval before the irreversible.** Opening a PR, deploying, touching production data: gate these behind a person. Because the decision must happen *before* the action, this is the `ask` decision on a set of tools marked sensitive, not a post-hoc review ([post 15](../15-human-in-the-loop/index.md)).
+- **Approval before the irreversible.** Opening a PR, deploying, touching production data: gate these behind a person. Because the decision must happen *before* the action, this is the `ask` decision on a set of tools marked sensitive, not a post-hoc review ([post 15](hrn-015)).
 - **Silent fixes.** Auto-format on write, add a trailing newline, sort imports. If a rule can be *repaired* deterministically rather than merely flagged, the hook rewrites the input and says nothing.
 
 The dividing line: if the correct response is always identical, enforce it with a hook; if it needs a judgement about *this* case, that is verification (post 11) or evaluation (post 12).
@@ -158,7 +158,7 @@ Where a rule attaches decides what it can do about a violation. The last column 
 | Rule | Point | Can it block? | On violation | Rough cost per firing |
 | --- | --- | --- | --- | --- |
 | `rm -rf` on a broad path, a force-push | pre-tool | yes | reason returned as an observation | microseconds (an in-process regex) |
-| opening a PR, or a deploy | pre-tool (`ask`) | yes, pending a person | the run pauses ([post 15](../15-human-in-the-loop/index.md)) | a human response time |
+| opening a PR, or a deploy | pre-tool (`ask`) | yes, pending a person | the run pauses ([post 15](hrn-015)) | a human response time |
 | typecheck or lint after an edit | post-edit | no | failure appended as an observation | about a second |
 | the full test suite after an edit | post-edit | no | failure appended as an observation | seconds to minutes: scope it |
 | a secret in the diff | pre-commit | yes, blocks the commit | the commit fails | seconds |
@@ -167,15 +167,15 @@ Where a rule attaches decides what it can do about a violation. The last column 
 
 The pre-commit row carries a caveat, because a local git hook cannot defend itself. The pre-commit hook "can be bypassed with the `--no-verify` option", which `git commit` also spells `-n`, and with `git push --no-verify` the pre-push hook "is bypassed completely" (Git, githooks, git-commit and git-push documentation, consulted October 2026). An agent that hits a pre-commit block has a shell and one flag. Enforcement is therefore a ladder: a prompt rule is a request; a pre-tool hook blocks the call and can be bypassed only by editing the harness; a git hook blocks the commit unless somebody passes `--no-verify`; server-side branch protection with required status checks is out of reach of any client-side flag. So `--no-verify`, and `-n` on `git commit` (on `git push`, `-n` is a dry run), belong on the pre-tool deny-list, where the rung below cannot protect itself.
 
-And a deny-list is not a boundary. It stops the commands its author thought of, as the named-directory delete of section 2 showed. Bounding what *any* command can reach (allow-lists, a directory jail, no network) is the sandbox of [post 14](../14-permissions-sandboxes/index.md): the hook is the cheap gate on obvious intent, the sandbox the boundary that holds when intent was not obvious.
+And a deny-list is not a boundary. It stops the commands its author thought of, as the named-directory delete of section 2 showed. Bounding what *any* command can reach (allow-lists, a directory jail, no network) is the sandbox of [post 14](hrn-014): the hook is the cheap gate on obvious intent, the sandbox the boundary that holds when intent was not obvious.
 
 ---
 
 ## 5. Hooks are the enforcement tooth of the ratchet
 
-[Post 10](../10-continual-learning-ratchet/index.md) defined the ratchet: every mistake becomes a rule, held by three teeth, a line in the memory file, a hook that enforces it, and a reviewer check, so that a mistake has to defeat all three to recur. The hook is the second tooth, and the one that makes the ratchet hold.
+[Post 10](hrn-010) defined the ratchet: every mistake becomes a rule, held by three teeth, a line in the memory file, a hook that enforces it, and a reviewer check, so that a mistake has to defeat all three to recur. The hook is the second tooth, and the one that makes the ratchet hold.
 
-A rule that lives only in the memory file is back to asking nicely, and it drifts (silent drift, [post 05](../05-agent-failure-modes/index.md)): the model can read the line and still not follow it. The hook turns the line into a property of the harness, so the durable response to a mistake shipped once is not a sterner prompt but a hook that makes it impossible on the next run.
+A rule that lives only in the memory file is back to asking nicely, and it drifts (silent drift, [post 05](hrn-005)): the model can read the line and still not follow it. The hook turns the line into a property of the harness, so the durable response to a mistake shipped once is not a sterner prompt but a hook that makes it impossible on the next run.
 
 Osmani's worked case is a pull request with a commented-out test, merged by accident: "The next version of my pre-commit hook greps for `.skip(` and `xit(` in the diff" (Osmani, April 2026). That rule was hookable because it reduced to a grep over a diff, not a judgement about test quality. A failure earns a hook exactly when a violation is deterministically detectable, the test post 10 applies to every memory-file line; when it is not, it gets a reviewer check instead. So a hook set grows from incidents rather than imagination, and each entry arrives with a story that says why it is there.
 
@@ -219,7 +219,7 @@ DEFAULT_DENY: List[Tuple[str, str]] = [
 
 Two things separate a hook set that survives a year from one switched off in a week.
 
-**Every hook needs a sanctioned way through.** Sooner or later a force-push is the correct action, and if the only route is disabling hooks for the session, someone will do that and forget to turn them back on. A guardrail with no exception path gets removed. The mechanism is small: a named, single-use override token the pre-tool hook consumes. `snippets/override.py` wraps the companion's deny-list with one (the companion does not ship it):
+**Every hook needs a sanctioned way through.** Sooner or later a force-push is the correct action, and if the only route is disabling hooks for the session, someone will do that and forget to turn them back on. A guardrail with no exception path gets removed. The mechanism is small: a named, single-use override token the pre-tool hook consumes. [`override.py`](codebox) wraps the companion's deny-list with one (the companion does not ship it):
 
 ```python
 def with_override(hook, tokens, log):
@@ -248,9 +248,9 @@ override log: [{'rule': 'blocked: force-push', 'why': 'rewrite a leaked secret o
 tokens left: []
 ```
 
-Three properties do the work. The override names the rule it lifts, so it cannot widen to a neighbouring one. It requires a reason, in prose, from a person. And it is spent by the call it authorises, so nobody can leave the guard off. The log is the point: a recorded override can be counted, and a rule overridden every few days is either the wrong rule or the right rule in the wrong workflow, the firing-rate signal post 10 reads for memory-file lines. Each outcome also gets its own name in the trace, allowed, blocked or overridden, because a gate nobody can see fire is a gate nobody can trust ([post 21](../21-observability-traces/index.md)).
+Three properties do the work. The override names the rule it lifts, so it cannot widen to a neighbouring one. It requires a reason, in prose, from a person. And it is spent by the call it authorises, so nobody can leave the guard off. The log is the point: a recorded override can be counted, and a rule overridden every few days is either the wrong rule or the right rule in the wrong workflow, the firing-rate signal post 10 reads for memory-file lines. Each outcome also gets its own name in the trace, allowed, blocked or overridden, because a gate nobody can see fire is a gate nobody can trust ([post 21](hrn-021)).
 
-**Every hook needs tests, and they have to be near misses.** A pattern that stopped matching after a refactor blocks nothing and reports nothing, so the first sign of trouble is the incident it was written to prevent. A deny-list fails in two directions and the obvious suite checks neither: blocking `rm -rf /` and allowing `ls -la` proves nothing, because `ls -la` was never near the pattern. The tests that earn their keep are the commands one step away from the rule. `snippets/near_miss.py` scores eight of them against the companion's patterns and against a fix:
+**Every hook needs tests, and they have to be near misses.** A pattern that stopped matching after a refactor blocks nothing and reports nothing, so the first sign of trouble is the incident it was written to prevent. A deny-list fails in two directions and the obvious suite checks neither: blocking `rm -rf /` and allowing `ls -la` proves nothing, because `ls -la` was never near the pattern. The tests that earn their keep are the commands one step away from the rule. [`near_miss.py`](codebox) scores eight of them against the companion's patterns and against a fix:
 
 ```text
 command                                  should   shipped         fixed
@@ -271,24 +271,11 @@ Neither direction is visible without the near-miss test, and both are cheap to f
 
 ## 8. Make it run
 
-The [code companion](../../code/13-hooks/) is one module, `hooks.py`, with the `Decision` type, `deny_list()`, `post_edit_tests()`, the `HookRegistry` whose `check_tool` section 3 quotes, and `gated_call`. Its nine tests run offline, with no application programming interface (API) key and no network. From inside `code/13-hooks/`:
+The companion project, in the [code panel](codebox), is one module, [`hooks.py`](codebox), with the `Decision` type, `deny_list()`, `post_edit_tests()`, the `HookRegistry` whose `check_tool` section 3 quotes, and `gated_call`. Its nine tests run offline, with no application programming interface (API) key and no network. The demo lets `ls -la` through, blocks `rm -rf /` and `git push --force`, and reports a broken edit to `math_utils.py`.
 
-```bash
-uv run --extra dev pytest -q
-uv run python -m hook_system
-```
+The lab for this post adds a deny rule for one destructive command and a post-edit test runner, and shows the command blocked before execution while the test failure is only reported. That is [`block_vs_report.py`](codebox), whose output section 2 quotes; the other two snippets, [`override.py`](codebox) and [`near_miss.py`](codebox), print the outputs of section 7.
 
-The first runs the nine tests; the second runs the demo, which lets `ls -la` through, blocks `rm -rf /` and `git push --force`, and reports a broken edit to `math_utils.py`.
-
-The lab for this post adds a deny rule for one destructive command and a post-edit test runner, and shows the command blocked before execution while the test failure is only reported. That is `snippets/block_vs_report.py`, whose output section 2 quotes; the other two snippets print the outputs of section 7. From the series root:
-
-```bash
-uv run python posts/13-hooks-enforcement/snippets/block_vs_report.py
-uv run python posts/13-hooks-enforcement/snippets/override.py
-uv run python posts/13-hooks-enforcement/snippets/near_miss.py
-```
-
-To try a variation, delete `ADDED_RULE` from the second registry in `block_vs_report.py` and watch the marker file disappear and the snippet's check fail, or add `git commit --no-verify` to the near-miss cases and write the pattern that blocks it.
+To try a variation, delete `ADDED_RULE` from the second registry in [`block_vs_report.py`](codebox) and watch the marker file disappear and the snippet's check fail, or add `git commit --no-verify` to the near-miss cases and write the pattern that blocks it.
 
 ---
 
@@ -317,18 +304,16 @@ These are the mistakes that applying this post's ideas actually produces.
 
 ## Further reading
 
-- Anthropic, "Hooks reference", Claude Code documentation (consulted October 2026). The event list, tool matchers, the exit-code contract per event, `permissionDecision` and `updatedInput`, the stop-hook continuation cap, `onFailure`, and the default timeouts.
-- Addy Osmani, "Agent Harness Engineering" (April 2026). Hooks as the enforcement layer at four lifecycle points, and the worked ratchet in which a merged commented-out test becomes a memory-file line and a pre-commit grep.
-- NIOSH, "Hierarchy of Controls" (10 April 2024). The five-level ranking that puts administrative controls below engineering controls, and says why.
-- Git, "githooks", "git-commit" and "git-push" documentation (consulted October 2026). The client-side hooks, and the `--no-verify` bypass that makes them the wrong last line of defence.
-- ai-boost, awesome-harness-engineering (GitHub, consulted October 2026), the Permissions & Authorization and Verification & CI Integration sections. Curated sources on gating an agent.
-- `ctx-026` (`context-engineering`): hooks as a workflow feature, with six of Claude Code's events placed on the loop and a hook that guards edits.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- Anthropic, ["Hooks reference"](https://code.claude.com/docs/en/hooks), Claude Code documentation (consulted October 2026). The event list, tool matchers, the exit-code contract per event, `permissionDecision` and `updatedInput`, the stop-hook continuation cap, `onFailure`, and the default timeouts.
+- Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (April 2026). Hooks as the enforcement layer at four lifecycle points, and the worked ratchet in which a merged commented-out test becomes a memory-file line and a pre-commit grep.
+- NIOSH, ["Hierarchy of Controls"](https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html) (10 April 2024). The five-level ranking that puts administrative controls below engineering controls, and says why.
+- Git, ["githooks"](https://git-scm.com/docs/githooks), ["git-commit"](https://git-scm.com/docs/git-commit) and ["git-push"](https://git-scm.com/docs/git-push) documentation (consulted October 2026). The client-side hooks, and the `--no-verify` bypass that makes them the wrong last line of defence.
+- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, consulted October 2026), the Permissions & Authorization and Verification & CI Integration sections. Curated sources on gating an agent.
+- [The modern agentic workflow](ctx-026) in *Context Engineering*: hooks as a workflow feature, with six of Claude Code's events placed on the loop and a hook that guards edits.
 
 ---
 
 ## What to read next
 
-- **[Post 14 - Permissions, sandboxes, and security: the AI control plane](../14-permissions-sandboxes/index.md):** bounding the blast radius of what a deny-list cannot anticipate.
-- **[Post 15 - Human-in-the-loop: approvals, interventions, async feedback](../15-human-in-the-loop/index.md):** the `ask` decision made into an approval gate, for the irreversible actions a hook should not decide alone.
+- **[Post 14 - Permissions, sandboxes, and security: the AI control plane](hrn-014):** bounding the blast radius of what a deny-list cannot anticipate.
+- **[Post 15 - Human-in-the-loop: approvals, interventions, async feedback](hrn-015):** the `ask` decision made into an approval gate, for the irreversible actions a hook should not decide alone.

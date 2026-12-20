@@ -1,6 +1,6 @@
 """Demo: a hook registry blocks a destructive command and catches a broken edit.
 
-Run:  python -m hook_system
+The main module of the hook_system package.
 Offline: no API key, no network.
 """
 from __future__ import annotations

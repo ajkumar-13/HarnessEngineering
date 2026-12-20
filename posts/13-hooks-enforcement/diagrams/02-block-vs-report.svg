@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-block-vs-report-title" aria-describedby="hrn-02-block-vs-report-desc">
 <title id="hrn-02-block-vs-report-title">A block lands before the act; a report lands after it</title>
-<desc id="hrn-02-block-vs-report-desc">Two runs from snippets/block_vs_report.py, turns left to right, with a dashed line marking the act. Top, pre-tool: the model proposes rm -rf workspace; the purple pre-tool hook blocks it, recursive delete of the workspace; the executor, drawn dashed, is never called, 0 calls; marker.txt still exists. Bottom, post-edit: the model proposes an edit to calc.py; nothing stands in front of it; act writes calc.py and it stays; the post-edit hook runs the tests and reports AssertionError: add(2, 2) != 4.</desc>
+<desc id="hrn-02-block-vs-report-desc">Two runs from block_vs_report.py, turns left to right, with a dashed line marking the act. Top, pre-tool: the model proposes rm -rf workspace; the purple pre-tool hook blocks it, recursive delete of the workspace; the executor, drawn dashed, is never called, 0 calls; marker.txt still exists. Bottom, post-edit: the model proposes an edit to calc.py; nothing stands in front of it; act writes calc.py and it stays; the post-edit hook runs the tests and reports AssertionError: add(2, 2) != 4.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -141,7 +141,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="615">A block lands before the act; a report lands after it</text>
-<text x="40" y="76" class="t-subtitle" data-w="609">Computed by running snippets/block_vs_report.py with the hooks of code/13-hooks.</text>
+<text x="40" y="76" class="t-subtitle" data-w="506">Computed by running block_vs_report.py with the companion's hooks.</text>
 <path d="M512,120 L512,448" class="s-rule w1 nofill d-proj"/>
 <text x="520" y="132" class="t-note" data-w="47">the act</text>
 <text x="40" y="188" class="t-label b" data-w="57">pre-tool</text>

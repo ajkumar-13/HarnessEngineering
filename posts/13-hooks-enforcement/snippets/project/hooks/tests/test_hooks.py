@@ -1,4 +1,4 @@
-"""Offline tests for the hook system. Run: python -m pytest -q"""
+"""Offline tests for the hook system."""
 from hook_system.hooks import (
     Decision,
     HookRegistry,

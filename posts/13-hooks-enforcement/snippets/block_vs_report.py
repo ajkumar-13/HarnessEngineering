@@ -1,9 +1,7 @@
 """Post 13, Make it run: the plan's lab. A deny rule blocks a destructive command before it runs; a post-edit
 test runner only reports a broken edit, which stays on disk.
 
-Run from the series root:  uv run python posts/13-hooks-enforcement/snippets/block_vs_report.py
-
-The hook system is the companion's, imported unchanged from code/13-hooks/src. Everything happens in a temporary
+The hook system is the companion's, imported unchanged from snippets/project/hooks/src. Everything happens in a temporary
 directory made under tempfile and deleted at the end. The executor is a stand-in for a shell: it performs
 `rm -rf <dir>` with shutil.rmtree inside the temporary directory, so the demonstration deletes real files on
 Windows and Linux alike. The post-edit tests run for real, in a subprocess of the same Python. Standard library only.
@@ -17,7 +15,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "13-hooks" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "13-hooks-enforcement" / "snippets" / "project" / "hooks" / "src"))
 from hook_system.hooks import HookRegistry, deny_list, gated_call, post_edit_tests  # noqa: E402
 
 COMMAND = "rm -rf workspace"
