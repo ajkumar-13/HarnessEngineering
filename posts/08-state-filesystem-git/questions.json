@@ -637,7 +637,7 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-20",
       "prompt": "Critique this harness. It pastes every test log (about 20,000 tokens each, arriving at iterations 2, 5 and 8 of runs capped at 12) into the transcript; keeps the plan only in the conversation; appends a line to `notes.md` after every step and injects the whole file each turn; and edits a working directory that is not under git. Name each placement mistake, the fix, and what the logs cost in input tokens over one run before and after the fix, with a pointer of 20 tokens.",
       "kind": "critique",
       "solution": "1. **Logs in the transcript.** State in the window that belongs on disk: write each to `scratch/` and return a pointer. Cost: a log from iteration $k$ rides on $12 - k$ requests, so $20{,}000 \\times (10 + 7 + 4) = 420{,}000$ tokens; with pointers $20 \\times 21 = 420$, a thousandfold less, and the logs stay a `grep` away.\n2. **Plan only in the conversation.** It dies at the first reset and drifts in a filling window: keep `plan.md` on disk and rewrite it each step.\n3. **An append-only `notes.md` injected every turn.** The window problem relocated to disk, read whole every turn and growing: rewrite or compact it, and inject only what is needed every turn.\n4. **No git.** Durable but not reversible: checkpoint after each verified step, with the return code checked, filtered staging and a scoped clean, and keep `scratch/` in `.gitignore`.\n5. **The rule behind all four.** Placement follows when state is needed, then how it is read; size is only a proxy.",
@@ -664,7 +664,7 @@
         }
       ],
       "answer_length": "one page",
-      "explanation": "Every mistake is a placement mistake: state kept where it costs every turn, or where it cannot be returned to. The token arithmetic is the method of snippets/offload_cost.py applied to three logs.",
+      "explanation": "Every mistake is a placement mistake: state kept where it costs every turn, or where it cannot be returned to. The token arithmetic is the method of `offload_cost.py` applied to three logs.",
       "hints": [
         "Each log is re-sent on every request after the turn it arrived in.",
         "For each of the four practices, ask: needed every turn, and reversible?"
@@ -685,8 +685,8 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "In `posts/08-state-filesystem-git/snippets/offload_cost.py`, set `ARRIVES = 6` and run it from the series root. What does the `carried` column show for the log left in the window?",
+      "updated": "2026-12-21",
+      "prompt": "In `offload_cost.py`, set `ARRIVES = 6` and run it. What does the `carried` column show for the log left in the window?",
       "answer": {
         "value": 150000,
         "tolerance": 1,

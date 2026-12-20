@@ -1,7 +1,5 @@
 """Post 08, sections 6 and 7: a handoff file that survives a killed session, written so it cannot tear.
 
-Run from the series root:  uv run python posts/08-state-filesystem-git/snippets/handoff.py
-
 Session 1 works a four-step task in a temporary git repository, checkpoints after two verified steps, writes
 the handoff, then commits a bad third step on its own say-so and is killed. Every object it held is gone.
 Session 2 receives only the directory: it reads the handoff, finds that HEAD does not match the checkpoint the

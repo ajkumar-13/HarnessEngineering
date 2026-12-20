@@ -1,7 +1,5 @@
 """Post 08, section 3: what one 2,000-line build log costs a run, left in the window or offloaded to disk.
 
-Run from the series root:  uv run python posts/08-state-filesystem-git/snippets/offload_cost.py
-
 The log is generated here: 2,000 lines of 50 characters. Its token count uses the illustrative rule of about
 four characters to the token; the pointer left in its place is counted the same way. The log is the result of
 iteration 3 of a run capped at 12, so, as in post 03's run_cost.py, it is re-sent on every request after that

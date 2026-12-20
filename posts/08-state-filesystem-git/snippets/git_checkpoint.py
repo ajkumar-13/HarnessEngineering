@@ -1,7 +1,5 @@
 """Post 08, section 4: checkpoint after a verified step, roll back a bad one, and catch a checkpoint that failed.
 
-Run from the series root:  uv run python posts/08-state-filesystem-git/snippets/git_checkpoint.py
-
 Real git commands in a temporary repository made under tempfile and deleted at the end. Author, committer and
 dates are fixed in the environment, so the commit hashes are the same on every run. Standard library and git.
 """

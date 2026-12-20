@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/08-state-filesystem-git/diagrams/src/02-checkpoint-rollback.py
 Writes posts/08-state-filesystem-git/diagrams/02-checkpoint-rollback.svg.
-Every hash, path and verdict is read from a fresh run of snippets/git_checkpoint.py (fixed author and dates, so
+Every hash, path and verdict is read from a fresh run of git_checkpoint.py (fixed author and dates, so
 the hashes repeat) and asserted against the output the post quotes. Commits are state cards (hrn_fig_design.md
 section 4), the bad step and the failed checkpoint are red.
 """

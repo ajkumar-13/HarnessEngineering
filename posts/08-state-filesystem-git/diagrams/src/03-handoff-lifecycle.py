@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/08-state-filesystem-git/diagrams/src/03-handoff-lifecycle.py
 Writes posts/08-state-filesystem-git/diagrams/03-handoff-lifecycle.svg.
-Every hash, step and field is read from a fresh run of snippets/handoff.py and asserted against the output the post
+Every hash, step and field is read from a fresh run of handoff.py and asserted against the output the post
 quotes; the handoff fields are the file session 1 wrote, read back from a run of session_one() alone. Files are
 state cards (hrn_fig_design.md section 4); the unverified commit and the kill are red, the check against HEAD is a
 gate, the rollback an action.
