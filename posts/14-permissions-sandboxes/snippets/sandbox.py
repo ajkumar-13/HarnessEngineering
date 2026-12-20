@@ -1,7 +1,5 @@
 """Post 14, section 1: a sandbox wrapper around the command tool, and the pre-filter it really is.
 
-Run from the series root:  uv run python posts/14-permissions-sandboxes/snippets/sandbox.py
-
 `sandboxed_run` refuses shell control characters, parses the command into an argument list with `shlex`
 (so no shell ever runs), checks the program against an allow-list, resolves every argument against the
 working-directory jail just before execution, runs the resolved executable with the jail as its working

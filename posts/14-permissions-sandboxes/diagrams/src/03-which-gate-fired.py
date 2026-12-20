@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/14-permissions-sandboxes/diagrams
 Writes posts/14-permissions-sandboxes/diagrams/03-which-gate-fired.svg.
 A section 4 trace of hrn_fig_design.md, one row per call: the gates are columns (purple headings), a gate the
 call passed is a neutral cell with what it said, the gate that stopped it is a red cell, gates after it are
-empty. Every cell is computed by running snippets/gate_outcomes.py (run(), decide() and naive_tag()) and the rows
+empty. Every cell is computed by running gate_outcomes.py (run(), decide() and naive_tag()) and the rows
 are asserted against the output the post quotes.
 """
 import sys

@@ -1,7 +1,5 @@
 """Post 14, section 2: permissions as data, a role table, argv-pattern rules and a default at the bottom.
 
-Run from the series root:  uv run python posts/14-permissions-sandboxes/snippets/permissions.py
-
 The role decides which tools a call may use; for the command tool, argv patterns decide which commands; an
 unmatched call is refused. `ask` hands the call to an approval gate (post 15) instead of deciding it here.
 Prints the verdict for six calls. Standard library only.

@@ -1,7 +1,5 @@
 """Post 14, the exercise: run the sandbox wrapper against the post's escape attempts.
 
-Run from the series root:  uv run python posts/14-permissions-sandboxes/snippets/escape_attempts.py
-
 A temporary directory holds the jail `work/` (an empty git repository with one file) and a sibling
 `work-private/` whose name shares the jail's prefix and holds a key file. Each attempt goes through
 `sandboxed_run` from sandbox.py beside it; the log prints which layer decided, and the last lines count the

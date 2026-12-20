@@ -1,8 +1,6 @@
 """Post 14, section 5: four gates in a row, and a trace that can say which one fired.
 
-Run from the series root:  uv run python posts/14-permissions-sandboxes/snippets/gate_outcomes.py
-
-Each call passes the deny-list hook of post 13's companion (`code/13-hooks/`, imported by path), the
+Each call passes the deny-list hook of post 13's companion (its hooks project, imported by path), the
 permission table of permissions.py, an approver standing in for the human of post 15 (it says no), and the
 sandbox of sandbox.py, in that order. The outcome tag is
 `blocked` (hook), `denied` (permission or approver), `refused` (sandbox) or `ok`. A naive tagger that only
@@ -16,7 +14,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[2] / "code" / "13-hooks" / "src")]
+sys.path[:0] = [str(HERE), str(HERE.parents[2] / "posts" / "13-hooks-enforcement" / "snippets" / "project" / "hooks" / "src")]
 from hook_system.hooks import deny_list  # noqa: E402
 from permissions import decide  # noqa: E402
 from sandbox import default_allow, sandboxed_run  # noqa: E402
