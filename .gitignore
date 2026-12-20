@@ -89,11 +89,11 @@ yarn-error.log
 /.review/
 
 # Authoring material (series-standard Section 3.1): kept on the author's machine, not published.
-# The website reads posts/, code/, projects/, series.yaml, pyproject.toml, uv.lock, poster/*.svg
-# and the root reference pages only. assets/ holds the design tokens, the figure design page and
+# The website reads posts/, projects/, series.yaml, pyproject.toml, uv.lock, poster/*.svg,
+# README.md and SETUP.md only. assets/ holds the design tokens, the figure design page and
 # the old Excalidraw generator.
 /plan.md
-/CONTRIBUTING.md
+/notation_guide.md
 /verify/
 /tools/
 /templates/
