@@ -1,8 +1,6 @@
 """Post 26, "Cost guardrails": what the demo's cost line is made of, and what the meter leaves out.
 
-Run from the series root:  uv run python posts/26-capstone-coding-agent/snippets/cost_table.py
-
-Imports CostMeter from code/26-coding-agent/src/coding_agent/cost.py unchanged. The rates are the Claude Sonnet 4.6
+Imports CostMeter from snippets/project/coding-agent/src/coding_agent/cost.py unchanged. The rates are the Claude Sonnet 4.6
 rates of Anthropic's pricing page (consulted October 2026): $3 per million input tokens, $15 per million output
 tokens, a cache read at 0.1 times the input rate, a five-minute cache write at 1.25 times; the meter's defaults
 are the same three numbers it uses (input, output, cache read) and it has no write term. The demo spends three
@@ -15,7 +13,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "26-coding-agent" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "26-capstone-coding-agent" / "snippets" / "project" / "coding-agent" / "src"))
 from coding_agent import CostMeter  # noqa: E402
 
 RATES = {"input": 3.00, "output": 15.00, "cache_read": 0.1, "cache_write_5m": 1.25}   # $ per million; multipliers

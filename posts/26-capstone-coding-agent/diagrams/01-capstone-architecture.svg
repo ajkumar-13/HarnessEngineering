@@ -153,7 +153,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="587">The whole series in one machine, seams marked</text>
-<text x="40" y="76" class="t-subtitle" data-w="704">Seven of the eleven components are a module of code/26-coding-agent; four are seams it names.</text>
+<text x="40" y="76" class="t-subtitle" data-w="650">Seven of the eleven components are a module of the companion; four are seams it names.</text>
 <rect x="40" y="104" width="880" height="520" rx="8" class="w15 nofill s-rule" data-fit="skip"/>
 <text x="64" y="144" class="t-head" data-w="125">Feed the model</text>
 <text x="648" y="144" class="t-head" data-w="75">Govern it</text>

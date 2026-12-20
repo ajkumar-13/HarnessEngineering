@@ -9,7 +9,7 @@ scale in the band below, all inside one frame. Each card adds the companion modu
 "not shipped" when the companion leaves it as a seam; a seam is drawn with a dashed outline and no fill. The
 module-to-component mapping is read from the module table of the post's first section and asserted, and the four
 seams from the sentence under that table, so the figure and the body cannot drift. The module files are checked
-to exist in code/26-coding-agent/. Roles as post 02: tools act; state, memory and observability state;
+to exist in snippets/project/coding-agent/. Roles as post 02: tools act; state, memory and observability state;
 verification, hooks and permissions gate; context management, orchestration and long-horizon patterns neutral.
 """
 import re
@@ -23,7 +23,8 @@ from figkit import Box, Figure  # noqa: E402
 POST = Path(__file__).resolve().parents[2]
 ROOT = POST.parents[1]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-PKG = ROOT / "code" / "26-coding-agent" / "src" / "coding_agent"
+BODY = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", BODY)  # compare with link markup removed
+PKG = ROOT / "posts" / "26-capstone-coding-agent" / "snippets" / "project" / "coding-agent" / "src" / "coding_agent"
 
 NAMES = {"01": "Loop", "02": "Tools", "03": "State", "04": "Context management", "05": "Memory",
          "06": "Verification", "07": "Hooks", "08": "Permissions", "09": "Orchestration",
@@ -55,7 +56,7 @@ fig = Figure(
     "core.py; 07 hooks and 08 permissions, not shipped; 11 observability, held by observe.py. Below, at a larger "
     "scale: 09 orchestration, not shipped, and 10 long-horizon patterns, held by driver.py. Seven components are "
     "held; the four seams are drawn dashed with no fill.",
-    subtitle="Seven of the eleven components are a module of code/26-coding-agent; four are seams it names.",
+    subtitle="Seven of the eleven components are a module of the companion; four are seams it names.",
     height=720, data_w=True)
 
 frame = Box(40, 104, 880, 520)

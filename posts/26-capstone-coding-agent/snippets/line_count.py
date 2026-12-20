@@ -1,8 +1,6 @@
 """Post 26, "Layout": the companion's modules, their line counts, its tests, and what it imports.
 
-Run from the series root:  uv run python posts/26-capstone-coding-agent/snippets/line_count.py
-
-Reads code/26-coding-agent/ without importing it. A line count is the number of newline characters in the file,
+Reads snippets/project/coding-agent/ without importing it. A line count is the number of newline characters in the file,
 which is what `wc -l` prints. Tests are counted as the top-level `def test_` functions. Imports are read with
 ast, and a module counts as standard library when its top-level name is in sys.stdlib_module_names; a relative
 import (from .core import ...) stays inside the package.
@@ -12,12 +10,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-COMP = ROOT / "code" / "26-coding-agent"
+COMP = ROOT / "posts" / "26-capstone-coding-agent" / "snippets" / "project" / "coding-agent"
 PKG = COMP / "src" / "coding_agent"
 TESTS = COMP / "tests" / "test_coding_agent.py"
 ORDER = ["__init__.py", "__main__.py", "core.py", "driver.py", "memory.py", "observe.py", "cost.py"]
 ROLE = {"__init__.py": "the public surface, re-exported",
-        "__main__.py": "the offline demo: python -m coding_agent",
+        "__main__.py": "the offline demo",
         "core.py": "Workspace, Task, Spec, VerifyResult, the verifier",
         "driver.py": "plan() and build(): the long-horizon loop",
         "memory.py": "Ratchet: learn(), as_context()",
@@ -44,7 +42,7 @@ def main():
     counts = {name: lines(PKG / name) for name in ORDER}
     n_tests = sum(1 for node in ast.parse(TESTS.read_text(encoding="utf-8")).body
                   if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"))
-    print("code/26-coding-agent/")
+    print("coding-agent/")
     print("  src/coding_agent/")
     for name in ORDER:
         print(f"    {name:<20}{counts[name]:>4}   {ROLE[name]}")

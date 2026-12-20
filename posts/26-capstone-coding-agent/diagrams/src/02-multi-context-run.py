@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/26-capstone-coding-agent/diagrams
 Writes posts/26-capstone-coding-agent/diagrams/02-multi-context-run.svg.
 
 A turn-by-turn picture (hrn_fig_design.md sections 1 and 4), computed: the script imports
-posts/26-capstone-coding-agent/snippets/spec_run.py and runs its part 1 (the companion's build() on the demo's
+spec_run.py and runs its part 1 (the companion's build() on the demo's
 two-task spec, with the wrapper that records what each generator call was handed). Every value drawn is read from
 that run: per call, the task, whether a failure report was handed in, the number of rules in the context, the file
 written, the verdict; after each call, the commits, the rules held and the meter's running cost. The cost after k
@@ -68,7 +68,7 @@ fig = Figure(
     "pass. Call 3, task is_even: no report, because the report stays with its task, and 1 rule; parity.py, verdict "
     "pass. Below, the state after each call: commits 0, 1, 2; rules held 1, 1, 1; the cost meter at 0.00645, "
     "0.01290 and 0.01935 dollars. The run stops on exit (1), spec complete.",
-    subtitle="Computed by snippets/spec_run.py: the companion's build() on its demo spec, stopping on exit (1).",
+    subtitle="Computed by spec_run.py: the companion's build() on its demo spec, stopping on exit (1).",
     height=720, data_w=True)
 
 LABEL_X = 40

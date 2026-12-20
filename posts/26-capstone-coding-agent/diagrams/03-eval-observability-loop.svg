@@ -136,7 +136,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="571">The model stays fixed; the harness goes round</text>
-<text x="40" y="76" class="t-subtitle" data-w="680">Computed from snippets/spec_run.py and snippets/ab_demo.py on the demo's two-task spec.</text>
+<text x="40" y="76" class="t-subtitle" data-w="546">Computed from spec_run.py and ab_demo.py on the demo's two-task spec.</text>
 <rect x="40" y="128" width="400" height="112" rx="8" class="f-neutral-soft"/>
 <rect x="40" y="128" width="400" height="112" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="160" class="t-head" data-w="152">1. Run the harness</text>

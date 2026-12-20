@@ -6,7 +6,7 @@ Writes posts/26-capstone-coding-agent/diagrams/03-eval-observability-loop.svg.
 Four cards in a clockwise cycle: the harness run with the model held fixed (neutral), the trace that localises a
 failure (state, the trace store), the A/B that decides (gate), and the ratchet that keeps the fix (state). The
 values on the cards are computed: the failing span is read from a Tracer over the companion's build() on the demo
-spec (snippets/spec_run.py's spec and the demo's generator); the A/B values come from snippets/ab_demo.py's arms()
+spec (spec_run.py's spec and the demo's generator); the A/B values come from ab_demo.py's arms()
 and its sign test, and are asserted against the body.
 """
 import importlib.util
@@ -66,7 +66,7 @@ fig = Figure(
     "whether a change helps: ratchet on 2 of 2 tasks resolved, ratchet off 0 of 2, both at 0.0193 dollars; a sign "
     "test gives p = 0.50, not callable on two tasks. The ratchet keeps the fix: a rule in memory and the failing "
     "spec added to the fixed set. An arrow returns to the run with the changed harness.",
-    subtitle="Computed from snippets/spec_run.py and snippets/ab_demo.py on the demo's two-task spec.",
+    subtitle="Computed from spec_run.py and ab_demo.py on the demo's two-task spec.",
     data_w=True)
 
 L, R, W, H = 40, 520, 400, 112

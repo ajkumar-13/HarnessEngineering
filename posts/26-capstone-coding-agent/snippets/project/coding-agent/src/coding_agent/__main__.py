@@ -1,4 +1,4 @@
-"""Offline demo: ``python -m coding_agent``.
+"""Offline demo of the coding_agent package.
 
 A two-task build. The generator gets ``add`` wrong on the first attempt; the
 evaluator rejects it; the ratchet learns a rule; the next attempt reads that

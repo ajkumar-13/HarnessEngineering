@@ -1,8 +1,6 @@
 """Post 26, "Observability and harness A/B": two driver configurations, the model held fixed.
 
-Run from the series root:  uv run python posts/26-capstone-coding-agent/snippets/ab_demo.py
-
-Imports code/26-coding-agent/src/coding_agent/ unchanged. Both arms run the demo's two-task spec with the demo's
+Imports snippets/project/coding-agent/src/coding_agent/ unchanged. Both arms run the demo's two-task spec with the demo's
 scripted generator (this build's "model", from __main__.py) and a fresh workspace, ratchet and cost meter; the
 only knob that moves is learn_after: 1 learns a rule after every failed attempt, 99 never reaches the threshold,
 so no rule is ever learned. The script prints each arm's resolved count, stop reason, spend and cost per completed
@@ -17,7 +15,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "26-coding-agent" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "26-capstone-coding-agent" / "snippets" / "project" / "coding-agent" / "src"))
 from coding_agent import CostMeter, Ratchet, Spec, Task, Workspace, build, python_function_verifier  # noqa: E402
 from coding_agent.__main__ import generator  # noqa: E402
 

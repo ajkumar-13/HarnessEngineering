@@ -1,8 +1,6 @@
 """Post 26, "Make it run": the capstone's two-task spec, run to completion across fresh contexts.
 
-Run from the series root:  uv run python posts/26-capstone-coding-agent/snippets/spec_run.py
-
-Imports code/26-coding-agent/src/coding_agent/ unchanged: build(), Ratchet, CostMeter, Tracer, and the demo's
+Imports snippets/project/coding-agent/src/coding_agent/ unchanged: build(), Ratchet, CostMeter, Tracer, and the demo's
 scripted generator from __main__.py, which writes a buggy add() until a rule about add is in the context the
 driver hands it. Part 1 runs the demo's spec and prints one line per generator call (what the call was handed,
 the evaluator's verdict, the commit), the rules learned, the cost meter and the stop reason with the series exit
@@ -16,7 +14,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "26-coding-agent" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "26-capstone-coding-agent" / "snippets" / "project" / "coding-agent" / "src"))
 from coding_agent import CostMeter, Ratchet, Spec, Task, Tracer, Workspace, build, python_function_verifier  # noqa: E402
 from coding_agent.__main__ import generator  # noqa: E402
 
