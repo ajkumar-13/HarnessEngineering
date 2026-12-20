@@ -141,7 +141,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="497">The window resets; the work only climbs</text>
-<text x="40" y="76" class="t-subtitle" data-w="685">Computed by snippets/ralph_driver.py, a toy build of three criteria; token counts are illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="618">Computed by ralph_driver.py, a toy build of three criteria; token counts are illustrative.</text>
 <text x="40" y="144" class="t-head" data-w="434">Tokens in the window, one fresh window per iteration</text>
 <g data-grid="skip">
 <path d="M96,340H744M96,301H744M96,262H744M96,223H744M96,184H744" class="gridline"/>

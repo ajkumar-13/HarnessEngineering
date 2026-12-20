@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/18-long-horizon-ralph/diagrams/sr
 Writes posts/18-long-horizon-ralph/diagrams/01-ralph-loop.svg.
 The loop of hrn_fig_design.md section 1, opened into one Ralph iteration: the fresh context is the model's step
 (blue), the task and its commit are act (orange), the gate the driver runs is gate (purple), the reset is
-neutral. What persists is state (green): the four files snippets/ralph_driver.py keeps on disk. The four ways
+neutral. What persists is state (green): the four files ralph_driver.py keeps on disk. The four ways
 the driver stops are gates (purple diamonds), named as the snippet names them; the script asserts each name and
 default against the snippet's source so the figure cannot drift from the code.
 """

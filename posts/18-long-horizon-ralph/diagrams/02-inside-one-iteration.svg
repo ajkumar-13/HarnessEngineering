@@ -136,7 +136,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="576">Stable first: the frozen prefix, then what moved</text>
-<text x="40" y="76" class="t-subtitle" data-w="603">Computed from snippets/ralph_driver.py's toy build; its token counts are illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="536">Computed from ralph_driver.py's toy build; its token counts are illustrative.</text>
 <text x="40" y="120" class="t-head" data-w="313">What one fresh context reads, in order</text>
 <rect x="40" y="136" width="304" height="40" rx="4" class="f-green-soft"/>
 <rect x="40" y="136" width="304" height="40" rx="4" class="w1 nofill s-green-line" data-fit="skip"/>

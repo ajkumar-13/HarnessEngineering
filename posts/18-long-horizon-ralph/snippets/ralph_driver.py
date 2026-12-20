@@ -1,7 +1,5 @@
 """Post 18, Make it run: a Ralph driver on a three-task spec, with a mock model in a fresh process each iteration.
 
-Run from the series root:  uv run python posts/18-long-horizon-ralph/snippets/ralph_driver.py
-
 Each scenario builds a temporary git repository holding a three-criterion spec (spec/feature_list.json), a
 status file the acceptance gate writes (spec/status.json) and a stand-in system prompt (PROMPT.md). The driver
 then runs the "agent" once per iteration as a NEW PROCESS (this same file with --agent), so nothing in memory

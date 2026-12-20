@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/18-long-horizon-ralph/diagrams/src/03-reset-cost.py
 Writes posts/18-long-horizon-ralph/diagrams/03-reset-cost.svg.
-Every bar is computed by importing snippets/reset_cost.py (Claude Sonnet 4.6 at $3 per million input tokens, cache
+Every bar is computed by importing reset_cost.py (Claude Sonnet 4.6 at $3 per million input tokens, cache
 writes 1.25x and 2x, reads 0.1x, Anthropic pricing and prompt-caching pages consulted October 2026) and asserted
 against the table the post quotes. The prefix size, iteration count and calls per iteration are illustrative, as
 the subtitle says. The cold row, a write on every re-entry, is the error (red); the other rows are ink.
@@ -39,7 +39,7 @@ fig = Figure(
     "tokens. Left, the re-entry call of each iteration only: no cache $1.80; five-minute tier with reads under five "
     "minutes apart, warm, $0.22; five-minute tier with about eight minutes between reads, cold, $2.25, in red; "
     "one-hour tier $0.25. Right, with 20 calls inside each iteration: $36.00, $3.64, $5.67 and $3.67.",
-    subtitle="Computed by snippets/reset_cost.py at Claude Sonnet 4.6's rate (October 2026); sizes illustrative.",
+    subtitle="Computed by reset_cost.py at Claude Sonnet 4.6's rate (October 2026); sizes illustrative.",
     data_w=True)
 
 left, right = fig.row([3, 2])

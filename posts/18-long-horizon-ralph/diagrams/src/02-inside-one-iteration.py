@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/18-long-horizon-ralph/diagrams/src/02-inside-one-iteration.py
 Writes posts/18-long-horizon-ralph/diagrams/02-inside-one-iteration.svg.
-The stack is the order in which snippets/ralph_driver.py's stand-in agent reads its files (agent(): PROMPT.md and
+The stack is the order in which ralph_driver.py's stand-in agent reads its files (agent(): PROMPT.md and
 the spec first, then the status file, the handoff, the git log and the source). The two token counts are computed
 here by running the snippet's honest scenario: the frozen prefix's size, asserted byte-identical in every
 iteration, and the smallest and largest volatile re-entry part. Files are state (green); the iteration's own
@@ -38,7 +38,7 @@ fig = Figure(
     f"iteration's own work. Right, a table of who may write each file: the spec, a human between runs; "
     f"status.json, only the gate; handoff.md, the loop, rewritten whole; the source, the loop, one commit per "
     f"iteration.",
-    subtitle="Computed from snippets/ralph_driver.py's toy build; its token counts are illustrative.",
+    subtitle="Computed from ralph_driver.py's toy build; its token counts are illustrative.",
     data_w=True)
 
 left, right = fig.row([5, 4])

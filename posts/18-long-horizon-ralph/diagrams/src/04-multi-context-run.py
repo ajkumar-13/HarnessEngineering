@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/18-long-horizon-ralph/diagrams/src/04-multi-context-run.py
 Writes posts/18-long-horizon-ralph/diagrams/04-multi-context-run.svg.
-Every plotted value is computed here by running snippets/ralph_driver.py's honest scenario (a fresh process per
+Every plotted value is computed here by running ralph_driver.py's honest scenario (a fresh process per
 iteration in a temporary git repository): per iteration, the tokens of the context at re-entry and at the end of
 the iteration, the commit count from git rev-list, and the criteria the gate passed. The single-context line is the
 snippet's own sum: the frozen prefix once plus every iteration's volatile part and work. The token counts are the
@@ -52,7 +52,7 @@ fig = Figure(
     f"the {F}-token frozen prefix every re-entry starts from; a dashed muted line shows one context carrying every iteration, growing to {single[-1]}. Bottom, "
     "two staircases: commits rise by one every iteration from 1 to 5, while criteria passing the gate go 0, 1, 1, 2, 3, "
     "flat at iteration 2 where the agent's claim failed the gate.",
-    subtitle="Computed by snippets/ralph_driver.py, a toy build of three criteria; token counts are illustrative.",
+    subtitle="Computed by ralph_driver.py, a toy build of three criteria; token counts are illustrative.",
     height=720, data_w=True)
 
 top = fig.panel(Box(40, 128, 880, 260), "Tokens in the window, one fresh window per iteration")

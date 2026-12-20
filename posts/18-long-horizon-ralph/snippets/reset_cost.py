@@ -1,7 +1,5 @@
 """Post 18, section 4: what the frozen prefix costs over fifty resets, by cache tier and by the gap between reads.
 
-Run from the series root:  uv run python posts/18-long-horizon-ralph/snippets/reset_cost.py
-
 Rates are Claude Sonnet 4.6's on Anthropic's pricing and prompt-caching pages (consulted October 2026): base input
 $3 per million tokens, a five-minute cache write 1.25x base, a one-hour write 2x, a cache read (hit or refresh)
 0.1x. A cache entry lives five minutes (or an hour) from the START of the last request that wrote or read it,
