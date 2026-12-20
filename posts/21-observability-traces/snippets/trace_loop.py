@@ -1,9 +1,7 @@
 """Post 21, Make it run: instrument the loop of post 03, run it to each exit, and read every stop reason and
 gate outcome back out of the exported spans.
 
-Run from the series root:  uv run python posts/21-observability-traces/snippets/trace_loop.py
-
-The loop is `run()` from code/03-agent-loop/src, imported unchanged. It cannot be edited, so the tracing sits
+The loop is `run()` from post 03's snippets/project/agent-loop/src, imported unchanged. It cannot be edited, so the tracing sits
 at its call boundary: `TracedModel` wraps the model and opens an `iteration` span and a `model.call` span on
 every call, and `traced_tool` wraps each tool so its span records which layer decided the call (a deny-list
 hook, an approval gate, a sandbox inside the tool, or nothing). `traced_run` opens the root `agent.run` span
@@ -23,7 +21,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code" / "03-agent-loop" / "src"))
+sys.path.insert(0, str(ROOT / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import ScriptedModel, Tool, run, text_response, tool_response  # noqa: E402
 
 VERSION = "h21.1"                      # tagged on every root span, so drift across versions is a query

@@ -1,7 +1,5 @@
 """Post 21, sections 4 and 8: what a trace's token column says, and how big a run's bodies are.
 
-Run from the series root:  uv run python posts/21-observability-traces/snippets/token_series.py
-
 The run is the series' illustrative twelve-iteration run (post 23): call n sends 6,000 + 3,100 (n - 1) input
 tokens. The second series is the same run with one un-offloaded tool result: call 6 sends 66,000 tokens
 instead of 21,500, and the excess is re-sent on every later call. The body size uses four characters to a

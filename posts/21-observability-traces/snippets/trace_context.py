@@ -1,7 +1,5 @@
 """Post 21, section 6: carry a span context into a child process with a W3C traceparent, built and parsed by hand.
 
-Run from the series root:  uv run python posts/21-observability-traces/snippets/trace_context.py
-
 The parent opens a root span and three iteration spans; on iteration 3 it launches a sub-agent as a separate
 `sys.executable` process. The child reads TRACEPARENT from its environment, parses it, and opens its
 `subagent.run` span as a child of the span named there, or as a new root when there is nothing to parse. Three

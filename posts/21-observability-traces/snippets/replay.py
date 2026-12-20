@@ -1,8 +1,6 @@
 """Post 21, section 7: replay a recorded run against a changed harness, and see what each continuation does at
 the first divergence.
 
-Run from the series root:  uv run python posts/21-observability-traces/snippets/replay.py
-
 The recording is four tool calls with their results, as the tool spans of a trace keep them. The changed
 harness makes the same two reads in the other order, then a lint call the recording never saw, then the
 tests and the edit. Four continuations replay it: a list consumed in order (the naive replay), stop at the

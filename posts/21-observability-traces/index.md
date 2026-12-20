@@ -2,7 +2,7 @@
 
 > **TL;DR.** When a run of dozens of model and tool calls goes wrong, the useful question is not whether the model is bad but which component failed, on which step, and why, and the answer lives in a **trace**: a tree of timed, nested spans with the stop reason on the root and, on every tool span, the gate that decided the call. Read by its geometry, a trace localises a failure to the component that owns it; replayed against a changed harness, it becomes a regression fixture. The post builds the span, the tree, cross-process trace context, replays, sampling and retention, and a dependency-free tracer around the loop of post 03.
 >
-> **Prerequisites:** [post 03](../03-the-agent-loop/index.md), the agent loop and its four exits.
+> **Prerequisites:** [Post 03 - The agent loop: ReAct, control loops, and stopping](hrn-003), the agent loop and its four exits.
 > **Safe to skip?** Skip it if the reader can already make every run record why it stopped, even when it raised, tell a hook block from a sandbox refusal in a trace, carry a span context into a child process, and replay a recorded run against a harness that no longer makes the same calls.
 >
 > **After reading, you will be able to:**
@@ -21,23 +21,23 @@
 
 ## 1. The question: which component failed, on which step, and why?
 
-A bare agent loop ([post 03](../03-the-agent-loop/index.md)) returns its final answer and little else. Inside one run it may have called the model forty times, run a dozen shell commands, spawned a sub-agent and met a verification gate twice; when the output is wrong none of that is visible, and the only recourse is to re-run the task and watch.
+A bare agent loop ([post 03](hrn-003)) returns its final answer and little else. Inside one run it may have called the model forty times, run a dozen shell commands, spawned a sub-agent and met a verification gate twice; when the output is wrong none of that is visible, and the only recourse is to re-run the task and watch.
 
-The failure-mode taxonomy of [post 05](../05-agent-failure-modes/index.md) meets the same wall. A victory declaration, a doom loop and silent drift all look identical from outside: a run that finished and a result nobody trusts. They are distinguishable only *inside* the run, at the step where its behaviour diverged, and observability is what makes that step recoverable after the fact.
+The failure-mode taxonomy of [post 05](hrn-005) meets the same wall. A victory declaration, a doom loop and silent drift all look identical from outside: a run that finished and a result nobody trusts. They are distinguishable only *inside* the run, at the step where its behaviour diverged, and observability is what makes that step recoverable after the fact.
 
-A trace moves the question from "the agent is flaky" to "the loop repeated one call twelve times and nothing stopped it". The first is a complaint; the second names a component that can be fixed and then ratcheted ([post 10](../10-continual-learning-ratchet/index.md)).
+A trace moves the question from "the agent is flaky" to "the loop repeated one call twelve times and nothing stopped it". The first is a complaint; the second names a component that can be fixed and then ratcheted ([post 10](hrn-010)).
 
 Two properties make an agent run harder to instrument than an ordinary service. The run is **long and nested**, so a fault at step 14 hides under thirteen steps that look fine. And the run is **self-reported**: without instrumentation, its only account is the transcript the agent wrote, the very artefact a victory declaration corrupts. A trace is the one record of a run the agent did not author.
 
-`ctx-022` (`context-engineering`) covers the tracing stack for one call of a language-model application: what a span carries, the dashboard numbers, replays, cost and privacy. This post assumes it and moves the unit up a level, from one call to one autonomous **run**. Observability is component 11 of [post 02](../02-anatomy-of-a-harness/index.md)'s eleven, and the only one whose job is to make the other ten inspectable.
+[Observability](ctx-022) in *Context Engineering* covers the tracing stack for one call of a language-model application: what a span carries, the dashboard numbers, replays, cost and privacy. This post assumes it and moves the unit up a level, from one call to one autonomous **run**. Observability is component 11 of [post 02](hrn-002)'s eleven, and the only one whose job is to make the other ten inspectable.
 
 ---
 
 ## 2. What to log: the span
 
-The unit of a trace is the **span**: one timed operation with a name, a start and an end, a parent, a status and a bag of attributes. Spans nest, so a run forms a tree. The vocabulary predates agents: the OpenTelemetry project (OTel, the vendor-neutral tracing standard) defines it, and its generative artificial intelligence (GenAI) semantic conventions extend it to model calls, tool calls and agents. Every one of those conventions is still marked Development stability, and they now live in a repository of their own (OpenTelemetry, "Semantic conventions for generative AI systems", consulted October 2026), so the attribute names can move while the shape holds.
+The unit of a trace is the **span**: one timed operation with a name, a start and an end, a parent, a status and a bag of attributes. Spans nest, so a run forms a tree. The vocabulary predates agents: the OpenTelemetry project (OTel, the vendor-neutral tracing standard) defines it, and its generative artificial intelligence (GenAI) semantic conventions extend it to model calls, tool calls and agents. Every one of those conventions is still marked Development stability, and they now live in a repository of their own (OpenTelemetry, ["Semantic conventions for generative AI systems"](https://opentelemetry.io/docs/specs/semconv/gen-ai/), consulted October 2026), so the attribute names can move while the shape holds.
 
-A harness opens a span at every level of the loop and records on each the fields that let a reader reconstruct the decision rather than merely confirm that it happened. The catalogue below is the one `snippets/trace_loop.py` emits:
+A harness opens a span at every level of the loop and records on each the fields that let a reader reconstruct the decision rather than merely confirm that it happened. The catalogue below is the one [`trace_loop.py`](codebox) emits:
 
 | Span | Opened | Attributes that earn their place | The question it answers |
 |---|---|---|---|
@@ -48,7 +48,7 @@ A harness opens a span at every level of the loop and records on each the fields
 | `subagent.run` | in the child, around a delegated run | its own task and `stop.reason`, its parent taken from the trace context | did the child finish, and why |
 | `verify.gate` | around each check | `verify.check`, and `outcome` pass or fail | did anything actually confirm the work |
 
-The entry that trips people is the tool span's output. A 2,000-line test log belongs on disk, with the span carrying its path and size, which is the same offloading move the loop already makes on its history ([post 09](../09-context-management-loop/index.md)). A trace store that inlines every tool output becomes a second copy of the problem it was meant to diagnose.
+The entry that trips people is the tool span's output. A 2,000-line test log belongs on disk, with the span carrying its path and size, which is the same offloading move the loop already makes on its history ([post 09](hrn-009)). A trace store that inlines every tool output becomes a second copy of the problem it was meant to diagnose.
 
 Two rules keep the trace honest. Record inputs and outputs **at the boundary**, never a paraphrase, so the trace is evidence rather than the agent's summary of itself. And **redact at the instrumentation layer**, because a trace keeps every argument to every tool, which is where credentials leak: the snippet's `redact` turns an `sk-` key inside a `curl` command into `[redacted]` before the span is written. The two rules pull against each other, since full capture is what leaks; the section on sampling and retention resolves it with an always-on skeleton and message bodies as a separate opt-in layer.
 
@@ -58,7 +58,7 @@ Two rules keep the trace honest. Record inputs and outputs **at the boundary**, 
 
 Two attributes carry more diagnostic weight than everything else on the tree, and both are easy to omit, because nothing breaks when they are missing.
 
-The first is **`stop.reason`** on the root span. It is the first thing to read, because it separates cases that look identical from outside: a clean finish, a budget kill, and a loop that ran out of turns while thrashing. A loop that returns a reason is a loop that can be debugged, which is why [post 19](../19-loop-engineering/index.md) treats the reason as part of the exit rather than as logging. The values are the four exits in the series' spelling ([notation guide](../../notation_guide.md)) and one more:
+The first is **`stop.reason`** on the root span. It is the first thing to read, because it separates cases that look identical from outside: a clean finish, a budget kill, and a loop that ran out of turns while thrashing. A loop that returns a reason is a loop that can be debugged, which is why [post 19](hrn-019) treats the reason as part of the exit rather than as logging. The values are the four exits in the series' spelling and one more:
 
 - `completed`: exit (1), the final answer, which a gate then confirms or not.
 - `max_iters`: exit (2), the iteration cap.
@@ -70,12 +70,12 @@ The second is **`outcome`** on each tool span, recording *which layer decided* r
 
 | `outcome` | Which layer decided | Where it runs | What a rise in it says |
 |---|---|---|---|
-| `blocked` | a deny-list hook ([post 13](../13-hooks-enforcement/index.md)) | before the tool | a written rule matched: a signal about the model |
-| `denied` | an approval gate ([post 15](../15-human-in-the-loop/index.md)) | out of band | a person looked and said no: a signal about policy |
-| `refused` | the sandbox ([post 14](../14-permissions-sandboxes/index.md)) | inside the tool | the model tried to leave the box: the allow-list is too narrow, or the task is wrong |
+| `blocked` | a deny-list hook ([post 13](hrn-013)) | before the tool | a written rule matched: a signal about the model |
+| `denied` | an approval gate ([post 15](hrn-015)) | out of band | a person looked and said no: a signal about policy |
+| `refused` | the sandbox ([post 14](hrn-014)) | inside the tool | the model tried to leave the box: the allow-list is too narrow, or the task is wrong |
 | `ok` | nothing stopped it | not applicable | the call ran |
 
-Folding any two together loses an answer an incident will eventually need, and it is easy to do by accident. A hook runs before the tool and can tag its own decision, but a sandbox refuses inside the tool and returns an ordinary string, so unless the harness inspects what came back, a refusal is filed as `ok`. [Post 14](../14-permissions-sandboxes/index.md) records that Build #2 once had exactly this shape. The tagging in `trace_loop.py` decides in the order the layers run, and the line that matters is the last one after the tool returns:
+Folding any two together loses an answer an incident will eventually need, and it is easy to do by accident. A hook runs before the tool and can tag its own decision, but a sandbox refuses inside the tool and returns an ordinary string, so unless the harness inspects what came back, a refusal is filed as `ok`. [Post 14](hrn-014) records that Build #2 once had exactly this shape. The tagging in [`trace_loop.py`](codebox) decides in the order the layers run, and the line that matters is the last one after the tool returns:
 
 ```python
             if DENY.search(str(args.get("command", ""))):        # the hook, before the tool
@@ -103,13 +103,13 @@ Rendered, those spans form the waterfall at the top of the post, drawn from the 
 *Four shapes read from geometry alone; the victory declaration is the one diagnosed from an absence.*
 
 - **A doom loop** is a long tail of near-identical iterations with no gate. The waterfall repeats the same two spans without converging; with exit (4) switched off it runs to the cap.
-- **A victory declaration** is a short run that ends `completed` with no `verify.gate` span before the exit. The absence is the tell; the failure itself surfaces only when a later check runs, which is why [post 05](../05-agent-failure-modes/index.md) reads it as a join between a `completed` stop and a failed downstream check.
+- **A victory declaration** is a short run that ends `completed` with no `verify.gate` span before the exit. The absence is the tell; the failure itself surfaces only when a later check runs, which is why [post 05](hrn-005) reads it as a join between a `completed` stop and a failed downstream check.
 - **A growing context** shows as model calls that widen turn after turn as the history grows. Running into the ceiling ends it on `budget`; quality falling as the window fills is context anxiety, which the token column shows and the answers confirm.
-- **A latency outlier**, such as the 7.8-second `run_tests` span in the hero, is one bar far wider than its siblings: a timeout set too generously, or a tool that is genuinely slow. It is a cost and timeout signal rather than a failure mode, handed to [post 23](../23-economics-haas/index.md).
+- **A latency outlier**, such as the 7.8-second `run_tests` span in the hero, is one bar far wider than its siblings: a timeout set too generously, or a tool that is genuinely slow. It is a cost and timeout signal rather than a failure mode, handed to [post 23](hrn-023).
 
 Four shapes rather than six is deliberate. Post 05 names the six failure modes and gives each a signature readable from an ordinary run log; this is the subset visible as **geometry**, plus one shape that is not a failure mode. One-shotting, silent drift and destructive action are read from span attributes and across runs instead, and the next section tabulates all six.
 
-**Reading the token column.** A run re-sends its whole history every turn, so input tokens grow by construction. On the series' illustrative twelve-iteration run (post 23), `snippets/token_series.py` prints a climb from 6,000 to 40,100 input tokens, 3,100 more each call. Linear growth at a steady increment is healthy, and two deviations are diagnostic:
+**Reading the token column.** A run re-sends its whole history every turn, so input tokens grow by construction. On the series' illustrative twelve-iteration run (post 23), [`token_series.py`](codebox) prints a climb from 6,000 to 40,100 input tokens, 3,100 more each call. Linear growth at a steady increment is healthy, and two deviations are diagnostic:
 
 - **A step change between adjacent iterations.** If call 5 sends 18,400 tokens and call 6 sends 66,000, that 47,600-token jump against a 3,100 increment says one tool result went into the window whole; read the preceding tool span's output path and check the file's size. The 44,500-token excess is then re-sent on each of the seven calls from 6 to 12, which the snippet sums to 311,500 more input tokens, more than the 276,600 the whole run was planned to send.
 - **A slope steeper than linear.** History that should have been compacted is being re-read, or a summary is appended without the turns it summarises being retired.
@@ -122,7 +122,7 @@ One arithmetic point underlies both, and it surprises anyone who prices a run by
 
 The diagnostic move is always the same: find the span where the run first diverged from the wanted shape, then map that span to the component that owns it.
 
-Take the snippet's third run. Its root says `max_iters`, twelve iterations and 276,600 input tokens, and its twelve tool spans are the same `read_file` call with the same arguments, every one `ok`. The naive reading is "the model got stuck". The trace-driven reading is sharper: the signatures were identical from the second iteration on, so a stall detector would have stopped the run at the third, and nothing did, because the run had exit (4) switched off (its window was wider than its cap). That is not a weights problem. It is a missing stop condition, a named part of component 01, the loop ([post 03](../03-the-agent-loop/index.md)), and the second run proves it: the same script with exit (4) on stops at iteration 3 on `no_progress`, at 27,300 tokens.
+Take the snippet's third run. Its root says `max_iters`, twelve iterations and 276,600 input tokens, and its twelve tool spans are the same `read_file` call with the same arguments, every one `ok`. The naive reading is "the model got stuck". The trace-driven reading is sharper: the signatures were identical from the second iteration on, so a stall detector would have stopped the run at the third, and nothing did, because the run had exit (4) switched off (its window was wider than its cap). That is not a weights problem. It is a missing stop condition, a named part of component 01, the loop ([post 03](hrn-003)), and the second run proves it: the same script with exit (4) on stops at iteration 3 on `no_progress`, at 27,300 tokens.
 
 ![Three panels. Trace: run 3's twelve identical read_file spans under a root ending max_iters at 276,600 tokens. Localise: identical signatures from iteration 2, owned by component 01, the loop, exit (4); with it on, the same script stops at iteration 3 on no_progress at 27,300 tokens. Ratchet: three teeth, a memory line, a pre-tool hook refusing a third identical call, and a reviewer check in which the replay joins the regression set, the first green and the other two purple.](diagrams/03-trace-to-ratchet.svg)
 
@@ -134,12 +134,12 @@ The mapping generalises into a lookup, which turns the geometry of the previous 
 
 | Span evidence | Failure mode | Owning component | Fixed in |
 |---|---|---|---|
-| a `completed` run with no `verify.gate` span, or a later check that fails | victory declaration | verification: the gate on exit (1) | [post 11](../11-verification-loops/index.md) |
-| `gen_ai.usage.input_tokens` climbing while late answers get worse | context anxiety | context management: offload, clear, compact | [post 09](../09-context-management-loop/index.md) |
-| identical `(tool, args)` on consecutive tool spans | doom loop | the loop: exit (4), no progress | [post 03](../03-the-agent-loop/index.md) |
-| one enormous tool span with near-empty siblings | one-shotting | orchestration's planner split and sprint contract | [post 12](../12-planner-generator-evaluator/index.md) |
-| the same finding recurring across many runs' traces | silent drift | memory: the ratchet's memory line, hook and check | [post 10](../10-continual-learning-ratchet/index.md) |
-| a tool span with `outcome=blocked` or `refused` | destructive action, attempted and stopped | hooks and permissions | [post 13](../13-hooks-enforcement/index.md), [post 14](../14-permissions-sandboxes/index.md) |
+| a `completed` run with no `verify.gate` span, or a later check that fails | victory declaration | verification: the gate on exit (1) | [post 11](hrn-011) |
+| `gen_ai.usage.input_tokens` climbing while late answers get worse | context anxiety | context management: offload, clear, compact | [post 09](hrn-009) |
+| identical `(tool, args)` on consecutive tool spans | doom loop | the loop: exit (4), no progress | [post 03](hrn-003) |
+| one enormous tool span with near-empty siblings | one-shotting | orchestration's planner split and sprint contract | [post 12](hrn-012) |
+| the same finding recurring across many runs' traces | silent drift | memory: the ratchet's memory line, hook and check | [post 10](hrn-010) |
+| a tool span with `outcome=blocked` or `refused` | destructive action, attempted and stopped | hooks and permissions | [post 13](hrn-013), [post 14](hrn-014) |
 
 The last row is the one people misread. A `blocked` or `refused` span is not an incident but a gate doing its job, and a burst of them is a signal about the agent or the allow-list. The incident is `outcome=ok` on a call that should have been stopped.
 
@@ -149,7 +149,7 @@ The last row is the one people misread. A `blocked` or `refused` span is not an 
 
 The span catalogue gives `subagent.run` a parent taken "from the trace context", which states the requirement and skips the only hard part. Inside one process nesting is free: the tracer keeps a stack, and a span opened while another is current becomes its child. Every example so far relies on that.
 
-Orchestration breaks the assumption. An orchestrator that spawns workers as separate processes ([post 16](../16-multi-agent-orchestration/index.md)), or a leaderless swarm of agents on separate machines against one repository ([post 17](../17-parallel-agents-shared-repo/index.md)), has no shared stack to nest into. The parent must **serialise its span context into the child**, and the World Wide Web Consortium (W3C) standard for that is the `traceparent` header of Trace Context (W3C Recommendation, 23 November 2021), which "has four fields": version, trace-id, parent-id and trace-flags. OTel's Python application programming interface (API) writes and reads it with `inject` and `extract` from `opentelemetry.propagate`; `snippets/trace_context.py` does both by hand, which shows how little there is to it:
+Orchestration breaks the assumption. An orchestrator that spawns workers as separate processes ([post 16](hrn-016)), or a leaderless swarm of agents on separate machines against one repository ([post 17](hrn-017)), has no shared stack to nest into. The parent must **serialise its span context into the child**, and the World Wide Web Consortium (W3C) standard for that is the `traceparent` header of Trace Context (W3C Recommendation, 23 November 2021), which "has four fields": version, trace-id, parent-id and trace-flags. OTel's Python application programming interface (API) writes and reads it with `inject` and `extract` from `opentelemetry.propagate`; [`trace_context.py`](codebox) does both by hand, which shows how little there is to it:
 
 ```python
 def make_traceparent(trace_id, span_id, sampled=True):
@@ -183,11 +183,11 @@ The last row is the queued case. When a child is dispatched to a work queue and 
 
 ## 7. Replays and regression detection
 
-`ctx-022` establishes the replay corpus for single-call traffic: capture real traces, freeze a sample, re-run them against the changed configuration, and compare. What changes for a run is that the recording is a whole **trajectory**, and the harness under test is the thing deciding what happens next.
+[Observability](ctx-022) in *Context Engineering* establishes the replay corpus for single-call traffic: capture real traces, freeze a sample, re-run them against the changed configuration, and compare. What changes for a run is that the recording is a whole **trajectory**, and the harness under test is the thing deciding what happens next.
 
 The part that carries over is the capture. Because a trace records the exact inputs at every boundary, feeding the same task and the same recorded tool outputs back through the harness makes the **environment** deterministic. The model call in the middle of the loop stays live and is not deterministic even at temperature zero, and that is the point rather than a defect: the question is whether the new harness copes with the same situation, not whether it reproduces the same bytes.
 
-Now the objection practitioners raise first. A replay is faithful only up to the first tool call whose signature differs from the recording; after that, every recorded output answers a question nobody asked. Since the reason to replay is that the harness changed, **divergence is the expected case, not the edge case**: a fixed stall detector diverges by stopping earlier, an added gate by injecting a failure report, a new tool immediately. `snippets/replay.py` records four calls, then replays a changed harness that makes the same two reads in the other order and adds a lint call the recording never saw:
+Now the objection practitioners raise first. A replay is faithful only up to the first tool call whose signature differs from the recording; after that, every recorded output answers a question nobody asked. Since the reason to replay is that the harness changed, **divergence is the expected case, not the edge case**: a fixed stall detector diverges by stopping earlier, an added gate by injecting a failure report, a new tool immediately. [`replay.py`](codebox) records four calls, then replays a changed harness that makes the same two reads in the other order and adds a lint call the recording never saw:
 
 ```text
 continuation                    right results  per call
@@ -203,9 +203,9 @@ The first row is the trap: a list consumed in order hands four calls results rec
 |---|---|---|---|
 | stop, and grade how far the run got | fully reproducible, cheapest | weakest signal: a run that diverges at step 1 scores nothing | the fix should change nothing before the failure point |
 | look up by signature, stop on a miss | a reordered but equivalent trajectory still replays | a normalisation rule and an index to keep | most regression sets |
-| look up by signature, fall through to live tools | realistic, and the run finishes | not reproducible, and unsafe for destructive tools outside the sandbox ([post 14](../14-permissions-sandboxes/index.md)) | the tools are read-only, or jailed |
+| look up by signature, fall through to live tools | realistic, and the run finishes | not reproducible, and unsafe for destructive tools outside the sandbox ([post 14](hrn-014)) | the tools are read-only, or jailed |
 
-The signature lookup is small: the recording becomes a dictionary keyed on the call rather than a list consumed in order, its key built as the no-progress check of post 03's companion fingerprints a turn, from the name and arguments serialised with sorted keys ([post 05](../05-agent-failure-modes/index.md)):
+The signature lookup is small: the recording becomes a dictionary keyed on the call rather than a list consumed in order, its key built as the no-progress check of post 03's companion fingerprints a turn, from the name and arguments serialised with sorted keys ([post 05](hrn-005)):
 
 ```python
 def replay_tool(recording, name, args, live=None):
@@ -218,7 +218,7 @@ def replay_tool(recording, name, args, live=None):
     return live(name, args), "live"      # the sandboxed fall-through of post 14
 ```
 
-Because the trajectory changes, the pass criterion cannot be a diff against the recorded transcript; it has to be the **outcome**: did the task resolve, did the gate pass. That is a trajectory and outcome eval, [post 22](../22-evaluating-harnesses/index.md)'s subject, and the reason harness evaluation could not simply inherit the prompt-eval machinery.
+Because the trajectory changes, the pass criterion cannot be a diff against the recorded transcript; it has to be the **outcome**: did the task resolve, did the gate pass. That is a trajectory and outcome eval, [post 22](hrn-022)'s subject, and the reason harness evaluation could not simply inherit the prompt-eval machinery.
 
 What this buys is a regression set nobody had to invent: every trace that exposed a real failure becomes a fixture, replayed after each change to check that no fixed failure has returned. Aggregating traces catches what no single run reveals, **drift across a harness version**: mean iterations creeping up, the gate's pass rate slipping, tokens per successful run rising. Tag every root span with the harness version, as the snippet does with `harness.version`, and that comparison is a query rather than a project.
 
@@ -230,23 +230,23 @@ Followed literally, the advice so far stores every prompt and every tool argumen
 
 **Sampling.** An agent run costs far more to store than a web request: dozens of spans and, if every call's input is kept, the whole history again on each call, 276,600 tokens for the twelve-call run of the token column, against a handful of spans and a web address. Head-based sampling decides at the root, before anything has happened, and so discards the interesting runs at random. Tail-based sampling decides after the run finishes, which is the right default because the interesting property is known only at the end. Keep every run whose `stop.reason` is not `completed`, every run carrying a `blocked`, `denied` or `refused` span, every `completed` run whose gate failed, and a fixed fraction of clean successes for the trend lines. Never sample the **skeleton** away even when the bodies go, because the geometry needs only names, timings, token counts and outcomes.
 
-**Retention.** The OTel blog's "Inside the LLM Call: GenAI Observability with OpenTelemetry" (14 May 2026) states the default the conventions build in: "By default, no prompt content or tool arguments are captured with GenAI telemetry, as these can contain sensitive data", with capture behind an explicit opt-in. Inherit that shape. The skeleton is small, cheap and safe to keep for a long window; the bodies are large, opt-in, and what a retention policy is actually about. In `trace_loop.py` the twelve-iteration doom loop's skeleton is 37 spans and 10,172 bytes. Its distinct message content is roughly its last window, 40,100 tokens, which at an illustrative four characters a token is about 160,400 bytes (`token_series.py`), so the bodies outweigh the skeleton about sixteen to one. The windows are therefore different questions sharing one store: keep skeletons for as long as trends are wanted, and bodies only as long as an investigation needs them.
+**Retention.** The OTel blog's ["Inside the LLM Call: GenAI Observability with OpenTelemetry"](https://opentelemetry.io/blog/2026/genai-observability/) (14 May 2026) states the default the conventions build in: "By default, no prompt content or tool arguments are captured with GenAI telemetry, as these can contain sensitive data", with capture behind an explicit opt-in. Inherit that shape. The skeleton is small, cheap and safe to keep for a long window; the bodies are large, opt-in, and what a retention policy is actually about. In [`trace_loop.py`](codebox) the twelve-iteration doom loop's skeleton is 37 spans and 10,172 bytes. Its distinct message content is roughly its last window, 40,100 tokens, which at an illustrative four characters a token is about 160,400 bytes ([`token_series.py`](codebox)), so the bodies outweigh the skeleton about sixteen to one. The windows are therefore different questions sharing one store: keep skeletons for as long as trends are wanted, and bodies only as long as an investigation needs them.
 
-**Access.** Production traces carry customer data and every credential the redaction missed, so the trace store inherits the agent's own permission boundary ([post 14](../14-permissions-sandboxes/index.md)): anyone who may not read the underlying transcripts may not read their traces. That applies to non-human readers too, which is one more reason the analysis agent of the next section should read skeletons and attributes rather than raw bodies.
+**Access.** Production traces carry customer data and every credential the redaction missed, so the trace store inherits the agent's own permission boundary ([post 14](hrn-014)): anyone who may not read the underlying transcripts may not read their traces. That applies to non-human readers too, which is one more reason the analysis agent of the next section should read skeletons and attributes rather than raw bodies.
 
 ---
 
 ## 9. Agents that read their own traces
 
-A trace is structured data, which means an agent can read it. Addy Osmani's "Agent Harness Engineering" (19 April 2026) relays Viv Trivedy's framing of the open problems of harness engineering, one of which is "agents that analyze their own traces to identify and fix harness-level failure modes". It is a direction rather than a deployed practice, and the near-term version is narrower: an **analysis agent** reads a failing trace and proposes a harness fix for a person to approve.
+A trace is structured data, which means an agent can read it. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) relays Viv Trivedy's framing of the open problems of harness engineering, one of which is "agents that analyze their own traces to identify and fix harness-level failure modes". It is a direction rather than a deployed practice, and the near-term version is narrower: an **analysis agent** reads a failing trace and proposes a harness fix for a person to approve.
 
-The pattern is a small planner and evaluator arrangement ([post 12](../12-planner-generator-evaluator/index.md)) pointed inward at the harness, and it works only if its input and its output are constrained. Its input is a trace **plus the component list**: the eleven components of [post 02](../02-anatomy-of-a-harness/index.md) are the closed vocabulary its answer must come from, which stops it proposing "improve the prompt" for every incident. Its output is a triple:
+The pattern is a small planner and evaluator arrangement ([post 12](hrn-012)) pointed inward at the harness, and it works only if its input and its output are constrained. Its input is a trace **plus the component list**: the eleven components of [post 02](hrn-002) are the closed vocabulary its answer must come from, which stops it proposing "improve the prompt" for every incident. Its output is a triple:
 
 - **The span that first diverged**, named by span id, so the claim can be checked against the trace.
 - **The component that owns it**, drawn from the eleven and no others.
-- **The constraint that would have prevented it**, as one or more of the ratchet's three teeth: a memory line, a hook, or a reviewer check ([post 10](../10-continual-learning-ratchet/index.md)).
+- **The constraint that would have prevented it**, as one or more of the ratchet's three teeth: a memory line, a hook, or a reviewer check ([post 10](hrn-010)).
 
-That output is a proposal, not an action. A person or a stricter gate still approves the change ([post 15](../15-human-in-the-loop/index.md)), because an agent grading its own output skews positive ([post 11](../11-verification-loops/index.md)), and grading its own machine invites the same bias. The analysis agent *reads* traces and *writes* proposals; it does not rewrite the harness it runs inside.
+That output is a proposal, not an action. A person or a stricter gate still approves the change ([post 15](hrn-015)), because an agent grading its own output skews positive ([post 11](hrn-011)), and grading its own machine invites the same bias. The analysis agent *reads* traces and *writes* proposals; it does not rewrite the harness it runs inside.
 
 Constraining the output also makes the value at scale concrete: group a week of failed traces by owning component and sort by count, and one missing stop condition can turn out to account for more incidents than the diffuse "the model is unreliable" a pile of unread traces suggests. Pushed to its limit this is a **self-tuning harness** that ratchets its own fixes, narrowing the person to approving changes rather than finding them; closing that loop is the frontier, and the reason a gate stays between a proposal and a live harness.
 
@@ -295,7 +295,7 @@ Three details in it are the point. The model's reply is appended before any tool
 
 On the span names: any OTel backend renders any span tree. What the GenAI conventions add is that a GenAI-aware backend fills its token, cost and model panels without custom parsing, which needs the conventional operation names as well as the usage attributes: `chat`, `execute_tool` or `invoke_agent` in `gen_ai.operation.name`, and a span name built from the operation and its subject, such as `chat {gen_ai.request.model}` or `execute_tool {gen_ai.tool.name}` (OpenTelemetry, consulted October 2026). The readable names in this post are the teaching version; production spans carry both, a name a person can scan and attributes a backend can key on.
 
-`snippets/trace_loop.py` is the same wrapper with no dependency. Because `run()` in `code/03-agent-loop/` cannot be edited, the tracing sits at its call boundary: a `TracedModel` opens the `iteration` and `model.call` spans on each call, `traced_tool` wraps each tool, and `traced_run` owns the root:
+[`trace_loop.py`](codebox) is the same wrapper with no dependency. Because `run()` in post 03's companion cannot be edited, the tracing sits at its call boundary: a `TracedModel` opens the `iteration` and `model.call` spans on each call, `traced_tool` wraps each tool, and `traced_run` owns the root:
 
 ```python
 def traced_run(tracer, clock, model, tools, task, *, check=None, **limits):
@@ -318,22 +318,15 @@ def traced_run(tracer, clock, model, tools, task, *, check=None, **limits):
         tracer.end(root, status)
 ```
 
-Build #2 carries a smaller in-memory tracer of the same shape, `code/25-harness-plus/src/harness_plus/observe.py`, wired into its harness by [post 25](../25-build-harness-plus/index.md); two of its thirteen tests assert on the trace rather than the answer, `test_tracer_records_a_nested_span_tree` and `test_sandbox_refusal_is_visible_in_the_trace`.
+Build #2 carries a smaller in-memory tracer of the same shape, the `observe.py` that [post 25](hrn-025) wires into its harness; two of its thirteen tests assert on the trace rather than the answer, `test_tracer_records_a_nested_span_tree` and `test_sandbox_refusal_is_visible_in_the_trace`.
 
 ---
 
 ## 11. Make it run
 
-The plan's exercise for this post is to instrument the loop of post 03, run it to each of the four exits, and read every stop reason and gate outcome back out of the exported spans. The four snippets run offline from the series root with the standard library; `trace_loop.py` imports the companion from `code/03-agent-loop/src` unchanged:
+The plan's exercise for this post is to instrument the loop of post 03, run it to each of the four exits, and read every stop reason and gate outcome back out of the exported spans. The four snippets, in the [code panel](codebox), are [`trace_loop.py`](codebox), [`trace_context.py`](codebox), [`replay.py`](codebox) and [`token_series.py`](codebox). They run offline with the standard library; `trace_loop.py` imports post 03's companion unchanged.
 
-```bash
-uv run python posts/21-observability-traces/snippets/trace_loop.py
-uv run python posts/21-observability-traces/snippets/trace_context.py
-uv run python posts/21-observability-traces/snippets/replay.py
-uv run python posts/21-observability-traces/snippets/token_series.py
-```
-
-`trace_loop.py`, the exercise, drives six scripted runs, writes every span to a JSON Lines (JavaScript Object Notation, one object per line) file as it ends, and prints only what it reads back from that file, in under a second:
+[`trace_loop.py`](codebox), the exercise, drives six scripted runs, writes every span to a JSON Lines (JavaScript Object Notation, one object per line) file as it ends, and prints only what it reads back from that file, in under a second:
 
 ```text
 98 spans in 6 traces exported to spans.jsonl, 26,813 bytes; everything below is read back from the file
@@ -377,18 +370,16 @@ These are the mistakes that applying this post's ideas actually produces.
 
 ## Further reading
 
-- OpenTelemetry, "Semantic conventions for generative AI systems" (consulted October 2026, now in the `semantic-conventions-genai` repository): the operation names `chat`, `execute_tool` and `invoke_agent`, the span-name rule and the `gen_ai.*` attributes, all at Development stability.
-- OpenTelemetry blog, "Inside the LLM Call: GenAI Observability with OpenTelemetry" (14 May 2026): the agent, model and tool span shapes in practice, and why content capture is off by default.
-- W3C, "Trace Context" (Recommendation, 23 November 2021): the `traceparent` header and its four fields.
-- Langfuse documentation and Arize Phoenix documentation (consulted October 2026): two self-hostable tracing backends that ingest OTel spans.
-- Addy Osmani, "Agent Harness Engineering" (19 April 2026): Trivedy's open problems, among them agents that analyse their own traces to fix harness-level failure modes.
-- `ctx-022` (`context-engineering`): the tracing stack one level down, for a single call, with the dashboard numbers and the replay corpus this post assumes.
-
-Full citations are in [REFERENCES.md](../../REFERENCES.md).
+- OpenTelemetry, ["Semantic conventions for generative AI systems"](https://opentelemetry.io/docs/specs/semconv/gen-ai/) (consulted October 2026, now in the `semantic-conventions-genai` repository): the operation names `chat`, `execute_tool` and `invoke_agent`, the span-name rule and the `gen_ai.*` attributes, all at Development stability.
+- OpenTelemetry blog, ["Inside the LLM Call: GenAI Observability with OpenTelemetry"](https://opentelemetry.io/blog/2026/genai-observability/) (14 May 2026): the agent, model and tool span shapes in practice, and why content capture is off by default.
+- W3C, ["Trace Context"](https://www.w3.org/TR/trace-context/) (Recommendation, 23 November 2021): the `traceparent` header and its four fields.
+- [Langfuse documentation](https://langfuse.com/docs) and [Arize Phoenix documentation](https://arize.com/docs/phoenix) (consulted October 2026): two self-hostable tracing backends that ingest OTel spans.
+- Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026): Trivedy's open problems, among them agents that analyse their own traces to fix harness-level failure modes.
+- [Observability](ctx-022) in *Context Engineering*: the tracing stack one level down, for a single call, with the dashboard numbers and the replay corpus this post assumes.
 
 ---
 
 ## What to read next
 
-- **[Post 22 - Evaluating harnesses: Terminal-Bench, SWE-bench, harness A/B](../22-evaluating-harnesses/index.md):** replays and regression sets grow into trajectory and outcome evals and the harness A/B, which supply the outcome grader a replay needs.
-- **[Post 25 - Build #2: add hooks, sandbox, and sub-agents](../25-build-harness-plus/index.md):** the build that wires a tracer around hooks, a sandbox, an approval gate and a sub-agent, and tests that each gate's outcome shows in the trace.
+- **[Post 22 - Evaluating harnesses: Terminal-Bench, SWE-bench, harness A/B](hrn-022):** replays and regression sets grow into trajectory and outcome evals and the harness A/B, which supply the outcome grader a replay needs.
+- **[Post 25 - Build #2: add hooks, sandbox, and sub-agents](hrn-025):** the build that wires a tracer around hooks, a sandbox, an approval gate and a sub-agent, and tests that each gate's outcome shows in the trace.

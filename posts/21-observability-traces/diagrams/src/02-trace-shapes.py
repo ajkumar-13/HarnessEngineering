@@ -2,7 +2,7 @@
 
 Run from the series root:  uv run python posts/21-observability-traces/diagrams/src/02-trace-shapes.py
 Writes posts/21-observability-traces/diagrams/02-trace-shapes.svg.
-A section 4 trace form of hrn_fig_design.md, computed: the script imports the post's snippets/trace_loop.py,
+A section 4 trace form of hrn_fig_design.md, computed: the script imports the post's trace_loop.py,
 runs its six scripted runs into a temporary file, reads runs 1, 3, 6 and 4 back and draws each model, tool and
 gate span at its simulated start and end, one strip per run. Every value drawn (the spans, the stop reasons, the
 input tokens of run 4) comes from that file and is asserted against the body. Durations are simulated and the

@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/21-observability-traces/diagrams/src/03-trace-to-ratchet.py
 Writes posts/21-observability-traces/diagrams/03-trace-to-ratchet.svg.
 A section 3 form of hrn_fig_design.md, its trace panel computed: the script imports the post's
-snippets/trace_loop.py, runs its six scripted runs into a temporary file and reads runs 3 and 2 back. Run 3 is the
+trace_loop.py, runs its six scripted runs into a temporary file and reads runs 3 and 2 back. Run 3 is the
 doom loop with exit (4) off; run 2 is the same script with exit (4) on. The iteration counts, the stop reasons,
 the input-token totals and the repeated signature are read from the file and asserted against the body. The three
 teeth are post 10's (memory line, hook, reviewer check), written for this failure. Roles: tool calls orange, the
