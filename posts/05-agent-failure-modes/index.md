@@ -275,7 +275,7 @@ A lookup answers "which component", not "which first", and a real agent often ne
 
 1. **The loop's exits and the verification gate.** Build #1 ([post 24](hrn-024)) ships the loop, a schema-validated tool registry, a verification gate and all four exits. Victory declaration and doom loop close first: they are the cheapest fixes, and an unverified run cannot say whether any later change helped.
 2. **The blast-radius layers.** Build #2 ([post 25](hrn-025)) adds hooks, a sandbox, a human approval gate and a sub-agent, closing destructive action beyond Build #1's deny list, for tools that reach something real.
-3. **Context management and the ratchet.** [post 09](hrn-009) and [post 10](hrn-010) earn their place once runs are long enough for the window to matter and repeated enough for conventions to drift.
+3. **Context management and the ratchet.** [Post 09](hrn-009) and [post 10](hrn-010) earn their place once runs are long enough for the window to matter and repeated enough for conventions to drift.
 
 Everything in sections 6 and 7 needs a trace first ([post 21](hrn-021)); without one, diagnosis is guessing.
 

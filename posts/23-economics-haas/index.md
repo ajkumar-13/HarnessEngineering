@@ -146,7 +146,7 @@ The ratio matters less than how each behaves as the run lengthens. Out to forty 
 
 ## 6. Where the money goes, and the levers that move it
 
-**Context management, priced.** [post 09](hrn-009) gives four corrective moves in increasing order of aggressiveness. With a money column attached they sort differently from the way they are usually taught:
+**Context management, priced.** [Post 09](hrn-009) gives four corrective moves in increasing order of aggressiveness. With a money column attached they sort differently from the way they are usually taught:
 
 | Rung | Effect on the re-read bill | Effect on the cache | When it pays |
 |---|---|---|---|

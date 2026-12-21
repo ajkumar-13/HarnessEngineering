@@ -232,7 +232,7 @@ The figure below draws that trace: one row per call, the four gates as columns, 
 
 *Four outcomes, not two: the naive tagger files the sandbox's refusal under the same word as a call that ran.*
 
-Whatever the mechanism, the requirement is the same: **every gate emits a distinguishable outcome, and the trace keeps it.** [post 21](hrn-021) is the general treatment, with the same four values in a table; this is the security-specific reason for it. An audit that cannot tell refusals from successes cannot answer the only question an audit exists to answer.
+Whatever the mechanism, the requirement is the same: **every gate emits a distinguishable outcome, and the trace keeps it.** [Post 21](hrn-021) is the general treatment, with the same four values in a table; this is the security-specific reason for it. An audit that cannot tell refusals from successes cannot answer the only question an audit exists to answer.
 
 ---
 

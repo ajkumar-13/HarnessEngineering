@@ -21,7 +21,7 @@
 
 ## 1. The question: how strong is the evidence?
 
-The claim in one sentence: **for a given model on a given agentic task, the harness often moves performance more than a plausible model swap would.** [post 01](hrn-001) gave the slogan, Addy Osmani's "A decent model with a great harness beats a great model with a bad harness" ([Osmani, 2026](https://addyosmani.com/blog/agent-harness-engineering/)), and took a first look at the evidence. This post asks how strong that evidence is and what it does not show.
+The claim in one sentence: **for a given model on a given agentic task, the harness often moves performance more than a plausible model swap would.** [Post 01](hrn-001) gave the slogan, Addy Osmani's "A decent model with a great harness beats a great model with a bad harness" ([Osmani, 2026](https://addyosmani.com/blog/agent-harness-engineering/)), and took a first look at the evidence. This post asks how strong that evidence is and what it does not show.
 
 The claim has a formal statement in the literature. Zhang et al. (["Stop Comparing LLM Agents Without Disclosing the Harness"](https://arxiv.org/abs/2605.23950), 7 May 2026) call it the **Binding Constraint Thesis**: for long-horizon tasks across models of comparable frontier capability, "performance variance is governed more by harness configuration than by model choice" (Zhang et al., 2026). They treat the harness as the controller of a closed-loop system and the large language model (LLM) as the stochastic policy it governs, which is why a small harness change can shift performance by more than substituting one model for another.
 
