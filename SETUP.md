@@ -1,6 +1,6 @@
 # Setting up and running the series
 
-Every command the series needs, kept in one place for setting up a server or a fresh machine. Readers run a post's scripts from its code panel; the posts carry no commands. Commands run from the series root unless a block changes directory.
+Every command the series needs, kept in one place for setting up a server or a fresh machine. Readers run a post's scripts from its code panel; the posts carry no commands. **For the axonn.in team:** the last section, "The website's code panel (for the axonn.in team)", lists everything the server needs for the code panel. Commands run from the series root unless a block changes directory.
 
 ## Environment
 
@@ -89,4 +89,74 @@ uv run python tools/lint_repo.py                                         # valid
 uv run python tools/lint_repo.py --posts 01 --run --strict               # one post, with its snippets
 uv run python ../series-standard/tools/publish_rules.py .                # what is published
 uv run python ../series-standard/tools/build_questions_html.py .         # question review viewer into .review/
+```
+
+## The website's code panel (for the axonn.in team)
+
+This section lists what the server needs so that the Run button works on all 86 scripts the posts show, which are the `.py` files at the top level of each `snippets/` folder. All 86 were run on 2026-12-22 on the author's Windows laptop with the locked environment, from a copy of the committed files, each from its own folder, with outgoing network connections refused and no API key set. All exited normally and printed a result. They were not run on Linux.
+
+### Files
+
+**The whole `posts/` folder is needed, not only the open post's `snippets/`.** Forty-three scripts import or read a companion project, and many of those belong to another post; the table under "Post scripts" above lists them. The scripts find the companions by their own position in the repository, and the companions need no installation. No script writes into the repository, so it can be mounted read-only.
+
+### Packages and programs
+
+Tested with Python 3.12.12. The package version is the one `uv.lock` pins.
+
+| What | Version tested | Needed by |
+|---|---|---|
+| `tiktoken` | 0.14.0 | 11 scripts, listed below |
+| `git`, on the path | the author's Git for Windows | post 08 `git_checkpoint.py` and `handoff.py`, post 14 `escape_attempts.py` and `gate_outcomes.py`, post 18 `ralph_driver.py` |
+| the command `python`, on the path | the same interpreter | post 24 `dispatch_table.py` |
+
+```bash
+pip install tiktoken==0.14.0
+```
+
+- **Without `git`,** the five scripts stop with a `FileNotFoundError` traceback and exit status 1. They create throwaway repositories in the temporary directory and need no git identity or configuration: they gave the same output with an empty one. Slim container images usually leave git out, so check for it.
+- **Without a command named `python`** (a server with only `python3`), `dispatch_table.py` still exits with status 0 but prints an error from the shell in place of the output the post quotes.
+
+### The tokeniser files
+
+`tiktoken` downloads an encoding's vocabulary the first time a script uses it. **On a server without network access, put the file in place first.** Otherwise these eleven scripts stop with an error and exit status 1: post 06 `run_tests_schema.py`, post 07 `prefix_cache.py`, post 09 `compact.py`, `ladder.py`, `offload.py` and `transcript.py`, post 12 `three_roles.py`, post 16 `fan_out.py`, post 18 `ralph_driver.py`, and post 20 `harness_ab.py` and `two_shapes.py`.
+
+On a machine with network access, choose a folder and fill it:
+
+```bash
+export TIKTOKEN_CACHE_DIR=/opt/tiktoken-cache
+mkdir -p "$TIKTOKEN_CACHE_DIR"
+python -c "import tiktoken; [tiktoken.get_encoding(n) for n in ('o200k_base', 'cl100k_base')]"
+```
+
+Set `TIKTOKEN_CACHE_DIR` to that folder whenever a script runs. Without the variable, `tiktoken` looks in a `data-gym-cache` folder inside the system's temporary directory, which is lost when each run gets a fresh `/tmp`. The Context Engineering series needs the same two files, so one folder serves both.
+
+### How to run a script
+
+- From the script's own folder, `posts/<post>/snippets/`: `python <file>.py`, with no arguments and no input.
+- Network: none, once the tokeniser files are in place. No script calls a model or needs an API key.
+- Writable space: `/tmp`. Nineteen scripts create a temporary folder there. Post 17's `claim_race.py` creates and removes 6,400 small files in one run, which is most of its time.
+- Allow child processes: the scripts above that call `git` or `python`, and also post 13 `block_vs_report.py` and post 21 `trace_context.py`, start other programs.
+- Set `PYTHONDONTWRITEBYTECODE=1` if the checkout is read-only.
+
+### Limits
+
+The panel's limits of 180 seconds and 1 GB of memory are enough. No script used more than 100 MB. The slowest are:
+
+| Script | Time |
+|---|---|
+| post 18, `ralph_driver.py` | 22 s |
+| post 17, `claim_race.py` | 12 s |
+| post 16, `fan_out.py`, and post 22, `ab_runner.py` | 5 s each |
+| all the others | under 3 s |
+
+### Checking the installation
+
+Run this from the series root, with `TIKTOKEN_CACHE_DIR` set. It should print nothing:
+
+```bash
+for f in posts/*/snippets/*.py; do
+  out=$(cd "$(dirname "$f")" && python "$(basename "$f")" 2>&1) || echo "FAILED  $f"
+  [ -n "$out" ] || echo "EMPTY   $f"
+done
+command -v python git > /dev/null || echo "MISSING python or git"
 ```
