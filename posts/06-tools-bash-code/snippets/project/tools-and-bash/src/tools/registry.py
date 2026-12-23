@@ -1,8 +1,8 @@
 """Tool + ToolRegistry: validate the model's tool call, then dispatch it.
 
-`dispatch` is the whole discipline of Post 06 §4 in one method: validate the
-input against the schema, execute only if it passes, and never let a tool crash
-the loop — every outcome is returned as an observation string.
+`dispatch` checks the input against the tool's schema, runs the tool only if the
+input passes, and turns an exception into text. Whatever happens, the loop gets a
+string that the model can read.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class ToolRegistry:
         return list(self._tools)
 
     def specs(self) -> list[dict]:
-        """Provider-facing tool specs — what you send to the model each call."""
+        """The tool definitions as the provider wants them, sent with every call."""
         return [{"name": t.name, "description": t.description,
                  "input_schema": t.input_schema} for t in self._tools.values()]
 

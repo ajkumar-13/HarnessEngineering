@@ -1,9 +1,10 @@
-"""A single general-purpose tool — bash — with a deny-list and an injectable runner.
+"""One general-purpose tool, bash, with a deny-list in front of the runner.
 
-The deny-list is checked BEFORE the command reaches the runner, so a dangerous
-command is refused without being executed. The runner is injectable so the tests
-run fully offline with no real shell. This is the *minimum* every bash tool needs;
-real sandboxing (allow-lists, isolation, network egress) is Post 14.
+The runner is the function that starts the command. The deny-list is checked before
+it, so a command that matches a pattern is refused and never starts. The runner is
+passed in from outside, which lets the tests work without a real shell. This is a
+first filter and not a boundary: post 14 adds the sandbox. The output is not
+shortened either, so a long log goes back to the model as it is.
 """
 from __future__ import annotations
 
@@ -12,8 +13,8 @@ from typing import Callable
 
 from .registry import Tool
 
-# Refused outright. A deny-list is never exhaustive — Post 14 argues for
-# allow-lists + sandboxes — but it stops the common feet-guns from Post 05.
+# Refused outright. The patterns compare spellings, so the list is never complete:
+# the same deletion written another way gets through.
 DENY = [
     r"\brm\s+-[rf]", r"\brm\s+--no-preserve-root", r"\bmkfs\b", r"\bdd\s+if=",
     r":\(\)\s*\{\s*:\s*\|\s*:", r"\bshutdown\b", r"\breboot\b",

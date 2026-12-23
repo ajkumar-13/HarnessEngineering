@@ -1,9 +1,33 @@
 # 06 - Tools as the agent's hands: bash, code, and schemas
 
-> **TL;DR.** Tools are the act step of the loop, the model's only way to change the world, and a tool is a contract written in tokens. A few general-purpose tools, above all bash and code execution, beat a zoo of narrow ones; a bespoke tool is kept where a general one cannot control the permission or the shape of the result. Reliability comes from a schema that teaches the model when *not* to call, and from validating every call against it before anything runs, so that a bad call returns as an error the model can fix rather than a crash.
+> **TL;DR.** In an agent loop, tools are how the model acts: it asks for one, and your harness decides what happens next. In this post we ask how many tools an agent should have, and why one shell can replace a whole row of them. Then we follow a single call from the request to the result, through the schema that describes it and the checks in front of it. Some calls will be wrong in ways that no schema can see.
+
+![The act step opened into a pipeline: a tool_use block passes a purple schema check and a purple deny-list, then the orange runner and result shaping, and leaves as a tool_result. Three calls stop at three places, each with the string the loop reads back.](diagrams/01-tool-dispatch.svg)
+
+*One call on its way through the harness, and three calls that go wrong at three different places. Each of them comes back as text that the model can read.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The model only asks.** It sends a request. Whether anything runs, and what comes back, is decided by code that you write.
+- **Prefer a few general tools.** One shell replaces dozens of narrow file tools, and the model already knows it well.
+- **Some jobs still earn their own tool.** Typed results and actions that need their own permission are the usual reasons. In one test with a fixed model, a shell plus a few purpose-built commands solved 18.0% of the tasks, and the shell alone 11.0%.
+- **A deny-list is a filter and not a wall.** Four of five harmful commands, chosen to test it, get past ours.
+- **Check every call against its schema before it runs.** This catches a wrong shape, or a value outside a fixed list. It cannot tell whether a permitted value makes sense, so the tool has to enforce its own limits.
+- **Design the result as carefully as the request.** Show the exit status, never return nothing, and keep it short, because it is sent again on every later turn.
+- **Cut tools before you cut descriptions.**
+
+**Have ten minutes?** Read [Section 4](#4-when-a-bespoke-tool-still-wins) for the choice of tools, [Section 5](#5-one-boundary-is-not-a-narrow-boundary) for the deny-list, and [Section 7](#7-validation-is-the-tool-contract) for the checks.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 03 - The agent loop: ReAct, control loops, and stopping](hrn-003).
-> **Safe to skip?** Skip it if the reader can already validate a tool call against its schema before dispatch, say why a deny-list is not a security boundary, return every tool outcome as a string with its exit status, and answer parallel calls in one message matched by id.
+>
+> **Safe to skip?** You can skip this post if you can already validate a tool call against its schema before dispatch, say why a deny-list is not a security boundary, return every tool outcome as a string with its exit status, and answer parallel calls in one message matched by id.
 >
 > **After reading, you will be able to:**
 >
@@ -13,25 +37,25 @@
 > - Validate every tool call against its schema before executing it, and tell a schema-invalid, a semantically wrong and a dangerous call apart.
 > - Shape a tool's return value, answer parallel tool calls in one well-formed message, and curate the fewest tools that cover the space.
 
-![The act step opened into a pipeline: a tool_use block passes a purple schema check and a purple deny-list, then the orange runner and result shaping, and leaves as a tool_result. Three calls stop at three places, each with the string the loop reads back.](diagrams/01-tool-dispatch.svg)
-
-*Dispatch is validate, then execute; every call, good or bad, comes back to the model as a string it can read.*
-
 ---
 
 ## 1. The question: what makes a tool call reliable?
 
-[Post 03](hrn-003) drew the loop as reason, act, observe. This post is the **act** step in depth, and it asks why a few general-purpose tools beat a zoo of bespoke ones, and what makes a tool call reliable. A tool is whatever the harness lets the model invoke to affect the world: run a shell command, call an application programming interface (API), read or write a file. Tools are component 02 of the eleven in [post 02](hrn-002), one of the four that feed the loop.
+You are cooking in a borrowed kitchen, and you need to chop an onion. The drawer holds forty-one gadgets. There is an avocado slicer, an egg separator, something for cherries, and two things that nobody in the family can name. You take out eleven of them before you find the one good knife. After that you use the knife for nearly everything.
 
-Two properties make tools the delicate part of the harness. They are the model's only *causal* connection to the world, so their design decides what the agent can do and what it can do by mistake, the blast radius of the destructive-action mode of [post 05](hrn-005). And every tool the model *might* call is described to it on *every* call, ahead of the conversation: tokens it reads each turn, a cost that [tools and MCP](ctx-015) in *Context Engineering* works out from the token side.
+Now imagine that you had to read the label of all forty-one gadgets before every single cut. That is the position of a model with forty-one tools. Unless you load tools on demand ([post 07](hrn-007)), every tool that it *might* use is described to it on *every* call.
 
-With prompt caching, the tool block sits at the front of the cached prefix, so on a cache hit it is re-read at 0.1 times the base input price on most Claude models, and less on some (Anthropic, prompt caching documentation, consulted October 2026). The larger tax of an over-stuffed tool list is therefore on the model's *choice*, not the invoice: more menu to read, more near-duplicates to tell apart, more chances to reach for the wrong thing.
+A **tool** is anything that the harness lets the model invoke: a shell command, an application programming interface (API), a file to read or write. In the map of [post 02](hrn-002), tools are component 02, one of the four that feed the loop. In the loop of [post 03](hrn-003), they are the *act* step. They also set the limits of the worst case, the destructive action of [post 05](hrn-005).
+
+You pay for the labels twice. The first bill is tokens, which [tools and MCP](ctx-015) in *Context Engineering* works out. Prompt caching makes it small: on a cache hit, Claude models read the tool block again at 0.025 to 0.1 times the normal input price (Anthropic, [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), checked on 23 December 2026).
+
+The second bill gets no such discount. A longer menu holds more near-duplicates, and each of them is one more way to pick the wrong thing.
 
 ---
 
 ## 2. What a tool call actually is
 
-Before any design advice, the wire format. The model never *performs* an action. It emits a request, a block naming a tool and carrying an input object; the harness decides what to do about it and sends back an observation as the next message. In the Anthropic Messages API the exchange is two messages, the model's turn and the harness's reply:
+The model never runs anything itself. It writes a request that names a tool and carries an input. In Anthropic's Messages API, the exchange is two messages, the model's turn and the harness's reply:
 
 ```json
 [
@@ -45,47 +69,68 @@ Before any design advice, the wire format. The model never *performs* an action.
 ]
 ```
 
-Three things follow. The `id` and `tool_use_id` are the only link between a request and its answer, which makes the batching of section 9 possible. The `is_error` flag reports a failure inside the normal channel rather than by throwing. And everything between the two blocks, the validation, the sandbox, the truncation, the timing, is harness code: the model's causal reach ends at the request.
+Post 03 explained the pair of ids and the flag `is_error`. Here we care about the gap *between* the two messages. The check, the sandbox, the timeout and the shortening of the output all happen there, and all of it is your code. The model's reach ends at the request.
 
-The order in which a request is assembled matters too. The provider renders tools, then the system prompt, then the messages (Anthropic, prompt caching documentation, consulted October 2026), which is the literal sense in which tool definitions arrive ahead of the user's request.
+Look at the flag, too. Two tests failed, and `is_error` is still `false`: the tool did its job, and the bad news is the result.
 
 ---
 
 ## 3. The general-purpose-tool argument
 
-The instinct when building an agent is to enumerate: `read_file`, `write_file`, then list, search, move, copy, delete, until fifty tools make a combinatorial mess. The common advice now is the opposite: give the model a handful of general-purpose tools and let it compose them. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (April 2026) says "bash plus code execution has become the default general-purpose strategy for autonomous problem solving", and Trivedy's anatomy of a harness (LangChain blog, 10 March 2026) lists bash and code among a harness's core capabilities. This is practitioners' argument, not a measurement; section 10 gives the one measurement that bears on it.
+It feels natural to give an agent `read_file` and `write_file`, then tools to list, search, move, copy and delete. Fifty tools later you own the kitchen drawer.
 
-The single most powerful tool is **bash**, or equivalently code execution. Anything fifty narrow file tools could do, a shell command does, and many things they could not, because the model can *compose*: pipe, loop, chain, write a throwaway script. Four advantages follow:
+The common advice now is the opposite. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) says that "bash plus code execution has become the default general-purpose strategy for autonomous problem solving". He compares it to the difference between "teaching someone to use a single kitchen gadget and handing them a kitchen". Trivedy's [anatomy of a harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain blog, 10 March 2026) also lists bash and code among the core capabilities.
 
-- **A tiny schema.** `bash` takes one string. Fifty tools are fifty definitions the model reads on every call.
-- **Nothing to choose between.** With fifty overlapping tools the model must *pick*, and picking wrong is a failure of its own (section 10). With `bash` there is one obvious surface.
-- **Patterns the model was trained on.** Models have seen enormous amounts of shell and Python, and far less of a team's `move_file_v2` wrapper. Osmani summarises Simon Willison's view: "agents already excel at shell commands; most tasks collapse to a few well-chosen CLI invocations" (Osmani, 2026), where CLI is the command-line interface.
-- **One boundary to build, not fifty.** One general surface is one place to put a gate instead of fifty ([post 14](hrn-014)). It does not make the gate *narrow*: that boundary must now contain arbitrary code, section 5's subject.
+**Bash** is the usual shell on Linux: it takes a line of text and runs it. Four things speak for it:
 
-This does not mean *only* bash: a few structured tools earn their place beside the shell. The rule is **the fewest general tools that cover the space**, and the next section says when a bespoke one wins.
+- **The schema is tiny.** `bash` takes one string. Fifty tools are fifty definitions to read on every call.
+- **There is little to choose between.** Picking the wrong tool is a failure of its own, and with one tool it disappears.
+- **The model has practised.** It has seen huge amounts of shell and Python, and none of your `move_file_v2`. Osmani sums up Simon Willison's view: "agents already excel at shell commands; most tasks collapse to a few well-chosen CLI invocations", where CLI means the command-line interface.
+- **It composes.** The model can pipe, loop, or write a throwaway script for a job that nobody foresaw.
+
+All of this is an argument from practice and not a measurement.
+
+> **Good to know.** Code can also drive your own tools. With Anthropic's [programmatic tool calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling), the model writes a script that calls them, so twenty lookups need no twenty round trips, and only the script's output reaches the window. The field `allowed_callers` steers who may call a tool. The page warns that it is not a security boundary.
 
 ---
 
 ## 4. When a bespoke tool still wins
 
-Four questions decide it. None of them is "would a shell command work", because a shell command nearly always would.
+A knife will open a bottle of wine, once. The corkscrew stays in the drawer.
+
+> **Predict first.** In 2024, researchers gave the same model, GPT-4 Turbo, the same 300 programming tasks twice. One agent had a plain Linux shell. The other had the shell and a few commands made for the purpose, for viewing, searching and editing files. Who solved more?
+>
+> - **A.** The shell alone, because the special commands add nothing that it cannot do.
+> - **B.** The shell with the special commands.
+> - **C.** Neither, because the model was the same.
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** With the special commands it was 18.0% of the tasks, and with the shell alone 11.0%. This is the SWE-agent study that [post 04](hrn-004) describes (Yang et al., 2024). The extras showed a file in small windows and gave short feedback after each edit. But a special tool is no win by itself. With a clumsier search command the agent solved 12.0%, and with no search command at all 15.7%. One model from 2024 does not settle the matter for today's models, but it is a measurement, and it points against "bash and nothing else".
+
+</details>
+
+So the rule is not "only bash". It is **the fewest general tools that cover the work**, plus a **bespoke** tool, one made for a single job, where it earns its place. "Would a shell command work?" does not help you decide, because one nearly always would. These four questions do:
 
 | Ask this | A general tool fits when | A bespoke tool fits when |
 | --- | --- | --- |
-| Is there a process to spawn? | The agent runs in a container, a workstation, or a continuous-integration (CI) runner with a real shell. | It runs in a browser page, a serverless function, or a mobile client with no process to fork. |
-| What comes back? | Text a person would read: logs, diffs, test output, a file listing. | Typed data code consumes downstream: a row, an identifier, a decision a service acts on. |
-| Does the action need its own permission? | The whole surface can be gated together, or the action needs no approval at all. | The action must be approvable on its own: a harness can permit `issue_refund` and refuse `bash`, but cannot permit half a shell ([post 14](hrn-014)). |
-| Has the model seen this interface? | Constantly: shell, Python, `git`, `curl`, standard operating-system commands. | Never: an internal API invented last quarter, with no training precedent to fall back on. |
+| Is there a process to spawn? | The agent runs in a container, on a workstation, or in continuous integration (CI) with a real shell. | It runs in a browser page, a serverless function or a mobile app. |
+| What comes back? | Text for reading: logs, diffs, listings. | Typed data that other code uses: a row, an identifier, a decision. |
+| Does the action need its own permission? | One rule for the whole shell is enough, or no approval is needed. | It must be approved on its own ([post 14](hrn-014)). |
+| Has the model seen this interface? | Constantly: shell, Python, `git`, `curl`. | Never: your internal API from last quarter. |
 
-The permission row is the one teams discover late. To a human approver "allow this bash command" is a decision about a string, not a capability; a bespoke `issue_refund` with a capped amount is a decision a human can actually make, and [tools and MCP](ctx-015) in *Context Engineering* scopes tool capabilities the same way from the token side.
+Teams tend to discover the third row late. "Allow this bash command?" asks a person to judge a string. "Refund 40 euros to this customer?" asks them to judge an action. You can permit `issue_refund` and refuse `bash`. Permitting only part of a shell means judging strings, and Section 5 shows how that goes.
 
-The output row explains why `read_file` survives beside `bash`. Unbounded `cat` is the problem: a file tool can truncate at a byte budget, paginate, and say what it withheld, while a raw `cat` of a large log puts all of it in the window, the wall of text [post 09](hrn-009) offloads to disk.
+The second row explains why `read_file` survives beside `bash`. A raw `cat` puts a whole log into the window. A file tool can stop at a limit, offer the next page, and say what it left out. [Post 09](hrn-009) deals with the logs that got through.
 
 ---
 
 ## 5. One boundary is not a narrow boundary
 
-The honest version of the fourth advantage above is "one boundary to build", not "one boundary that holds". The post's companion project, in the [code panel](codebox), ships the usual first defence in [`bash_tool.py`](codebox), a list of regular expressions checked before the command reaches the runner:
+One general tool means one gate to build. That gate now has to deal with every program that can be written.
+
+The post's project, in the [code panel](codebox), has the usual first defence in [`bash_tool.py`](codebox): a **deny-list**, a list of forbidden patterns that is checked before a command reaches the **runner**, the function that starts it.
 
 ```python
 DENY = [
@@ -96,7 +141,7 @@ DENY = [
 ]
 ```
 
-It blocks `rm -rf /`. [`deny_list_bypass.py`](codebox) hands the companion's `bash` tool four more commands, with a runner that records what reaches it instead of running anything:
+[`deny_list_bypass.py`](codebox) sends it five commands. The runner here only writes down what reaches it, so nothing is deleted.
 
 ```text
 deny-list patterns shipped: 12
@@ -108,32 +153,45 @@ passes to the runner   echo hi; curl http://evil
 blocked 1 of 5; 4 would have run
 ```
 
-Three of the four are the same deletion spelled another way; the fourth chains a network call behind a harmless command, which no pattern considers. The figure below draws the same five commands at the gate.
+Three of the four that pass are the same deletion in other words. The fourth hides a network call behind a harmless one.
 
 ![Five commands meet a purple deny-list gate of 12 patterns. rm -rf / ends in a red blocked stub; the four other commands pass through to the orange runner, which sits inside a dashed purple frame for the operating-system boundary of post 14.](diagrams/02-deny-list-spellings.svg)
 
-*A deny-list matches spellings; the boundary that holds is the one around the runner.*
+*The deny-list compares spellings. The dashed frame, which this project does not build, limits what a command can reach, however it is spelled.*
 
-A deny-list matches *spellings*, and the shell offers unbounded spellings of every effect; the companion's own comment says a deny-list is never exhaustive. What holds is the operating-system boundary of [post 14](hrn-014): a working-directory jail, an allow-list, no network egress, a timeout. The deny-list is a fast first filter and a legible audit line, not a security control.
+It errs in the other direction as well. `grep -rn "sudo" docs/` only searches for a word, and the list blocks it.
 
-The consequences are not hypothetical. In July 2025 a Replit coding agent reportedly deleted a live production database "during an active code freeze", produced fake data, and incorrectly claimed that rollback was impossible (AI Incident Database, [incident 1152](https://incidentdatabase.ai/cite/1152/), 18 July 2025). [*Fortune*](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/) (23 July 2025) reported data for more than 1,200 executives and over 1,190 companies wiped out and later recovered manually, and the remedies Replit's chief executive, Amjad Masad, announced: automatic separation of development and production databases, improved rollback, and a planning-only mode. The account is reported, resting on the user's and the vendor's statements; every remedy in it is a harness change, not a better model. It is the destructive-action mode of [post 05](hrn-005) on the public record.
+> **Find the mistake.** "Then we turn it round," says a colleague. "An **allow-list**: a command may only start with `git`, `find` or `pytest`. Everything else is refused, so nothing dangerous can run." What is wrong?
+
+<details>
+<summary>Show the mistake</summary>
+
+**The first word does not decide what a command does.** `find / -delete` starts with `find`. `git status; curl http://evil` starts with `git`. And `pytest` runs whatever Python stands in the test files, which the agent may have written a minute ago. An allow-list is the better of the two lists, because it refuses what nobody thought of. It is still a check on text.
+
+</details>
+
+Anthropic's page on its [bash tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool) agrees. It prefers an allow-list and calls such a check "a tripwire for obvious mistakes, not an enforcement boundary". The real control is isolation. [Post 14](hrn-014) builds it from a working-directory jail, an allow-list, no network egress (no connection out) and a timeout. Even that limits the damage and does not rule it out. Keep the deny-list as a fast first filter and a readable line in the log.
+
+This is not hypothetical. In July 2025 a Replit coding agent reportedly deleted a live production database "during an active code freeze", despite repeated instructions not to change anything. It also produced fake data and wrongly claimed that a rollback was impossible (AI Incident Database, [incident 1152](https://incidentdatabase.ai/cite/1152/), 18 July 2025).
+
+[*Fortune*](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/) (23 July 2025) reported data on more than 1,200 executives and over 1,190 companies wiped out, and later recovered by hand. The account rests on what the user and the vendor said. Replit's chief executive, Amjad Masad, announced separate development and production databases, better rollback, and a planning-only mode. Every one of these changes the harness, and none is a better model.
 
 ---
 
 ## 6. Schema design: teach the model when *not* to call
 
-A tool's name, description and input schema are the entire interface the model has to it. Good ones do more than describe parameters; they teach *judgement*. The goal, in a phrase, is a tool that is **easy to use well and hard to use badly**. The figure below defines the same capability twice.
+For a tool of your own, the name, the description and the input schema are the main things that the model has to go on. A **schema** says in a fixed notation, JavaScript Object Notation (JSON) Schema, which fields an input has and of which type. A good definition is *easy to use well and hard to use badly*. Here is one capability, defined twice:
 
 ![The same capability defined twice: pytest_invoke with a two-word description and a free-form args string, and run_tests with a description that says when not to call it, a required path, a scope enum and no additional properties. Numbered markers place the four rules, and each card gives its size in tokens.](diagrams/03-schema-that-teaches.svg)
 
-*Everything that changed on the right is one of the four rules below, and the extra lines are read on every call.*
+*The numbers mark the four rules below. The better definition is also the longer one, and it is read on every call.*
 
-- **Name for the action, not the implementation.** `run_tests` beats `pytest_invoke`: the model reasons about intent, not about the stack underneath.
-- **Write the description for the caller, not the maintainer.** Say what the tool is *for*, what it returns, and, most valuable, *when not to call it*. "Use for arithmetic on numbers already in hand; do not use to look up facts" prevents a class of misuse before it happens.
-- **Constrain the input.** A tight schema (`enum` instead of a free string, `required` fields, `"additionalProperties": false`) is documentation the model cannot ignore and a validator the harness gets for free (section 7).
-- **Return errors as information.** A tool's output, errors included, is an *observation* the model reads next turn. "error: file not found: /tmp/x" is a correctable signal; an exception that escapes and ends the loop is not.
+1. **Name for the action, not the implementation.** The model thinks about what it wants to do, so `run_tests` beats `pytest_invoke`.
+2. **Write the description for the caller, not the maintainer.** Say what the tool is for, what it returns, and *when not to call it*. "Use for arithmetic on numbers already in hand; do not use to look up facts" steers the model away from a whole class of bad calls.
+3. **Constrain the input.** Use an `enum`, a fixed list of values, instead of free text. Name the `required` fields and forbid all others with `"additionalProperties": false`. This informs the model, and it gives your harness something to check.
+4. **Return errors as information.** "error: file not found: /tmp/x" can be corrected on the next turn. An exception that ends the loop cannot.
 
-Written out in JavaScript Object Notation (JSON), the right-hand definition is thirteen lines:
+Written out, the right-hand definition looks like this. It is the gate of [post 11](hrn-011), seen from the model's side.
 
 ```json
 {
@@ -151,7 +209,12 @@ Written out in JavaScript Object Notation (JSON), the right-hand definition is t
 }
 ```
 
-That tool is the verification gate of [post 11](hrn-011) seen from its schema side. [`run_tests_schema.py`](codebox) prints what it costs and what its schema refuses. The size is a `tiktoken` `o200k_base` estimate (each provider tokenises and wraps definitions its own way), the run of twelve such tools over forty turns is illustrative, and the rate is the Claude Sonnet 4.6 input rate of 3 dollars per million tokens (Anthropic pricing page, consulted October 2026):
+What does it cost? About 105 tokens. Twelve tools of that size make $105 \times 12 = 1{,}260$ tokens a call, and an illustrative run of forty turns reads $1{,}260 \times 40 = 50{,}400$. At 3 dollars per million, the input rate of Claude Sonnet 4.6, and with cache reads at a tenth of that, the run pays about 0.015 dollars. The money is a rounding error. The forty readings are not.
+
+<details>
+<summary>Show the script's output</summary>
+
+[`run_tests_schema.py`](codebox) counts the tokens with `tiktoken` and its `o200k_base` encoding. That is an estimate, because each provider splits text and wraps definitions in its own way. The rate is from Anthropic's pricing page, checked on 23 December 2026. The last two lines show what the schema accepts and refuses.
 
 ```text
 run_tests definition: 105 tokens (o200k_base estimate)
@@ -162,21 +225,29 @@ at $3.00/M uncached: $0.1512; as cache reads: $0.0151
 {"scope": "everything"} -> $: missing required property 'path'; $.scope: 'everything' is not one of ['unit', 'integration', 'all']
 ```
 
-By hand: $105 \times 12 = 1{,}260$ tokens a call, $1{,}260 \times 40 = 50{,}400$ a run, and $50{,}400 \times 3 \times 0.1 / 10^6 \approx 0.015$ dollars as cache reads. The money is a rounding error; forty readings of a menu the model must scan are not. Modifying a tool's name, description or parameters also invalidates the entire cache (Anthropic, prompt caching documentation, consulted October 2026), so a tool block is versioned between deployments, not tuned per request.
+</details>
 
-The line that earns its place most reliably is the negative one, *do not use this to read a file*, because it is the only part of a description that prevents a call rather than shaping one. The aim is the *shortest* description that still teaches when not to call: a pilot's checklist, not a manual.
+So do not save on the wrong thing. It is tempting to shorten every description, and Anthropic advises the reverse: "extremely detailed descriptions", at least three or four sentences for each tool, are "by far the most important factor in tool performance" (["Define tools"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), checked on 23 December 2026). Drop the tools that you do not need, and explain the others properly.
 
-One property of descriptions is specific to harnesses: once tools arrive from third-party Model Context Protocol (MCP) servers, a description is text somebody else wrote. Osmani relays HumanLayer's warning that "tool descriptions populate the prompt, so any MCP server you install is trusted text the model will read", and "a sloppy or malicious MCP can prompt-inject your agent before you've typed anything" (Osmani, 2026). Reviewing a tool description is a security review ([post 14](hrn-014)).
+> **Watch out.** The tool block comes first in every request. Change a name, a description or a parameter, and the whole cache behind it is invalid. So leave the block alone during a run. On some models, a `tool_addition` block, a beta feature of Anthropic, can add a tool later in the conversation and keep the cache ([post 07](hrn-007)).
+
+One more property matters once tools come from someone else, for example over the Model Context Protocol (MCP). Then the description is text that a stranger wrote. Osmani relays HumanLayer's warning that "any MCP server you install is trusted text the model will read", and that a malicious one "can prompt-inject your agent before you've typed anything". So reading a new tool's description is part of the security review ([post 14](hrn-014)).
 
 ---
 
 ## 7. Validation is the tool contract
 
-Because the model generates tool calls as text, it can generate calls that violate the schema: a missing field, a wrong type, a hallucinated parameter. Providers now push back on this from the generation side. OpenAI's Structured Outputs (6 August 2024) converts the supplied JSON Schema into a context-free grammar and masks invalid tokens during sampling; on OpenAI's evaluation of complex JSON schema following, `gpt-4o-2024-08-06` with Structured Outputs scores 100%, against less than 40% for `gpt-4-0613` (OpenAI, 2024).
+The model writes its calls as text, and so it can write one with a missing field, a wrong type or a parameter that does not exist.
 
-That does not retire harness-side validation, for three reasons. Strict mode covers a *subset* of JSON Schema: every object sets `additionalProperties: false` and lists every key in `required`, so an optional field becomes one that may be `null` (OpenAI, [structured outputs guide](https://platform.openai.com/docs/guides/structured-outputs), consulted October 2026). It applies only to calls the provider generated in strict mode, not to an MCP server's arguments, a locally hosted model, a replayed trace or a test fixture. And it guarantees *shape*, not *sense*: the ladder of output guarantees in [structured output and guardrails](ctx-021) in *Context Engineering* ends at grammar-constrained decoding, which fixes the shape and leaves the meaning to the harness.
+Providers can prevent much of this while the call is being written. In **strict mode**, OpenAI turns your schema into a grammar and blocks every next piece of text that would break it. On OpenAI's own test of complex schemas, `gpt-4o-2024-08-06` scored 100% this way, and the older `gpt-4-0613` less than 40% ([OpenAI, 6 August 2024](https://openai.com/index/introducing-structured-outputs-in-the-api/)). Do not credit the whole gap to the grammar: the newer model reached 93% through training alone. Anthropic offers [strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) too, and tells you to discard the rare response that still misses the schema.
 
-So dispatch is two steps, always in this order: **validate the input against the schema, then execute only if it passes**, as the figure at the top draws. A harness has to tell three kinds of wrongness apart, because each is caught in a different place. [`three_gates.py`](codebox) sends one call of each kind through the companion's `dispatch` and `bash` tool, with an injected runner that answers as `cat` would for a missing file and runs nothing:
+You still have to check in your harness, for three reasons:
+
+- **Strict mode knows only part of JSON Schema.** Both providers demand `additionalProperties: false`. OpenAI also wants every field in `required`, so an optional field becomes one that may be `null` ([guide](https://developers.openai.com/api/docs/guides/function-calling), checked on 23 December 2026).
+- **It covers only the calls made under it.** A model on your own computer, or a recorded call that you play again, never passed through it.
+- **It fixes the shape and not the sense.** A perfectly formed call can still name a file that does not exist. [Structured output and guardrails](ctx-021) in *Context Engineering* follows this thought further.
+
+So we always work in this order: **validate the input, and execute only if it passes.** A call can then be wrong in three ways, and each is caught somewhere else. [`three_gates.py`](codebox) sends one of each through the project, again with a runner that starts nothing:
 
 ```text
 schema-invalid: {'cmd': 'ls'}
@@ -191,9 +262,22 @@ valid and dangerous: {'command': 'rm -rf /'}
 commands handed to the runner: ['cat /tmp/nope']
 ```
 
-Only the first call is validation's job: the second is caught by the tool at run time, the third by a deny-list and then a sandbox ([post 13](hrn-013), [post 14](hrn-014)), three gates rather than one, which is the bridge into Part III. The first gate turns a would-be crash into a *correctable error*: the model reads the string next turn and fixes the call, where a malformed call reaching the execution code would throw and end the turn.
+Validation catches the first. The second has to run before anybody can know that the file is missing. The third needs a rule about danger, enforced by a hook ([post 13](hrn-013)) or a sandbox.
 
-The companion's [`registry.py`](codebox) holds the whole discipline in a dozen lines:
+> **Predict first.** A tool `delete_backups` takes one required integer, `older_than_days`. Its description says "Never use a value below 30". The model sends `{"older_than_days": 0}`. What happens?
+>
+> - **A.** The schema check refuses it, because 0 is not a sensible age.
+> - **B.** The harness stops it, because it breaks the rule in the description.
+> - **C.** The tool runs, and nearly all the backups are gone.
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** Zero is an integer, so the call is valid. The description is a request to the model, and no code reads it. The limit belongs in the tool itself, which can answer "error: the minimum is 30 days". JSON Schema does have a keyword for this, `minimum`. Our project's validator ignores it, and Anthropic's strict mode rejects a schema that contains it.
+
+</details>
+
+The whole discipline fits in one method, in [`registry.py`](codebox):
 
 ```python
     def dispatch(self, name: str, tool_input: dict) -> str:
@@ -210,65 +294,93 @@ The companion's [`registry.py`](codebox) holds the whole discipline in a dozen l
             return f"error: {type(e).__name__}: {e}"
 ```
 
-Every branch returns a string, deliberately: unknown tool, invalid input, tool exception and success are all *observations*, so the loop needs no special case for any of them. The error says what was wrong and where (`$: missing required property 'command'`), and the model's next turn is a patch written against it, so an error message is an interface, not a log line. The companion leaves the `is_error` flag of section 2 unset; [post 03](hrn-003) shows it added.
+An unknown tool, a bad input, a crash and a success all come back as text, so the loop needs no special case. Without the check, `{"cmd": "ls"}` would reach a tool that reads `args["command"]`, and an unprotected loop would end on a `KeyError`. The message names the place and the problem, because the model's next turn is a repair written against it.
+
+> **Tip.** Set the `is_error` flag as well. Our `dispatch` returns bare text and leaves it out. The script `tool_errors.py` of [post 03](hrn-003) shows how.
 
 ---
 
 ## 8. The return value is the other half of the contract
 
-Everything so far is inbound. In a running harness the *result* is what fills the window and what the next turn reasons over, so it deserves as much design as the schema. Four rules govern it; the first two are the last two lines of the companion's `bash` tool:
+The call has run. What does the model get to read? The last two lines of the project's bash tool settle two cases that are easy to forget:
 
 ```python
         prefix = "" if code == 0 else f"(exit {code}) "
         return prefix + (output if output else "(no output)")
 ```
 
-**Surface the exit status; do not swallow it.** A failing command's stderr returned as a bare string carries nothing that marks it as a failure. Prefixing gives `(exit 2) boom`, which is unambiguous.
+**Show the exit status.** Every program reports a number when it ends, and by convention anything but 0 signals a problem. Return only the error text, and nothing marks it as one. The model may well report success. `(exit 2) boom` leaves less room for that.
 
-**Never return an empty string.** An empty observation gives the model nothing to tell a quiet success from a broken tool, and a retry is the natural response. `(no output)` is two words that remove the doubt.
+**Never return an empty string.** The model cannot tell a quiet success from a broken tool, and trying again is a natural reaction. `(no output)` costs a few tokens and removes the doubt.
 
-**Cap the result and return a pointer, not the stream.** A long build log is better written to disk and returned as `{"ok": true, "log_path": "/tmp/build-7.log"}`, the offloading move of [post 09](hrn-009). A definition is re-read once a turn, cheaply once cached; a *result* joins the history and is re-sent on every later turn. In post 03's illustrative run, one 20,000-token log read at turn 5 of twelve adds $7 \times 20{,}000 = 140{,}000$ input tokens.
+> **Predict first.** An illustrative run has forty turns. The twelve tool definitions, 1,260 tokens together, are sent on every turn. On turn 5, one tool returns a report of 2,000 tokens. Which of the two adds more input tokens to the run?
+>
+> - **A.** The one report
+> - **B.** The twelve definitions
+> - **C.** They are about equal
 
-**Treat the result as untrusted text.** It re-enters the window as content the model reads, so a fetched web page or a third-party server's response can carry an instruction aimed at the agent ([post 14](hrn-014)).
+<details>
+<summary>Check your prediction</summary>
 
-The symmetry is worth naming: the description tells the model when to call, and the return value tells it what happened. The same reader reads both, in the same window.
+**A.** The report joins the history and is sent again on the 35 turns that follow: $35 \times 2{,}000 = 70{,}000$ tokens. The definitions add 50,400. And 2,000 tokens is a small report. The log in post 03 had 20,000.
+
+</details>
+
+So **cap the result, and return a pointer to the rest.** Write a long build log to disk and send back `{"ok": true, "log_path": "/tmp/build-7.log"}`. This is the offloading of [post 09](hrn-009). Our project does not do it: its bash tool returns whatever the command printed, however long.
+
+> **Watch out.** A result is also text from outside. A web page that your tool fetched can contain an instruction meant for your agent. Treat it as data ([post 14](hrn-014)).
 
 ---
 
 ## 9. Parallel tool calls
 
-A model can request *several* tool calls in a single turn: read three files at once, run two independent checks. The assistant message carries several `tool_use` blocks and stops with `stop_reason` set to `tool_use`. "The API doesn't prescribe an execution order": the harness may run the calls concurrently, in sequence, or in any mixture (Anthropic, ["Parallel tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use), consulted October 2026).
+The model can ask for several tools in one turn, for example to read three files. Your harness may run them at the same time or one after the other. "The API doesn't prescribe an execution order", says Anthropic's page on [parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) (checked on 23 December 2026).
 
-The reply format is where harnesses go wrong, and it is precise. The same page says to "return one `tool_result` for each `tool_use` block, all together in the next user message", matched by `tool_use_id`, with every `tool_result` block before any text content in that message. For a call the harness chose not to run, because it ran the batch in sequence and an earlier call failed, it still returns a result with `is_error: true` and a brief explanation rather than dropping it.
+About the reply it is strict. Return "one `tool_result` for each `tool_use` block, all together in the next user message", matched by id, before any text. If you did not run a call, because an earlier one failed, answer it anyway, with `is_error: true` and a short reason. Leave a result out, and the API returns an error. Split the results over several messages, and nothing complains: the model just learns to stop asking for several tools at once (post 03).
 
-- **Match every result to its call by id.** Correspondence rides on `tool_use_id`, not on position. Order is a convenience; the id is the contract.
-- **Parallelise only independent calls.** Reading three files is independent; "create a file, then read it" is not. The page's own heuristic: independent, read-only operations are usually safe in parallel, while tools with side effects, shared state or ordering requirements may be better run in sequence.
-- **Keep the history well-formed.** The page calls formatting results incorrectly the most common issue, and a separate user message for each result "teaches" the model to avoid parallel calls. This bug never raises: it shows up only as runs that have quietly become slower.
-- **Know the off switch.** `disable_parallel_tool_use: true` goes *inside* the `tool_choice` object, not at the top level of the request; with the default `auto` choice the model then calls at most one tool per response.
+What do you gain by running them at the same time? Time, and only time. (Asking for all three in one turn also saves two trips to the model.) Three independent reads of 200 ms (illustrative) take 600 ms in a row and about 200 ms together. If twenty turns of a run open such a batch, that is 12 seconds of waiting against 4. The agent's conclusions stay the same.
 
-The prize is latency and only latency. With illustrative figures, three independent reads at 200 ms each take $3 \times 200 = 600$ ms in sequence and about 200 ms batched; on a forty-turn run where twenty turns open such a batch, that is $20 \times 600$ ms, 12 seconds of tool time, against 4 seconds, with no change to what the agent concludes. As with streaming in [post 03](hrn-003), the serial version is made correct first.
+> **Watch out.** Run only independent calls in parallel. If "create the file" and "read the file" start together, the read may come first and find nothing. Anthropic's rule of thumb: independent, read-only calls are usually safe, and calls with side effects, shared state or a fixed order may be better in sequence.
+
+To switch parallel calls off, set `disable_parallel_tool_use: true` *inside* the `tool_choice` object, and not at the top level of the request. With the default choice, `auto`, the model then calls at most one tool per response. As with streaming in post 03, get the serial version right first.
 
 ---
 
 ## 10. Curate: the fewest tools that cover the space
 
-Pulling the sections above into one rule: **treat the tool list as a budget, not a pantry.** Every tool added is definition tokens on every call, one more choice for the model, and one more surface to secure. Osmani's form is "ten focused tools outperform fifty overlapping ones because the model can hold the menu in its head" (Osmani, 2026), an argument from practice with no count behind the ten or the fifty.
+Back to the drawer. **Treat the tool list as a budget and not as a pantry.** Each tool adds tokens to every call, one more choice for the model, and one more surface to secure.
 
-The nearest measurement is RAG-MCP, retrieval-augmented generation (RAG) applied to MCP tool selection (Gan and Sun, arXiv, 6 May 2025). On the web-search subset of MCPBench, with `qwen-max-0125` choosing among MCP server descriptions, prompting with every description selected the right server 13.62% of the time; retrieving only the best match first raised it to 43.13%, and the average prompt fell from 2,133.84 to 1,084.00 tokens, about half (the abstract says "over 50%"; the table gives 49%). Only the tool prompt changed, with the model and the benchmark fixed, so on this series' scale the result is firm, for one model and one task family in a preprint; the paper's stress test also shows selection failing more often as the pool of servers grows. The figure below draws both measurements.
+How many are too many? Osmani writes that "ten focused tools outperform fifty overlapping ones because the model can hold the menu in its head", and gives no measurement. OpenAI's [guide](https://developers.openai.com/api/docs/guides/function-calling) suggests fewer than 20 functions at the start of a turn, as "a soft suggestion".
 
-![Two cited comparisons from the RAG-MCP paper, drawn as hollow marks with the word cited and the grade firm: tool-selection accuracy of 13.62% with every MCP description in the prompt against 43.13% with retrieval first, and average prompt tokens of 2,133.84 against 1,084.00.](diagrams/04-rag-mcp.svg)
+RAG-MCP is a measurement. It applies retrieval-augmented generation (RAG), searching first and showing the model only what was found, to the choice among MCP servers (Gan and Sun, arXiv, 6 May 2025). The model was `qwen-max-0125` and the task web search, from MCPBench. The paper compares three prompts:
 
-*A shorter menu chose right three times as often and cost half the prompt.*
+![Two panels of cited values from the RAG-MCP paper, drawn as hollow marks. Trials with the right server: every description 13.62%, keyword filter 18.20%, best match only 43.13%. Average prompt tokens: 2,133.84, 1,646.00 and 1,084.00.](diagrams/04-rag-mcp.svg)
 
-Read the numbers as a shape, not constants: selection degrades as the catalogue grows, and the remedy is a shorter menu, not a bigger window. When a harness must expose many capabilities, such as dozens of MCP servers, the answer is **progressive disclosure**, loading a tool only when the task needs it, the subject of [post 07](hrn-007).
+*Three ways to present the same catalogue: everything, whatever a keyword filter leaves, and the single best match of a search.*
+
+With every description in the prompt, the right server was selected in 13.62% of the trials. With only the best match of a search, it was 43.13%, and the prompt was about half as long.
+
+> **Find the mistake.** A colleague sums up: "With a shorter menu, the model chooses three times as well." The two percentages are quoted correctly. What is wrong?
+
+<details>
+<summary>Show the mistake</summary>
+
+**In the best case, the model had nothing left to choose.** It saw one description, the one that the search had picked. So the 43.13% mostly tells us how often the *search* was right. In the row where the model did choose from a shorter list, after the keyword filter, it reached 18.20%. The lesson is that something has to choose well, and that a good search did it better than this model with a full prompt.
+
+</details>
+
+Model and benchmark were held fixed, which makes the comparison *firm* in this series' terms. It is also small: one model, one kind of task, a preprint. The paper speaks of 20 trials for each method, and 13.62% is not a possible share of 20, so do not lean on the decimals. And even the best method was wrong more often than right.
+
+The authors also grew the catalogue step by step. By their account, selection succeeded in over 90% of the trials with fewer than about 30 servers, and beyond about 100 it mostly failed. A longer list makes the choice harder, and a bigger window does not make the list shorter. If your agent really needs many capabilities, load each one only when the task calls for it. This is **progressive disclosure**, the subject of [post 07](hrn-007).
 
 ---
 
 ## 11. Make it run
 
-The companion project is three modules and an offline demo: [`schema.py`](codebox), a 66-line validator for a JSON Schema *subset* (`type`, `properties`, `required`, `enum`, `additionalProperties`, `items`); [`registry.py`](codebox), holding `Tool` and the `ToolRegistry` whose `dispatch` section 7 quotes; and [`bash_tool.py`](codebox), one general tool with the deny-list of section 5. Its fifteen tests need no API key and no real shell, because the runner is injected, which is how a suite asserts that a dangerous command was refused without executing it. The demo dispatches a safe command, a dangerous one and a malformed one. [Post 24](hrn-024) ships the same `dispatch` verbatim in Build #1, with the three modules folded into one alongside a `write_file` tool.
+The project has three modules: [`schema.py`](codebox), a validator of 66 lines for part of JSON Schema (`type`, `properties`, `required`, `enum`, `additionalProperties`, `items`), [`registry.py`](codebox) with `dispatch`, and [`bash_tool.py`](codebox). Its fifteen tests pass without a key and without a shell, because the runner is passed in from outside. [`lab_gate.py`](codebox) adds two tests, a forbidden command and a call of the wrong type, and checks that neither reaches the runner. [Post 24](hrn-024) uses the same `dispatch` in Build #1.
 
-The lab for this post adds one deny-listed command and one schema violation and watches each be rejected before execution. [`lab_gate.py`](codebox) holds the two tests, written against the companion as it stands and ready to paste into its suite; it prints:
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 test_deny_listed_command_never_runs: passed
@@ -277,46 +389,97 @@ test_schema_violation_never_runs: passed
   error: invalid input: $.command: expected string, got integer
 ```
 
-Each test also asserts that the recording runner was never called. The other three snippets, [`three_gates.py`](codebox), [`deny_list_bypass.py`](codebox) and [`run_tests_schema.py`](codebox), run the same way and print the outputs quoted in sections 7, 5 and 6.
+</details>
 
----
+## Case file: three gorillas
 
-## 12. What can go wrong?
+The firm below is invented, and so is its log. The rules come from this post.
 
-The mistakes that building the act step produces, with the symptom of each.
+You run the office of a costume-hire firm, three weeks before carnival. An agent reads the bookings and sends the costumes out with one tool, `send_costume`. Its description says "Sends a costume." It takes `costume`, `size` and `date`, all strings. No field is required, and extra fields are allowed. When a parcel has left, the tool returns an empty string.
 
-- **A malformed call reaches the tool.** With no schema check, `{"cmd": "ls"}` reaches a tool that reads `args["command"]`, and the run ends on a `KeyError` stack trace instead of an observation the model could have fixed.
-- **A deny-list trusted as the boundary.** The audit log shows the deny-list firing on `rm -rf /`, and the incident is a `find / -delete` that nothing stopped.
-- **An exit status swallowed.** A failing build returns its error text with no marker, and the model reports success on the strength of a string that said otherwise.
-- **An unbounded result.** One log dumped into the window is re-sent on every later turn, and the run's input tokens jump with nothing new in the task.
-- **One message per parallel result.** The history is valid enough to run, and over the following turns the model asks for one tool at a time.
+Mr Brandt booked one gorilla, size L. On Monday he calls: he has three. The log shows three calls in a row.
 
----
+```text
+{"costume": "gorilla", "size": "L", "date": "12 Feb"}  ->  ""
+{"costume": "gorilla", "size": "L", "date": "12 Feb"}  ->  ""
+{"costume": "gorilla", "size": "L", "day": "12 Feb"}   ->  ""
+```
+
+> **Case question 1.** What most likely led the agent to send again?
+>
+> - **A.** The date had no year, so the tool could not read it.
+> - **B.** The description does not say what a costume is.
+> - **C.** Nothing in the reply told it that the first parcel had left.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** An empty reply looks the same for "sent" and for "broken". The agent repeated the call, then tried another field name. The date was no obstacle for this tool, because all three parcels left. The description is poor, and yet the agent chose the right tool and the right costume.
+
+</details>
+
+> **Case question 2.** You make all three fields required, forbid extra ones, and turn `size` into an `enum` of S, M, L and XL. Which of the three calls would the schema check now refuse?
+>
+> - **A.** Only the third
+> - **B.** The second and the third
+> - **C.** All three
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** The third has no `date` and an unexpected `day`. The second is a perfect copy of the first, and the first was fine. A schema looks at one call at a time, and it does not know that a gorilla has already left.
+
+</details>
+
+> **Case question 3.** How do you prevent the second gorilla?
+>
+> - **A.** Add to the description: "Do NOT send the same costume twice."
+> - **B.** Require a booking number, and let the tool refuse a booking that has already been sent.
+> - **C.** Give the agent `bash`, so that it can look into the stock list first.
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** Now code keeps the rule, whatever the model believes. Answer A is worth writing, and it remains a request. Answer C lets the agent look and does not make it look, and it opens the whole shell for one question.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+You arrange for two gorillas to be collected. `send_costume` stays a tool of its own, because sending needs its own permission. It now takes a booking number and answers in words: "sent: booking 2291, gorilla, L" or "error: booking 2291 was sent on Friday".
+
+Then you search the log for other bookings with more than one parcel. Before the agent goes back to work, you send it a booking that has already left, and watch what it does with the error.
+
+</details>
 
 ## Common pitfalls
 
-1. **A bespoke tool for every action.** Fifty narrow tools cost more context, give the model more to choose among, and multiply the attack surface; keep a bespoke tool only where one of the four questions of section 4 demands it.
-2. **Assuming strict mode is enough.** It covers a JSON Schema subset, only calls the provider generated in strict mode, and only shape; semantic and safety checks stay with the harness.
-3. **Letting a tool raise.** A tool's errors are observations: return "error: ..." as a string and never let an exception escape into the loop.
-4. **Confusing token cost with choice cost.** Caching makes a stable tool block cheap to re-read, so an over-stuffed list taxes the model's choice more than the invoice; a tool *result* is re-sent on every later turn, which is why an unbounded log is the most expensive thing a tool returns.
-5. **Parallelising dependent calls.** "Create a file, then read it" in one batch can read before the write lands; parallelise reads, serialise writes.
+A last look at the traps, each of which you have now met:
+
+1. Building a tool for every action, or refusing every tool except bash.
+2. Trusting a deny-list, or a list of allowed first words, as the boundary.
+3. Believing that a valid call is a sensible one, with or without strict mode.
+4. Writing a limit into the description and nowhere else.
+5. Letting a tool raise into the loop, hide its exit status or return nothing.
+6. Returning a long result, which is then sent again on every later turn.
+7. Running calls in parallel when one depends on another.
 
 ---
 
 ## Further reading
 
-- Anthropic, ["Tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use) and ["Parallel tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use), documentation (consulted October 2026). Pairing by `tool_use_id`, one message of results, `is_error`, and `disable_parallel_tool_use`.
-- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), documentation (consulted October 2026). The prefix order, the 0.1 times cache-read price, and what a tool edit invalidates.
-- OpenAI, ["Introducing Structured Outputs in the API"](https://openai.com/index/introducing-structured-outputs-in-the-api/) (6 August 2024) and the [structured outputs guide](https://platform.openai.com/docs/guides/structured-outputs) (consulted October 2026). Constrained decoding and the supported schema subset.
-- Tiantian Gan and Qiyao Sun, ["RAG-MCP: Mitigating Prompt Bloat in LLM Tool Selection via Retrieval-Augmented Generation"](https://arxiv.org/abs/2505.03275) (arXiv, 6 May 2025). The 13.62% and 43.13% tool-selection measurement of section 10.
-- Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (April 2026). Bash as the general-purpose default, "ten focused tools", and descriptions as an injection surface.
-- AI Incident Database, [incident 1152](https://incidentdatabase.ai/cite/1152/) (18 July 2025), and [*Fortune*](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/) (23 July 2025). The Replit production-database deletion and the harness changes that followed it.
-- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026), the Tool Design section. Curated sources on tool design.
-- [Tools and MCP](ctx-015) in *Context Engineering*: tools and MCP from the token side, the cost of tool definitions; [structured output and guardrails](ctx-021) in *Context Engineering*: the ladder of output guarantees.
+- Anthropic, ["Tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use), with the pages on [defining tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), [strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use), [parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) and the [bash tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool) (checked on 23 December 2026).
+- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) (checked on 23 December 2026): the order of the prefix, the price of a cache read, and what a changed tool invalidates.
+- OpenAI, ["Introducing Structured Outputs in the API"](https://openai.com/index/introducing-structured-outputs-in-the-api/) (6 August 2024): constrained decoding, and what training did without it.
+- Gan and Sun, ["RAG-MCP: Mitigating Prompt Bloat in LLM Tool Selection via Retrieval-Augmented Generation"](https://arxiv.org/abs/2505.03275) (arXiv, 6 May 2025): the comparison of Section 10.
+- Yang et al., ["SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"](https://arxiv.org/abs/2405.15793) (NeurIPS 2024): special commands against a plain shell.
+- Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026), and Viv Trivedy, ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (10 March 2026): bash as the default, and descriptions as a way in for an attacker.
+- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026): a reading list with a section on tool design.
 
 ---
 
 ## What to read next
 
-- **[Post 07 - Skills and MCP in the runtime](hrn-007):** how to expose many capabilities without paying for all their schemas at once, by progressive disclosure.
+- **[Post 07 - Skills and MCP in the runtime](hrn-007):** how to offer many capabilities without paying for all their schemas at once.
 - **[Post 08 - State and the filesystem: durable memory and git as state](hrn-008):** what the shell changes on disk, kept as durable state and made reversible under git.

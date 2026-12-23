@@ -1,7 +1,4 @@
-"""Tool schemas, validation, and a deny-listed bash tool.
-
-Companion to Harness Engineering, Post 06 — "Tools as the agent's hands".
-"""
+"""Tool schemas, validation, and a bash tool with a deny-list: the project of the post "Tools as the agent's hands"."""
 from .bash_tool import (BASH_DESCRIPTION, BASH_SCHEMA, DENY, make_bash_tool,
                         subprocess_runner)
 from .registry import Tool, ToolRegistry

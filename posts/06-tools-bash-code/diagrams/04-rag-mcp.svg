@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-04-rag-mcp-title" aria-describedby="hrn-04-rag-mcp-desc">
-<title id="hrn-04-rag-mcp-title">A shorter menu chose the right tool three times as often</title>
-<desc id="hrn-04-rag-mcp-desc">Two cited measurements from the RAG-MCP paper, drawn as hollow marks: with every MCP server description in the prompt, the model selected the right server in 13.62% of trials and read 2,133.84 prompt tokens on average; retrieving the best match first raised selection to 43.13%, 3.2 times as often, and cut the average prompt to 1,084.00 tokens, 49% fewer. Both marked cited, graded firm: one model, qwen-max-0125, on the web-search subset of MCPBench.</desc>
+<title id="hrn-04-rag-mcp-title">One retrieved description beat the whole catalogue</title>
+<desc id="hrn-04-rag-mcp-desc">Cited values from the RAG-MCP paper, drawn as hollow marks in two panels. Trials in which the right server was selected: 13.62% with every MCP server description in the prompt, 18.20% after a keyword filter, 43.13% when only the best match of a search was sent. Average prompt tokens in the same order: 2,133.84, 1,646.00 and 1,084.00. One model, qwen-max-0125, on the web-search subset of MCPBench.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -131,7 +131,7 @@
 <marker id="hrn-04-rag-mcp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="687">A shorter menu chose the right tool three times as often</text>
+<text x="40" y="48" class="t-title" data-w="623">One retrieved description beat the whole catalogue</text>
 <text x="40" y="76" class="t-subtitle" data-w="664">Cited: Gan and Sun, arXiv, 6 May 2025, Table 1; qwen-max-0125 on MCPBench web search.</text>
 <g data-grid="skip">
 <path d="M184,136V352M225.6,136V352M267.2,136V352M308.8,136V352M350.4,136V352M392,136V352" class="gridline"/>
@@ -142,12 +142,15 @@
 <text x="350.4" y="372" text-anchor="middle" class="t-tick" data-w="28">40%</text>
 <text x="392" y="372" text-anchor="middle" class="t-tick" data-w="28">50%</text>
 <path d="M184,352H392" class="axis"/>
-<circle cx="240.66" cy="190" r="5" class="nofill s-ink w15"/>
-<text x="40" y="195" class="t-label" data-w="115">every description</text>
-<text x="250.66" y="195" class="t-value f-ink-muted" data-w="51">13.62%</text>
-<circle cx="363.42" cy="298" r="5" class="nofill s-ink w15"/>
-<text x="40" y="303" class="t-label" data-w="84">retrieval first</text>
-<text x="373.42" y="303" class="t-value f-ink-muted" data-w="51">43.13%</text>
+<circle cx="240.66" cy="172" r="5" class="nofill s-ink w15"/>
+<text x="40" y="177" class="t-label" data-w="115">every description</text>
+<text x="250.66" y="177" class="t-value f-ink-muted" data-w="51">13.62%</text>
+<circle cx="259.71" cy="244" r="5" class="nofill s-ink w15"/>
+<text x="40" y="249" class="t-label" data-w="90">keyword filter</text>
+<text x="269.71" y="249" class="t-value f-ink-muted" data-w="51">18.20%</text>
+<circle cx="363.42" cy="316" r="5" class="nofill s-ink w15"/>
+<text x="40" y="321" class="t-label" data-w="107">best match only</text>
+<text x="373.42" y="321" class="t-value f-ink-muted" data-w="51">43.13%</text>
 </g>
 <text x="288" y="396" text-anchor="middle" class="t-note" data-w="192">trials with the right server, %</text>
 <g data-grid="skip">
@@ -157,17 +160,18 @@
 <text x="778.67" y="372" text-anchor="middle" class="t-tick" data-w="35">2,000</text>
 <text x="848" y="372" text-anchor="middle" class="t-tick" data-w="35">3,000</text>
 <path d="M640,352H848" class="axis"/>
-<circle cx="787.95" cy="190" r="5" class="nofill s-ink w15"/>
-<text x="496" y="195" class="t-label" data-w="115">every description</text>
-<text x="797.95" y="195" class="t-value f-ink-muted" data-w="59">2,133.84</text>
-<circle cx="715.16" cy="298" r="5" class="nofill s-ink w15"/>
-<text x="496" y="303" class="t-label" data-w="84">retrieval first</text>
-<text x="725.16" y="303" class="t-value f-ink-muted" data-w="59">1,084.00</text>
+<circle cx="787.95" cy="172" r="5" class="nofill s-ink w15"/>
+<text x="496" y="177" class="t-label" data-w="115">every description</text>
+<text x="797.95" y="177" class="t-value f-ink-muted" data-w="59">2,133.84</text>
+<circle cx="754.12" cy="244" r="5" class="nofill s-ink w15"/>
+<text x="496" y="249" class="t-label" data-w="90">keyword filter</text>
+<text x="764.12" y="249" class="t-value f-ink-muted" data-w="59">1,646.00</text>
+<circle cx="715.16" cy="316" r="5" class="nofill s-ink w15"/>
+<text x="496" y="321" class="t-label" data-w="107">best match only</text>
+<text x="725.16" y="321" class="t-value f-ink-muted" data-w="59">1,084.00</text>
 </g>
 <text x="744" y="396" text-anchor="middle" class="t-note" data-w="156">average prompt tokens</text>
-<text x="40" y="448" class="t-label" data-w="195">3.2 times as often, cited, firm</text>
-<text x="496" y="448" class="t-label" data-w="195">49% fewer tokens, cited, firm</text>
-<circle cx="48" cy="468" r="5" class="nofill s-ink w15"/>
-<text x="72" y="472" class="t-label" data-w="73">cited value</text>
-<text x="40" y="504" class="t-note" data-w="445">One model and one task family: read it as a shape, not a constant.</text>
+<circle cx="48" cy="444" r="5" class="nofill s-ink w15"/>
+<text x="72" y="448" class="t-label" data-w="73">cited value</text>
+<text x="40" y="504" class="t-note" data-w="450">One model and one kind of task: read it as a shape, not a constant.</text>
 </svg>

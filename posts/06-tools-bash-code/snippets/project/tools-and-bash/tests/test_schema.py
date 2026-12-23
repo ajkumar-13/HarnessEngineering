@@ -1,4 +1,4 @@
-"""The schema validator is the tool contract — test what it accepts and rejects."""
+"""What the schema validator accepts, and what it rejects."""
 from tools.schema import validate
 
 SCHEMA = {

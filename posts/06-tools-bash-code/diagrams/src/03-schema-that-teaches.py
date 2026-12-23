@@ -1,4 +1,4 @@
-"""Post 06, section 6: the same capability defined twice, and what the companion's validator does with one stray call.
+"""Post 06, section 6: the same capability defined twice, and what the project's validator does with one stray call.
 
 Run from the series root:  uv run python posts/06-tools-bash-code/diagrams/src/03-schema-that-teaches.py
 Writes posts/06-tools-bash-code/diagrams/03-schema-that-teaches.svg.
@@ -6,7 +6,7 @@ A section 3 form of hrn_fig_design.md, two cards side by side (never a Venn diag
 read from the post's own JSON fence; the left-hand one is the post's pytest_invoke (two-word description, one free
 args string). Token sizes are counted with tiktoken's o200k_base encoding over the compact JSON, as
 run_tests_schema.py counts them, and the right-hand count is asserted against the post's quoted output.
-The verdicts on the stray call {"scope": "everything"} come from the companion's validate(), imported unchanged.
+The verdicts on the stray call {"scope": "everything"} come from the project's validate(), imported unchanged.
 Markers 1 to 4 are the four rules of section 6, asserted present in the body.
 """
 import json
@@ -46,14 +46,14 @@ ENUM = RUN_TESTS["input_schema"]["properties"]["scope"]["enum"]
 fig = Figure(
     "03-schema-that-teaches", "A schema that teaches, and one that only describes",
     f"The same capability defined twice. Left, pytest_invoke: the description \"Invokes pytest.\" and one optional "
-    f"free-form args string, about {TOK['pytest_invoke']} tokens; the companion's validator accepts the stray "
+    f"free-form args string, about {TOK['pytest_invoke']} tokens; the project's validator accepts the stray "
     f"call scope: everything as valid. Right, run_tests: a description that says what it returns, when to use it "
     f"and that it is not for reading a file, a required path, a scope limited to unit, integration or all, no "
     f"additional properties, and errors returned as strings, about {TOK['run_tests']} tokens; the validator "
     f"refuses the same stray call with two errors, the missing path and the scope outside its enum. Numbered "
     f"markers 1 to 4 place the four rules: name for the action, describe for the caller, constrain the input, "
     f"return errors as information.",
-    subtitle="Token sizes are tiktoken o200k_base estimates; the verdicts are the companion's validate().",
+    subtitle="Token sizes are tiktoken o200k_base estimates; the verdicts are the project's validate().",
     height=720, data_w=True)
 
 LX, RX, CW, TOP = 40, 496, 424, 120
@@ -83,11 +83,11 @@ for k, (s, n) in enumerate(right):
         marker(RX + CW - 24, y, n)
 # below a divider: what the tool does at run time, outside the definition the model reads
 y = TOP + 72 + 24 * len(right) + 6
-fig.edge((RX + 16, y - 16), (RX + CW - 16, y - 16), color="rule", width=1, dash="ref")
+fig.edge((RX + 16, y - 16), (RX + CW - 48, y - 16), color="rule", width=1, dash="ref")
 fig.text(RX + 16, y, 'at run time: errors returned as "error: ..."', "note")
 marker(RX + CW - 24, y, 4)
 
-# the stray call through the companion's validator, and the size of each definition
+# the stray call through the project's validator, and the size of each definition
 for x, verdict, color, tok in ((LX, "valid: accepted as it stands", "error", TOK["pytest_invoke"]),
                                (RX, f"refused: {len(RIGHT_ERR)} errors", "gate", TOK["run_tests"])):
     fig.text(x + 16, TOP + 344, '{"scope": "everything"}', "code")
@@ -103,5 +103,5 @@ for k, s in enumerate(KEY):
     marker(x + 8, 600, k + 1)
     fig.text(x + 32, 600, s, "label")
 
-fig.caption("Every marked line prevents a misuse, and every line of the definition is tokens the model reads on each call.")
+fig.caption("Each marked line steers the model or gives the harness something to check. The definition is read on every call.")
 fig.write()

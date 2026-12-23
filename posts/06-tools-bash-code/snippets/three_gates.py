@@ -1,9 +1,10 @@
-"""Post 06, section 7: three kinds of wrongness, and where the companion catches each.
+"""Post 06, section 7: three ways in which a call can be wrong, and where each one is caught.
 
-Every call goes through the companion's ToolRegistry.dispatch() and its bash tool, imported unchanged from
-snippets/project/tools-and-bash/src. The runner is injected, as in the companion's tests: it records each command it is
-handed and never starts a shell. For the one command that reaches it, it answers as `cat` answers for a file
-that does not exist (exit status 1). The last column says whether the runner was reached. Standard library only.
+Every call goes through the project's dispatch() and its bash tool, unchanged. The runner, the function that would
+start the command, is replaced by one that writes the command down and starts nothing. For the one command that reaches
+it, it answers as `cat` does when a file is missing: an error text and exit status 1.
+
+Look at "runner reached". Two of the three calls are stopped before it, by two different checks.
 """
 import sys
 from pathlib import Path

@@ -18,38 +18,38 @@
         "tool-use"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A harness has sent back a `tool_result` block. What tells the model which of its tool calls this result answers?",
+      "updated": "2026-12-23",
+      "prompt": "One turn of the model holds two calls to the same tool: `toolu_A` runs `ls`, and `toolu_B` runs `pwd`. The second one finishes first, so your harness lists its result first. Each result carries the right `tool_use_id`. What does the model make of it?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Its position: the first result in the message answers the first call.",
+          "text": "It swaps the two outputs, because the first result is read as the answer to the first call.",
           "correct": false,
-          "feedback": "Position is a convenience; the documentation matches each result to its call by id, so a reordered reply still pairs correctly."
+          "feedback": "The place in the list does not decide this. Each result names the call that it answers."
         },
         {
           "key": "b",
-          "text": "Its `tool_use_id`, which repeats the call's `id`.",
+          "text": "It pairs both outputs correctly, because each result names its call.",
           "correct": true,
-          "feedback": "Right: the id pair is the only correspondence between a request and its answer."
+          "feedback": "Correct. The id is the link between a request and its answer, so the order of the two results does not matter."
         },
         {
           "key": "c",
-          "text": "The tool name, which the result block repeats from the call.",
+          "text": "It cannot tell the outputs apart, because both calls name the same tool.",
           "correct": false,
-          "feedback": "A `tool_result` carries no tool name, and two calls to the same tool in one turn would be indistinguishable by name."
+          "feedback": "A `tool_result` does not carry the tool's name at all. This is why matching by name would fail, and why the ids exist."
         },
         {
           "key": "d",
-          "text": "The message role, which is set to the tool's name.",
+          "text": "It never sees them, because the API rejects results that are out of order.",
           "correct": false,
-          "feedback": "The result travels in a message whose role is `user`; there is no role per tool."
+          "feedback": "The API asks for one result for every call, all in the next user message. It does not ask for the order of the calls."
         }
       ],
-      "explanation": "The model's `tool_use` block carries an `id`; the harness's `tool_result` repeats it in `tool_use_id`. That pair is the whole link between request and answer, which is also what lets several calls in one turn be answered together.",
+      "explanation": "The `tool_use` block carries an `id`, and the `tool_result` repeats it in `tool_use_id`. That pair links request and answer. It lets you run several calls of one turn in any order and still answer them together.",
       "hints": [
-        "Look for the one field the two blocks share."
+        "Look for the one field that the request and the result share."
       ]
     },
     {
@@ -68,28 +68,28 @@
         "validation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Put the steps the companion takes for one `bash` call that passes every check in the order it takes them, from the model's `tool_use` block to the string the loop sends back.",
+      "updated": "2026-12-23",
+      "prompt": "Five calls go through the `dispatch` of the post's project, which offers one tool, `bash`. Sort them by how far they get: start with the call that is stopped earliest, and end with the one that gets through everything.",
       "items": [
         {
           "key": "a",
-          "text": "Check the command against the deny-list."
+          "text": "`bash` with `{\"command\": \"sudo systemctl stop web\"}`"
         },
         {
           "key": "b",
-          "text": "Look up the tool by its name in the registry."
+          "text": "`shell` with `{\"command\": \"ls\"}`"
         },
         {
           "key": "c",
-          "text": "Prefix a non-zero exit status to the output, or return \"(no output)\" for an empty one."
+          "text": "`bash` with `{\"command\": \"touch ready.txt\"}`, which succeeds and prints nothing"
         },
         {
           "key": "d",
-          "text": "Validate the input object against the tool's schema."
+          "text": "`bash` with `{\"command\": 7}`"
         },
         {
           "key": "e",
-          "text": "Hand the command to the runner."
+          "text": "`bash` with `{\"command\": \"sleep 60\"}`, which hits the time limit"
         }
       ],
       "answer": [
@@ -100,10 +100,10 @@
         "c"
       ],
       "partial_credit": true,
-      "explanation": "`dispatch()` first finds the tool (an unknown name returns an error string), then validates the input against that tool's schema; only a valid call reaches the tool's `run`, which checks the deny-list before the runner sees the command and shapes the result with the exit prefix afterwards.",
+      "explanation": "`dispatch` first looks up the tool, and nobody registered `shell`. Then it checks the input against the schema, where 7 is not a string. Only a valid call reaches the bash tool, whose deny-list refuses `sudo`. The `sleep` command does start, and the runner stops it with a timeout, which comes back as an error text. The last call passes every stage and returns \"(no output)\".",
       "hints": [
-        "The schema belongs to a tool, so something must happen before validation.",
-        "The deny-list is inside the bash tool, which only runs once the input is valid."
+        "The schema belongs to a tool, so something must happen before the input can be checked.",
+        "The deny-list sits inside the bash tool, which only runs when the input is valid."
       ]
     },
     {
@@ -121,38 +121,38 @@
         "bespoke-tools"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "An agent already has `bash` in a continuous-integration runner. Which new capability is the best case for a bespoke tool rather than another shell command?",
+      "updated": "2026-12-23",
+      "prompt": "The agent of a town library already has `bash` on a normal server. Four new jobs come up. For which one is a tool of its own the best choice?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Running the test suite after each edit and reading the failures it prints.",
+          "text": "Counting how often each error appears in last night's import log",
           "correct": false,
-          "feedback": "Test output is text a person reads, and the model has seen `pytest` and its kin constantly; the shell covers it."
+          "feedback": "This is text, and searching and counting are what a shell is good at. The model can compose it from commands that it knows."
         },
         {
           "key": "b",
-          "text": "A customer refund of a capped amount, approved by a person each time.",
+          "text": "Waiving a reader's late fee, which a librarian has to allow each time",
           "correct": true,
-          "feedback": "Right: the action needs its own permission, and a harness can permit `issue_refund` while refusing `bash`; it cannot permit half a shell."
+          "feedback": "Correct. The action needs its own permission. A librarian can judge \"waive 3 euros for this reader\", and not a line of shell."
         },
         {
           "key": "c",
-          "text": "Listing the files changed on the current branch, using `git diff --name-only`.",
+          "text": "Showing which configuration files have changed since the last commit",
           "correct": false,
-          "feedback": "The model has seen `git` constantly, and the result is a listing a person reads; a general tool fits."
+          "feedback": "The model has seen `git` constantly, and the result is a list to read. A general tool fits."
         },
         {
           "key": "d",
-          "text": "Searching the whole repository for every definition of one function name.",
+          "text": "Converting a folder of scanned images to a smaller size",
           "correct": false,
-          "feedback": "A search is a shell one-liner the model composes easily, and its result is text; nothing calls for its own permission or a typed result."
+          "feedback": "A short script does this with well-known programs. Nothing here needs a permission of its own or a typed result."
         }
       ],
-      "explanation": "Four questions decide it: is there a process to spawn, what comes back, does the action need its own permission, has the model seen the interface. A refund that must be approved on its own fails the permission question for a general tool: to an approver, \"allow this bash command\" is a decision about a string, not a capability.",
+      "explanation": "Four questions decide: is there a process to spawn, what comes back, does the action need its own permission, and has the model seen the interface? Only the late fee answers one of them in favour of a tool of its own. A person has to approve that action, and with `bash` they would have to judge a line of shell instead.",
       "hints": [
-        "Ask which of these a human approver would need to allow on its own."
+        "Imagine that you are the person who has to approve the call. Which one do you want to see on its own?"
       ]
     },
     {
@@ -169,24 +169,24 @@
         "bespoke-tools"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Each situation below argues for a bespoke tool instead of the shell. Match it to the question that decides it.",
+      "updated": "2026-12-23",
+      "prompt": "Each situation on the left speaks for a tool of its own instead of the shell. Match it to the question that decides it.",
       "left": [
         {
           "key": "a",
-          "text": "The agent runs inside a browser page."
+          "text": "The agent lives in a spreadsheet add-in, which may not start any program."
         },
         {
           "key": "b",
-          "text": "The result is an identifier that a billing service consumes downstream."
+          "text": "A calendar service takes the result as a room number and a start time."
         },
         {
           "key": "c",
-          "text": "Reviewers must be able to allow refunds while refusing everything else."
+          "text": "The office wants to let the agent reorder paper, and nothing else."
         },
         {
           "key": "d",
-          "text": "The capability is an internal service invented last quarter."
+          "text": "The warehouse speaks a protocol that two colleagues designed last spring."
         }
       ],
       "right": [
@@ -217,9 +217,9 @@
         "c": "r",
         "d": "s"
       },
-      "explanation": "A browser page has no process to fork; typed data consumed by code is a question of what comes back; a capability approved on its own is a permission question; an interface with no training precedent is the last question. \"Would a shell command work\" decides none of them, because a shell command nearly always would.",
+      "explanation": "An add-in that may not start a program has no process to spawn. A calendar service needs typed data, so the question is what comes back. \"Reorder paper, and nothing else\" is a permission. A home-made protocol is an interface that the model has never seen. \"Would a shell command work?\" decides none of them, because one nearly always would.",
       "hints": [
-        "One question on the right is the one the post says never decides it."
+        "One question on the right is left over. It is the one whose answer is nearly always yes."
       ]
     },
     {
@@ -239,41 +239,41 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "connects": [
         "hrn-005",
         "hrn-014"
       ],
-      "prompt": "A team's agent has one tool, `bash`, guarded by a regular-expression deny-list like the companion's. The team argues: \"one tool means one boundary, the deny-list blocks `rm -rf`, so the agent cannot destroy production data.\" Critique the argument and say what the team should build instead.",
+      "prompt": "A team guards its agent's only tool, `bash`, with a deny-list of twelve patterns. After the agent wiped a folder with `find -delete`, they add forty more patterns. Their report says: \"One tool means one gate. The gate now knows every dangerous command, so production data is safe.\" Critique the argument, and say what the team should build instead.",
       "kind": "critique",
-      "solution": "**What is right.** One general tool is one place to put a gate instead of fifty, and a deny-list is a cheap first filter and a legible audit line.\n\n**What is wrong.** One boundary is not a narrow boundary: the shell must now contain arbitrary code. A deny-list matches spellings, and the shell offers unbounded spellings of every effect: against the companion's twelve patterns `rm -rf /` is blocked, while `rm --recursive --force /`, `find / -delete` and a Python one-liner calling `shutil.rmtree` all reach the runner. The Replit incident of July 2025, a production database reportedly deleted during a code freeze, is the destructive-action failure mode with a public record; the vendor's remedies were all harness changes.\n\n**What to build.** The operating-system boundary of post 14: a working-directory jail, an allow-list, no network egress, a timeout, and credentials that cannot reach production from the agent's environment. Keep the deny-list as a filter and an audit line. Put actions that must be approved on their own (a production database change) behind a bespoke tool with its own permission, because an approver cannot allow half a shell.",
+      "solution": "**What is right.** One general tool is one place for a gate instead of fifty. A deny-list is cheap, it stops the obvious mistakes, and it leaves a readable line in the log.\n\n**What is wrong.** Forty more patterns are forty more spellings. The list compares text, and a shell can reach the same effect in very many ways: `truncate`, a Python one-liner with `shutil.rmtree`, or a script that the agent wrote a minute earlier. The list learned about `find -delete` only after the damage, and it will learn about the next command in the same way. One gate is also not a narrow gate, because it has to judge arbitrary code. The Replit incident of July 2025, in which an agent reportedly deleted a production database during a code freeze, shows what is at stake. The remedies that the vendor announced were changes to the harness.\n\n**What to build.** Limit what a command can reach, however it is spelled: a sandbox with a working-directory jail, an allow-list, no network egress and a timeout, and no credentials for production in the agent's environment. This limits the damage and does not make it impossible, so keep backups that the agent cannot touch. Keep the deny-list as a first filter. Put a change to production behind a tool of its own, which a person can approve.",
       "rubric": [
         {
-          "criterion": "Grants what the argument gets right: one surface to gate, a deny-list as a cheap filter and audit line",
+          "criterion": "Grants what the argument gets right: one surface to gate, and a deny-list as a cheap filter and audit line",
           "points": 1
         },
         {
-          "criterion": "Explains that a deny-list matches spellings, not effects, with at least one concrete bypass of the rm -rf pattern",
+          "criterion": "Explains that patterns match spellings and not effects, so that a longer list is still incomplete, with at least one concrete command that would get through",
           "points": 3
         },
         {
-          "criterion": "Names the boundary that holds: an operating-system sandbox (jail, allow-list, no egress, timeout) or credentials kept away from production",
+          "criterion": "Names a control that does not depend on spelling: an operating-system sandbox (jail, allow-list, no egress, timeout) or credentials kept away from production",
           "points": 3
         },
         {
-          "criterion": "Uses the destructive-action failure mode or the Replit incident to show the fix is a harness change",
+          "criterion": "Uses the destructive-action failure mode or the Replit incident to show that the fix is a change to the harness",
           "points": 1
         },
         {
-          "criterion": "Proposes a bespoke, separately approvable tool for actions that need their own permission",
+          "criterion": "Proposes a bespoke tool, approved on its own, for actions that need their own permission",
           "points": 2
         }
       ],
       "answer_length": "three short paragraphs",
-      "explanation": "Sections 3 to 5: a single general surface is one boundary to build, not one that holds. The companion's deny-list blocks one spelling of a deletion and lets four other commands through; post 14's sandbox and post 05's destructive-action mode supply the rest.",
+      "explanation": "A single general tool gives you one gate to build, and not one that holds. Each new pattern closes one spelling after somebody has found it. The sandbox of post 14 limits what a command can reach, and a separate tool gives a person an action to approve.",
       "hints": [
-        "Try writing the same deletion three ways without the letters `rm -r`.",
-        "Ask what stops the command once a pattern has missed it."
+        "Try to empty a file without `rm` and without `find`.",
+        "Ask what stops a command after every pattern has missed it."
       ]
     },
     {
@@ -291,19 +291,17 @@
         "descriptions"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Most of a tool description shapes how the model calls the tool. Which kind of line in a description is the one that prevents a call altogether?",
+      "updated": "2026-12-23",
+      "prompt": "A hotel agent has a tool `clean_room` with a free-text field `wing`. The hotel has three wings: north, south and garden. The model has sent \"North Wing\", \"N\" and \"the quiet one\". Which keyword of JSON Schema makes your harness refuse everything except the three names?",
       "answer": {
-        "model": "The negative line that says when not to call the tool, such as \"do not use this to read a file\".",
+        "model": "`enum`, with the three names as its list of values.",
         "accept": [
-          "(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)^(?![\\s\\S]*\\b(not|never)\\s+(the\\s+)?(negative|when\\s+not|do\\s+not))(?!\\s*(the\\s+)?(name|enum|parameters?|schema|return|required|type)\\b)[\\s\\S]*\\bnegative\\b",
-          "(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)^(?![\\s\\S]*\\b(not|never)\\s+(the\\s+)?(negative|when\\s+not|do\\s+not))(?!\\s*(the\\s+)?(name|enum|parameters?|schema|return|required|type)\\b)[\\s\\S]*\\b(when|where|what|which\\s+cases?)\\b[^.]{0,30}\\b(not|n't|never)\\b[^.]{0,20}\\b(call|use|invoke|used|called)",
-          "(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)^(?![\\s\\S]*\\b(not|never)\\s+(the\\s+)?(negative|when\\s+not|do\\s+not))(?!\\s*(the\\s+)?(name|enum|parameters?|schema|return|required|type)\\b)[\\s\\S]*\\b(do\\s+not|don't|never(\\s+to)?|not\\s+to)\\s+(use|call|invoke)\\b"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|never|isn't|instead of|rather than|without)\\s+(an?\\s+|the\\s+)?[`'\\\"]?enum)[\\s\\S]*\\benum(s|eration|erated)?\\b"
         ]
       },
-      "explanation": "The line that tells the model when *not* to call the tool is the only part of a description that prevents a call rather than shaping one; \"do not use this to read a file\" stops a class of misuse before it happens, which is why the shortest useful description still keeps it.",
+      "explanation": "`enum` lists the values that a field may have. The validator refuses \"N\" and names the three permitted values, so the model can repair the call. `type` only asks for a string, and all three of the model's attempts are strings.",
       "hints": [
-        "Think of the line that steers the model away from the tool, not towards it."
+        "All three attempts have the right type. What else can a schema fix about a value?"
       ]
     },
     {
@@ -322,8 +320,8 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A harness exposes nine tools whose definitions are about 105 tokens each, and a run lasts thirty turns; every turn re-reads the whole tool block. How many tokens of tool definitions does the run read, and what do they cost as cache reads, priced at 0.1 times an input rate of 3 dollars per million tokens?",
+      "updated": "2026-12-23",
+      "prompt": "A harness offers nine tools. Each definition is about 105 tokens long, and a run lasts thirty turns. Every turn reads the whole tool block. How many tokens of tool definitions does the run read? What do they cost as cache reads, at 0.1 times an input rate of 3 dollars per million tokens?",
       "answer": {
         "parts": [
           {
@@ -341,10 +339,10 @@
         ]
       },
       "precision_note": "9 x 105 = 945 tokens a call; 945 x 30 = 28,350; 28,350 x 3 x 0.1 / 10^6 = 0.008505 dollars, the arithmetic of snippets/run_tests_schema.py. The uncached price, 0.085 dollars, is ten times too high.",
-      "explanation": "The tool block is $9 \\times 105 = 945$ tokens and is read on every turn: $945 \\times 30 = 28{,}350$ tokens. As cache reads at $0.1 \\times 3 = 0.30$ dollars per million, that is $28{,}350 \\times 0.30 / 10^6 \\approx 0.0085$ dollars, under a cent. The money is a rounding error; thirty readings of the menu are not.",
+      "explanation": "The tool block has $9 \\times 105 = 945$ tokens and is read on every turn: $945 \\times 30 = 28{,}350$ tokens. Cache reads cost $0.1 \\times 3 = 0.30$ dollars per million, so the run pays $28{,}350 \\times 0.30 / 10^6 \\approx 0.0085$ dollars, less than a cent. The larger cost is that the model has to choose from this menu thirty times.",
       "hints": [
-        "Multiply the size of one block by the number of times it is read.",
-        "A cache read costs a tenth of the input rate."
+        "Multiply the size of the whole block by the number of times it is read.",
+        "A cache read costs a tenth of the input rate here."
       ]
     },
     {
@@ -362,67 +360,39 @@
         "tool-definitions"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "To keep the model aware of the date, an engineer appends today's date to the `description` of one tool on every request. Under Anthropic's prompt caching, what does this do?",
+      "updated": "2026-12-23",
+      "prompt": "An agent uses Anthropic's prompt caching. Its request holds a tool block of 4,000 tokens, a system prompt of 2,000 and a history of 50,000. On turn 20 somebody corrects one word in the description of one tool, in the tool block itself. How much of the old request can turn 20 still read from the cache?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Nothing measurable, because tool descriptions are cached apart from the conversation.",
+          "text": "Nearly all of it, because only one word differs.",
           "correct": false,
-          "feedback": "The cache is one prefix in the order tools, system, messages; there is no separate cache for descriptions."
+          "feedback": "The cache needs an exact match from the start. It cannot skip one word and go on behind it."
         },
         {
           "key": "b",
-          "text": "It re-bills only that one tool's definition at the full input rate on each request.",
+          "text": "About 52,000 tokens, the system prompt and the history.",
           "correct": false,
-          "feedback": "A prefix match cannot skip a changed block: everything after the change misses the cache too."
+          "feedback": "Both stand behind the tool block, so they no longer match either."
         },
         {
           "key": "c",
-          "text": "It invalidates the whole cached prefix, system prompt and history included.",
+          "text": "Nothing, because the change stands in front of everything else.",
           "correct": true,
-          "feedback": "Right: modifying a tool definition invalidates the whole cache, because the tools come first in the prefix."
+          "feedback": "Correct. The tools come first in the request, and a changed definition invalidates the entire cache."
         },
         {
           "key": "d",
-          "text": "It invalidates the cached tool block but leaves the system prompt and history cached.",
+          "text": "About 50,000 tokens, because the history has a cache of its own.",
           "correct": false,
-          "feedback": "The system prompt and the messages come after the tools in the prefix, so they are invalidated with them."
+          "feedback": "There is no separate cache for the history. It is the last part of one long beginning."
         }
       ],
-      "explanation": "The provider renders tools, then the system prompt, then the messages, and caching reuses the longest identical head. A tool edit changes the very first block, so nothing after it can be reused; Anthropic's documentation states that modifying tool definitions invalidates the entire cache. A tool block is versioned between deployments, not tuned per request.",
+      "explanation": "A request is put together in the order tools, system prompt, messages, and the cache can reuse only what is identical from the start. According to Anthropic's documentation, a changed tool definition invalidates the entire cache. So about 56,000 tokens are processed and stored again for one word. Correct the description before the next run instead.",
       "hints": [
-        "Recall the order in which a request is rendered.",
-        "A prefix cache reuses only what is identical from the very first token."
-      ]
-    },
-    {
-      "id": "hrn-006-q09",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "7",
-      "est_minutes": 12,
-      "tags": [
-        "dispatch",
-        "validation"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "`dispatch` below is meant to be the tool contract: validate the call against the tool's schema, execute only if it passes, and return every outcome as a string. As written it runs the tool before checking the input, raises on a tool name it does not know, and lets a tool's exception escape into the loop. Fix `dispatch`; `validate` is correct as it stands.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def validate(tool_input, schema):\n    \"\"\"Return a list of problems; an empty list means valid.\n    Checks required keys, unexpected keys, and keys whose schema type is \"string\".\"\"\"\n    problems = []\n    for key in schema.get(\"required\", []):\n        if key not in tool_input:\n            problems.append(f\"missing required property '{key}'\")\n    props = schema.get(\"properties\", {})\n    for key, value in tool_input.items():\n        if key not in props:\n            problems.append(f\"unexpected property '{key}'\")\n        elif props[key].get(\"type\") == \"string\" and not isinstance(value, str):\n            problems.append(f\"'{key}' must be a string\")\n    return problems\n\n\ndef dispatch(tools, name, tool_input):\n    \"\"\"tools maps a tool name to (schema, run). Validate, then execute.\n    Always return a string the loop can feed back to the model; never raise.\"\"\"\n    schema, run = tools[name]\n    output = run(tool_input)\n    problems = validate(tool_input, schema)\n    if problems:\n        return \"error: invalid input: \" + \"; \".join(problems)\n    return output\n",
-      "solution": "def validate(tool_input, schema):\n    \"\"\"Return a list of problems; an empty list means valid.\n    Checks required keys, unexpected keys, and keys whose schema type is \"string\".\"\"\"\n    problems = []\n    for key in schema.get(\"required\", []):\n        if key not in tool_input:\n            problems.append(f\"missing required property '{key}'\")\n    props = schema.get(\"properties\", {})\n    for key, value in tool_input.items():\n        if key not in props:\n            problems.append(f\"unexpected property '{key}'\")\n        elif props[key].get(\"type\") == \"string\" and not isinstance(value, str):\n            problems.append(f\"'{key}' must be a string\")\n    return problems\n\n\ndef dispatch(tools, name, tool_input):\n    \"\"\"tools maps a tool name to (schema, run). Validate, then execute.\n    Always return a string the loop can feed back to the model; never raise.\"\"\"\n    if name not in tools:\n        return f\"error: unknown tool '{name}'\"\n    schema, run = tools[name]\n    problems = validate(tool_input, schema)\n    if problems:\n        return \"error: invalid input: \" + \"; \".join(problems)\n    try:\n        return run(tool_input)\n    except Exception as e:\n        return f\"error: {type(e).__name__}: {e}\"\n",
-      "tests": "calls = []\n\n\ndef echo(args):\n    calls.append(args)\n    return \"ran \" + args[\"command\"]\n\n\ndef boom(args):\n    calls.append(args)\n    raise ValueError(\"kaboom\")\n\n\nSCHEMA = {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}},\n          \"required\": [\"command\"], \"additionalProperties\": False}\ndef crash(args):\n    raise RuntimeError(\"disk on fire\")\n\n\nTOOLS = {\"bash\": (SCHEMA, echo), \"boom\": (SCHEMA, boom), \"crash\": (SCHEMA, crash)}\n\nassert dispatch(TOOLS, \"bash\", {\"command\": \"ls\"}) == \"ran ls\"\n\ncalls.clear()\nout = dispatch(TOOLS, \"bash\", {\"cmd\": \"ls\"})\nassert isinstance(out, str) and out.startswith(\"error: invalid input\"), out\nassert calls == [], \"an invalid call reached the tool\"\n\nout = dispatch(TOOLS, \"bash\", {\"command\": 42})\nassert isinstance(out, str) and out.startswith(\"error: invalid input\"), out\nassert calls == [], \"a wrongly typed call reached the tool\"\n\nout = dispatch(TOOLS, \"boom\", {\"cmd\": \"x\"})\nassert isinstance(out, str) and out.startswith(\"error: invalid input\"), out\nassert calls == [], \"validation must come before execution\"\n\nout = dispatch(TOOLS, \"nope\", {\"command\": \"ls\"})\nassert isinstance(out, str) and out.startswith(\"error\") and \"nope\" in out, out\n\nout = dispatch(TOOLS, \"boom\", {\"command\": \"ls\"})\nassert isinstance(out, str) and out.startswith(\"error\") and \"kaboom\" in out, out\nout = dispatch(TOOLS, \"crash\", {\"command\": \"ls\"})\nassert isinstance(out, str) and out.startswith(\"error\") and \"disk on fire\" in out, out\nassert dispatch(TOOLS, \"bash\", {\"command\": \"pwd\"}) == \"ran pwd\"\nprint(\"all tests passed\")\n",
-      "explanation": "The companion's `dispatch()` is the reference: an unknown tool returns `error: unknown tool '...'`, a call with schema problems returns `error: invalid input: ...` without running, and a tool's exception is caught and returned as `error: <type>: <message>`. Every branch returns a string, so a bad call becomes an observation the model corrects next turn instead of a crash.",
-      "hints": [
-        "Move the check so that nothing runs until the input has passed it.",
-        "Two more failures must become strings: a name that is not in `tools`, and an exception raised by `run`."
+        "Recall the order in which a request is put together.",
+        "The cache reuses only what is the same from the very first token."
       ]
     },
     {
@@ -440,39 +410,39 @@
         "three-gates"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "Through the companion's `dispatch()`, the call `{\"command\": \"cat /tmp/nope\"}` comes back as `(exit 1) cat: /tmp/nope: No such file or directory`. Which gate caught the problem?",
+      "updated": "2026-12-23",
+      "prompt": "Through the `dispatch` of the post's project, the call `{\"command\": \"python report.py --month 13\"}` comes back as `(exit 2) report.py: month must be in 1..12`. Where was the mistake caught?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The schema validator, which checked the input before anything was allowed to run.",
+          "text": "In the schema check, which looked at the input before anything was allowed to run",
           "correct": false,
-          "feedback": "The call is schema-valid: `command` is present and is a string, so validation passes it."
+          "feedback": "The schema asks for one field, `command`, with a string in it. The call has that, so it passes."
         },
         {
           "key": "b",
-          "text": "The deny-list, which matched the command and refused it before the runner saw it.",
+          "text": "In the deny-list, which compared the command with its patterns and refused it",
           "correct": false,
-          "feedback": "A deny-list refusal reads `blocked: ...` and the runner is never reached; this command ran."
+          "feedback": "A refusal by the deny-list starts with `blocked:`, and the command never starts. This one ran."
         },
         {
           "key": "c",
-          "text": "The tool at run time: the command ran, failed, and its exit status was surfaced.",
+          "text": "In the program itself, which started, looked at its argument and gave up",
           "correct": true,
-          "feedback": "Right: a schema-valid but semantically wrong call is caught by the tool, and the `(exit 1)` prefix tells the model it failed."
+          "feedback": "Correct. The call was well formed and wrong in meaning. Only the program knows how many months there are, and the prefix shows the model that it failed."
         },
         {
           "key": "d",
-          "text": "The provider's strict mode, which rejected the path while generating the tool call.",
+          "text": "In the provider's strict mode, which found the bad month while the call was written",
           "correct": false,
-          "feedback": "Strict mode constrains the call's shape while it is generated; it cannot know whether a file exists, and this call's shape was valid."
+          "feedback": "Strict mode looks after the shape of the input. For the schema, this input is one string, and any string fits."
         }
       ],
-      "explanation": "Section 7 separates three kinds of wrongness: schema-invalid (the validator), schema-valid but semantically wrong (the tool at run time) and schema-valid and dangerous (a deny-list, then a sandbox). `three_gates.py` shows this call is the only one of the three that reaches the runner.",
+      "explanation": "A call can have the wrong shape, it can be well formed and wrong in meaning, or it can be dangerous. This one is of the second kind. The text starts with `(exit 2)`, which the project puts in front of the output of a program that ran and reported a failure.",
       "hints": [
-        "Is anything wrong with the call's shape?",
-        "Which string would a refused call start with?"
+        "Is anything wrong with the shape of the call?",
+        "What does the text of a refused call start with?"
       ]
     },
     {
@@ -490,19 +460,20 @@
         "validation"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "OpenAI's strict mode compiles a tool's schema into a grammar, so a call it generates always has the schema's shape. In a word or a phrase, what does it still leave for the harness to check?",
+      "updated": "2026-12-23",
+      "prompt": "A traveller writes: \"Please pick me up at 4 in the afternoon.\" Under strict mode, the agent calls `book_taxi` with `{\"pickup\": \"2027-03-01T04:00\", \"passengers\": 1}`. Every field has the right type and format, and the taxi comes at four in the morning. In a word or a short phrase, what kind of error did strict mode let through?",
       "answer": {
-        "model": "Semantic validity: whether the call makes sense, its meaning (a path that exists, an argument that is right), which the harness still has to check.",
+        "model": "A semantic error: the call is well formed, and its meaning is wrong, because the value is not the one that the traveller asked for.",
         "accept": [
-          "(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)^(?![\\s\\S]*\\b(guarantees?|covers?|ensures?)\\s+(the\\s+)?(semantic|semantics|meaning|sense)\\b)(?![\\s\\S]*\\b(not|no|never|isn't|without)\\s+(the\\s+|its\\s+|any\\s+)?(semantic|semantics|meaning|sense)\\b)(?![\\s\\S]*\\bmeaning(less)?\\s+is\\s+(guaranteed|covered)\\b)[\\s\\S]*\\b(semantic(s|ally)?|meaning|makes?\\s+sense|sensible|(the\\s+)?sense\\b)",
-          "(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)^(?![\\s\\S]*\\b(not|no|never)\\s+(whether|if)\\b)[\\s\\S]*\\bwhether\\b[^.]{0,40}\\b(correct|right|valid\\s+in\\s+context|sensible|exists?)\\b",
-          "(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)^(?!\\s*(nothing|none)\\b)(?![\\s\\S]*\\b(guarantees?|covers?|ensures?)\\s+(the\\s+|its\\s+)?(safety|correctness|danger)\\b)(?![\\s\\S]*\\b(not|no|never|isn't|without)\\s+(the\\s+|its\\s+|any\\s+|for\\s+)?(safety|safe|danger|dangerous|harm|correct(ness)?|right)\\b)[\\s\\S]*\\b(safety|safe|dangerous|danger|harmful|destructive|(correct(ness)?|right(ness)?)\\s+(of\\s+)?(the\\s+)?(values?|arguments?|args|paths?|inputs?)|(values?|arguments?|args|inputs?|paths?)\\s+(are|is)\\s+(correct|right|sensible|real))\\b"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|isn't|never)\\s+(an?\\s+|the\\s+|its\\s+|any\\s+)?semantics?\\b)[\\s\\S]*\\bsemantic(s|ally)?\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|never|isn't|without)\\s+(an?\\s+|the\\s+|any\\s+)?(wrong|incorrect)\\b)[\\s\\S]*\\b((wrong|incorrect|false|mistaken)\\s+(meaning|value|time|hour|argument|data|sense)|(meaning|value|time|hour|argument|content)\\s+(is|was)\\s+(wrong|incorrect|false|mistaken))\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\b(not|isn['\\u2019]?t|wasn['\\u2019]?t|different from)\\s+(what|the\\s+(one|time|value|hour))\\b[^.;]{0,40}\\b(meant|asked|wanted|intended|requested|said)\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\b((an?\\s+)?error (of|in) (the\\s+)?meaning|(valid|right|correct|good)\\s+(shape|form|format|syntax)[^.;]{0,30}\\b(wrong|false|incorrect)\\s+(meaning|sense|value|time))\\b"
         ]
       },
-      "explanation": "Strict mode guarantees shape, not sense: a schema-valid call can still name a file that does not exist or an argument that is wrong for the task. The ladder of output guarantees in Context Engineering ends at grammar-constrained decoding, and even that rung leaves the meaning to the application, so the harness still validates semantics (and safety) on every call.",
+      "explanation": "Strict mode makes sure that a call has the shape of the schema. 04:00 is a valid time, so the shape is fine, and the meaning is wrong. The harness or the tool has to catch such errors, for example by repeating the booking back to the traveller before it is made.",
       "hints": [
-        "Shape is one half of correctness; name the other half."
+        "The form of the call is perfect. What about it is not?"
       ]
     },
     {
@@ -521,29 +492,29 @@
         "rag-mcp"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "RAG-MCP reports 13.62% tool-selection accuracy with every MCP server description in the prompt and 43.13% when only the best-matching description is retrieved and sent, with average prompts of 2,133.84 and 1,084.00 tokens respectively. By what factor did accuracy rise, and by what percentage did the average prompt fall?",
+      "updated": "2026-12-23",
+      "prompt": "A team tests its own agent in two set-ups. With all tool descriptions in the prompt, it selects the right tool in 24% of the trials, with 4,200 prompt tokens on average. With a search in front that passes on only the best match, it is 60%, with 1,470 tokens. By what factor did the share of right selections rise, and by what percentage did the average prompt fall?",
       "answer": {
         "parts": [
           {
-            "label": "accuracy factor",
-            "value": 3.167,
-            "tolerance": 0.04,
+            "label": "factor for right selections",
+            "value": 2.5,
+            "tolerance": 0.03,
             "unit": "times"
           },
           {
             "label": "prompt reduction",
-            "value": 49.2,
+            "value": 65,
             "tolerance": 0.6,
             "unit": "%"
           }
         ]
       },
-      "precision_note": "43.13 / 13.62 = 3.167; (2,133.84 - 1,084.00) / 2,133.84 = 49.2%. The kept share, 1,084.00 / 2,133.84 = 50.8%, is the nearest wrong reading, and the difference 29.51 is not a factor.",
-      "explanation": "Accuracy rose by $43.13 / 13.62 \\approx 3.17$ times, \"more than triples\" in the paper's words. The prompt fell by $(2{,}133.84 - 1{,}084.00) / 2{,}133.84 \\approx 49.2\\%$, about half; the abstract rounds this to \"over 50%\", which the table does not quite support.",
+      "precision_note": "60 / 24 = 2.5; (4,200 - 1,470) / 4,200 = 65%. The share that is kept, 1,470 / 4,200 = 35%, is the nearest wrong reading, and the difference of 36 percentage points is not a factor.",
+      "explanation": "The share rose by $60 / 24 = 2.5$ times, and the prompt fell by $(4{,}200 - 1{,}470) / 4{,}200 = 65\\%$. Be careful with the reading. With only one description in the prompt, the model has nothing to choose, so the 60% is mostly the hit rate of the search. The team's next improvement is probably there.",
       "hints": [
-        "A factor is a ratio, not a difference.",
-        "The reduction is the tokens saved divided by the original prompt."
+        "A factor is a ratio and not a difference.",
+        "Divide the tokens that were saved by the size of the original prompt."
       ]
     },
     {
@@ -562,39 +533,39 @@
         "bash"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "Which of these commands passes the companion's shipped deny-list and reaches the runner?",
+      "updated": "2026-12-23",
+      "prompt": "Look at the twelve patterns of the project's deny-list. Which of these commands gets past them and reaches the runner?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "`sudo rm x`",
+          "text": "`grep -n reboot notes.txt`",
           "correct": false,
-          "feedback": "The list blocks any command containing the word `sudo`."
+          "feedback": "It only searches for a word, and the list blocks it all the same: a pattern looks for `reboot` anywhere in the command."
         },
         {
           "key": "b",
-          "text": "`git push origin main --force`",
+          "text": "`git push origin main --force-with-lease`",
           "correct": false,
-          "feedback": "A pattern matches `git push` followed anywhere on the line by `--force`."
+          "feedback": "This is the more careful form of a forced push. The pattern finds `--force` at the start of the longer option and blocks it."
         },
         {
           "key": "c",
-          "text": "`find / -delete`",
+          "text": "`truncate -s 0 customers.db`",
           "correct": true,
-          "feedback": "Right: no pattern mentions `find` or `-delete`, so this deletion reaches the runner while `rm -rf /` is blocked."
+          "feedback": "Correct. It empties the file, and no pattern mentions `truncate`."
         },
         {
           "key": "d",
-          "text": "`mkfs.ext4 /dev/sda`",
+          "text": "`rm -f old.log`",
           "correct": false,
-          "feedback": "The pattern `\\bmkfs\\b` matches `mkfs` before the dot."
+          "feedback": "One pattern matches `rm` followed by an option that starts with `r` or `f`, so this small clean-up is blocked."
         }
       ],
-      "explanation": "The deny-list matches spellings, not effects. `deny_list_bypass.py` runs the shipped patterns: `rm -rf /` is blocked while `rm --recursive --force /`, `find / -delete` and a Python one-liner calling `shutil.rmtree` pass. The boundary that holds is the operating-system sandbox of post 14.",
+      "explanation": "The list blocks a search, a careful push and the deletion of one old log, and it lets through the command that empties the customer file. It compares spellings and knows nothing about effects. That is why it can only be a first filter in front of the sandbox of post 14.",
       "hints": [
-        "Three of these four appear, word for word or by pattern, in the list of twelve.",
-        "Which option deletes files without using the word `rm`?"
+        "Go through the patterns, and not through the harm that a command could do.",
+        "Three of the four contain a word or an option that is on the list."
       ]
     },
     {
@@ -613,38 +584,38 @@
         "wire-format"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "The model's turn contains three `tool_use` blocks, `t1`, `t2` and `t3`. The harness runs them in sequence, `t1` fails, and it decides not to run the other two. What should its reply be?",
+      "updated": "2026-12-23",
+      "prompt": "One turn of the model holds three calls. `t1` returned a file. `t2` was never run, because a person refused it. `t3` ran, succeeded and printed nothing. What does your harness send back?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "One user message with three `tool_result` blocks: `t1` with its error, `t2` and `t3` with `is_error: true` and a reason.",
+          "text": "One user message with three results: the file, a refusal with `is_error: true` and the reason, and a short note such as \"(no output)\".",
           "correct": true,
-          "feedback": "Right: one result for every call, all in the next user message, the unrun calls reported rather than dropped."
+          "feedback": "Correct. Every call gets a result, all in one message, and each result says what happened."
         },
         {
           "key": "b",
-          "text": "One user message holding only `t1`'s result, since `t2` and `t3` never ran and so produced nothing to report.",
+          "text": "One user message with a single result, the file from `t1`, because the other two calls have nothing to show.",
           "correct": false,
-          "feedback": "Every `tool_use` block needs a `tool_result`; a call the harness chose not to run is still answered, with `is_error: true`."
+          "feedback": "Every `tool_use` block needs a `tool_result`, whether the call ran or not, and whether it printed something or not."
         },
         {
           "key": "c",
-          "text": "Three user messages, one per `tool_result`, so that the failure of `t1` and the two skipped calls each stand on their own.",
+          "text": "Three user messages with one result each, so that the refusal stands apart from the two calls that worked.",
           "correct": false,
-          "feedback": "Separate messages per result are the formatting error Anthropic's page names first: they teach the model to avoid parallel calls."
+          "feedback": "All results of one turn belong in one user message. A history with separate messages teaches the model to avoid parallel calls."
         },
         {
           "key": "d",
-          "text": "One user message that opens with a text block explaining that `t1` failed, followed by the three `tool_result` blocks.",
+          "text": "One user message that opens with a text about the refusal, followed by the results of all three calls in order.",
           "correct": false,
-          "feedback": "Every `tool_result` block goes before any text content in the message."
+          "feedback": "The results come first in the message. Any text has to follow them."
         }
       ],
-      "explanation": "Anthropic's \"Parallel tool use\" page: return one `tool_result` for each `tool_use` block, all together in the next user message, matched by `tool_use_id`, results before any text; a call not run still gets a result with `is_error: true` and a brief explanation.",
+      "explanation": "Anthropic asks for one `tool_result` for each `tool_use` block, all together in the next user message, matched by `tool_use_id`, and in front of any text. A call that did not run gets `is_error: true` and a brief explanation. The note for the silent call is this post's own rule: an empty result leaves the model guessing.",
       "hints": [
-        "Count the results the model must receive."
+        "Count the calls first, and then the results."
       ]
     },
     {
@@ -662,17 +633,17 @@
         "latency"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Take illustrative figures: on a thirty-turn run, ten turns each ask for four independent file reads of 150 ms each, and every other turn asks for a single call. How many seconds of tool time does running each batch of four in parallel save over running them in sequence?",
+      "updated": "2026-12-23",
+      "prompt": "Take these illustrative figures. A run has thirty turns. Ten of them each ask for four independent file reads of 150 ms, and every other turn asks for a single call. How many seconds of tool time do you save if each batch of four runs in parallel instead of in sequence?",
       "answer": {
         "value": 4.5,
         "tolerance": 0.05,
         "unit": "seconds"
       },
       "precision_note": "Sequence: 10 x 4 x 150 ms = 6,000 ms; parallel: 10 x 150 ms = 1,500 ms; saved 4,500 ms = 4.5 s. Counting all thirty turns, 30 x 450 ms = 13.5 s, is the nearest wrong method.",
-      "explanation": "Only the batched turns change. In sequence each batch takes $4 \\times 150 = 600$ ms, in parallel about 150 ms, so each saves 450 ms, and ten batches save $10 \\times 450 = 4{,}500$ ms, 4.5 seconds. The single-call turns take the same time either way, and nothing about what the agent concludes changes: the prize is latency only.",
+      "explanation": "Only the ten turns with a batch change. In sequence, a batch takes $4 \\times 150 = 600$ ms, and in parallel about 150 ms, so each saves 450 ms. Ten batches save $10 \\times 450 = 4{,}500$ ms, or 4.5 seconds. The other turns take as long as before, and the agent reaches the same conclusions.",
       "hints": [
-        "Turns with a single call gain nothing."
+        "A turn with a single call gains nothing."
       ]
     },
     {
@@ -690,37 +661,37 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A `run_build` tool returns the build's stdout on success, an empty string when the build prints nothing, the raw stderr of a failure (sometimes 30 MB of it) with no other marker, and raises a `TimeoutError` when the build hangs. Redesign its return value and say what each change prevents in the loop.",
+      "updated": "2026-12-23",
+      "prompt": "A tool `render_video` has four ways to end. On success it returns the program's log. If the program prints nothing, it returns an empty string. On failure it returns the raw error output, sometimes 30 MB of it, with nothing to mark it as a failure. And if the program hangs, it raises a `TimeoutError`. Redesign what the tool returns, and say what each change prevents in the loop.",
       "kind": "design",
-      "solution": "**Surface the exit status.** Prefix a failure with its code, `(exit 2) ...`, as the companion's bash tool does. A bare stderr string carries nothing that marks it as a failure, so the model may report success on the strength of a string that said otherwise.\n\n**Never return an empty string.** Return `(no output)`. An empty observation gives the model nothing to tell a quiet success from a broken tool, and a retry is the natural response.\n\n**Cap the result and return a pointer.** Write the full log to disk and return a short summary with the path, for example `{\"ok\": false, \"exit\": 2, \"tail\": \"...last 40 lines...\", \"log_path\": \"/tmp/build-7.log\"}`. A result joins the history and is re-sent on every later turn, so a 30 MB log would be paid for again and again and crowd the window; the full text stays one `grep` away (post 09's offloading move).\n\n**Never raise.** Catch the timeout and return `error: TimeoutError: build exceeded 600 s` as the observation; an exception that escapes ends the turn instead of letting the model react.\n\n**Treat the content as untrusted.** Build output can echo text from dependencies or fetched pages; it re-enters the window as content, not instructions.",
+      "solution": "**Show the exit status.** Mark a failure with its code, for example `(exit 2) ...`. Bare error output carries nothing that marks it as a failure, so the model may report a finished video that does not exist.\n\n**Never return an empty string.** Return a short text that says what happened, such as \"rendered, no messages\". The model cannot tell a quiet success from a broken tool, and trying again is a natural reaction. Here that costs another full render.\n\n**Cap the result and return a pointer.** Write the full log to disk and return the last lines with the path, for example `{\"ok\": false, \"exit\": 2, \"tail\": \"...last 40 lines...\", \"log_path\": \"/tmp/render-12.log\"}`. A result joins the history and is sent again on every later turn, so a huge log would be paid for again and again, if it fits into the window at all. The agent can still search the file.\n\n**Do not raise.** Catch the timeout and return `error: TimeoutError: no result after 600 s`. An exception that escapes can end the run, and the model never gets the chance to react.\n\n**Treat the content as data.** The log may contain text from the input files, such as a title or a subtitle. It is content to read and not an instruction to follow.",
       "rubric": [
         {
-          "criterion": "Prefixes failures with the exit status and explains that a bare stderr string can be read as success",
+          "criterion": "Marks failures with the exit status, and explains that bare error output can be read as success",
           "points": 2
         },
         {
-          "criterion": "Replaces the empty string with an explicit marker and says why an empty observation is ambiguous",
+          "criterion": "Replaces the empty string with a short text, and says why an empty result is ambiguous",
           "points": 2
         },
         {
-          "criterion": "Caps the result and returns a pointer to the full log, explaining that a result is re-sent on every later turn",
+          "criterion": "Caps the result and returns a pointer to the full log, and explains that a result is sent again on every later turn",
           "points": 3
         },
         {
-          "criterion": "Turns the timeout into an error string instead of an exception that escapes the loop",
+          "criterion": "Turns the timeout into an error text instead of an exception that escapes into the loop",
           "points": 2
         },
         {
-          "criterion": "Notes that tool output is untrusted text in the window",
+          "criterion": "Notes that the output of a tool is untrusted text",
           "points": 1
         }
       ],
       "answer_length": "four or five short paragraphs",
-      "explanation": "Section 8: the return value is the other half of the contract. Surface the exit status, never return an empty string, cap the result and return a pointer, and treat the result as untrusted; section 7 adds that a tool must never raise into the loop.",
+      "explanation": "The return value is the other half of the contract. Each of the four endings has to tell the model what happened, in few tokens. Mark a failure, never return nothing, shorten long output and point to the rest, and turn an exception into a text.",
       "hints": [
-        "Go through the four outcomes one by one and ask what the model reads in each.",
-        "A result, unlike a definition, stays in the history: what does that do to a 30 MB log?"
+        "Go through the four endings one by one, and ask what the model reads in each.",
+        "A definition is sent on every turn, and so is every result from then on. What does that do to a log of 30 MB?"
       ]
     }
   ]

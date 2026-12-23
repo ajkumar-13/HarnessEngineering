@@ -1,9 +1,9 @@
-"""A tiny JSON-Schema-subset validator — enough to make a tool call a contract.
+"""A small validator for part of JSON Schema, enough to check a tool call.
 
 Supports: type (object / array / string / number / integer / boolean / null),
 properties, required, enum, additionalProperties (bool), and items. Returns a
-list of human-readable error strings; an empty list means valid. No external
-dependencies — this is the whole validator Post 06 relies on.
+list of readable error strings, and an empty list means valid. Other keywords,
+such as `minimum`, are ignored without a warning.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _TYPES = {
 
 
 def _type_ok(value, expected: str) -> bool:
-    # bool is a subclass of int in Python — keep the JSON types distinct.
+    # In Python, bool is a subclass of int. Keep the two JSON types apart.
     if expected == "boolean":
         return isinstance(value, bool)
     if expected in ("integer", "number") and isinstance(value, bool):

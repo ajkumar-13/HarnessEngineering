@@ -1,9 +1,10 @@
-"""Post 06, Make it run: the plan's lab, one more deny-listed command and one more schema violation.
+"""Post 06, section 11: two calls that have to be rejected before anything runs.
 
-Two tests in the style of the companion's tests/test_registry.py, written against its ToolRegistry and bash tool
-imported unchanged from snippets/project/tools-and-bash/src. Each asserts that the call is rejected and that the injected
-runner was never reached, which is what "rejected before execution" means. They can be pasted into the
-companion's suite as they stand; here they run as a script. Standard library only.
+One call is well formed and forbidden (it drops a database table). The other has the wrong type (a number where the
+schema wants a string). Both go through the project's own registry and bash tool.
+
+An error message alone would not prove much, because a tool could run first and complain afterwards. So each test
+also checks that the runner, the function that would start the command, was never called.
 """
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ from tools import ToolRegistry, make_bash_tool  # noqa: E402
 
 
 def recording_registry():
+    """A registry whose runner only records commands, and the list that it records into."""
     calls = []
     registry = ToolRegistry([make_bash_tool(lambda command, timeout: (calls.append(command), ("ok", 0))[1])])
     return registry, calls

@@ -1,12 +1,12 @@
-"""Post 06, the hero: the act step of the loop opened into the companion's dispatch, and three calls through it.
+"""Post 06, the hero: the act step of the loop opened into the project's dispatch, and three calls through it.
 
 Run from the series root:  uv run python posts/06-tools-bash-code/diagrams/src/01-tool-dispatch.py
 Writes posts/06-tools-bash-code/diagrams/01-tool-dispatch.svg.
-The stages are the companion's own order (snippets/project/tools-and-bash): ToolRegistry.dispatch() validates against the
+The stages are the project's own order (snippets/project/tools-and-bash): ToolRegistry.dispatch() validates against the
 schema, then calls the bash tool, which checks its deny-list, hands the command to the runner, and shapes the
 result with the exit prefix. Roles as hrn_fig_design.md: the model's request blue, gates purple, actions orange,
 the observation green, a refused call red. The three calls are section 7's; every string the figure prints is
-computed here by the companion's dispatch() with an injected runner that runs nothing (as three_gates.py
+computed here by the project's dispatch() with an injected runner that runs nothing (as three_gates.py
 does) and asserted to appear in the post's quoted output.
 """
 import sys
@@ -46,7 +46,7 @@ for wrap, s in zip(WRAPS, SEEN):
 
 fig = Figure(
     "01-tool-dispatch", "Validate, then execute; every outcome returns as a string",
-    "The act step of the loop opened into the companion's dispatch, left to right: the model emits a tool_use "
+    "The act step of the loop opened into the project's dispatch, left to right: the model emits a tool_use "
     "block (blue); a purple gate validates its input against the schema; a purple gate checks the command "
     "against the deny-list of 12 patterns; an orange step runs the command and shapes the result with its exit "
     "status; a green tool_result goes back to the model as the next observation. Three calls stop at three "
@@ -55,7 +55,7 @@ fig = Figure(
     "is blocked by the deny-list and returns blocked: command matches a deny-list rule (\\brm\\s+-[rf]). The "
     "call cat /tmp/nope runs and returns (exit 1) cat: /tmp/nope: No such file or directory. Only the third "
     "reached the runner.",
-    subtitle="The companion's dispatch() and bash tool, with three calls and the string each one returns.",
+    subtitle="The project's dispatch() and bash tool, with three calls and the string each one returns.",
     height=720, data_w=True)
 
 # the pipeline: five stages across, roles by colour
@@ -72,7 +72,7 @@ for k in range(4):
 fig.arrow((xs[4] + SW // 2, SY), (xs[0] + SW // 2, SY), via=[(xs[4] + SW // 2, 120), (xs[0] + SW // 2, 120)],
           label="next turn")
 
-# three calls, each stopped where the companion stops it
+# three calls, each stopped where the project stops it
 CW, CH, CY = 272, 312, 320
 cards = [
     (40, "refused by the schema", "error", '{"cmd": "ls"}', WRAPS[0], "no", xs[1]),

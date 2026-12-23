@@ -1,8 +1,9 @@
 """Offline demo of the tools package.
 
-Builds a registry with a sandboxed bash tool, then shows three dispatches — a
-safe command (runs), a dangerous command (blocked by the deny-list), and a
-malformed call (rejected by schema validation) — none of which can crash the loop.
+It builds a registry with the bash tool and sends it three calls: a safe command,
+which runs in a real shell, a dangerous one, which the deny-list blocks, and a
+malformed one, which the schema check rejects. All three come back as text.
+There is no sandbox here.
 """
 from .bash_tool import make_bash_tool
 from .registry import ToolRegistry

@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-006",
+  "questions": [
+    {
+      "id": "hrn-006-q09",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "7",
+      "est_minutes": 12,
+      "tags": [
+        "dispatch",
+        "validation"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`answer_call` turns one `tool_use` block into the `tool_result` block that goes back to the model. As it stands, it runs the tool before it checks the input, it crashes on a tool that does not exist and on a tool that raises, and it never sets `is_error`. Repair it. A failed call must come back with `\"is_error\": True` and a text that starts with `error:`. A tool that succeeds and returns an empty string must be reported as `(no output)`. `validate` is correct.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def validate(tool_input, schema):\n    \"\"\"Return a list of problems. An empty list means that the input is valid.\"\"\"\n    problems = []\n    for key in schema.get(\"required\", []):\n        if key not in tool_input:\n            problems.append(f\"missing required property '{key}'\")\n    props = schema.get(\"properties\", {})\n    for key, value in tool_input.items():\n        if key not in props:\n            problems.append(f\"unexpected property '{key}'\")\n        elif props[key].get(\"type\") == \"string\" and not isinstance(value, str):\n            problems.append(f\"'{key}' must be a string\")\n    return problems\n\n\ndef answer_call(tools, block):\n    \"\"\"tools maps a name to (schema, run). block is a tool_use block with id, name and input.\n    Return the tool_result block for it, and never raise.\"\"\"\n    schema, run = tools[block[\"name\"]]\n    output = run(block[\"input\"])\n    problems = validate(block[\"input\"], schema)\n    if problems:\n        output = \"error: invalid input: \" + \"; \".join(problems)\n    return {\"type\": \"tool_result\", \"tool_use_id\": block[\"id\"], \"content\": output}\n",
+      "solution": "def validate(tool_input, schema):\n    \"\"\"Return a list of problems. An empty list means that the input is valid.\"\"\"\n    problems = []\n    for key in schema.get(\"required\", []):\n        if key not in tool_input:\n            problems.append(f\"missing required property '{key}'\")\n    props = schema.get(\"properties\", {})\n    for key, value in tool_input.items():\n        if key not in props:\n            problems.append(f\"unexpected property '{key}'\")\n        elif props[key].get(\"type\") == \"string\" and not isinstance(value, str):\n            problems.append(f\"'{key}' must be a string\")\n    return problems\n\n\ndef answer_call(tools, block):\n    \"\"\"tools maps a name to (schema, run). block is a tool_use block with id, name and input.\n    Return the tool_result block for it, and never raise.\"\"\"\n    result = {\"type\": \"tool_result\", \"tool_use_id\": block[\"id\"]}\n    if block[\"name\"] not in tools:\n        return {**result, \"content\": f\"error: unknown tool '{block['name']}'\", \"is_error\": True}\n    schema, run = tools[block[\"name\"]]\n    problems = validate(block[\"input\"], schema)\n    if problems:\n        return {**result, \"content\": \"error: invalid input: \" + \"; \".join(problems), \"is_error\": True}\n    try:\n        output = run(block[\"input\"])\n    except Exception as e:\n        return {**result, \"content\": f\"error: {type(e).__name__}: {e}\", \"is_error\": True}\n    return {**result, \"content\": output or \"(no output)\"}\n",
+      "tests": "calls = []\n\n\ndef echo(args):\n    calls.append(args)\n    return \"ran \" + args[\"command\"]\n\n\ndef quiet(args):\n    calls.append(args)\n    return \"\"\n\n\ndef crash(args):\n    raise RuntimeError(\"disk on fire\")\n\n\nSCHEMA = {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}},\n          \"required\": [\"command\"], \"additionalProperties\": False}\nTOOLS = {\"bash\": (SCHEMA, echo), \"quiet\": (SCHEMA, quiet), \"crash\": (SCHEMA, crash)}\n\n\ndef ask(name, tool_input, call_id=\"tu_1\"):\n    out = answer_call(TOOLS, {\"type\": \"tool_use\", \"id\": call_id, \"name\": name, \"input\": tool_input})\n    assert out[\"type\"] == \"tool_result\", out\n    assert out[\"tool_use_id\"] == call_id, \"the result must carry the id of its call\"\n    return out\n\n\ndef failed(out, *words):\n    assert out.get(\"is_error\") is True, f\"is_error is missing: {out}\"\n    assert out[\"content\"].startswith(\"error:\"), out\n    for word in words:\n        assert word in out[\"content\"], out\n\n\nok = ask(\"bash\", {\"command\": \"ls\"}, \"tu_7\")\nassert ok[\"content\"] == \"ran ls\" and not ok.get(\"is_error\"), ok\n\nstill = ask(\"quiet\", {\"command\": \"touch a\"})\nassert still[\"content\"] == \"(no output)\" and not still.get(\"is_error\"), still\n\ncalls.clear()\nfailed(ask(\"bash\", {\"cmd\": \"ls\"}), \"command\", \"cmd\")\nfailed(ask(\"bash\", {\"command\": 42}), \"command\")\nfailed(ask(\"quiet\", {}), \"command\")\nassert calls == [], \"an invalid call reached the tool\"\n\nfailed(ask(\"nope\", {\"command\": \"ls\"}), \"nope\")\nfailed(ask(\"crash\", {\"command\": \"ls\"}), \"disk on fire\")\nassert ask(\"bash\", {\"command\": \"pwd\"})[\"content\"] == \"ran pwd\"\nprint(\"all tests passed\")\n",
+      "explanation": "First comes the lookup, then the check, then the tool. Each of the three can fail, and each failure becomes a `tool_result` with the id of its call, an error text and `is_error`. A successful call has no flag, and an empty output gets a text, so that the model can tell a quiet success from a broken tool. Because nothing raises, the loop can send every result back in the same way.",
+      "hints": [
+        "Move the check so that nothing runs before the input has passed it.",
+        "Three things can go wrong: the name, the input and the tool itself. Give each its own return.",
+        "An empty string counts as false in Python."
+      ]
+    }
+  ]
+}

@@ -1,11 +1,12 @@
-"""Post 06, section 6: what the run_tests definition costs per call, and what its schema refuses.
+"""Post 06, section 6: what the run_tests definition costs, and what its schema refuses.
 
-The definition is the post's run_tests tool. Its size is counted with tiktoken's o200k_base encoding, an
-estimate: each provider tokenises with its own vocabulary and wraps tool definitions in its own text. The run
-(twelve tools of this size, forty turns) is illustrative. The rate is the Claude Sonnet 4.6 input rate, 3
-dollars per million tokens, and a cache read is 0.1 times that (Anthropic pricing and prompt caching pages,
-consulted October 2026). The two calls are checked with the companion's validate(), imported unchanged from
-snippets/project/tools-and-bash/src/tools/schema.py.
+The size is an estimate, counted with the o200k_base encoding of the tiktoken package: each provider splits text into
+tokens in its own way and wraps tool definitions in its own text. The run, twelve tools of this size over forty
+turns, is illustrative. The price is the input rate of Claude Sonnet 4.6, 3 dollars per million tokens, and a cache
+read costs a tenth of it (Anthropic's pricing page, checked on 23 December 2026). Newer models have other rates.
+
+Compare the two amounts of money first, and then the two calls at the end. The second call breaks two rules of the
+schema, and the message names both.
 """
 import json
 import sys

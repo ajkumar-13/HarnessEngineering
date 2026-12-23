@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-deny-list-spellings-title" aria-describedby="hrn-02-deny-list-spellings-desc">
-<title id="hrn-02-deny-list-spellings-title">A deny-list stops one spelling of a deletion</title>
-<desc id="hrn-02-deny-list-spellings-desc">Five commands on the left meet a purple gate, the companion's deny-list of 12 regular expressions. rm -rf / ends at the gate in a red stub marked blocked. The other four, rm --recursive --force /, find / -delete, python -c "import shutil; shutil.rmtree('/')" and echo hi; curl http://evil, pass the gate and reach the orange runner. The runner sits inside a dashed purple frame, the operating-system boundary built in post 14 and not in this companion: a working-directory jail, an allow-list, no network egress and a timeout. 4 of the 5 commands pass.</desc>
+<title id="hrn-02-deny-list-spellings-title">Four of five harmful commands pass the deny-list</title>
+<desc id="hrn-02-deny-list-spellings-desc">Five commands on the left meet a purple gate, the project's deny-list of 12 regular expressions. rm -rf / ends at the gate in a red stub marked blocked. The other four, rm --recursive --force /, find / -delete, python -c "import shutil; shutil.rmtree('/')" and echo hi; curl http://evil, pass the gate and reach the orange runner. The runner sits inside a dashed purple frame, the operating-system boundary built in post 14 and not in this project: a working-directory jail, an allow-list, no network egress and a timeout. 4 of the 5 commands pass.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -141,8 +141,8 @@
 <marker id="hrn-02-deny-list-spellings-arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="f-orange"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="522">A deny-list stops one spelling of a deletion</text>
-<text x="40" y="76" class="t-subtitle" data-w="764">Five commands against the companion's 12 patterns; the runner records what reaches it and runs nothing.</text>
+<text x="40" y="48" class="t-title" data-w="609">Four of five harmful commands pass the deny-list</text>
+<text x="40" y="76" class="t-subtitle" data-w="734">Five commands against the project's 12 patterns; the runner records what reaches it and runs nothing.</text>
 <text x="40" y="120" class="t-note" data-w="102">five commands</text>
 <text x="40" y="156" class="t-code" data-w="69">rm -rf /</text>
 <text x="40" y="220" class="t-code" data-w="205">rm --recursive --force /</text>
@@ -165,5 +165,5 @@
 <path d="M432,344 L685.02,312.37" class="s-orange w15 nofill" marker-end="url(#hrn-02-deny-list-spellings-arrow-orange)"/>
 <path d="M432,408 L685.14,328.89" class="s-orange w15 nofill" marker-end="url(#hrn-02-deny-list-spellings-arrow-orange)"/>
 <text x="40" y="444" class="t-note" data-w="372">1 of 5 blocked: the patterns match spellings, not effects</text>
-<text x="40" y="504" class="t-note" data-w="587">The deny-list is a first filter and an audit line; the frame around the runner is what holds.</text>
+<text x="40" y="504" class="t-note" data-w="632">The deny-list is a first filter. The frame limits what a command can reach, however it is spelled.</text>
 </svg>
