@@ -1,7 +1,7 @@
 [project]
 name = "verification-loop"
 version = "0.1.0"
-description = "A test-driven self-correction loop: generate, verify, retry to green — companion to Harness Engineering Post 11."
+description = "A test-driven self-correction loop: generate, verify, retry until the checks pass (Harness Engineering, post 11)."
 requires-python = ">=3.11"
 dependencies = []
 

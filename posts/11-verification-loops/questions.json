@@ -67,7 +67,7 @@
         "schema"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
+      "updated": "2026-12-23",
       "prompt": "One step of an agent's run writes a JSON configuration file that a service loads at start-up. The risk being guarded is a missing required key or a value of the wrong type. Which check should gate this step?",
       "select": "single",
       "options": [
@@ -99,7 +99,7 @@
       "explanation": "The rule is the cheapest deterministic check that covers the risk. A missing key or a wrong type is a shape error, and schema validation proves shape without a model call.",
       "hints": [
         "Name what kind of error is feared: shape or meaning?",
-        "Which verifier on the ladder proves shape and nothing more?"
+        "Which of the post's five verifiers proves shape and nothing more?"
       ]
     },
     {
@@ -117,7 +117,7 @@
         "intrinsic-feedback"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
+      "updated": "2026-12-23",
       "prompt": "Studies of self-correction found that prompting a model to review and revise its own reasoning, with no external signal, did not improve its answers and sometimes made them worse. Which reading of that finding fits the evidence?",
       "select": "single",
       "options": [
@@ -141,9 +141,9 @@
         },
         {
           "key": "d",
-          "text": "Revision always degrades an answer, so a loop should accept its first candidate",
+          "text": "Revision always makes an answer worse, so a loop should accept its first candidate",
           "correct": false,
-          "feedback": "The companion's own run converges by revising against test reports: revision with a real signal works."
+          "feedback": "The post's demo reaches a correct answer by trying again after test reports. Revision can work when there is a real signal."
         }
       ],
       "explanation": "Huang et al. found intrinsic self-correction does not improve reasoning; Kamoi et al. find self-correction works where reliable external feedback exists. The useful split is not revise against do not revise, but opinion against ground truth.",
@@ -194,38 +194,38 @@
         "same-report-exit"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In the companion's demo, the first two candidates both fail with the report `is_prime(1,) == True, expected False`, although the second changed the code, and the third candidate passes. A correction loop adds exit (4): stop unverified once the last `window` reports are identical. What happens with `window=2`, and with `window=3`?",
+      "updated": "2026-12-23",
+      "prompt": "A model needs four attempts at a task. The first attempt fails with report A. The second and the third are different programs, and both fail with report B. The fourth passes. The loop has a cap of 5 attempts and exit (4): it gives up, unverified, as soon as the last `window` reports are identical. What happens with `window=2`, and with `window=3`?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "With 2 it stops unverified after 2 attempts; with 3 it passes on attempt 3",
+          "text": "With 2 it gives up after attempt 3; with 3 it passes on attempt 4",
           "correct": true,
-          "feedback": "Correct. Two identical reports fire a window of 2 one attempt before the passing candidate; a window of 3 never sees three."
+          "feedback": "Correct. The two B reports arrive at attempts 2 and 3, which fires a window of 2. A window of 3 would need a third B."
         },
         {
           "key": "b",
-          "text": "Both windows let the run reach attempt 3 and pass",
+          "text": "With both windows it passes on attempt 4",
           "correct": false,
-          "feedback": "A window of 2 fires as soon as two identical reports arrive, which happens at attempt 2."
+          "feedback": "A window of 2 fires as soon as two identical reports arrive in a row, and that happens at attempt 3."
         },
         {
           "key": "c",
-          "text": "Both stop after 2 attempts, since the report repeated",
+          "text": "With both windows it gives up after attempt 3, since there are three failures",
           "correct": false,
-          "feedback": "A window of 3 needs three identical reports in a row; the run passes at attempt 3 first."
+          "feedback": "The rule counts identical reports and not failures. The last three reports are A, B, B, so a window of 3 does not fire."
         },
         {
           "key": "d",
-          "text": "With 2 the run continues to the cap of 5 attempts, because the code changed between attempts",
+          "text": "With both windows it goes on to attempt 4, because the program changed between attempts",
           "correct": false,
-          "feedback": "The rule compares reports, not code, so a changed candidate with the same report still counts as a repeat."
+          "feedback": "The rule compares reports and not programs. A changed program with the same report still counts as a repeat."
         }
       ],
-      "explanation": "The report is a coarse fingerprint: the same failure can follow a real change of code. The post's snippet prints the companion run verified after 3 attempts with a window of 3 and unverified after 2 with a window of 2.",
+      "explanation": "The report is a coarse fingerprint: the code can change while the failure stays the same. A window of 2 therefore abandons this run one attempt before the program that passes. A window of 3 lets it finish.",
       "hints": [
-        "Count the identical reports before the passing attempt.",
+        "Write the four results in a row: A, B, B, pass.",
         "The rule looks at reports only."
       ]
     },
@@ -244,7 +244,7 @@
         "forfeit"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
+      "updated": "2026-12-23",
       "prompt": "A twelve-iteration run sends 6,000 input tokens on its first request and 3,100 more on each later one, so iteration k sends 6,000 + 3,100 (k - 1). An error enters at iteration 3 and, with no gate, is caught only at the end; every iteration from 3 to 12 is forfeit. How many input tokens are forfeit?",
       "answer": {
         "value": 261500,
@@ -252,7 +252,7 @@
         "unit": "tokens"
       },
       "precision_note": "Iterations 3 to 12 send 12,200 to 40,100, ten terms: $10 \\times (12{,}200 + 40{,}100) / 2 = 261{,}500$, or the run's 276,600 minus 6,000 and 9,100. Iterations 2 to 12 (270,600) and 4 to 12 (249,300) both fall outside the tolerance.",
-      "explanation": "The forfeit iterations are the late, expensive ones: ten of twelve iterations are 95% of the input tokens, because each turn re-reads the growing history.",
+      "explanation": "Ten of the twelve iterations are lost, and they hold 95% of the input tokens. The late iterations are the expensive ones, because each one reads the whole history again.",
       "hints": [
         "Write out the tokens of iterations 3 and 12.",
         "The ten iterations form an arithmetic series: count times the mean of the first and last."
@@ -273,7 +273,7 @@
         "judge"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
+      "updated": "2026-12-23",
       "prompt": "On a run of 276,600 input tokens, an independent judge reads a 15,000-token candidate on each call. The judge is placed at 4 checkpoints rather than on all 12 steps. By what percentage of the run's input tokens do the judge calls increase the total? Give a percentage to one decimal place.",
       "answer": {
         "value": 21.7,
@@ -281,39 +281,10 @@
         "unit": "%"
       },
       "precision_note": "$4 \\times 15{,}000 = 60{,}000$; $60{,}000 / 276{,}600 = 0.2169$, or 21.7%. A judge on all 12 steps gives 65.1%, and a 12,000-token candidate at 4 checkpoints gives 17.4%.",
-      "explanation": "The judge is the one verifier on the ladder with a token price, so its placement is an arithmetic choice: every call adds its reading to the run, which is why it sits at checkpoints rather than on every step.",
+      "explanation": "A judge has a token price, so where to put it is a matter of arithmetic. Every call adds its reading to the run. That is why it sits at checkpoints and not on every step.",
       "hints": [
         "Multiply the calls by the tokens each reads.",
         "Divide by the run's total and express as a percentage."
-      ]
-    },
-    {
-      "id": "hrn-011-q08",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "4",
-      "est_minutes": 12,
-      "tags": [
-        "no-progress",
-        "correction-loop"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "`correct` is a correction loop that should stop unverified as soon as the last `window` failure reports are identical (exit (4), no progress), and otherwise retry up to `max_attempts`. As written it stops on the first repeated report, whatever `window` is, so it abandons runs that would have passed. Fix it so that the `window` parameter decides, without changing the return value `(verified, attempts)`.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "from collections import namedtuple\n\nVerdict = namedtuple(\"Verdict\", \"ok report\")\n\n\ndef correct(generate, verify, max_attempts=5, window=3):\n    \"\"\"Run a correction loop and return (verified, attempts).\n\n    generate(feedback) proposes a candidate from the last failure report (None at first);\n    verify(candidate) returns a Verdict. Stop verified on the first pass. Stop unverified\n    after max_attempts, or as soon as the last `window` reports are all the same: exit (4),\n    no progress.\"\"\"\n    feedback = None\n    for attempt in range(1, max_attempts + 1):\n        verdict = verify(generate(feedback))\n        if verdict.ok:\n            return True, attempt\n        if verdict.report == feedback:          # the same failure twice running\n            return False, attempt\n        feedback = verdict.report\n    return False, max_attempts\n",
-      "solution": "from collections import namedtuple\n\nVerdict = namedtuple(\"Verdict\", \"ok report\")\n\n\ndef correct(generate, verify, max_attempts=5, window=3):\n    \"\"\"Run a correction loop and return (verified, attempts).\n\n    generate(feedback) proposes a candidate from the last failure report (None at first);\n    verify(candidate) returns a Verdict. Stop verified on the first pass. Stop unverified\n    after max_attempts, or as soon as the last `window` reports are all the same: exit (4),\n    no progress.\"\"\"\n    feedback = None\n    reports = []\n    for attempt in range(1, max_attempts + 1):\n        verdict = verify(generate(feedback))\n        if verdict.ok:\n            return True, attempt\n        reports.append(verdict.report)\n        if len(reports) >= window and len(set(reports[-window:])) == 1:\n            return False, attempt\n        feedback = verdict.report\n    return False, max_attempts\n",
-      "tests": "def scripted(reports):\n    \"\"\"A model and a verifier: the k-th verdict is reports[k], None meaning a pass.\"\"\"\n    seen = []\n    verdicts = iter(reports)\n\n    def generate(feedback):\n        seen.append(feedback)\n        return len(seen)\n\n    def verify(candidate):\n        r = next(verdicts)\n        return Verdict(r is None, \"\" if r is None else r)\n    return generate, verify, seen\n\n\n# 1. the same report twice, then a pass: a window of 3 lets the run reach green\ng, v, seen = scripted([\"A\", \"A\", None])\nassert correct(g, v) == (True, 3)\nassert seen == [None, \"A\", \"A\"]\n\n# 2. a model that never changes its answer stops after 3 identical reports, not 5\ng, v, _ = scripted([\"A\"] * 5)\nassert correct(g, v) == (False, 3)\n\n# 3. alternating failures are not \"the same report window times running\"\ng, v, _ = scripted([\"A\", \"B\", \"A\", \"B\", \"A\", \"B\", None])\nassert correct(g, v, max_attempts=7) == (True, 7)\n\n# 4. only the last `window` reports count\ng, v, _ = scripted([\"A\", \"B\", \"B\", \"B\", None])\nassert correct(g, v) == (False, 4)\n\n# 5. the window is a parameter\ng, v, _ = scripted([\"A\", \"A\", None])\nassert correct(g, v, window=2) == (False, 2)\n\n# 6. the cap still fires first when it is smaller than the window\ng, v, _ = scripted([\"A\"] * 10)\nassert correct(g, v, max_attempts=2) == (False, 2)\n\n# 7. a first-attempt pass is silent\ng, v, seen = scripted([None])\nassert correct(g, v) == (True, 1) and seen == [None]\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "The fix keeps every failure report and stops only when the last `window` of them are all the same. Comparing with the previous report alone is a window of 2, which stops the companion's own demo one attempt before its passing candidate; counting repeats anywhere in the run, or looking at every report since the start, stops at the wrong time.",
-      "hints": [
-        "Keep the reports, not only the last one.",
-        "Look only at the last `window` reports, and only once there are that many."
       ]
     },
     {
@@ -442,7 +413,7 @@
         "flaky-test"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
+      "updated": "2026-12-23",
       "prompt": "An agent's history shows: a test fails, the agent edits a function the test covers, the test passes, and the run ends verified. A person rerunning the original code finds the test passes about nine times in ten with no change at all. What should the harness do first?",
       "select": "single",
       "options": [
@@ -468,10 +439,10 @@
           "key": "d",
           "text": "Ask the model to judge whether each failure is real before acting on it",
           "correct": false,
-          "feedback": "That trades a flawed fact for an opinion; the agent has no prior about which tests lie."
+          "feedback": "That replaces an unreliable fact with an opinion. The agent does not know which tests tend to lie."
         }
       ],
-      "explanation": "A flaky test fails correct work and the model dutifully repairs it, leaving every artefact of a healthy correction loop behind. Because the harness feeds every report straight back, a flaky test is an active hazard to an agent; it leaves the gate first.",
+      "explanation": "A flaky test fails correct work, and the model dutifully repairs it. The history then looks like a healthy correction loop. The harness hands every report straight to the model, so the unreliable test has to leave the gate first and be repaired later.",
       "hints": [
         "Was the original code actually broken?",
         "Which part of the gate produced a false signal?"
@@ -575,7 +546,7 @@
         "judge"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
+      "updated": "2026-12-23",
       "prompt": "A team wants an agent to write incident summaries from logs and chat transcripts, unattended, with a verification gate. Score the task on the five properties of verifier's rule, say which gate it can have today, and propose how to build ground truth that would let more of the check be mechanical.",
       "kind": "critique",
       "solution": "1. **Objective truth: no.** Faithfulness and emphasis are judgements; several summaries are defensible.\n2. **Fast: partly.** A reader takes seconds per summary, a judge one call.\n3. **Scalable: only through a judge.** Humans do not scale to every summary.\n4. **Low noise: moderate.** Rubric scores vary between graders and runs.\n5. **Continuous reward: a rubric score, noisy.**\n\n**Gate today.** An independent judge against a rubric, sampled against human labels to measure how often it agrees with people; self-critique only as a first pass. The judge's verdict is an opinion, so the run is reported as judged, not verified.\n\n**Building ground truth.** Make parts mechanical: require the summary to fill a schema (timeline, impact, root cause, actions) checked by a validator; check that every timestamp and service name in the summary appears in the logs; keep a fixture set of past incidents with accepted summaries as golden files for the judge's calibration. Do not promote the judge to a role it cannot hold.",
@@ -602,7 +573,7 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Verifier's rule predicts how good a gate a task can have. A summary scores poorly, so the honest response is a calibrated judge plus whatever ground truth can be built around it, rather than pretending the judge is a test.",
+      "explanation": "The five properties show how good a gate a task can have. A summary scores poorly. So use a judge whose verdicts you compare with human labels, build what ground truth you can around it, and do not present the judge as a test.",
       "hints": [
         "Take the properties one at a time: objective, fast, scalable, low noise, continuous.",
         "Which parts of a summary could a program check against the logs?"
@@ -624,8 +595,8 @@
         "test-coverage"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In the lab snippet, step 1 asks for `is_prime` and steps 2 to 4 build on it, each step gated by its own test cases. Suppose the case `is_prime(1) == False` is deleted from step 1's cases and nothing else changes. What happens on the gated run?",
+      "updated": "2026-12-23",
+      "prompt": "In the post's four-step example, step 1 asks for `is_prime` and steps 2 to 4 build on it, each step gated by its own test cases. Suppose the case `is_prime(1) == False` is deleted from step 1's cases and nothing else changes. What happens on the gated run?",
       "select": "single",
       "options": [
         {

@@ -1,9 +1,8 @@
-"""Demo: a mock model converges to a correct implementation under verification.
+"""Demo: a scripted model needs three attempts to get past the gate.
 
-The main module of the verification_loop package.
-Offline: no API key, no network. The "model" is a canned sequence of attempts,
-from buggy to correct; a real harness would call an LLM in ``generate`` and pass
-it the failure ``feedback``.
+The "model" is a fixed list of three answers, two wrong and one right, so it
+needs no key and no network. It ignores the failure report. A real harness would
+call a model in ``generate`` and pass it that report as ``feedback``.
 """
 from __future__ import annotations
 

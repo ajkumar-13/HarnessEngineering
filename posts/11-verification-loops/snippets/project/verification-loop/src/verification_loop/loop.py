@@ -1,9 +1,8 @@
-"""The verification loop: generate, verify, retry on failure until green or capped.
+"""The verification loop: propose, check, and try again until the check passes (post 11).
 
-Companion to Harness Engineering Post 11. Offline by design: ``generate`` and
-``verify`` are plain callables, so the whole loop runs with no API key and no
-network. Swap in an LLM for ``generate`` and a test runner for ``verify`` to
-make it live.
+``generate`` stands for the model and ``verify`` for the gate. Both are ordinary
+functions, so the loop runs here with no key and no network. In a real harness,
+``generate`` calls a model and ``verify`` runs the tests.
 """
 from __future__ import annotations
 
@@ -16,7 +15,7 @@ class VerifyResult:
     """The verdict from a check.
 
     ``report`` is empty on success and verbose on failure: the failing test,
-    the assertion, the diff — whatever the model needs to correct against.
+    the assertion, the diff, or whatever else the model needs to correct itself.
     """
 
     ok: bool
@@ -39,15 +38,15 @@ def solve(
     *,
     max_attempts: int = 5,
 ) -> Solution:
-    """Generate a candidate, verify it, and retry on failure until green or capped.
+    """Propose a candidate, check it, and try again until it passes or the attempts run out.
 
     ``generate(feedback)`` receives the previous failure report (or ``None`` on
     the first attempt) and returns a candidate. ``verify(candidate)`` returns a
     :class:`VerifyResult`. Success is silent (the candidate is returned as soon
     as a check passes); failure is verbose (its report is fed back into
     ``generate``). The ``max_attempts`` cap is the iteration cap (post 03,
-    exit (2)) applied to correction: a fix-it loop with no cap is a
-    doom loop.
+    exit (2)) applied to corrections. Without a cap, a repair loop
+    can repeat the same useless attempt for ever (a doom loop).
 
     The returned :class:`Solution` carries ``verified``; a caller that must not
     ship unverified work should check it before using ``candidate``.

@@ -1,4 +1,4 @@
-"""Offline tests for the verification loop."""
+"""Tests for the verification loop. They need no key and no network."""
 import pytest
 
 from verification_loop.checks import test_cases as build_verifier

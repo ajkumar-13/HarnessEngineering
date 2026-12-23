@@ -1,6 +1,6 @@
 """Example verifiers: turn ordinary Python into ground truth for the loop.
 
-The strongest verifier is objective and executable (Post 11, section 2). Here a
+The strongest check is one that code can run and repeat (post 11, Section 2). Here a
 candidate is a *namespace* (a dict mapping names to objects, e.g. the functions
 a model "wrote"), and the verifier runs input/expected cases against it.
 """

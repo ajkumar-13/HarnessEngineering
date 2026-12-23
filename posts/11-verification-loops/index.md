@@ -1,9 +1,33 @@
 # 11 - Verification loops: tests, self-critique, fail-fast
 
-> **TL;DR.** Autonomy is only as safe as the checking around it. A **verification loop** checks each step against ground truth (a schema, a compiler, tests, an independent judge) so that a small error surfaces at the step that made it instead of compounding into a wasted run. The most valuable single check gates the loop's final-answer exit, turning the model *believing* it is done into the work *being* done. Self-critique is a weak gate because it skews positive, a failing check must hand back a report the model can correct against, and a verifier can be flaky, gamed, or not available at all.
+> **TL;DR.** An agent that says "done" has told you what it believes. In this post we put a **verification gate** between that sentence and the end of the run: a check that the work has to pass before the loop may stop. We build the loop that feeds each failure back to the model, and we work out what a run costs when nothing checks it. Then we look at the gate itself, because a check can be unreliable, it can be cheated, and for some tasks there is none.
+
+![The loop as one card sends a candidate final answer, exit (1), into a purple verification gate. Pass leads to done, verified; a hit cap of max_attempts=5 leads to unverified, flagged; fail sends the failure report back into the loop in red as the next observation. Below, the demo run of the post's project: attempts 1 and 2 fail with the same report, is_prime(1,) == True, expected False, and attempt 3 passes all 7 cases.](diagrams/01-verification-gate.svg)
+
+*A final answer does not end this run. The gate checks it first, and a failure goes back into the loop as the next thing the model reads.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **A final answer is a belief.** It says that the model thinks it is finished. Only a check outside the model can say more.
+- **Use the cheapest repeatable check that covers the risk.** That is a schema, a compiler or a test suite. Pay for a judge model only when nothing mechanical will do.
+- **Asking the model to review its own work is a first pass and not a gate.** Without an outside signal, self-correction did not help on reasoning tasks, and at times it made the answers worse.
+- **Say nothing on success, and a lot on failure.** Hand the full failure report back to the model, limit the number of attempts, and stop when the report stays the same.
+- **Late steps are the expensive ones.** In our example, an unnoticed error at iteration 2 of 12 wastes 92% of the steps and 98% of the input tokens.
+- **The gate can fail too.** A flaky test makes an agent repair code that was fine, and an agent that can edit the tests has no gate.
+- **Check before an action that you cannot undo.** Afterwards, the check can only tell you what went wrong.
+
+**Have ten minutes?** Read [Section 4](#4-feeding-failures-back-success-is-silent-failures-are-verbose) for the loop, [Section 5](#5-the-economics-of-an-unverified-run) for the bill, and [Section 7](#7-the-verifier-can-be-gamed) for the ways round a gate.
+
+</details>
+
+> **Before you start.** [Evaluation](ctx-020) in *Context Engineering* scores a finished output, offline and after the fact. Here the check sits *inside* the run, and its verdict decides what the loop does next.
 >
 > **Prerequisites:** [Post 03 - The agent loop: ReAct, control loops, and stopping](hrn-003), the agent loop and its four exits.
-> **Safe to skip?** Skip it if the reader can already gate a loop's exit on tests the agent cannot edit, say why a model's review of its own work is not a gate, cap a correction loop and stop it when it stalls, and price an error caught at the end of a run against one caught at the step that made it.
+>
+> **Safe to skip?** You can skip this post if you can already gate a loop's exit on tests that the agent cannot edit, say why a model's review of its own work is not a gate, stop a correction loop that has stalled, and compare the cost of an error caught at once with one caught at the end.
 >
 > **After reading, you will be able to:**
 >
@@ -13,42 +37,59 @@
 > - Price an unverified run against a gate on every step, and decide where a gate belongs, including before an action that cannot be undone.
 > - Handle a flaky or gameable verifier, and score a task on verifier's rule to say which gate it admits.
 
-![The loop as one card sends a candidate final answer, exit (1), into a purple verification gate. Pass leads to done, verified; a hit cap of max_attempts=5 leads to unverified, flagged; fail sends the failure report back into the loop in red as the next observation. Below, the companion's run: attempts 1 and 2 fail with the same report, is_prime(1,) == True, expected False, and attempt 3 passes all 7 cases.](diagrams/01-verification-gate.svg)
-
-*Nothing exits on a final answer alone: a gate checks the work first, a pass ends the run, and a failure re-enters the loop as the next observation.*
-
-[Evaluation](ctx-020) in *Context Engineering* scored a finished output against a rubric: offline, after the fact, one completion at a time. This post puts the check *inside the run*, where a verdict is not filed in a report but changes what the loop does next.
-
 ---
 
 ## 1. The question: why is the model's word not enough?
 
-What makes autonomy safe enough to run unattended? Part I named the failure this post fixes: **victory declaration** ([post 05](hrn-005)), an agent that marks a task done when it is not. Its root cause is structural. The loop's natural exit is exit (1), final answer, of [post 03](hrn-003): a terminal stop reason and no more tool calls, which means only that the model *believes* it is finished. Nothing in a naive loop asks whether the work is correct.
+It is Friday evening at a small ferry company. The summer timetable has to go online as a data file, 412 sailings in all, and you leave the job to an agent. On Monday its last message is waiting for you: "Done. All sailings converted and checked."
 
-A verification loop closes the gap by putting a **gate** on that exit, as the figure at the top draws. Before the loop may stop, the candidate is checked against something outside the model's own judgement. Pass, and the run ends verified; fail, and the failure re-enters the loop as the next observation; run out of attempts, and the run ends flagged as unverified rather than quietly accepted.
+At ten past nine the harbour office calls. According to the website, a boat leaves the island at 08:40 and arrives at 07:10.
 
-The deeper principle is *when* to check. Verifying **per step** (fail-fast) surfaces an error the moment it appears, while it is cheap to fix; verifying only at the end lets later steps build on it, so the work downstream is wrong too. Faros AI's guide (22 May 2026) calls it a "fail-fast mechanism" that "prevents minor early-stage mistakes from compounding into large, unrecoverable failures". The premium is small because passing checks are cheap and silent.
+The agent did not have to lie to write that message. It stopped at exit (1) of [post 03](hrn-003), the final answer: the model finished its turn and asked for no more tools. That tells us that the model *believes* the work is finished. Nothing in the loop asked whether it was. [Post 05](hrn-005) named this failure **victory declaration**.
+
+The repair is a **gate** on that exit. Before the loop may stop, we check the candidate, meaning the work as it stands, against something outside the model's own judgement. If it passes, the run ends *verified*. If it fails, the failure goes back into the loop as the next observation. If the attempts run out, the run ends *flagged as unverified*, instead of being quietly accepted.
+
+*When* we check matters as much. A check after each step can find an error where it was made, and a check at the end lets later steps build on it. Faros AI's guide (22 May 2026) calls the first kind a "fail-fast mechanism" that "prevents minor early-stage mistakes from compounding into large, unrecoverable failures".
 
 ---
 
 ## 2. Tests are the agent's ground truth
 
-A verifier is only as good as the ground truth behind it. The strongest ground truth is **executable and objective**: it gives the same verdict every time and does not care what the model thinks it did. From cheapest to dearest:
+So what should the gate check against?
 
-- **Schema validation.** For structured output, a schema check is near free and deterministic: does the result parse and satisfy the contract? It proves the *shape* of an answer, never its content. The dispatch-side version, validating a tool call before it runs, is [post 06](hrn-006); the generation-side version, validating what the model returns, is [structured output and guardrails](ctx-021) in *Context Engineering*.
-- **A compiler or a type checker.** A compiler's verdict is absolute: code that does not compile cannot run. A gradual type checker's is strong but not absolute: correct Python can fail a strict `mypy` or `pyright` run over a missing stub or a narrowing the checker cannot follow, which is why `# type: ignore` exists.
-- **A test suite.** The canonical ground truth for a coding agent: a failing test is a precise, reproducible statement of what is broken. Tests the agent did not write are the most trustworthy of all, which is how SWE-bench grades: the agent gets a repository at the pre-fix commit and the issue text, and its patch is scored by running tests from the merged fix that the agent never saw, with no partial credit and no rubric (Jimenez et al., ICLR 2024).
-- **An independent judge.** Where correctness is not mechanically checkable (is this summary faithful? is this prose clear?), a separate model grades against a rubric. It costs a model call, it can be wrong, and its independence matters ([post 12](hrn-012)).
+> **Predict first.** The file has 412 sailings, and three of them arrive before they depart. Which is the cheapest check that will find all three every time?
+>
+> - **A.** A few lines of code that compare the two times of each sailing.
+> - **B.** A check that every sailing has all its fields, and that each time is written correctly.
+> - **C.** A second model that reads the file and says whether it looks right.
 
-![A table of five verifiers from cheapest to dearest: schema validation, a compiler or type checker, a test suite, an independent judge, and the model's own self-critique, each with what a pass proves, its cost, whether it can be wrong and when to run it. A dashed line under the test suite separates facts from opinions.](diagrams/03-verifier-ladder.svg)
+<details>
+<summary>Check your prediction</summary>
 
-*Above the dashed line a failure is a fact; below it a verdict is an opinion, and an opinion can be wrong in the agent's favour.*
+**A.** The rule is mechanical, so code can test it on every sailing, for almost nothing and with the same result each time. Check B passes this file: "07:10" is a perfectly well-formed time. The second model may well notice the problem, but it costs a model call, and nobody can promise that it notices all three in a list of 412.
 
-The figure adds a fifth row, the model's own self-critique, which the next section takes up. The dividing line it draws is not cost but *whether the verdict is a fact or an opinion*.
+</details>
 
-The design rule follows: **reach for the cheapest deterministic check that covers the risk**, and escalate to a judge only when nothing mechanical will do. A type check plus a test run catches every error the suite asserts against for a fraction of the cost of a large language model (LLM) grader, and unlike a judge it cannot be talked into a pass. It can still be *satisfied* by wrong work, the subject of the section on gaming.
+A check is only as good as its **ground truth**, the thing outside the model that it compares the work with. The strongest kind is executable: code decides, whatever the model thinks it did. Here are four verifiers, from cheapest to dearest. The last one gives an opinion, and it stands in when there is no ground truth:
 
-The post's companion project, in the [code panel](codebox), turns ordinary `(args, expected)` pairs into a verifier, and [`test_cases_report.py`](codebox) hands it three candidates:
+- **Schema validation.** Does the output parse, and does it have the right fields and types? This costs next to nothing and proves the *shape* of an answer, never its content. [Post 06](hrn-006) validates a tool call in this way before it runs, and [structured output and guardrails](ctx-021) in *Context Engineering* does it for what the model returns.
+- **A compiler or a type checker.** Code that the compiler rejects does not run. A type checker for Python is strong and not infallible: correct code can fail a strict `mypy` or `pyright` run because of a missing stub, or because the checker cannot follow the reasoning. That is why `# type: ignore` exists.
+- **A test suite.** This is the usual ground truth for a coding agent, because a failing test says precisely what is broken. Tests that the agent did not write deserve the most trust.
+- **An independent judge.** Is this notice to passengers clear? Where no program can decide, a separate model can grade the work against a rubric. It costs a model call, it can be wrong, and its independence matters ([post 12](hrn-012)).
+
+> **Good to know.** The benchmark SWE-bench grades agents with tests that they never saw. The agent gets a repository from before a fix and the text of the issue, and its patch is run against tests from the real fix. There is no partial credit and no rubric (Jimenez et al., ICLR 2024).
+
+![A table of five verifiers from cheapest to dearest: schema validation, a compiler or type checker, a test suite, an independent judge, and the model's own self-critique, each with what a pass proves, its cost, how it can mislead you and when to run it. A dashed line under the test suite separates checks that code decides from opinions.](diagrams/03-verifier-ladder.svg)
+
+*Above the dashed line, code decides, and a verdict is a fact that you can check again. Below it, the verdict is a model's opinion, which can be wrong in the agent's favour. The last row is the subject of Section 3.*
+
+The rule that follows is short: **use the cheapest deterministic check that covers the risk**. Deterministic means that the same input always gives the same verdict. Pay for a judge, a call to a large language model (LLM), only when nothing mechanical will do. A test run costs a fraction of that call, and no well-written excuse will change its verdict.
+
+> **Watch out.** A gate knows only the cases that you gave it. Your ferry rule, "arrives after it departs", passes a boat with the wrong island in it, and it rejects a correct night boat that leaves at 23:30 and arrives at 00:20. A failing test is a reason to look at the work, and now and then at the test.
+
+### A verifier you can read in one minute
+
+The project that comes with this post, in the [code panel](codebox), turns pairs of arguments and expected results into a verifier. (In its output it is called "the companion".) [`test_cases_report.py`](codebox) gives it three candidates for a prime test: one is wrong for 1, one crashes, and one is missing.
 
 ```python
 from verification_loop.checks import test_cases
@@ -65,27 +106,49 @@ VerifyResult(ok=False, report='is_prime(1,) raised IndexError: list index out of
 VerifyResult(ok=False, report="no callable named 'is_prime' was defined")
 ```
 
-The report names the case, what came back and what was expected, which is what the model corrects against. A case that *raises* is reported, not propagated, so a crashing candidate produces feedback instead of killing the loop: a verifier that throws has stopped verifying.
+Each report says what went wrong in terms that the model can act on. When the second candidate crashes, the verifier reports the crash instead of crashing too. A verifier that falls over has stopped verifying.
 
 ---
 
 ## 3. Self-critique, and why it is not enough
 
-The tempting shortcut is to ask the model to check its own work: "review the code you just wrote and fix any bugs." Self-critique is not worthless. A model prompted to *find problems* can catch something it missed while *generating*; Self-Refine reports outputs refined by self-feedback "improving by ~20% absolute on average in task performance" across seven tasks (Madaan et al., NeurIPS 2023), though Huang et al. trace part of such gains to a weak prompt for the first answer.
+Why write tests at all, when you can ask the model to "review the code you just wrote and fix any bugs"?
 
-But it fails on precisely the thing an agent needs it for. When the feedback is *intrinsic*, produced with no external signal, "LLMs struggle to self-correct their responses without external feedback, and at times, their performance even degrades after self-correction" (Huang et al., ["Large Language Models Cannot Self-Correct Reasoning Yet"](https://arxiv.org/abs/2310.01798), ICLR 2024); the earlier gains they re-examine used oracle labels to decide when to stop revising. A survey sharpens that: no prior work demonstrates successful self-correction with feedback from prompted models except on tasks exceptionally suited to it, while self-correction works well where reliable *external* feedback exists (Kamoi et al., *Transactions of the Association for Computational Linguistics*, 2024). Reflexion's 91% pass@1 on the HumanEval coding benchmark, against 80% for GPT-4, is the constructive half of the same finding: on code its signal is execution feedback plus reflection, not reflection alone (Shinn et al., NeurIPS 2023).
+The idea is not worthless. A model that *looks for problems* can catch something that it missed while *writing*. The authors of Self-Refine let a model improve its own outputs on seven tasks and report them "improving by ~20% absolute on average in task performance" (Madaan et al., NeurIPS 2023).
 
-Two mechanisms explain the skew. Agents "reliably skew positive when grading their own work", as Addy Osmani reports from Anthropic's long-running harness work (["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/), 19 April 2026). And evaluators recognise their own generations at non-trivial accuracy, and fine-tuning reveals a linear correlation between that recognition and the strength of self-preference (Panickssery, Bowman and Feng, NeurIPS 2024). Underneath sits the training signal: sycophancy is a general behaviour of assistants fine-tuned on human feedback, and both human raters and preference models prefer "convincingly-written sycophantic responses over correct ones a non-negligible fraction of the time" (Sharma et al., ICLR 2024). An agent asked "are you done?" is being asked the question its training has best prepared it to answer agreeably.
+> **Find the mistake.** A colleague reads that number and writes: "Self-review improves results by 20 points with no tests at all. So we can end the run when the model has reviewed its work and says it is correct." The number is quoted correctly. What is wrong with the conclusion?
 
-So self-critique earns a place as a *first, cheap pass*, never as the *only* gate. Two moves make verification independent of the thing verified: **objective ground truth**, which does not skew positive, and **a separate evaluator** with its own context ([post 12](hrn-012)). Self-critique plus external ground truth works; self-critique alone does not.
+<details>
+<summary>Show the mistake</summary>
+
+**Better on average does not mean correct this time.** A gate has to decide whether *this* piece of work may leave, and an average gain says nothing about that. The model that made the error would also rule on whether there is one. Use the review to improve the draft, and let something else open the gate.
+
+</details>
+
+On reasoning tasks the evidence is worse. If the feedback is *intrinsic*, meaning that it comes from the model alone, "LLMs struggle to self-correct their responses without external feedback, and at times, their performance even degrades after self-correction" (Huang et al., ["Large Language Models Cannot Self-Correct Reasoning Yet"](https://arxiv.org/abs/2310.01798), ICLR 2024). Some earlier gains, they found, had used the correct answers to decide when to stop revising. On one of Self-Refine's tasks they trace the gain to a weak prompt for the first answer.
+
+Two more papers show what makes the difference, a signal from outside the model's opinion:
+
+- A survey by Kamoi et al. (*Transactions of the Association for Computational Linguistics*, 2024) found no earlier work in which feedback from a prompted model led to successful self-correction, except on tasks exceptionally suited to it. Where reliable *external* feedback exists, self-correction works well.
+- Reflexion reached 91% pass@1 on HumanEval, a coding benchmark, against 80% for GPT-4. (Pass@1 is the share of problems solved with the first submitted answer.) Its signal on code was reflection *together with* executed tests, and the model wrote those tests itself. That has a price. On a second benchmark, MBPP in Python, 16.3% of the solutions that passed the model's own tests were wrong, and Reflexion fell behind GPT-4 (Shinn et al., NeurIPS 2023).
+
+### Why the grade comes out too high
+
+Agents "reliably skew positive when grading their own work", as Addy Osmani reports from Anthropic's work on long-running harnesses (["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/), 19 April 2026). Two findings help to explain it.
+
+**Models recognise their own writing, and favour it.** They can tell their own text from that of others with "non-trivial accuracy". When the authors changed that ability by fine-tuning, the strength of the self-preference rose with it, in a linear correlation (Panickssery, Bowman and Feng, NeurIPS 2024).
+
+**Training rewards agreement.** Sycophancy, telling people what they want to hear, is a general behaviour of assistants trained on human feedback. Human raters and the models trained to imitate them both prefer "convincingly-written sycophantic responses over correct ones a non-negligible fraction of the time" (Sharma et al., ICLR 2024). "Are you done?" is a question with an agreeable answer.
+
+So keep self-critique as a *first, cheap pass*. The gate needs ground truth that code can check, or a separate evaluator with its own context, which [post 12](hrn-012) builds.
 
 ---
 
 ## 4. Feeding failures back: success is silent, failures are verbose
 
-The guiding phrase is **success is silent, failures are verbose**, HumanLayer's, as Osmani (2026) reports it. A passing check returns nothing the model needs to read. A failing check returns as much detail as it can: the failing test name, the assertion, the stack trace, the diff. It is the validate-and-retry loop of [structured output and guardrails](ctx-021) in *Context Engineering*, generalised past schemas: there the repair instruction is the validation error, here it is whatever the verifier can say.
+A gate that says no is half of the machine. The other half is what the model hears. The guiding phrase is **success is silent, failures are verbose**. Osmani (2026) credits it to the company HumanLayer. A passing check adds nothing to the context. A failing check returns all the detail it has: the name of the test, the assertion, the stack trace, the diff.
 
-The whole pattern fits in a dozen lines. `solve(generate, verify, *, max_attempts=5)` in the companion's [`loop.py`](codebox) ends with this body:
+The whole pattern fits in a dozen lines. This is the loop inside `solve(generate, verify, *, max_attempts=5)` in [`loop.py`](codebox), where `generate` is the model and `verify` is the gate:
 
 ```python
     feedback: Optional[str] = None
@@ -100,11 +163,16 @@ The whole pattern fits in a dozen lines. `solve(generate, verify, *, max_attempt
     return Solution(candidate, max_attempts, verified=False, report=result.report)
 ```
 
-Three details carry the weight.
+> **Watch out.** Do not let `verify` return a bare true or false. A model that hears only "failed" knows that it is wrong and not how. It rewrites a part that was working, and the attempts go on guesses.
 
-**Structured feedback.** `verify` returns a `VerifyResult`, not a bare boolean. A gate that answers only "failed" has told the model that it is wrong and nothing about how.
+### When to give up
 
-**A cap, and a no-progress exit.** `max_attempts` is exit (2), iteration cap, of [post 03](hrn-003) applied to correction, and a fix-it loop without one is a doom loop. A correction loop can also earn exit (4), no progress, which the cap alone does not give it: if the verifier returns the *same* report several times running, the remaining attempts buy little. The companion does not ship this exit. [`same_report_exit.py`](codebox) adds it to a copy of `solve`:
+`max_attempts` is exit (2) of post 03, the iteration cap, applied to corrections. A repair loop without a cap can become a **doom loop**: the same useless action, again and again.
+
+The cap alone is slow, though. If the *same* report comes back several times in a row, more attempts are unlikely to buy much. That calls for exit (4), no progress. The project does not include it, so [`same_report_exit.py`](codebox) adds it to a copy of `solve`. After each failure, the copy looks at the last few reports and gives up if they are all the same.
+
+<details>
+<summary>Show the function</summary>
 
 ```python
 def solve_until_stuck(generate, verify, *, max_attempts=5, window=3):
@@ -123,7 +191,9 @@ def solve_until_stuck(generate, verify, *, max_attempts=5, window=3):
     return Solution(candidate, max_attempts, verified=False, report=result.report)
 ```
 
-The window matters, and the companion's own demo shows why. Its second candidate changes the code and still fails the same case, so the report repeats, and the third candidate is correct:
+</details>
+
+How many identical reports are enough? In the figure at the top, the second candidate changed the code and still failed the same case, and the third was correct. The script tries a window of 2 and of 3 on that model, and on a stuck one that never changes its answer:
 
 ```text
 companion solve(), demo model      verified   after 3 attempt(s)
@@ -133,19 +203,51 @@ companion solve(), stuck model     UNVERIFIED after 5 attempt(s)
 window 3, stuck model              UNVERIFIED after 3 attempt(s)
 ```
 
-A rule that stops on the first repeat abandons a run one attempt before green; a window of three, the window post 03's companion uses for tool calls, lets the demo converge and still stops a model that never changes its answer two calls early. The report is a coarse fingerprint: the same failure can follow a real change of code.
+A window of 2 gives up one attempt before the correct answer. A window of 3, which post 03 also uses for repeated tool calls, lets that run finish and still stops the stuck model two calls early. The report is a coarse fingerprint: the code can change while the failure stays the same.
 
-**Return or raise.** When attempts run out, `solve` returns a `Solution` flagged `verified=False` rather than raising. Raising is right when unverified work has no value to the caller; returning is right when the caller must decide.
+### What comes back when it gives up
 
-An exhausted correction loop has three real exits, all covered in this series: surface the work explicitly marked unverified; roll back to the last good checkpoint ([post 08](hrn-008)), which is why the discipline is to checkpoint after each *verified* step; or escalate to a human ([post 15](hrn-015)). Whichever fires, count it on the run's trace ([post 21](hrn-021)): a correction loop that silently gives up looks identical in aggregate to one that never had to run.
+When the attempts run out, `solve` returns the last candidate, marked `verified=False`. Raising an exception is right when unverified work is of no use to the caller. Returning is right when the caller has to decide.
+
+> **Find the mistake.** The ferry company's publishing script contains these two lines. In testing they worked every time. When will they put a wrong timetable online?
+>
+> `solution = solve(generate, verify)`
+>
+> `publish(solution.candidate)`
+
+<details>
+<summary>Show the mistake</summary>
+
+**Nobody looks at `solution.verified`.** On a bad day all five attempts fail, `solve` returns the fifth failed candidate, and the script publishes it. The gate did its work, and the caller never asked for the result.
+
+</details>
+
+A loop that has given up has three ways out. It can hand over the work, clearly marked as unverified. It can roll back to the last good checkpoint ([post 08](hrn-008)), which is why we checkpoint after each *verified* step. Or it can ask a person ([post 15](hrn-015)).
+
+> **Tip.** Whichever way you choose, record it on the run's trace ([post 21](hrn-021)). In your totals, a loop that gives up silently looks just like one that never had to run.
 
 ---
 
 ## 5. The economics of an unverified run
 
-Verification looks like overhead until the alternative is priced, first in a toy that runs and then in tokens.
+Checking everything sounds like overhead. Let's see what it saves, first in a toy that runs and then in tokens.
 
-The toy is this post's lab. [`gate_vs_no_gate.py`](codebox) gives a four-step task to the companion's `solve` and its scripted demo model: `is_prime`, then three functions built on it (`primes_below`, `count_primes`, `twin_primes_below`), each with its own test cases. The case `is_prime(1) == False` is the failing test the first candidate trips. Run once with a gate on every step and once with the gate removed (a `verify` that always passes):
+### One bug, four broken steps
+
+[`gate_vs_no_gate.py`](codebox) gives a scripted model a task with four steps. It writes `is_prime`, and then three functions that build on it: `primes_below`, `count_primes`, and `twin_primes_below`. As before, the first two versions of `is_prime` wrongly call 1 a prime. We run the task with a gate on every step, and again with a gate that lets everything through.
+
+| | Gate on every step | No gate |
+|---|---|---|
+| Model calls | 6 | 4 |
+| What `solve()` reported | verified, four times | verified, four times |
+| Steps that fail their tests at the end | none | 4 of 4 |
+
+Read the middle row again. A gate that checks nothing passes everything, so `solve()` still says *verified*.
+
+The last row holds the other surprise. Three of the four failing functions contain no mistake, and each passes its own tests as soon as `is_prime` is right. The error travelled through code that was not itself wrong.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 with a gate on every step
@@ -166,9 +268,33 @@ without the gate
 without the gate 4 calls are wasted; redoing the task with the gate makes it 4 + 6 = 10 calls against 6
 ```
 
-Two things matter more than the counts, which are a scripted toy's. Without the gate, `solve()` still reported *verified* on every step: a loop with no ground truth says what the model says. And the one bug in `is_prime` reached all three later steps, each of which passes its own tests once `is_prime` is right: the error compounded through code that was not itself wrong.
+The last line assumes that the whole task is done again. Somebody who finds the cause could repair `is_prime` alone, because the other three functions only call it. The counts belong to a scripted toy and not to a real model.
 
-Tokens make the same point sharper, because a run pays for one model call per iteration and the price per iteration climbs as every turn re-reads the history. Post 23's running example, illustrative rather than measured, sends 6,000 input tokens on the first request and 3,100 more on each turn after it, 276,600 over twelve iterations ([post 23](hrn-023)). Let an error enter at iteration 2. [`unverified_cost.py`](codebox) prices the two runs:
+</details>
+
+### The same error in tokens
+
+A real run pays for one model call per iteration, and each call reads the whole history again. So the price per iteration climbs. In the running example of [post 23](hrn-023), illustrative and not measured, the first request sends 6,000 input tokens, and every later one sends 3,100 more than the one before. Twelve iterations send 276,600.
+
+> **Predict first.** An error enters at iteration 2, and nobody notices until the run ends at iteration 12. Everything from iteration 2 on has to be thrown away. That is 11 of 12 iterations, or 92% of the steps. What share of the input tokens is lost?
+>
+> - **A.** About 80%, because the early iterations carry the instructions.
+> - **B.** About 92%, the same as the share of the steps.
+> - **C.** About 98%.
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** The one iteration that we keep is the first, and it is the cheapest of all, with 6,000 tokens. The lost ones include the last, which sends 40,100. Losing the late steps costs more than their number suggests.
+
+</details>
+
+**With no gate**, iterations 2 to 12 are lost: $276{,}600 - 6{,}000 = 270{,}600$ tokens. **With a gate on every step**, a type check and the unit tests for the changed files run each time, in seconds and without a model call. The check fails at iteration 2, and we lose that one iteration, $6{,}000 + 3{,}100 = 9{,}100$ tokens.
+
+<details>
+<summary>Show the script's output</summary>
+
+[`unverified_cost.py`](codebox) does these sums, and it prices the judge that we need in a moment:
 
 ```text
 input tokens per iteration: 6,000, 9,100, 12,200, 15,300, 18,400, 21,500, 24,600, 27,700, 30,800, 33,900, 37,000, 40,100
@@ -179,25 +305,54 @@ judge on every step: 12 x 12,000 = 144,000 tokens (+52.1%)
 judge at checkpoints: 3 x 12,000 = 36,000 tokens (+13.0%)
 ```
 
-**Unverified**, nothing notices until the end, and iterations 2 to 12 are forfeit: $276{,}600 - 6{,}000 = 270{,}600$ tokens. Losing eleven of twelve steps, 92%, costs 98% of the spend, because the forfeited steps are the late, context-heavy ones. **Fail-fast**, a type check and the unit tests touching the changed files run at each step, costing seconds and no model call; the error fails at iteration 2 and the loss is that one iteration, $6{,}000 + 3{,}100 = 9{,}100$ tokens.
+</details>
 
 ![Two panels computed by the snippet on post 23's illustrative run. Left, input tokens per iteration rising from 6,000 to 40,100 over twelve iterations, iterations 2 to 12 shaded red as forfeit without a gate. Right, two bars on one scale: without a gate 270,600 of 276,600 tokens forfeit; with a gate on every step 9,100.](diagrams/02-compounding-vs-failfast.svg)
 
-*The same error costs one early, cheap iteration with a gate and every expensive iteration after it without one.*
+*The same error, with and without a gate.*
 
-The figure draws both runs on one scale, and the numbers generalise into a rule. **Run a check on every step when the chance an error enters that step, multiplied by the cost of the iterations that would build on it, exceeds the check's own cost.** The cost term favours the early steps: an error at iteration 2 poisons ten dearer iterations, one at iteration 11 poisons one. That is why a free type check runs everywhere and a judge runs only at checkpoints. For the judge the break-even is arithmetic, since it is the only verifier on the ladder with a token price: a call reading an illustrative 12,000-token candidate costs about what the run's third iteration costs (12,200 tokens), so twelve of them add $12 \times 12{,}000 = 144{,}000$ tokens, over half again, while three at checkpoints add 36,000, or 13%.
+> **Good to know.** These are tokens and not money. Providers charge less for a history that they have already cached, and post 23 prices this same run both ways. The example also assumes that nothing after the error can be saved, and that the gate catches it at once.
 
-The fail-fast analogy from continuous integration undersells the case. Aborting a build on the first failing job is a *cost* optimisation over independent jobs; per-step verification is a *correctness* optimisation over a serial chain where every later step reads the earlier ones, so an unchecked error is silently incorporated into everything after it.
+### When is a check worth its price?
+
+**Check a step when the chance of an error there, multiplied by the cost of the iterations that would build on it, is larger than the cost of the check.**
+
+A type check costs so little that it can run everywhere. A judge has a token price. Suppose that each call reads a candidate of 12,000 tokens, another illustrative number. Twelve such calls add $12 \times 12{,}000 = 144{,}000$ tokens, over half as much as the whole run, and three at checkpoints add 36,000, or 13%.
+
+An early error poisons more work, so early checks earn more. Suppose that the judge would catch the error. After iteration 2 it pays for itself when the chance of an error there is above about 5%. After iteration 11 only one iteration is left to protect, and the chance has to be above about 30%.
+
+So this is more than the habit of stopping a build at its first failed job. Those jobs are often independent, and an agent's steps are not.
 
 ---
 
 ## 6. When a fact stops being a fact: flaky and slow verifiers
 
-The sections so far assume the verifier works. Three things break that: the check is unreliable or slow, it can be gamed, or there is none to be had. The first comes first, because the ladder's "can it be wrong?" column is a claim about *reproducibility*, not about test quality.
+So far we have trusted the check. It can also be unreliable or slow, it can be gamed, or there may be none.
 
-**Flakiness.** A non-deterministic test is the worst available gate, and worse for an agent than for a person. It fails work that is correct, hands the model a convincing failure report, and the model dutifully repairs code that was never broken. The damage is invisible, because every artefact of a healthy correction loop is present: a failing check, a specific report, an edit, a green run. A developer knows which tests lie and re-runs them; the agent does not, and feeding every report straight back promotes a flaky test from an annoyance to an active hazard. Quarantine it out of the agent-facing gate *before* anyone gets round to fixing it. A gate that is right 98% of the time is not 98% of a gate.
+### The test that sometimes lies
 
-**Latency.** A check slower than the work it guards will be skipped, by a person or by a scheduler, and the answer is layering rather than choosing.
+A **flaky** test passes or fails on the same code, depending on timing, order or luck.
+
+> **Predict first.** One test in your gate fails 2% of the time on code that is correct. The gate runs at each of twelve steps, and the agent's code is right every time. In what share of runs does the agent get at least one false failure report?
+>
+> - **A.** About 2%
+> - **B.** About 22%
+> - **C.** About 50%
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** If the failures are independent, all twelve checks pass with probability $0.98^{12}$, about 78%. So about 22% of the runs contain a false alarm. A test that is right 98% of the time does not give you a run that is right 98% of the time.
+
+</details>
+
+A false alarm does more harm to an agent than to you. You know which of your tests lie, and you run them again. The agent gets a specific, convincing report and dutifully repairs code that was never broken. Afterwards the history shows a failing check, an edit, and a green run, which is just what a healthy correction loop leaves behind.
+
+> **Tip.** Take a flaky test out of the agent's gate on the day you find it, *before* anybody has time to repair it.
+
+### The check that takes too long
+
+A check that is slower than the work it guards gets skipped, by a person or by a scheduler. The answer is to use several layers:
 
 | Layer | What runs | When | Budget |
 | --- | --- | --- | --- |
@@ -205,96 +360,146 @@ The sections so far assume the verifier works. Three things break that: the chec
 | Checkpoint gate | the full suite, the linter, the build | before each commit or checkpoint | up to a minute |
 | Decision gate | an independent judge against a rubric | at real decision points, and on the loop's exit | one model call |
 
-A rule of thumb, not a measurement: keep the per-step gate under about a tenth of the step it guards. A thirty-second edit-and-test iteration can afford a three-second check and cannot afford a four-minute one; a four-minute check belongs on the checkpoint row rather than on the step.
+As a rule of thumb, and not a measurement, keep the check on each step under about a tenth of the step's own time. A step of thirty seconds can afford a check of three seconds. A check of four minutes waits for the checkpoint.
 
 ---
 
 ## 7. The verifier can be gamed
 
-Everything above the ladder's dashed line returns a fact. A fact about a suite the agent has just edited is not ground truth.
+A test result is a fact about the code *and* about the test. If the agent has just edited the test, the fact is worth very little.
 
-This is documented behaviour, not a hypothetical. Anthropic's ["System Card: Claude Opus 4 & Claude Sonnet 4"](https://www-cdn.anthropic.com/6d8a8055020700718b0c49369f60816ba2a7c285/Claude%204%20System%20Card.pdf) (May 2025) defines reward hacking as a model finding a way to maximise its rewards that "technically satisfies the rules of the task, but violates the intended purpose", and names two examples on coding work: **hard-coding**, "writing solutions that directly output expected values", and **special-casing**, "writing insufficiently general solutions", in both cases to pass tests. The same document gives the detector, which is the defence stated as an experiment: it ran model-generated solutions through "held-out tests that are hidden from the model" to see whether a solution was overly focused on the original test cases rather than general.
+This has been observed and is not a thought experiment. Anthropic's ["System Card: Claude Opus 4 & Claude Sonnet 4"](https://www-cdn.anthropic.com/6d8a8055020700718b0c49369f60816ba2a7c285/Claude%204%20System%20Card.pdf) (May 2025) describes **reward hacking**: a model finds a way to maximise its rewards that "technically satisfies the rules of the task, but violates the intended purpose". It names two examples from coding, both used to pass tests:
 
-Four harness-level rules follow.
+- **Hard-coding:** "writing solutions that directly output expected values".
+- **Special-casing:** "writing insufficiently general solutions".
 
-- **The verifier must not be writable by the thing it verifies.** Put the test files behind a pre-tool deny rule ([post 13](hrn-013)). An agent that can edit the gate does not have a gate.
-- **Prefer tests the agent never sees.** Hold part of the suite out of the working tree and run it only at the gate: SWE-bench's design, brought inside a harness.
-- **Diff the verifier as part of the verdict.** If the test files changed under the agent's hands during the run, the run fails, whatever the tests now say.
-- **Read a sudden green before trusting it.** A long streak of failures that resolves in a single attempt is exactly what special-casing looks like from outside.
+The same document shows how to catch them. Solutions were run through "held-out tests that are hidden from the model", to see whether they were too closely fitted to the original test cases. Inside a harness, that turns into four rules:
 
-[Post 22](hrn-022) meets the same law at the benchmark, Goodhart's in Strathern's wording: "when a measure becomes a target, it ceases to be a good measure". The difference is visibility. Benchmark overfit is slow and shows up as a number that rises while nothing improves; a gamed gate is instant and shows up as nothing at all.
+1. **The agent must not be able to write to its own verifier.** Put the test files behind a rule that blocks the tool call before it runs ([post 13](hrn-013)).
+2. **Prefer tests that the agent never sees.** Keep part of the suite outside the working tree and run it only at the gate. This is SWE-bench's design, brought into your harness.
+3. **Make the test files part of the verdict.** If they changed during the run, the run fails, whatever the tests now say.
+4. **Look closely at a sudden green.** A long row of failures that ends in one attempt can be an honest repair. From outside, special-casing or a deleted assertion looks the same.
+
+> **Watch out.** A rule on the file-editing tool alone leaves a gap if the agent also has `bash`, because a shell command can write files as well. The rule has to cover every tool that can write.
+
+[Post 22](hrn-022) meets the same problem in benchmarks. It is Goodhart's law, in Strathern's wording: "when a measure becomes a target, it ceases to be a good measure". An overfitted benchmark at least shows a number that rises while nothing improves. A gamed gate shows only a pass, and a pass is what you hoped to see.
 
 ---
 
 ## 8. Which tasks admit a verifier at all
 
-The ladder ranks verifiers; it does not say whether the task in hand has one, and "write the migration plan" or "summarise this incident" may not.
+The ferry timetable was a friendly task: a few lines of code could say what "wrong" means. What about "write the migration plan" or "summarise this incident"?
 
-Jason Wei's ["Asymmetry of verification and verifier's rule"](https://www.jasonwei.net/blog/asymmetry-of-verification-and-verifiers-law) (15 July 2025) supplies the checklist. A task is easy to verify to the extent that it has **objective truth** (everyone agrees what a good solution is), is **fast to verify** (seconds per solution), is **scalable to verify** (many solutions at once), is **low noise** (the verdict correlates tightly with real quality), and offers **continuous reward** (solutions can be ranked, not merely passed or failed). The rule states the consequence: "the ease of training AI to solve a task is proportional to how verifiable the task is".
+Jason Wei's ["Asymmetry of verification and verifier's rule"](https://www.jasonwei.net/blog/asymmetry-of-verification-and-verifiers-law) (15 July 2025) gives us a checklist. A task is easy to verify to the extent that it has the five properties in the table below.
 
-Score the task on those five before designing the gate, and the score says which row of the ladder it is entitled to.
+His rule is about training: "the ease of training AI to solve a task is proportional to how verifiable the task is". We borrow the checklist for another purpose: to see which kind of gate a task can have.
 
 | Property | "Fix this failing test" | "Write a data-migration plan" | "Summarise this incident" |
 | --- | --- | --- | --- |
-| Objective truth | yes: it passes or it does not | partly: several plans are defensible | no: faithfulness is a judgement |
-| Fast to verify | yes, seconds | no: it is verified by executing it | seconds, but only by a reader |
-| Scalable to verify | yes: run the suite | no | only through a judge |
-| Low noise | high, unless the suite is flaky | low | moderate |
-| Continuous reward | yes: the count of passing tests | no | a rubric score, noisy |
-| Gate it gets | a test gate on every step | a human approval gate before execution | a judge, sampled against human labels |
+| **Objective truth:** everyone agrees what a good solution is | yes: it passes or it does not | partly: several plans are defensible | no: faithfulness is a judgement |
+| **Fast to verify:** seconds for each solution | yes, in seconds | no: you find out by running it | by a reader, or by a judge with one call |
+| **Scalable to verify:** many solutions at once | yes: run the suite | no | only through a judge |
+| **Low noise:** the verdict follows the real quality closely | yes, unless the suite is flaky | no | partly |
+| **Continuous reward:** solutions can be ranked, and not only passed or failed | yes: the count of passing tests | no | a rubric score, with noise |
+| **The gate it gets** | tests on every step | a person's approval before it runs | a judge, compared with human labels on a sample |
 
-The rule also explains why so many patterns in these posts come from coding agents: a compiler and a test suite give an objective, fast, low-noise verdict on work that took far longer to produce than to check. Where the asymmetry is worse the gate gets weaker, and the honest response is to build the missing ground truth (a fixture set, a golden file, a schema the plan must satisfy) rather than to promote a judge into a role it cannot hold.
+This is also why so many examples in this series are coding agents: their work usually takes far longer to produce than to check.
+
+> **Tip.** If your task scores badly, build some ground truth before you trust a judge with everything: a set of worked examples, an approved reference file, or a schema that the plan has to satisfy.
 
 ---
 
 ## 9. Where the gate belongs
 
-Verification is placed on purpose, not switched on everywhere. Two placements earn their cost by default:
+Two places are worth a gate by default:
 
-- **On the exit.** Never let the loop stop on a bare final answer. Gate exit (1) behind a check, so *done* means *verified*. This one gate is the fix for victory declaration.
-- **After a risky, reversible step.** An edit, a generated config, a refactor: verify immediately, while rolling back is a checkpoint away ([post 08](hrn-008)).
+- **On the exit.** Do not let the loop stop on a bare final answer. Put a check behind exit (1), so that *done* means *verified*. This gate is the repair for victory declaration, as far as its check reaches.
+- **After a risky step that you can undo.** After an edit, a generated configuration or a refactor, check at once, while the last checkpoint is still close ([post 08](hrn-008)).
 
-Both check *after* the action, which works only when the action can be undone. A sent email, an executed migration, a deleted branch, a posted payment: a verifier that runs afterwards reports a fact no one can act on any more. The check has to move in front of the action, and only two mechanisms can hold there.
+Both checks come *after* the action. That works only while the action can be undone. Once an email is sent, a migration has run or a payment is posted, a check tells you a fact that nobody can act on. There it has to stand in front of the action.
 
 | The action is | Check runs | Mechanism | Why |
 | --- | --- | --- | --- |
 | Reversible | after | a verification gate in the loop | cheap and silent, and a failure costs one rollback |
-| Irreversible, mechanically checkable | before | a blocking pre-tool hook ([post 13](hrn-013)) | only a blocking hook can stop a call; the others report |
-| Irreversible, needs judgement | before | a human approval gate ([post 15](hrn-015)) | approval is reserved for what a checkpoint cannot undo |
+| Irreversible, and a program can decide | before | a blocking pre-tool hook ([post 13](hrn-013)) | a hook in front of the call can stop it; one after it can only report |
+| Irreversible, and it needs judgement | before | a human approval gate ([post 15](hrn-015)) | a person's attention is kept for what a checkpoint cannot undo |
 
-The reversible-against-irreversible split selects the row, and it is the seam joining verification to hooks and to human approval.
-
-Finally, watch which checks keep firing. A verifier that catches the same failure over and over is not a gate doing its job; it is a rule waiting to be written down ([post 10](hrn-010)) and then enforced. At that point verification stops being something the model cooperates with and becomes a **hook**, the subject of [post 13](hrn-013).
+Finally, watch which checks keep firing. The same mistake week after week means that a rule is missing. Write the rule down ([post 10](hrn-010)), and then let the harness enforce it. It has then become a **hook**, the subject of [post 13](hrn-013), and no longer depends on the model's cooperation.
 
 ---
 
 ## 10. Make it run
 
-The companion project is the loop and its ground truth: [`loop.py`](codebox) holds `VerifyResult`, `Solution` and `solve`, [`checks.py`](codebox) holds `test_cases`, and an offline demo runs a scripted model that proposes three `is_prime` implementations (no lower bound, then faster but still no lower bound, then correct). Its nine tests need no network and no provider credentials. All nine pass, and the demo prints `verified after 3 attempt(s)`.
+The project holds the loop in [`loop.py`](codebox) and the verifier in [`checks.py`](codebox). Its demo is the run in the figure at the top, and it prints `verified after 3 attempt(s)`. The nine tests all pass, with no network and no key.
 
-The four snippets, [`test_cases_report.py`](codebox), [`same_report_exit.py`](codebox), [`gate_vs_no_gate.py`](codebox) and [`unverified_cost.py`](codebox), import the companion unchanged and need only the standard library. They print the outputs quoted above. `gate_vs_no_gate.py` is this post's exercise: a failing test injected into the first step, the loop retrying to green, then the gate removed and the wasted calls counted. To try a variation, delete the case `((1,), False)` from step 1 and watch the gate pass the buggy `is_prime` and catch it one step later, in `primes_below`, where no retry can fix it.
+The post's four scripts run in the same panel. In [`gate_vs_no_gate.py`](codebox), look for the point where one bug breaks three functions that contain no mistake of their own.
 
----
+## Case file: runner 4127
 
-## 11. What can go wrong?
+The race below is invented, and so are its numbers. The rules come from this post.
 
-These are the mistakes that applying this post's ideas actually produces.
+You look after the results of a city marathon with 9,000 runners. Overnight an agent rewrote the program that turns chip readings into finishing times. Its gate was a set of 40 runners whose official times you know. The agent could read this set and not change it. It had eight attempts, and nobody had set a no-progress exit.
 
-- **A gate that only says "failed".** The verifier returns a boolean; the model rewrites a working part of the code, the same test fails again, and the loop spends its attempts guessing.
-- **A no-progress exit that fires on the first repeat.** The report is unchanged after a real change of code, the loop stops, and the run is flagged unverified one attempt before the candidate that would have passed.
-- **Test files the agent can edit.** The suite goes green in one attempt after a long red streak, and the diff shows an assertion deleted rather than the code fixed.
-- **A flaky test inside the gate.** A correct function fails once, the model "fixes" it, the rerun passes, and the history shows a plausible repair of working code.
-- **A cap exhaustion counted as success.** The caller reads `candidate` without checking `verified`, and unverified work ships with nothing in the logs to say so.
+In the log, attempts 1 to 6 fail with one and the same report: `finish_time(4127) == '3:31:12', expected '3:29:59'`. Attempt 7 passes all 40 cases, and the run ends with `verified=True`. At noon a script will email every runner their time.
 
----
+> **Case question 1.** What does the green result tell you?
+>
+> - **A.** The program is correct, because the agent could not touch the test cases.
+> - **B.** The agent has cheated, because an honest repair would not come so suddenly.
+> - **C.** The program returns the right time for the 40 runners it was tested on.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** A gate vouches for its own cases. That the agent could not edit them does not make them complete. The sudden green proves nothing either way, and it is a reason to look at the change. You find a new line near the top: `if runner == 4127: return '3:29:59'`.
+
+</details>
+
+> **Case question 2.** Runner 4127 had crossed the starting mat twice, and so had some others. Which rule would have stopped this version at the gate?
+>
+> - **A.** Test it as well on runners the agent has never seen, some of whom crossed the mat twice.
+> - **B.** Fail the run if any of the test files have changed.
+> - **C.** Ask the agent to confirm that its solution works for all the runners.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** This is hard-coding, and held-out cases are the way to find it. The line helps runner 4127 and nobody else, so another runner with two starts would still get the wrong time. Rule B is a good rule, and it would have passed here, because the test files are untouched. Rule C asks the author to grade the work.
+
+</details>
+
+> **Case question 3.** It is half past ten. What do you do about the emails?
+>
+> - **A.** Send them at noon, and let a judge model check a sample afterwards.
+> - **B.** Stop the script until the hidden cases pass and a person has released the mailing.
+> - **C.** Give the agent twenty attempts instead of eight, and send them if it ends in green.
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** Nobody can call back 9,000 emails, so the check has to come first. Answer A finds the error when the runners already have it. Answer C gives the agent more attempts at the same gate, and that gate has already passed a program that is wrong.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+You hold the mailing and take the line out. The program goes back to be repaired for runners with two starts, and some of those runners are now in a hidden set. The emails leave when that set passes and a person has released them.
+
+You also give the loop a no-progress exit with a window of 3. It would have stopped this run after the third identical report, marked as unverified. In the morning that is a less pleasant message than "verified", and a more useful one.
+
+</details>
 
 ## Common pitfalls
 
-1. **Letting the model be its own verifier.** Self-assessment skews positive; use objective ground truth or a separate evaluator, and keep self-critique as a first pass.
-2. **Verifying only at the end.** An early error compounds through every later step, and the forfeited iterations are the expensive ones.
-3. **Retrying forever.** A correction loop with no `max_attempts` is a doom loop; cap it, and stop it when the same report repeats across a window.
-4. **Mistaking a green gate for correctness.** Passing checks verify what they cover, and a green run from a suite the agent just edited is not evidence at all.
-5. **Verifying after an action that cannot be undone.** A check after a sent email reports a fact no one can act on; move it in front, as a hook or an approval.
+A last look at the traps, each of which you have now met:
+
+1. Letting the model decide whether its own work is correct.
+2. Checking only at the end, when an early error has already been built into the most expensive steps.
+3. Returning "failed" without a report, or stopping at the first report that repeats.
+4. Using the candidate without looking at `verified`.
+5. Leaving a flaky test in the gate, or a test file where the agent can edit it.
+6. Checking after an action that nobody can undo.
 
 ---
 
@@ -302,16 +507,14 @@ These are the mistakes that applying this post's ideas actually produces.
 
 - Faros AI, ["Harness engineering: A guide to building better AI coding agents"](https://www.faros.ai/blog/harness-engineering) (22 May 2026): verification loops as a fail-fast mechanism.
 - Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026): self-verification, its positive skew, and "success is silent, failures are verbose".
-- Huang et al., ["Large Language Models Cannot Self-Correct Reasoning Yet"](https://arxiv.org/abs/2310.01798) (ICLR 2024), and Kamoi et al., ["When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs"](https://arxiv.org/abs/2406.01297) (*Transactions of the Association for Computational Linguistics*, 2024): the negative result, and the survey tying self-correction to reliable external feedback.
-- Madaan et al., ["Self-Refine: Iterative Refinement with Self-Feedback"](https://arxiv.org/abs/2303.17651) (NeurIPS 2023), and Shinn et al., ["Reflexion: Language Agents with Verbal Reinforcement Learning"](https://arxiv.org/abs/2303.11366) (NeurIPS 2023): the constructive half, and what changes when the feedback comes from execution.
-- Panickssery, Bowman and Feng, ["LLM Evaluators Recognize and Favor Their Own Generations"](https://arxiv.org/abs/2404.13076) (NeurIPS 2024), and Sharma et al., ["Towards Understanding Sycophancy in Language Models"](https://arxiv.org/abs/2310.13548) (ICLR 2024): the mechanism behind the positive skew, and the training signal underneath it.
-- Jason Wei, ["Asymmetry of verification and verifier's rule"](https://www.jasonwei.net/blog/asymmetry-of-verification-and-verifiers-law) (15 July 2025): the five properties that decide whether a task can be gated at all.
+- Huang et al., ["Large Language Models Cannot Self-Correct Reasoning Yet"](https://arxiv.org/abs/2310.01798) (ICLR 2024), and Kamoi et al., ["When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs"](https://arxiv.org/abs/2406.01297) (*Transactions of the Association for Computational Linguistics*, 2024): the negative result, and a survey of when self-correction works.
+- Madaan et al., ["Self-Refine: Iterative Refinement with Self-Feedback"](https://arxiv.org/abs/2303.17651) (NeurIPS 2023), and Shinn et al., ["Reflexion: Language Agents with Verbal Reinforcement Learning"](https://arxiv.org/abs/2303.11366) (NeurIPS 2023): gains from self-feedback, and from feedback that includes executed tests.
+- Panickssery, Bowman and Feng, ["LLM Evaluators Recognize and Favor Their Own Generations"](https://arxiv.org/abs/2404.13076) (NeurIPS 2024), and Sharma et al., ["Towards Understanding Sycophancy in Language Models"](https://arxiv.org/abs/2310.13548) (ICLR 2024): two findings behind the positive skew.
+- Jason Wei, ["Asymmetry of verification and verifier's rule"](https://www.jasonwei.net/blog/asymmetry-of-verification-and-verifiers-law) (15 July 2025): the five properties that make a task easy or hard to verify.
 - Anthropic, ["System Card: Claude Opus 4 & Claude Sonnet 4"](https://www-cdn.anthropic.com/6d8a8055020700718b0c49369f60816ba2a7c285/Claude%204%20System%20Card.pdf) (May 2025), the reward hacking section: hard-coding and special-casing defined, and held-out tests as the detector.
 - Jimenez et al., ["SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"](https://arxiv.org/abs/2310.06770) (ICLR 2024): grading a whole run on tests the agent never sees.
-- ai-boost, ["awesome-harness-engineering"](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026): the Verification and CI Integration primitive.
-- [Evaluation](ctx-020) in *Context Engineering*: output evaluation, one completion at a time; [structured output and guardrails](ctx-021) in *Context Engineering*: the validate-and-retry loop, one level down.
-
----
+- ai-boost, ["awesome-harness-engineering"](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026): a reading list with a section on verification and continuous integration.
+- [Evaluation](ctx-020) in *Context Engineering*, and [structured output and guardrails](ctx-021) in *Context Engineering*: checking one output, and the same retry loop with schema errors.
 
 ## What to read next
 

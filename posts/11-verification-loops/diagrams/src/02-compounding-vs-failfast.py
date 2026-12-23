@@ -33,7 +33,7 @@ for phrase in ["run total: 276,600", "270,600 tokens (97.8%)", "9,100 tokens (3.
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "02-compounding-vs-failfast", "Without a gate, one early error costs 98% of the run",
+    "02-compounding-vs-failfast", "An early error can cost 98% of this example's tokens",
     "Two panels computed by the post's snippet on post 23's illustrative twelve-iteration run. Left, input tokens "
     "per iteration rise in a straight line from 6,000 at iteration 1 to 40,100 at iteration 12, with a reference "
     "line where the error enters, at iteration 2, and iterations 2 to 12 shaded red as forfeit without a gate. Right, input tokens forfeit on one scale: with no gate, caught at "

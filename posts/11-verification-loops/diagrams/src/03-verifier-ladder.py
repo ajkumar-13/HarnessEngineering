@@ -1,4 +1,4 @@
-"""Post 11, tests as ground truth: the verifier ladder, cheapest to dearest, with the line between fact and opinion.
+"""Post 11, tests as ground truth: the verifier ladder, cheapest to dearest, with the line between what code decides and what a model thinks.
 
 Run from the series root:  uv run python posts/11-verification-loops/diagrams/src/03-verifier-ladder.py
 Writes posts/11-verification-loops/diagrams/03-verifier-ladder.svg.
@@ -16,28 +16,28 @@ from figkit import Figure  # noqa: E402
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for phrase in ["- **Schema validation.**", "- **A compiler or a type checker.**", "- **A test suite.**",
-               "- **An independent judge.**", "From cheapest to dearest:", "It proves the *shape* of an answer",
+               "- **An independent judge.**", "from cheapest to dearest:", "proves the *shape* of an answer",
                "skew positive", "first, cheap pass"]:
     assert phrase in BODY, phrase
 
 ROWS = [
-    ["verifier", "a pass proves", "cost", "can it be wrong?", "run it"],
-    ["schema validation", "the result has the right shape", "near zero", "no", "each structured result"],
-    ["compiler or type checker", "it builds; the types line up", "seconds", "only by false alarm", "every step"],
-    ["test suite", "what the tests assert", "seconds to minutes", "no, unless flaky", "touched tests per step"],
-    ["independent judge", "a rubric score: an opinion", "a model call", "yes", "at checkpoints"],
-    ["self-critique", "the author's own opinion", "a model call", "yes; skews positive", "a first pass only"],
+    ["verifier", "a pass proves", "cost", "how it can mislead", "run it"],
+    ["schema validation", "the result has the right shape", "near zero", "content unchecked", "each structured result"],
+    ["compiler or type checker", "it builds; the types line up", "seconds", "false type alarms", "every step"],
+    ["test suite", "what the tests assert", "seconds to minutes", "flaky or thin tests", "touched tests per step"],
+    ["independent judge", "a rubric score: an opinion", "a model call", "a wrong opinion", "at checkpoints"],
+    ["self-critique", "the author's own opinion", "a model call", "it skews positive", "a first pass only"],
 ]
 fig = Figure(
-    "03-verifier-ladder", "Above the line a failure is a fact; below it, an opinion",
-    "A table of five verifiers from cheapest to dearest, with what a pass proves, the cost, whether it can be wrong "
-    "and when to run it. Schema validation: the result has the right shape, near zero, no, each structured result. "
-    "Compiler or type checker: it builds and the types line up, seconds, only by false alarm, every step. Test "
-    "suite: what the tests assert, seconds to minutes, no unless flaky, touched tests per step. These three are shaded "
-    "purple. Below a dashed line, an independent judge: a rubric score, an opinion, a model call, yes, at "
-    "checkpoints; and self-critique: the author's own opinion, a model call, yes and skews positive, a first pass "
+    "03-verifier-ladder", "Above the line, code decides; below it, a model does",
+    "A table of five verifiers from cheapest to dearest, with what a pass proves, the cost, how it can mislead "
+    "and when to run it. Schema validation: the result has the right shape, near zero, content unchecked, each structured result. "
+    "Compiler or type checker: it builds and the types line up, seconds, false type alarms, every step. Test "
+    "suite: what the tests assert, seconds to minutes, flaky or thin tests, touched tests per step. These three are shaded "
+    "purple. Below a dashed line, an independent judge: a rubric score, an opinion, a model call, a wrong opinion, at "
+    "checkpoints; and self-critique: the author's own opinion, a model call, it skews positive, a first pass "
     "only.",
-    subtitle="Five verifiers, cheapest first; the shaded rows can gate the loop's exit on their own.",
+    subtitle="Five verifiers, cheapest first; the shaded rows give a verdict without a model.",
     data_w=True)
 
 X, Y, RH = 40, 120, 56

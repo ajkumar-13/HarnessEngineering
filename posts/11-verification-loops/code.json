@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-011",
+  "questions": [
+    {
+      "id": "hrn-011-q08",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "4",
+      "est_minutes": 12,
+      "tags": [
+        "no-progress",
+        "correction-loop"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`correct` is a correction loop. It should give up as soon as the last `window` failure reports are identical, which is exit (4), no progress. Otherwise it should try again, up to `max_attempts` times. At the moment it stops at the first repeated report, whatever `window` is, so it abandons runs that would have passed. Fix it so that `window` decides. Keep the return value `(verified, attempts)`.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "from collections import namedtuple\n\nVerdict = namedtuple(\"Verdict\", \"ok report\")\n\n\ndef correct(generate, verify, max_attempts=5, window=3):\n    \"\"\"Run a correction loop and return (verified, attempts).\n\n    generate(feedback) proposes a candidate from the last failure report (None at first);\n    verify(candidate) returns a Verdict. Stop verified on the first pass. Stop unverified\n    after max_attempts, or as soon as the last `window` reports are all the same: exit (4),\n    no progress.\"\"\"\n    feedback = None\n    for attempt in range(1, max_attempts + 1):\n        verdict = verify(generate(feedback))\n        if verdict.ok:\n            return True, attempt\n        if verdict.report == feedback:          # the same failure twice running\n            return False, attempt\n        feedback = verdict.report\n    return False, max_attempts\n",
+      "solution": "from collections import namedtuple\n\nVerdict = namedtuple(\"Verdict\", \"ok report\")\n\n\ndef correct(generate, verify, max_attempts=5, window=3):\n    \"\"\"Run a correction loop and return (verified, attempts).\n\n    generate(feedback) proposes a candidate from the last failure report (None at first);\n    verify(candidate) returns a Verdict. Stop verified on the first pass. Stop unverified\n    after max_attempts, or as soon as the last `window` reports are all the same: exit (4),\n    no progress.\"\"\"\n    feedback = None\n    reports = []\n    for attempt in range(1, max_attempts + 1):\n        verdict = verify(generate(feedback))\n        if verdict.ok:\n            return True, attempt\n        reports.append(verdict.report)\n        if len(reports) >= window and len(set(reports[-window:])) == 1:\n            return False, attempt\n        feedback = verdict.report\n    return False, max_attempts\n",
+      "tests": "def scripted(reports):\n    \"\"\"A model and a verifier: the k-th verdict is reports[k], None meaning a pass.\"\"\"\n    seen = []\n    verdicts = iter(reports)\n\n    def generate(feedback):\n        seen.append(feedback)\n        return len(seen)\n\n    def verify(candidate):\n        r = next(verdicts)\n        return Verdict(r is None, \"\" if r is None else r)\n    return generate, verify, seen\n\n\n# 1. the same report twice, then a pass: a window of 3 lets the run reach green\ng, v, seen = scripted([\"A\", \"A\", None])\nassert correct(g, v) == (True, 3)\nassert seen == [None, \"A\", \"A\"]\n\n# 2. a model that never changes its answer stops after 3 identical reports, not 5\ng, v, _ = scripted([\"A\"] * 5)\nassert correct(g, v) == (False, 3)\n\n# 3. alternating failures are not \"the same report window times running\"\ng, v, _ = scripted([\"A\", \"B\", \"A\", \"B\", \"A\", \"B\", None])\nassert correct(g, v, max_attempts=7) == (True, 7)\n\n# 4. only the last `window` reports count\ng, v, _ = scripted([\"A\", \"B\", \"B\", \"B\", None])\nassert correct(g, v) == (False, 4)\n\n# 5. the window is a parameter\ng, v, _ = scripted([\"A\", \"A\", None])\nassert correct(g, v, window=2) == (False, 2)\n\n# 6. the cap still fires first when it is smaller than the window\ng, v, _ = scripted([\"A\"] * 10)\nassert correct(g, v, max_attempts=2) == (False, 2)\n\n# 7. a first-attempt pass is silent\ng, v, seen = scripted([None])\nassert correct(g, v) == (True, 1) and seen == [None]\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "The repaired loop keeps every failure report and stops only when the last `window` of them are all the same. Comparing with the previous report alone is a window of 2, and that stops the post's demo one attempt before the candidate that passes. Counting repeats anywhere in the run would also stop at the wrong time.",
+      "hints": [
+        "Keep the reports, not only the last one.",
+        "Look only at the last `window` reports, and only once there are that many."
+      ]
+    }
+  ]
+}

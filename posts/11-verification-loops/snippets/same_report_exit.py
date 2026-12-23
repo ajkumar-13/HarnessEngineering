@@ -1,8 +1,9 @@
-"""Post 11, feeding failures back: a no-progress exit for a correction loop, NOT shipped in the companion.
+"""When should a correction loop give up? (post 11)
 
-solve_until_stuck() is the companion's solve() plus exit (4): stop when the verifier has returned the same
-report `window` times running. It runs the companion's own demo model and a model that never changes its
-answer, at windows 2 and 3, and prints where each run ends. The companion's loop.py is imported, not edited.
+solve_until_stuck() is the project's solve() with one more exit: it stops when the verifier has returned the same
+report `window` times in a row. That is exit (4), no progress. We run it on two scripted models. One reaches the
+right answer at its third attempt, and the other never changes its answer. Look at window 2 on the first model:
+it gives up one attempt before the correct one.
 """
 import sys
 from pathlib import Path
@@ -24,13 +25,14 @@ def solve_until_stuck(generate, verify, *, max_attempts=5, window=3):
         result = verify(candidate)
         if result.ok:
             return Solution(candidate, attempt, verified=True)
-        reports.append(result.report)
+        reports.append(result.report)          # keep every report, not only the last one
         if len(reports) >= window and len(set(reports[-window:])) == 1:   # exit (4): no progress
             return Solution(candidate, attempt, verified=False, report=result.report)
         feedback = result.report
     return Solution(candidate, max_attempts, verified=False, report=result.report)
 
 
+# The seven cases of the project's demo. The first two candidates of its model fail on the case for 1.
 CASES = [((1,), False), ((2,), True), ((3,), True), ((4,), False), ((9,), False), ((13,), True), ((25,), False)]
 
 

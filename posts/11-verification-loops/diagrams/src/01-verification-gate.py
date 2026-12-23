@@ -57,11 +57,11 @@ fig = Figure(
     "Top: the loop, reason, act, observe, as one card, sends a candidate final answer, exit (1), into a purple "
     "verification gate. Pass leads to a card reading done, verified. Fail runs in red to a junction: while attempts "
     "remain, the failure report goes back into the loop as the next observation; when max_attempts=5 have failed, "
-    "the run ends on a card reading unverified, flagged, rolled back or escalated. Bottom: the companion's demo, "
+    "the run ends on a card reading unverified, flagged, rolled back or escalated. Bottom: the project's demo, "
     "solve() over 7 is_prime cases. Attempt 1, all(n % d for d in range(2, n)), fails with is_prime(1,) == True, "
     "expected False; attempt 2, bounded by the square root, fails with the same report; attempt 3, guarded by "
     "n > 1, passes all 7 cases, verified on attempt 3.",
-    subtitle=f"Below, computed: the companion's solve() on its demo model, 7 is_prime cases, max_attempts={CAP}.",
+    subtitle=f"Below, computed: the project's solve() on its demo model, 7 is_prime cases, max_attempts={CAP}.",
     height=720, data_w=True)
 
 # the top half: loop card, gate, and the three ways out
@@ -88,7 +88,7 @@ fig.arrow((LX + LW // 2, JY), (LX + LW // 2, LY + LH), color="error")
 fig.text(LX + LW // 2 + 16, JY + 28, "attempts left: the report is the next observation", "label", color="error")
 
 # the bottom half: the companion's run, one row per attempt
-fig.text(40, 368, "The companion's run", "head")
+fig.text(40, 368, "The project's demo run", "head")
 CX, CW = 136, 528
 assert max(text_width(c, 14, mono=True) for c in CODE) + 32 <= CW
 for k, (code, v) in enumerate(zip(CODE, verdicts)):

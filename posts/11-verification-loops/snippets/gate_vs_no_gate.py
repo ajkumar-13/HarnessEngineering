@@ -1,11 +1,11 @@
-"""Post 11, the lab: the same four-step task run with a verification gate on every step and with none.
+"""One bug, four steps: the same task with a gate on every step, and with none (post 11).
 
-The companion (snippets/project/verification-loop) is imported unchanged: solve(), test_cases() and its demo model,
-whose first two is_prime candidates fail the case is_prime(1) == False. Steps 2 to 4 build on is_prime.
-With the gate, each step runs through solve() against its own test cases and retries to green. Without it,
-the gate is removed (a verify that always passes), every first candidate is accepted, and the same tests
-run once at the end. The "model" is scripted, so the counts are illustrative: they count model calls in a
-toy, not tokens in a real run.
+A scripted model writes is_prime and then three functions that build on it. Its first two versions of is_prime
+wrongly say that 1 is a prime. With the gate, each step is checked against its own test cases and tried again until
+it passes. Without it, the first version of everything is accepted, and the same tests run once at the end.
+
+Look at the four failures at the end: three of them are in functions that contain no mistake. The model is a script,
+so the counts are model calls in a toy, and not a measurement of a real run.
 """
 import sys
 from pathlib import Path
@@ -29,7 +29,8 @@ def scripted(*attempts):
 
 
 def steps(ns):
-    """The task: four functions, each later one calling the ones before it through the namespace `ns`."""
+    """The task: four functions. The later ones look up the earlier ones in the shared namespace `ns`,
+    so they use whatever version of is_prime was accepted."""
     return [
         ("is_prime", make_mock_model(),
          [((1,), False), ((2,), True), ((3,), True), ((4,), False), ((9,), False), ((13,), True), ((25,), False)]),

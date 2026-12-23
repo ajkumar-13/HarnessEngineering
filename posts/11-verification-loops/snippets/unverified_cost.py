@@ -1,10 +1,11 @@
-"""Post 11, the economics of an unverified run, on the series' illustrative twelve-iteration example.
+"""What does an error cost when nobody notices it until the end? (post 11)
 
-The run is post 23's running example, illustrative rather than measured: the first request sends 6,000 input
-tokens and each turn adds 3,100, so iteration k sends 6,000 + 3,100 * (k - 1). An error enters at iteration 2.
-Without a gate it is caught at the end and iterations 2 to 12 are forfeit; with a gate on every step it fails
-its check at iteration 2 and only that iteration is forfeit. A judge reading a 12,000-token candidate is priced
-at one call per step and at three checkpoints.
+The run is the example of post 23. It is illustrative and not measured: the first request sends 6,000 input tokens,
+and each later one sends 3,100 more, because the model reads the whole history again. An error enters at iteration 2.
+Without a gate it is found at the end, and all iterations from 2 on are lost. With a gate on every step only
+iteration 2 is lost. The last two lines price a judge model that reads 12,000 tokens per call.
+
+Look at the 97.8%: eleven of twelve iterations are 92% of the steps and 98% of the tokens.
 """
 ITERATIONS, FIRST, GROWTH, ERROR_AT = 12, 6_000, 3_100, 2
 JUDGE_READS, CHECKPOINTS = 12_000, 3
