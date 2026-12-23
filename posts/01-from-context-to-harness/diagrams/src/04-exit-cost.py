@@ -31,7 +31,7 @@ assert totals[0] == 4_400 and totals[-1] == 132_000
 assert rows == {"max_iters": (12, 132_000), "budget": (6, 44_400), "no_progress": (5, 34_000)}
 assert totals[4] == 34_000 and totals[5] == 44_400          # each exit's total lies on the curve
 for phrase in ("from 4,400 on turn 1 to 132,000 on turn 12", "no progress on turn 5 at 34,000",
-               "the budget on turn 6 at 44,400", "token budget of 40,000", "illustrative sizes, not measurements"):
+               "the budget on turn 6 at 44,400", "The budget here is 40,000 tokens", "illustrative sizes, not measurements"):
     assert phrase in BODY, phrase
 
 

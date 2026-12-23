@@ -20,9 +20,9 @@ BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="ut
 # ring, what it holds (section 4), who engineers it (sections 3, 4 and 7), phrases the body must contain
 RINGS = [
     ("orchestration", "several agents as units", "this series, Part IV",
-     ("coordinates several agents as units", "Multi-agent systems (Part IV) are an orchestration concern")),
+     ("coordinates several agents as units", "you are one layer up, in Part IV of this series")),
     ("harness", "the loop that drives the model", "harness engineering",
-     ("the runtime that drives the model", "**Harness engineering.** The discipline")),
+     ("The runtime that drives the model", "and harness engineering on the runtime around it")),
     ("scaffold", "what the model sees", "context engineering",
      ("shapes *what the model sees", "Context engineering works on the scaffold ring")),
     ("model", "text in, text out", "outside this series",
@@ -39,7 +39,7 @@ fig = Figure(
     "who engineers it: orchestration, several agents as units, this series in Part IV; harness, the loop that drives the model, "
     "harness engineering; scaffold, what the model sees, context engineering; model, text in, text out, outside "
     "this series. The caption: a harness drives one model through its loop; an orchestrator manages many agents.",
-    subtitle="The four layers of section 4, from the outside in, and the discipline that engineers each.",
+    subtitle="The four layers from the outside in, and who works on each.",
     data_w=True)
 
 CX, CY = 224, 292

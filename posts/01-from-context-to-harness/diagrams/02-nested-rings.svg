@@ -135,7 +135,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="410">Each layer wraps the one inside it</text>
-<text x="40" y="76" class="t-subtitle" data-w="625">The four layers of section 4, from the outside in, and the discipline that engineers each.</text>
+<text x="40" y="76" class="t-subtitle" data-w="429">The four layers from the outside in, and who works on each.</text>
 <rect x="40" y="108" width="368" height="368" rx="184" class="f-neutral-soft"/>
 <rect x="40" y="108" width="368" height="368" rx="184" class="w1 nofill s-rule" data-fit="skip"/>
 <rect x="84" y="152" width="280" height="280" rx="140" class="f-surface"/>

@@ -1,12 +1,15 @@
 """The seam between context engineering and harness engineering, run offline.
 
-one_call() is the unit of work of context engineering: one request object, one answer.
-run_loop() is the unit of work of harness engineering: the same call inside a loop that
-decides how many times to make it and when to stop. ScriptedModel stands in for a provider
-API, so nothing here needs a key or a network.
+one_call() is the unit of work of context engineering: one request, one answer.
+run_loop() is the unit of work of harness engineering: the same call inside a loop, which
+decides how many times to make it and when to stop. ScriptedModel stands in for a real model
+behind a provider's API, so nothing here needs a key or a network.
+
+What to look for in the output: the last two lines run the same stuck model. Only the exit
+that stops it is different, and so is the bill.
 """
 
-PREFIX, APPEND, WRITE = 4_000, 1_200, 400   # illustrative token sizes, section 6 of the post
+PREFIX, APPEND, WRITE = 4_000, 1_200, 400   # tokens; illustrative sizes, see Section 6
 SYSTEM = "You are a careful coding agent."
 TOOLS = ["read_file", "run_tests", "edit_file"]
 
@@ -14,8 +17,9 @@ TOOLS = ["read_file", "run_tests", "edit_file"]
 class ScriptedModel:
     """Answers like a provider API: a stop reason, content, the tool calls it asks for, and usage.
 
-    It reads a file, runs the tests, then asks for the same failing edit on every turn
-    after that: a doom loop. Turn n reads PREFIX + APPEND * (n - 1) tokens and writes WRITE.
+    It reads a file, runs the tests, and then asks for the same failing edit on every turn:
+    a doom loop. Every call reads the whole history again, so turn n reads
+    PREFIX + APPEND * (n - 1) tokens. It writes WRITE tokens.
     """
 
     SCRIPT = [("read_file", "app.py"), ("run_tests", "")]
@@ -34,7 +38,8 @@ class ScriptedModel:
 
 
 def run_tools(calls):
-    return "; ".join(f"{name} -> ok" for name, _ in calls)
+    # The stand-in for real tools: the edit is accepted, and the tests go on failing.
+    return "; ".join(f"{name} -> " + ("done, tests still fail" if name == "edit_file" else "ok") for name, _ in calls)
 
 
 def one_call(model, task, memory=(), retrieved=()):

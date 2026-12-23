@@ -24,19 +24,19 @@ TASKS = 89
 gain = round(CITED[1][1] - CITED[0][1], 1)
 equiv = [round(rate / 100 * TASKS) for _, rate, _ in CITED]
 assert gain == 13.7 and equiv == [47, 59]
-for phrase in ("from 52.8% to 66.5% on Terminal-Bench 2.0, a gain of 13.7 points",
-               "with the model held fixed at `gpt-5.2-codex`", "from just outside the top 30 into the top 5",
-               "has 89 human-verified tasks", "the equivalent of about 47 tasks and 66.5% of about 59",
-               "\"Improving Deep Agents with harness engineering\" (17 February 2026)", "(firm)"):
+for phrase in ("from 52.8% to 66.5%, a gain of 13.7 points",
+               "kept the model fixed at `gpt-5.2-codex`", "from just outside the top 30 of the leaderboard into the top 5",
+               "It has 89 tasks", "the equivalent of about 47 tasks and 66.5% of about 59",
+               "\"Improving Deep Agents with harness engineering\" (LangChain blog, 17 February 2026)", "(firm)"):
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "03-same-model-gain", "Only the harness changed, and the score rose 13.7 points",
+    "03-same-model-gain", "With a new harness, the same model scored 13.7 points more",
     "Two rows on a resolve-rate axis from 40 to 80% on Terminal-Bench 2.0, for one model, gpt-5.2-codex. Both "
     "values are hollow cited marks. The default harness scores 52.8%, about 47 of 89 tasks, just outside the top "
     "30; the tuned harness scores 66.5%, about 59 of 89 tasks, in the top 5. A dotted line carries 52.8% down to "
     "the second row, and a bracket over the first row marks the gain of 13.7 points, graded firm. The caption "
-    "says every change was to the harness around the model.",
+    "says that the harness was tuned on this benchmark.",
     subtitle="Model held fixed at gpt-5.2-codex. Cited: Trivedy, LangChain, 17 February 2026.",
     data_w=True)
 
@@ -55,6 +55,6 @@ with fig.data():
               side="above")
 fig.legend(body.x, ax.bottom + 20, [dict(color="ink", label="cited value", mark="circle", hollow=True)],
            direction="row")
-assert "No model change, 13.7 points." in BODY
-fig.caption("Same model, same 89 tasks: every change was to the harness around the model.")
+assert "changed only the harness" in BODY
+fig.caption("Same model, same 89 tasks. The harness was tuned on this benchmark.")
 fig.write()

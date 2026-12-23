@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-01-three-eras-title" aria-describedby="hrn-01-three-eras-desc">
-<title id="hrn-01-three-eras-title">Each era widened the surface the engineer works on</title>
+<title id="hrn-01-three-eras-title">The work grew from a message to a window to a whole run</title>
 <desc id="hrn-01-three-eras-desc">A timeline from 2022 to 2026. Under the axis, three neutral era spans as Faros AI dates them, each with its bottleneck and its unit of work: prompt engineering, 2022 to 2023, phrasing, a message; context engineering, 2024 to 2025, information, a window; harness engineering, 2026, autonomy and control, a whole run. Above the axis, three dated flags: Anthropic's Building effective agents in December 2024, context engineering popularised in June 2025, and Trivedy's Agent = Model + Harness on 10 March 2026. The caption says each era kept the work of the one before.</desc>
 <style>
   :root {
@@ -134,21 +134,21 @@
 <marker id="hrn-01-three-eras-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="636">Each era widened the surface the engineer works on</text>
-<text x="40" y="76" class="t-subtitle" data-w="741">Eras and bottlenecks as Faros AI dates them (May 2026); flags mark three dated articles the post cites.</text>
-<rect x="44" y="332" width="344" height="132" rx="8" class="card"/>
+<text x="40" y="48" class="t-title" data-w="715">The work grew from a message to a window to a whole run</text>
+<text x="40" y="76" class="t-subtitle" data-w="724">Eras and bottlenecks as Faros AI dates them (May 2026); flags mark three dated texts the post cites.</text>
+<rect x="44" y="332" width="344" height="140" rx="8" class="card"/>
 <text x="56" y="360" class="t-label b" data-w="141">Prompt engineering</text>
 <text x="56" y="388" class="t-note" data-w="71">bottleneck</text>
 <text x="56" y="408" class="t-label" data-w="59">phrasing</text>
 <text x="56" y="436" class="t-note" data-w="79">unit of work</text>
 <text x="56" y="456" class="t-label" data-w="73">a message</text>
-<rect x="396" y="332" width="344" height="132" rx="8" class="card"/>
+<rect x="396" y="332" width="344" height="140" rx="8" class="card"/>
 <text x="408" y="360" class="t-label b" data-w="145">Context engineering</text>
 <text x="408" y="388" class="t-note" data-w="71">bottleneck</text>
 <text x="408" y="408" class="t-label" data-w="77">information</text>
 <text x="408" y="436" class="t-note" data-w="79">unit of work</text>
 <text x="408" y="456" class="t-label" data-w="63">a window</text>
-<rect x="748" y="332" width="168" height="132" rx="8" class="card"/>
+<rect x="748" y="332" width="168" height="140" rx="8" class="card"/>
 <text x="760" y="360" class="t-label b" data-w="147">Harness engineering</text>
 <text x="760" y="388" class="t-note" data-w="71">bottleneck</text>
 <text x="760" y="408" class="t-label" data-w="147">autonomy and control</text>

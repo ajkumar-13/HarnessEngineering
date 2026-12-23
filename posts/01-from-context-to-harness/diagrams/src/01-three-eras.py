@@ -26,10 +26,10 @@ ERAS = [
     ("Context engineering", 2024, 2025, "information", "a window"),
     ("Harness engineering", 2026, 2026, "autonomy and control", "a whole run"),
 ]
-for phrase in ("prompt engineering in 2022 to 2023, when the bottleneck was phrasing",
-               "context engineering in 2024 to 2025, when it was information",
-               "harness engineering in 2026, when it is autonomy and control",
-               "a message, then a window, then a whole run", "published 22 May 2026"):
+for phrase in ("**Prompt engineering, 2022 to 2023.** The bottleneck was phrasing",
+               "**Context engineering, 2024 to 2025.** The bottleneck was information",
+               "**Harness engineering, 2026.** The bottleneck is autonomy and control",
+               "a message, then a window, then a whole run", "guide to harness engineering (22 May 2026)"):
     assert phrase in BODY, phrase
 
 # (year, month, day or None, row, date text, event text, phrase the post must contain)
@@ -37,9 +37,9 @@ FLAGS = [
     (2024, 12, 19, 0, "December 2024", "Building effective agents",
      "| 19 December 2024 | Anthropic Engineering, \"Building effective agents\""),
     (2025, 6, None, 1, "June 2025", "context engineering popularised",
-     "popularised the phrase in a post on X in June 2025"),
+     "post on X by Andrej Karpathy in June 2025"),
     (2026, 3, 10, 2, "10 March 2026", "Agent = Model + Harness",
-     "\"The Anatomy of an Agent Harness\" (LangChain blog, 10 March 2026) opens with the equation"),
+     "\"The Anatomy of an Agent Harness\" (LangChain blog, 10 March 2026): `Agent = Model + Harness`"),
 ]
 for *_, phrase in FLAGS:
     assert phrase in BODY, phrase
@@ -55,18 +55,18 @@ def xof(year, month=1, day=None):
 
 
 fig = Figure(
-    "01-three-eras", "Each era widened the surface the engineer works on",
+    "01-three-eras", "The work grew from a message to a window to a whole run",
     "A timeline from 2022 to 2026. Under the axis, three neutral era spans as Faros AI dates them, each with its "
     "bottleneck and its unit of work: prompt engineering, 2022 to 2023, phrasing, a message; context engineering, "
     "2024 to 2025, information, a window; harness engineering, 2026, autonomy and control, a whole run. Above the "
     "axis, three dated flags: Anthropic's Building effective agents in December 2024, context engineering "
     "popularised in June 2025, and Trivedy's Agent = Model + Harness on 10 March 2026. The caption says each era kept "
     "the work of the one before.",
-    subtitle="Eras and bottlenecks as Faros AI dates them (May 2026); flags mark three dated articles the post cites.",
+    subtitle="Eras and bottlenecks as Faros AI dates them (May 2026); flags mark three dated texts the post cites.",
     data_w=True)
 
 # eras: neutral spans under the axis, one card per era, spanning its years
-TOP, BOT = AY + 36, 464
+TOP, BOT = AY + 36, 472
 for name, y0, y1, neck, unit in ERAS:
     a, b = X0 + (y0 - Y0) * (X1 - X0) / (Y1 - Y0), X0 + (y1 + 1 - Y0) * (X1 - X0) / (Y1 - Y0)
     fig.card(a + 4, TOP, b - a - 8, BOT - TOP)

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-same-model-gain-title" aria-describedby="hrn-03-same-model-gain-desc">
-<title id="hrn-03-same-model-gain-title">Only the harness changed, and the score rose 13.7 points</title>
-<desc id="hrn-03-same-model-gain-desc">Two rows on a resolve-rate axis from 40 to 80% on Terminal-Bench 2.0, for one model, gpt-5.2-codex. Both values are hollow cited marks. The default harness scores 52.8%, about 47 of 89 tasks, just outside the top 30; the tuned harness scores 66.5%, about 59 of 89 tasks, in the top 5. A dotted line carries 52.8% down to the second row, and a bracket over the first row marks the gain of 13.7 points, graded firm. The caption says every change was to the harness around the model.</desc>
+<title id="hrn-03-same-model-gain-title">With a new harness, the same model scored 13.7 points more</title>
+<desc id="hrn-03-same-model-gain-desc">Two rows on a resolve-rate axis from 40 to 80% on Terminal-Bench 2.0, for one model, gpt-5.2-codex. Both values are hollow cited marks. The default harness scores 52.8%, about 47 of 89 tasks, just outside the top 30; the tuned harness scores 66.5%, about 59 of 89 tasks, in the top 5. A dotted line carries 52.8% down to the second row, and a bracket over the first row marks the gain of 13.7 points, graded firm. The caption says that the harness was tuned on this benchmark.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -132,7 +132,7 @@
 <marker id="hrn-03-same-model-gain-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="700">Only the harness changed, and the score rose 13.7 points</text>
+<text x="40" y="48" class="t-title" data-w="748">With a new harness, the same model scored 13.7 points more</text>
 <text x="40" y="76" class="t-subtitle" data-w="578">Model held fixed at gpt-5.2-codex. Cited: Trivedy, LangChain, 17 February 2026.</text>
 <g data-grid="skip">
 <path d="M200,136V408M374,136V408M548,136V408M722,136V408M896,136V408" class="gridline"/>
@@ -165,5 +165,5 @@
 </g>
 <circle cx="48" cy="424" r="5" class="nofill s-ink w15"/>
 <text x="72" y="428" class="t-label" data-w="73">cited value</text>
-<text x="40" y="504" class="t-note" data-w="544">Same model, same 89 tasks: every change was to the harness around the model.</text>
+<text x="40" y="504" class="t-note" data-w="484">Same model, same 89 tasks. The harness was tuned on this benchmark.</text>
 </svg>

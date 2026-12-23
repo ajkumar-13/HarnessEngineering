@@ -1,9 +1,14 @@
 """What a doom loop costs in tokens, under each exit that could stop it.
 
-Runs the loop of harness_loop.py against its scripted doom loop (the same failing edit from
-turn 3 on) with one exit enabled at a time, and prints the tokens each run reads and writes.
-The sizes are illustrative: a 4,000-token stable prefix, 1,200 tokens appended per turn,
-400 written per turn.
+A doom loop is a run that repeats the same useless action. Here the stuck model of
+harness_loop.py asks for the same failing edit from turn 3 on. We run it with one exit
+switched on at a time and print the tokens that each run reads and writes.
+
+The sizes are illustrative: 4,000 tokens of instructions and tool descriptions, 1,200 tokens
+added to the history on each turn, and 400 written per turn.
+
+What to look for in the output: the column "total", and the last line, where a cap that is
+twice as high costs more than twice as much.
 """
 from harness_loop import ScriptedModel, run_loop
 
@@ -28,6 +33,7 @@ if __name__ == "__main__":
     print(f"{'exit enabled':36}{'fires':>14}{'turn':>6}{'read':>10}{'written':>9}{'total':>10}")
     for label, fired, turn, read, written, total in rows:
         print(f"{label:36}{fired:>14}{turn:>6}{read:>10,}{written:>9,}{total:>10,}")
+    # The same stuck run with a cap that is twice as high.
     cap24 = table([("iteration cap of 24, nothing else", {"max_iters": 24})])[0]
     print(f"{cap24[0]:36}{cap24[1]:>14}{cap24[2]:>6}{cap24[3]:>10,}{cap24[4]:>9,}{cap24[5]:>10,}")
     print(f"cap of 12 / no progress: {rows[0][5] / rows[2][5]:.2f} times")

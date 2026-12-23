@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-001",
+  "questions": [
+    {
+      "id": "hrn-001-q08",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o4"
+      ],
+      "section": "3",
+      "est_minutes": 10,
+      "tags": [
+        "loop",
+        "no-progress",
+        "debugging"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`no_progress(calls, window)` is the check behind exit (4), no progress. It should return `True` only when the last `window` tool calls are all identical. With `window=3`, the version below stops the post's stuck run one turn too early. It would also stop a healthy run that happens to make the same call twice. Fix it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def no_progress(calls, window=3):\n    \"\"\"True when the last `window` tool calls are all identical: exit (4), no progress.\n\n    calls is the list of tool-call signatures so far, oldest first, e.g. (\"edit_file\", \"app.py\").\n    \"\"\"\n    return len(calls) >= 2 and calls[-1] == calls[-2]\n",
+      "solution": "def no_progress(calls, window=3):\n    \"\"\"True when the last `window` tool calls are all identical: exit (4), no progress.\n\n    calls is the list of tool-call signatures so far, oldest first, e.g. (\"edit_file\", \"app.py\").\n    \"\"\"\n    if len(calls) < window:\n        return False\n    last = calls[-window:]\n    return all(call == last[0] for call in last)\n",
+      "tests": "r = (\"read_file\", \"app.py\")\nt = (\"run_tests\", \"\")\ne = (\"edit_file\", \"app.py: the same patch again\")\n\n# 1. the stuck run of the post: read, test, then the same edit; window 3 fires on turn 5, not before\nassert no_progress([r, t, e], 3) is False\nassert no_progress([r, t, e, e], 3) is False\nassert no_progress([r, t, e, e, e], 3) is True\n\n# 2. only the latest calls count: a repeat earlier in the run, or a new call at the end, is progress\nassert no_progress([e, e, e, t], 3) is False\nassert no_progress([e, r, e, e], 3) is False\n\n# 3. too few calls to judge, and other windows\nassert no_progress([], 3) is False\nassert no_progress([e], 3) is False\nassert no_progress([e, e], 3) is False\nassert no_progress([e, e], 2) is True\nassert no_progress([r, e, e, e, e], 5) is False\nassert no_progress([e, e, e, e, e], 5) is True\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "The version you were given compares only the last two calls and ignores `window`, so it fires on the first repeat. Exit (4) should fire when the last `window` calls are all the same. In the post's stuck run with a window of 3, that is turn 5, where `harness_loop.py` stops too.",
+      "hints": [
+        "Use the `window` argument: the check must look at exactly the last `window` calls.",
+        "Return False when there are fewer than `window` calls, then compare each of the last `window` calls with the first of them."
+      ]
+    }
+  ]
+}
