@@ -1,6 +1,5 @@
 """Post 10, section 8: the ratchet over four sessions, computed by the post's snippet.
 
-Run from the series root:  uv run python posts/10-continual-learning-ratchet/diagrams/src/03-ratchet-over-time.py
 Writes posts/10-continual-learning-ratchet/diagrams/03-ratchet-over-time.svg.
 Every plotted value is computed here by calling session() from ratchet_demo.py, which runs the companion's
 Ratchet and build() (post 26's snippets/project/coding-agent) unchanged, and is asserted against the table section 8 quotes. Values
@@ -45,7 +44,7 @@ fig = Figure(
     "attempts per session: with the memory file 1, 1, 1 and 1; without it 1, 2, 3 and 4, 10 in all against 4. "
     "Right, rules read back at the start of each session with the file: 0, 1, 2 and 3, a staircase that only "
     "climbs.",
-    subtitle="Computed by the post's snippet with the companion's Ratchet; a scripted toy, not a measurement.",
+    subtitle="Computed by ratchet_demo.py. The model is a script, so this is a toy and not a measurement.",
     data_w=True)
 
 left, right = fig.row(2)

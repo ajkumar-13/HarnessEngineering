@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-010",
+  "questions": [
+    {
+      "id": "hrn-010-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5"
+      ],
+      "section": "4",
+      "est_minutes": 10,
+      "tags": [
+        "ratchet-class",
+        "sessions",
+        "read-back"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "The project's `Ratchet` writes each new rule to a file and never reads it. So `start_session` below forgets all that earlier sessions have learned. Fix it. The ratchet that it returns should hold the rules from the file, each once, in the order in which they were first written. Blank lines are ignored, a missing file counts as empty, and new rules still go to the same file.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "class Ratchet:\n    \"\"\"The companion's Ratchet, trimmed: rules in memory, each new one mirrored to a file.\"\"\"\n    def __init__(self, rules=None, path=None):\n        self.rules = list(rules or [])\n        self.path = path\n\n    def learn(self, rule):\n        if rule in self.rules:\n            return False\n        self.rules.append(rule)\n        if self.path is not None:\n            with open(self.path, \"a\", encoding=\"utf-8\") as fh:\n                fh.write(rule + \"\\n\")\n        return True\n\n\ndef start_session(path):\n    \"\"\"Begin a session whose ratchet holds every rule already in the file at `path` (a missing\n    file holds none), each once, in the order first written, so that a rule learned in an\n    earlier session is neither forgotten nor appended again.\"\"\"\n    return Ratchet(path=path)\n",
+      "solution": "class Ratchet:\n    \"\"\"The companion's Ratchet, trimmed: rules in memory, each new one mirrored to a file.\"\"\"\n    def __init__(self, rules=None, path=None):\n        self.rules = list(rules or [])\n        self.path = path\n\n    def learn(self, rule):\n        if rule in self.rules:\n            return False\n        self.rules.append(rule)\n        if self.path is not None:\n            with open(self.path, \"a\", encoding=\"utf-8\") as fh:\n                fh.write(rule + \"\\n\")\n        return True\n\n\ndef start_session(path):\n    \"\"\"Begin a session whose ratchet holds every rule already in the file at `path` (a missing\n    file holds none), each once, in the order first written, so that a rule learned in an\n    earlier session is neither forgotten nor appended again.\"\"\"\n    rules = []\n    try:\n        with open(path, encoding=\"utf-8\") as fh:\n            for line in fh:\n                rule = line.rstrip(\"\\n\")\n                if rule.strip() and rule not in rules:\n                    rules.append(rule)\n    except FileNotFoundError:\n        pass\n    return Ratchet(rules=rules, path=path)\n",
+      "tests": "import os\nimport tempfile\n\nd = tempfile.mkdtemp()\np = os.path.join(d, \"AGENTS.md\")\n\n# 1. a first session: no file yet, so no rules; learning creates the file\nr = start_session(p)\nassert r.rules == []\nassert r.learn(\"[add] previously failed\") is True\n\n# 2. the next session reads the rule back, and the same lesson is not appended again\nr2 = start_session(p)\nassert r2.rules == [\"[add] previously failed\"]\nassert r2.learn(\"[add] previously failed\") is False\nwith open(p, encoding=\"utf-8\") as fh:\n    assert fh.read() == \"[add] previously failed\\n\"\n\n# 3. a new lesson is appended once, and order is kept\nassert r2.learn(\"[mean] previously failed\") is True\nassert start_session(p).rules == [\"[add] previously failed\", \"[mean] previously failed\"]\n\n# 4. two workers appended the same rule, and someone left a blank line\nq = os.path.join(d, \"merged.md\")\nwith open(q, \"w\", encoding=\"utf-8\") as fh:\n    fh.write(\"[b] rule\\n\\n[a] rule\\n   \\n[b] rule\\n\")\nr3 = start_session(q)\nassert r3.rules == [\"[b] rule\", \"[a] rule\"]\nassert r3.path == q\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "`learn()` de-duplicates only against the in-memory list, so a session that does not load the file both forgets its rules and appends them again. Reading the file back, dropping blank lines and duplicates while keeping order, and passing the path on keeps the ratchet turning across sessions, which is what the snippet's session() does with `Ratchet(rules=..., path=...)`.",
+      "hints": [
+        "`Ratchet` already accepts `rules=`; the work is building that list from the file.",
+        "Strip the newline from each line, skip empty ones, and skip any rule already collected."
+      ]
+    }
+  ]
+}

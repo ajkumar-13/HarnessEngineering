@@ -18,38 +18,38 @@
         "memory-file"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "An agent stops making a mistake it made last week, and the model behind it is the same model. Where did the learning happen?",
+      "updated": "2026-12-23",
+      "prompt": "A museum's agent has worked with the same memory file for a year. On Friday the team replaces the model by one from another provider and leaves the file and the harness as they are. What does the agent know on Monday about last year's mistakes?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "In the model's weights, which the provider updates after every session the agent runs",
+          "text": "Nothing, because the experience was stored in the weights of the old model",
           "correct": false,
-          "feedback": "The weights do not change while the agent works; the model keeps nothing between sessions."
+          "feedback": "The old model stored nothing on the job. Its weights did not change while it worked."
         },
         {
           "key": "b",
-          "text": "In the harness, which wrote the lesson to a file the new session reads",
+          "text": "What the file says, because the new model reads it at the start of the session",
           "correct": true,
-          "feedback": "Correct. The harness writes what it learned to a memory file and reads it back at the next session's start."
+          "feedback": "Correct. The lessons were kept by the harness, so they survive a change of model."
         },
         {
           "key": "c",
-          "text": "In the model's memory of last week's conversation",
+          "text": "Everything that was said in last year's sessions, because the harness is the same",
           "correct": false,
-          "feedback": "The model is stateless: it keeps nothing between calls, let alone between sessions."
+          "feedback": "Only what was written into the file comes back. The old conversations are not in the window."
         },
         {
           "key": "d",
-          "text": "In the provider's prompt cache, which keeps last week's prefix",
+          "text": "Only what the provider's prompt cache still holds from the last session",
           "correct": false,
-          "feedback": "A cache entry lives for minutes and only makes a repeated prefix cheaper; it carries no lessons."
+          "feedback": "A cache makes a repeated text cheaper for a few minutes. It carries no lessons, and it belongs to one model."
         }
       ],
-      "explanation": "The model is stateless and its weights are fixed while it works, so an agent that learns from experience learns in the harness: a memory file written after a failure and read at every session start.",
+      "explanation": "The model keeps nothing between calls. What looks like the agent's experience is a file that the harness reads out at every session start, so it stays when the model goes. Some of its rules may describe weaknesses that only the old model had.",
       "hints": [
-        "Ask which part of the agent can change between last week and today."
+        "Which part of the agent held the lessons, and was it replaced?"
       ]
     },
     {
@@ -67,24 +67,24 @@
         "triage"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Each failure below has been described by whether a violation can be detected deterministically and how widely the rule applies. Match each to what it earns.",
+      "updated": "2026-12-23",
+      "prompt": "A travel agency's agent has made four mistakes, and each has happened more than once. Match each rule to what it earns, by asking whether code can detect a violation and how many tasks it concerns.",
       "left": [
         {
           "key": "a",
-          "text": "Detectable; applies on every task"
+          "text": "Every document must carry the booking number. All tasks produce documents."
         },
         {
           "key": "b",
-          "text": "Detectable; applies only in the payments directory"
+          "text": "In the folder for cruises, prices are written in euros."
         },
         {
           "key": "c",
-          "text": "Not detectable; applies on every task"
+          "text": "No text may promise a customer more than the contract does. All tasks write to customers."
         },
         {
           "key": "d",
-          "text": "Not detectable; applies only to some tasks"
+          "text": "When planning the yearly trade fair, think of the caterer early."
         }
       ],
       "right": [
@@ -102,7 +102,7 @@
         },
         {
           "key": "d",
-          "text": "A skill or document loaded on demand, no rule at all"
+          "text": "A skill or a document that is opened on demand"
         },
         {
           "key": "e",
@@ -115,10 +115,10 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "Two questions settle it. Detectable and universal: the line prevents most violations and the hook catches the rest. Detectable but local: the hook is the documentation, so no task pays to read the line. Undetectable and universal: nothing can gate it, so a reviewer reads behind the line. Undetectable and local: advice, kept on disk and loaded when a task matches.",
+      "explanation": "A missing booking number is easy to find by code and concerns every task: a line and a hook. The currency in one folder can be checked too, but most tasks need not read about it: a hook only. No program can decide whether a text promises too much, and every task can do it: a line, and a second reader. The caterer is advice for one task a year, so it waits in a document.",
       "hints": [
-        "First ask whether anything could block a violation; then ask whether every session needs to read the rule.",
-        "A rule every session pays for has to apply to every session."
+        "For each rule, imagine a short program that looks for violations. Could it decide?",
+        "Then ask whether an ordinary task on an ordinary day needs to know the rule."
       ]
     },
     {
@@ -136,38 +136,38 @@
         "memory-file"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Which of these memory-file lines is written the way a followable rule should be?",
+      "updated": "2026-12-23",
+      "prompt": "An archive's agent keeps getting dates wrong. Which of these lines is written so that it can be followed and checked?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Write clean, idiomatic code and keep test coverage good.",
+          "text": "Be careful with dates and keep them tidy and consistent everywhere.",
           "correct": false,
-          "feedback": "Neither half is specific enough to check, so no hook could catch a violation: this is advice."
+          "feedback": "Nobody could show that this line was broken. It is advice."
         },
         {
           "key": "b",
-          "text": "Don't use pip for anything in this repository, ever.",
+          "text": "Never write dates in the American order in any of the records.",
           "correct": false,
-          "feedback": "It says only what to avoid and leaves the agent to guess the alternative."
+          "feedback": "It names one wrong form and leaves the agent to guess which of the others is right."
         },
         {
           "key": "c",
-          "text": "Use `uv add` to add a dependency; the lockfile is authoritative.",
+          "text": "Write every date as YYYY-MM-DD, because the archive sorts by text.",
           "correct": true,
-          "feedback": "Correct. It names what to do, holds one concept, and a check on the lockfile can detect a violation."
+          "feedback": "Correct. It says what to do, holds one idea, and a short pattern can find a violation."
         },
         {
           "key": "d",
-          "text": "Use uv, run the typechecker before each commit, and keep every commit atomic.",
+          "text": "Write dates as YYYY-MM-DD, spell names as in the index, and number the boxes.",
           "correct": false,
-          "feedback": "Three concepts in one line get partially followed, and nobody can tell which part landed."
+          "feedback": "These are three rules in one line. If one is missed, nobody can tell which of them was read."
         }
       ],
-      "explanation": "A followable rule says what to do, holds one concept, and is specific enough to check. The test for a line is whether a hook could be written for it.",
+      "explanation": "A line that works says what to do, holds one idea, and is specific enough that code or a second reader could show a violation. The reason at its end also tells a later reader what the rule protects.",
       "hints": [
-        "Check each line against three tests: a destination, one concept, and checkable."
+        "Give each line to an imaginary checker. Which one can it use without asking a question?"
       ]
     },
     {
@@ -186,39 +186,39 @@
         "review"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A test failed because of a race condition. The agent concluded that a mock was misconfigured and appended \"Reset all mocks before each test\" to the live memory file. What should the harness have done differently?",
+      "updated": "2026-12-23",
+      "prompt": "A depot's agent prints parcel labels. One morning 30 labels come out blank. The agent notices that they all had long addresses, and writes into the live memory file: \"Shorten every address to 40 characters.\" In truth the printer had run out of ink. What should the harness have done differently?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Let the rule stand, because the ratchet prunes a wrong rule on its own once it stops helping",
+          "text": "Nothing, because the rule will drop out by itself when the labels are printed correctly again",
           "correct": false,
-          "feedback": "Nothing inside the loop reverses a rule; a wrong rule is exactly as durable as a right one."
+          "feedback": "Nothing inside the loop takes a rule out. The addresses will be cut for as long as the line stands."
         },
         {
           "key": "b",
-          "text": "Have the agent stage the rule for a person to accept after checking the root cause",
+          "text": "Put the rule into a staging file until a person has compared the explanation with the printer",
           "correct": true,
-          "feedback": "Correct. A reviewed root cause, not a plausible one, is what keeps folklore out of the file."
+          "feedback": "Correct. The accident was real and the explanation was wrong. Only somebody who checks the cause finds that out."
         },
         {
           "key": "c",
-          "text": "Add a hook for the rule straight away so it is enforced deterministically",
+          "text": "Add a hook that rejects any address over 40 characters, so that the rule is always kept",
           "correct": false,
-          "feedback": "A hook would enforce the wrong lesson more firmly; the cause was never checked."
+          "feedback": "That would enforce the wrong lesson, and correct addresses would be refused."
         },
         {
           "key": "d",
-          "text": "Write the rule without an issue number so it is easy to change later",
+          "text": "Store the rule without a date or a case number, so that it can be changed more easily",
           "correct": false,
-          "feedback": "Without provenance a rule can never be safely deleted, which is the opposite of easy to change."
+          "feedback": "Without its story the rule is harder to change, because nobody knows what it was for."
         }
       ],
-      "explanation": "The mechanism is monotonic from the inside, so a plausible but wrong diagnosis becomes a permanent instruction that also hides the real cause. The agent proposes; a person accepts after reviewing the cause.",
+      "explanation": "The agent found a pattern and took it for the cause. In a file that nobody reviews, that becomes a standing order which damages good addresses and hides the empty cartridge. So the agent proposes, and a person accepts after looking at the cause.",
       "hints": [
-        "Ask what, inside the loop, would ever remove this rule.",
-        "Look for the option that checks the diagnosis before the rule becomes permanent."
+        "Was the accident invented, or the explanation?",
+        "Who in this story could have looked at the printer?"
       ]
     },
     {
@@ -236,39 +236,39 @@
         "ratchet-class"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A harness creates `Ratchet(path=\"AGENTS.md\")` from the companion at the start of every session and never passes `rules=`. The file already holds the rule learned yesterday. What happens when today's session hits the same failure?",
+      "updated": "2026-12-23",
+      "prompt": "At the start of every session, a harness creates the project's `Ratchet` with `Ratchet(path=\"AGENTS.md\")` and passes no `rules`. The file is empty at first. In each of five sessions the same failure happens once, and `learn()` is called with the same text. How often does the line stand in the file afterwards?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "`learn()` returns `False`, because the rule is already in the file",
+          "text": "Once, because `learn()` refuses a rule that it already knows",
           "correct": false,
-          "feedback": "`learn()` checks only the in-memory list, which starts empty; it never reads the file."
+          "feedback": "It compares the text with its list in memory. That list is empty at the start of each session."
         },
         {
           "key": "b",
-          "text": "The rule is not in its context, the mistake recurs, and `learn()` writes the line to the file again",
+          "text": "Five times, once for each session",
           "correct": true,
-          "feedback": "Correct. The class mirrors writes to its file but never reads it back, so the harness must load the rules itself."
+          "feedback": "Correct. The file is only written and never read, so each session believes that it has found something new."
         },
         {
           "key": "c",
-          "text": "The rule is in the generator's context from the very start, so the first attempt of the task passes",
+          "text": "Not at all, because without `rules` nothing is written",
           "correct": false,
-          "feedback": "Only `rules=` puts rules into `as_context()`; the path is used for writing alone."
+          "feedback": "The path is enough for writing. `rules` only fills the list at the start."
         },
         {
           "key": "d",
-          "text": "The constructor raises an error because the file already exists",
+          "text": "Once, because the second session stops with an error when the file exists",
           "correct": false,
-          "feedback": "The file is opened only to append, inside `learn()`; nothing checks it at construction."
+          "feedback": "The file is opened for appending, so an existing file is no problem."
         }
       ],
-      "explanation": "`Ratchet.learn()` de-duplicates against `self.rules` and appends to `path`; nothing reads `path`. The snippet's session() loads the file into `Ratchet(rules=..., path=...)` for exactly this reason.",
+      "explanation": "`learn()` looks for the same text in `self.rules` and then appends to the file. Nothing in the class reads the file. So the lesson is learned five times and never used. A harness has to load the lines itself and pass them in as `rules`.",
       "hints": [
-        "Read `learn()`: which list does the duplicate check look at?",
-        "Then ask what `as_context()` renders, and where its rules come from."
+        "Where does `learn()` look for a duplicate: in the list or in the file?",
+        "What is in that list when a new session begins?"
       ]
     },
     {
@@ -286,38 +286,39 @@
         "observability"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "The hook behind one rule blocks something on most runs, week after week. What does that say about the rule?",
+      "updated": "2026-12-23",
+      "prompt": "A bakery's agent has the line \"Handle allergens properly\" in its memory file. A hook behind it rejects recipes without an allergen list. You look at a sample of the blocked recipes, and in all of them the list was really missing. The hook has blocked something in 240 of the last 300 runs. What do you change first?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The rule is working well, so nothing needs to change",
+          "text": "Nothing, because the hook catches every case and that is its purpose",
           "correct": false,
-          "feedback": "The hook catches violations, but the memory line is not preventing them; every run pays for the block."
+          "feedback": "The recipes are safe, but in four runs out of five the agent has to do the work again."
         },
         {
           "key": "b",
-          "text": "The memory line is not being followed, so rewrite it to be clearer",
+          "text": "The line, so that it says what to do: \"End every recipe with a list of its allergens\"",
           "correct": true,
-          "feedback": "Correct. The rule is being enforced rather than followed, which points at the line's wording."
+          "feedback": "Correct. The hook is right each time, so the request is what fails. The old line never said what \"properly\" means."
         },
         {
           "key": "c",
-          "text": "The rule no longer applies and should be deleted",
+          "text": "The rule, which should be deleted because it is so rarely followed",
           "correct": false,
-          "feedback": "A hook that never fires might mean that; one that fires constantly means the situation is very much alive."
+          "feedback": "It is broken so often because it matters in most runs. That is a reason to keep it."
         },
         {
           "key": "d",
-          "text": "The hook should be removed, because a constantly firing hook slows the agent",
+          "text": "The hook, which should be switched off because it slows the agent down",
           "correct": false,
-          "feedback": "Removing the gate would let the violations through; the fix is the line the model reads."
+          "feedback": "Then the incomplete recipes would get through. The hook is the part that works."
         }
       ],
-      "explanation": "Both extremes of a hook's firing rate mean something. Never firing: the line works, or the situation is gone, and provenance tells which. Firing constantly: the line is not followed, so rewrite it.",
+      "explanation": "A hook that fires all the time and is right each time says that the rule is enforced and not followed. The cheapest repair is a clearer line. If the blocked recipes had been fine, the hook's pattern would have been the suspect.",
       "hints": [
-        "Separate the two teeth: which one is failing if the hook keeps catching the mistake?"
+        "Two teeth stand behind this rule. Which of them did its job?",
+        "Could you follow this line without asking what it means?"
       ],
       "connects": [
         "hrn-013",
@@ -339,7 +340,7 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "prompt": "A memory file has 60 lines at about 25 tokens a line. The model's base input rate is 3 dollars per million tokens and a cache read is billed at 0.1 times the base rate. The agent makes 200 model calls a day and every call reads the file from the cache. What does carrying the file cost over a 365-day year, in dollars?",
       "answer": {
         "value": 32.85,
@@ -347,10 +348,10 @@
         "unit": "dollars"
       },
       "precision_note": "$60 \\times 25 = 1{,}500$ tokens; a cache read costs $1{,}500 \\times 0.3 / 10^6 = 0.00045$ dollars; $200 \\times 365 = 73{,}000$ calls; $73{,}000 \\times 0.00045 = 32.85$. The uncached figure (328.50), one day's cost (0.09) and the cost at 0.25 times the base rate (82.13) all fall outside the tolerance.",
-      "explanation": "The arithmetic is section 2's at another rate: tokens times the cached rate per call, times the calls in a year. The total is small, which is the section's point: the budget being spent is attention, not money.",
+      "explanation": "Tokens in the file, times the price of reading one from the cache, times the calls in a year. The sum is small. What the file really uses up is the model's attention.",
       "hints": [
-        "Find the file's size in tokens, then the price of one cache read of it.",
-        "Multiply by the number of calls in a year."
+        "First find the size of the file in tokens, and the price of reading it once from the cache.",
+        "Then multiply by the calls in a year."
       ]
     },
     {
@@ -368,18 +369,18 @@
         "sessions"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "In the snippet's four-session run, session $k$ adds one new task, every task's code is wrong until a rule about that task is in the generator's context, and one rule fixes it. Extend the run to ten sessions. How many more failed attempts does the harness without a memory file make than the harness with one?",
+      "updated": "2026-12-23",
+      "prompt": "`ratchet_demo.py` runs four sessions. Session $k$ adds one new task to the build, the code for each task is wrong until a rule about it is in front of the model, and one rule cures one task. Imagine ten sessions instead of four. How many more failed attempts does the harness without a memory file have, over all ten sessions, than the harness with one?",
       "answer": {
         "value": 45,
         "tolerance": 0,
         "unit": "failed attempts"
       },
       "precision_note": "Without the file session $k$ fails once per task, $k$ times, so ten sessions fail $1 + 2 + \\dots + 10 = 55$ times; with the file each session fails once, on its new task, 10 times. $55 - 10 = 45$. The four-session run of `ratchet_demo.py` prints 10 and 4, the same closed forms at $n = 4$. Answering 55 (the total without the file) or 46 (counting session 1 as free) is wrong.",
-      "explanation": "Without the file every session re-makes every mistake the earlier ones already paid for, so the failures grow as $n(n+1)/2$; with the file they grow as $n$.",
+      "explanation": "Without the file, session $k$ makes all $k$ mistakes again, so the total is $1 + 2 + \\dots + 10 = 55$. With the file, each session fails once, on its new task, which makes 10. The difference is 45.",
       "hints": [
-        "Write down the failed attempts per session for each harness, as the snippet's table does.",
-        "Sum each column over ten sessions."
+        "Write down the failed attempts of each session, once for each harness.",
+        "Then add up both rows over ten sessions."
       ]
     },
     {
@@ -398,17 +399,23 @@
         "hooks"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A proposed memory-file line reads \"Write good tests.\" What would have to be possible for a line like this to count as a rule rather than advice?",
+      "updated": "2026-12-23",
+      "prompt": "A courier's memory file holds the line \"Weigh parcels in grams, print labels on the blue printer and lock the depot log after each run.\" In some runs one part is done and another is not, and nobody can tell which part was missed. What should the team change about the way this line is written?",
       "answer": {
-        "model": "It would have to be possible to write a hook for it: something that deterministically detects or blocks a violation.",
+        "model": "Split it into three lines, one rule in each, so that every rule can be followed and checked by itself.",
         "accept": [
-          "^(?![\\s\\S]*(?<!\\bif )(?<!\\botherwise )\\b(not|nothing|never|none|cannot|can'?t|couldn'?t|wouldn'?t|won'?t|needn'?t|doesn'?t|isn'?t|no|without)\\b(?!\\s+(just|only|merely|simply)\\b)[^.;,:\\n]{0,40}?\\b(hooks?|checks?|checkable|detect\\w*|catch\\w*|enforc\\w*|block\\w*|flag\\w*|written|possible|need\\w*)\\b)(?![\\s\\S]*\\b(pointless|unnecessary|impossible)\\b)(?![\\s\\S]*\\bno\\s*[,.;!])(?![\\s\\S]*\\b(maybe|perhaps|possibly|i think|i guess|not sure|might be)\\b)(?=(?:\\S+\\s+){1,}\\S)(?=[\\s\\S]*\\b(hooks?|deterministic\\w*|pre-commit|lint\\w*|ci check|scripts?|automated? check\\w*)\\b|[\\s\\S]*\\b(detect\\w*|catch\\w*|check\\w*|enforc\\w*|verif\\w*|block\\w*|flag\\w*)\\b[\\s\\S]*\\b(violat\\w*|breach\\w*|broken|break\\w*|ignored|skipped)\\b|[\\s\\S]*\\b(violat\\w*|breach\\w*)\\b[\\s\\S]*\\b(detect\\w*|catch\\w*|check\\w*|enforc\\w*|verif\\w*|block\\w*)\\b)(?![\\s\\S]*\\b(model|agent|reviewer|human|person)\\s+(itself\\s+)?((could|can|would|will|should|must|has to|needs to)\\s+)?(checks?|verif\\w*|detects?|catch\\w*|notices?|remembers?)\\b)(?!\\s*hooks?\\s*\\.?\\s*$)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(all|keep|same|within|inside|merge|combine) [^.;]{0,30}\\b(one|the same|a single) line\\b)[\\s\\S]*\\b(?:one|a single|1|only one|each|every) (?:rule|idea|instruction|task|thing|point|part|request|step)\\w*(?: \\w+){0,3} (?:per|(?:in|on|for|to|gets?|has|have|needs?) (?:each|every|its|their|a|an|one))(?: (?:own|separate|single|new))* (?:line|bullet|entry|sentence)\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:not|never|don'?t|shouldn'?t|no need to|without)\\b[^.;,]{0,20}\\b(?:split|separat|divid|break))[\\s\\S]*\\b(?:split(?:ting)?|divide|separate|break) (?:it|them|up|this|that|the (?:line|rule|instruction|sentence|three|parts|tasks|rules)\\w*)\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:not|never|don'?t|shouldn'?t|no need to)\\b[^.;,]{0,20}\\bsplit)\\s*(?:to )?split(?: up)?\\.?\\s*$",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:not|never|don'?t|shouldn'?t|merge|combine)\\b[^.;,]{0,25}\\b(?:lines|bullets?|bullet points|entries)\\b)[\\s\\S]*\\b(?:into|on|in|as|use|make|write|be|have|gets?|to) (?:a |an |its |their |it )?(?:three|3|separate|own|individual)(?: (?:own|separate|single|different|short|individual))*,? (?:lines?|bullets?|bullet points|entries|rules)\\b(?! (?:at|to|in one|within|into one|shorter)\\b)",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:not|never|don'?t|no need to) (?:give|use|put|write|make)\\b)[\\s\\S]*\\b(?:line of its own|its own line|(?:a|one) (?:separate |new )?line (?:for|per) (?:each|every|rule|task)|(?:one|1) per line)\\b",
+          "^\\s*(?:three|3) (?:separate |short |single )?(?:lines|rules|bullets|bullet points)(?:,? (?:one|1) (?:for|per) (?:each )?(?:rule|job|task|idea|instruction|step|thing))?\\.?\\s*$",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\bnot (?:list|separate))[\\s\\S]*\\b(?:list|write|put|state) (?:them|the (?:three )?(?:rules|tasks|parts)) (?:separately|individually|one by one|on separate lines)\\b"
         ]
       },
-      "explanation": "The test for a line is whether a hook could be written for it. If nothing could deterministically catch a violation, the line is advice, and advice belongs in a skill loaded on demand rather than in the file every session reads.",
+      "explanation": "The line holds three rules. When it is followed in part, nobody can tell which part was read, and no hook can stand behind all three. With one rule in each line, each can be checked, and each can be removed when its time is over.",
       "hints": [
-        "Imagine the line being broken. What would notice?"
+        "How many different things does this line ask for?"
       ]
     },
     {
@@ -427,18 +434,19 @@
         "pruning"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A memory file holds the bare line \"Always freeze the clock in tests.\" with no issue number and no date. Why can nobody safely delete it later?",
+      "updated": "2026-12-23",
+      "prompt": "A glass workshop's memory file says: \"Ship fragile parcels on Tuesdays only. [no weekend staff at the carrier, March 2025]\". Somebody wants to delete the line. What does the note in brackets tell them to check first?",
       "answer": {
-        "model": "Nobody can tell which failure it came from, so nobody can tell whether it is still load-bearing.",
+        "model": "Whether the reason still holds: does the carrier still have no staff at the weekend?",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|i think|i guess|not sure)\\b)(?![\\s\\S]*(?<![\\w'])(can|could)\\s+(safely\\s+)?be\\s+(safely\\s+)?(deleted|removed))(?=(?:\\S+\\s+){2,}\\S)(?=[\\s\\S]*\\b(whether|if|unknow\\w*|unclear|nobody|no one|can'?t|cannot|don'?t|doesn'?t|no idea|no way|no record|lost|impossible|unsure|without)\\b)(?=[\\s\\S]*\\b(load[- ]bearing|still|needed|necessary|relevant|failure|problem|issue|incident|bug|mistake|reason|why|purpose|for|exists|guards?|prevent\\w*|motivated|came from|origin|provenance)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:just delete|keep the (?:rule|line)|workshop|irrelevant|does ?n.?o?t matter)\\b)(?=[\\s\\S]*\\b(?:(?:carrier|shipper|courier|they)|staff\\w*|works?|working|anyone|someone|nobody|no one|deliver\\w*)\\b)(?=[\\s\\S]*\\b(?:still|now|today|current\\w*|changed?|again|any ?more|no longer|yet|since|has|have|does|do|is|are|if|whether|ask|check|verify|find out)\\b)(?=[\\s\\S]*\\b(?:weekends?|saturdays?|sundays?)\\b)(?=(?:\\S+\\s+){2,}\\S)[\\s\\S]*\\S",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:just delete|delete it|hook|capitals|new model|workshop|irrelevant)\\b)[\\s\\S]*\\b(?:reason|cause|situation|problem|condition|circumstances?|note|fact)\\b(?: \\w+){0,6} (?:still|holds?|appl(?:y|ies)|true|valid|exists?|changed|gone|current|out of date|outdated)\\b"
         ]
       },
-      "explanation": "Provenance, the failure a rule came from with a date or issue number, is what lets a future reader evaluate a line. Without it nobody can tell whether the rule is load-bearing, so the line is never removed with confidence and the file only grows.",
+      "explanation": "The note names the reason: nobody at the carrier worked at the weekend. If that has changed, the rule can go. Without the note, nobody would know what to ask, and the workshop would ship on Tuesdays for ever.",
       "hints": [
-        "Ask what a reviewer would need to know before deleting the line.",
-        "The missing issue number and date are exactly that information."
+        "The note gives a reason. Can a reason end?",
+        "Whom would you call before you delete the line, and what would you ask?"
       ]
     },
     {
@@ -456,77 +464,47 @@
         "life-of-a-rule"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Put the life of one rule in order, from the event that starts it to the day it leaves the file.",
+      "updated": "2026-12-23",
+      "prompt": "A theatre's agent writes the invoices for guest performances. Put the life of one of its rules in order, from the first event to the last.",
       "items": [
         {
           "key": "a",
-          "text": "A person accepts the rule after reviewing the root cause"
+          "text": "The bookkeeper confirms the cause and moves the rule into the live file, and a check starts to run"
         },
         {
           "key": "b",
-          "text": "A pull request with a commented-out test is merged"
+          "text": "For the second time, an invoice to Zurich goes out in euros instead of francs"
         },
         {
           "key": "c",
-          "text": "The hook's firing rate is counted per rule id"
+          "text": "The counter shows that the check blocks an invoice in most of the runs"
         },
         {
           "key": "d",
-          "text": "The agent writes the proposed rule and its check to a staging file"
+          "text": "The agent writes a proposed line, with the two invoice numbers, into the staging file"
         },
         {
           "key": "e",
-          "text": "The rule is deleted after a model upgrade makes it redundant"
+          "text": "A new model gets the two old invoices right without the line, and the line is taken out"
         },
         {
           "key": "f",
-          "text": "The memory line, the hook and the reviewer check take effect"
+          "text": "The line is reworded to name the currency for each country, and the blocks become rare"
         }
       ],
       "answer": [
         "b",
         "d",
         "a",
-        "f",
         "c",
+        "f",
         "e"
       ],
       "partial_credit": true,
-      "explanation": "A failure; the agent proposes; a person accepts a reviewed root cause; the teeth land; the hook's firing rate is watched; and the rule leaves when the evidence and a trigger such as a model upgrade say so.",
+      "explanation": "The mistake comes back, the agent proposes, and a person confirms the cause. Only then does the check run and count. The counter shows that the wording does not work, so the line is improved. A new model is the occasion to test whether it is still needed.",
       "hints": [
-        "Nothing can be watched before it is enforced, and nothing is enforced before it is accepted.",
-        "The agent never writes to the live file directly."
-      ]
-    },
-    {
-      "id": "hrn-010-q12",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o5"
-      ],
-      "section": "4",
-      "est_minutes": 10,
-      "tags": [
-        "ratchet-class",
-        "sessions",
-        "read-back"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "The companion's `Ratchet` mirrors each new rule to a file but never reads the file back, so `start_session` below forgets everything learned in earlier sessions. Fix `start_session` so that the returned ratchet starts with the file's rules, each once and in the order first written, ignores blank lines, treats a missing file as empty, and still mirrors new rules to the same path.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "class Ratchet:\n    \"\"\"The companion's Ratchet, trimmed: rules in memory, each new one mirrored to a file.\"\"\"\n    def __init__(self, rules=None, path=None):\n        self.rules = list(rules or [])\n        self.path = path\n\n    def learn(self, rule):\n        if rule in self.rules:\n            return False\n        self.rules.append(rule)\n        if self.path is not None:\n            with open(self.path, \"a\", encoding=\"utf-8\") as fh:\n                fh.write(rule + \"\\n\")\n        return True\n\n\ndef start_session(path):\n    \"\"\"Begin a session whose ratchet holds every rule already in the file at `path` (a missing\n    file holds none), each once, in the order first written, so that a rule learned in an\n    earlier session is neither forgotten nor appended again.\"\"\"\n    return Ratchet(path=path)\n",
-      "solution": "class Ratchet:\n    \"\"\"The companion's Ratchet, trimmed: rules in memory, each new one mirrored to a file.\"\"\"\n    def __init__(self, rules=None, path=None):\n        self.rules = list(rules or [])\n        self.path = path\n\n    def learn(self, rule):\n        if rule in self.rules:\n            return False\n        self.rules.append(rule)\n        if self.path is not None:\n            with open(self.path, \"a\", encoding=\"utf-8\") as fh:\n                fh.write(rule + \"\\n\")\n        return True\n\n\ndef start_session(path):\n    \"\"\"Begin a session whose ratchet holds every rule already in the file at `path` (a missing\n    file holds none), each once, in the order first written, so that a rule learned in an\n    earlier session is neither forgotten nor appended again.\"\"\"\n    rules = []\n    try:\n        with open(path, encoding=\"utf-8\") as fh:\n            for line in fh:\n                rule = line.rstrip(\"\\n\")\n                if rule.strip() and rule not in rules:\n                    rules.append(rule)\n    except FileNotFoundError:\n        pass\n    return Ratchet(rules=rules, path=path)\n",
-      "tests": "import os\nimport tempfile\n\nd = tempfile.mkdtemp()\np = os.path.join(d, \"AGENTS.md\")\n\n# 1. a first session: no file yet, so no rules; learning creates the file\nr = start_session(p)\nassert r.rules == []\nassert r.learn(\"[add] previously failed\") is True\n\n# 2. the next session reads the rule back, and the same lesson is not appended again\nr2 = start_session(p)\nassert r2.rules == [\"[add] previously failed\"]\nassert r2.learn(\"[add] previously failed\") is False\nwith open(p, encoding=\"utf-8\") as fh:\n    assert fh.read() == \"[add] previously failed\\n\"\n\n# 3. a new lesson is appended once, and order is kept\nassert r2.learn(\"[mean] previously failed\") is True\nassert start_session(p).rules == [\"[add] previously failed\", \"[mean] previously failed\"]\n\n# 4. two workers appended the same rule, and someone left a blank line\nq = os.path.join(d, \"merged.md\")\nwith open(q, \"w\", encoding=\"utf-8\") as fh:\n    fh.write(\"[b] rule\\n\\n[a] rule\\n   \\n[b] rule\\n\")\nr3 = start_session(q)\nassert r3.rules == [\"[b] rule\", \"[a] rule\"]\nassert r3.path == q\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "`learn()` de-duplicates only against the in-memory list, so a session that does not load the file both forgets its rules and appends them again. Reading the file back, dropping blank lines and duplicates while keeping order, and passing the path on keeps the ratchet turning across sessions, which is what the snippet's session() does with `Ratchet(rules=..., path=...)`.",
-      "hints": [
-        "`Ratchet` already accepts `rules=`; the work is building that list from the file.",
-        "Strip the newline from each line, skip empty ones, and skip any rule already collected."
+        "A check can count nothing before it runs, and it runs only when somebody has accepted the rule.",
+        "What would make somebody reword a line that is already in the file?"
       ]
     },
     {
@@ -546,37 +524,37 @@
         "worked-example"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "An agent ran `pip install requests` in a project managed with `uv`, and the lockfile no longer matched the environment. This is the second time it has happened. Ratchet the failure: say whether it should be promoted, write the memory-file line, describe the hook and the reviewer check, decide which of the three teeth it actually earns and why, and say how the rule enters the file.",
+      "updated": "2026-12-23",
+      "prompt": "A translation office's agent has saved a finished translation under the name of the customer's original file, and the original was gone. It is the second time. Every job begins with an original in the folder `originals/`. Ratchet this failure: say whether it deserves a rule, write the line for the memory file, describe a hook and a reviewer check, decide which of the three teeth it earns and why, and say how the rule gets into the file.",
       "kind": "connect",
-      "solution": "1. **Promotion.** It recurred (twice is a class), relearning it costs a broken lockfile, and it generalises to every dependency change, so it passes the three tests and moves up to the memory file.\n2. **The memory-file line.** One concept, a destination, checkable: \"Use `uv add` to add a dependency; the lockfile is authoritative. [#issue, date]\", with the issue and date as provenance.\n3. **The hook.** A pre-tool or pre-commit check that blocks a `pip install` command, or fails when the lockfile and the declared dependencies disagree (post 13).\n4. **The reviewer check.** A reviewer flags dependency changes made outside `uv` (post 12).\n5. **Which teeth.** A violation is deterministically detectable and any task may add a dependency, so the rule applies on every task and earns the memory line and the hook; the reviewer check adds little once the hook gates it, and is kept only if the hook can be bypassed.\n6. **How it lands.** The agent proposes the line and the check to a staging file; a person confirms the root cause (it was `pip`, not a corrupted cache) and moves the line into `AGENTS.md`.",
+      "solution": "1. **Does it deserve a rule?** Yes. It came back, it is expensive (a customer's file is lost), and it applies to every job and not to one customer.\n2. **The line.** One idea, with what to do and where it comes from: \"Save every translation in `translations/`; files in `originals/` stay as they came. [job numbers, dates]\".\n3. **The hook.** A check before each tool call that rejects a write, a move or a deletion in `originals/`. It has to cover the shell as well as the editing tool, and it should be tried on both old cases. Making the folder read-only for the agent is stronger still.\n4. **The reviewer check.** A second agent compares the originals before and after the job and reports a difference.\n5. **Which teeth?** Code can detect a write to a folder, and every job has an original. So it earns the line and the hook. The reviewer adds little here, because a comparison by code does the same. The line is only a request, and the loss cannot be undone, so the hook matters most.\n6. **How does it get in?** The agent writes the line and the check into the staging file. A person confirms the cause (the agent chose the name, and no customer sent two files with the same name) and moves the line into the live file.",
       "rubric": [
         {
-          "criterion": "Applies the three promotion tests and concludes it should be promoted",
+          "criterion": "Applies the three tests for promotion and decides for a rule",
           "points": 2
         },
         {
-          "criterion": "Writes a line with a destination, one concept and provenance",
+          "criterion": "Writes a line that says what to do, holds one idea and names its origin",
           "points": 2
         },
         {
-          "criterion": "Describes a deterministic hook and a reviewer check for this failure",
+          "criterion": "Describes a hook in code and a reviewer check for this failure",
           "points": 2
         },
         {
-          "criterion": "Decides the teeth from detectability and scope, with the reason",
+          "criterion": "Chooses the teeth by detectability and reach, and gives the reason",
           "points": 2
         },
         {
-          "criterion": "Routes the rule through a staging file and a reviewed root cause",
+          "criterion": "Sends the rule through a staging file and a check of the cause",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The ratchet turns one failure into up to three teeth, but the failure has to earn promotion and each tooth. A detectable, universal rule earns a line and a hook; the review step keeps a wrong diagnosis out of the permanent file.",
+      "explanation": "One failure can earn up to three teeth, and it has to earn each of them. A mistake that code can detect and that every job can make earns a line and a hook. The review keeps a wrong explanation out of the file.",
       "hints": [
-        "Start with whether the lesson recurred, is expensive to relearn and generalises.",
-        "For the teeth, ask the two questions: detectable, and on every task?"
+        "Did it come back, is it expensive, and does it concern more than one job?",
+        "Which of your three teeth would still have saved the file on a day when the model did not listen?"
       ],
       "connects": [
         "hrn-012",
@@ -600,37 +578,37 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A team moves its agent to a newer model. Its memory file has grown to 90 lines over a year, every line carries an issue number and date, and each rule with a hook emits a counter tagged with the rule's id. Plan the memory-file review the upgrade triggers: which rules go, what evidence decides each, what the provenance notes are for, and when the edits should be made.",
+      "updated": "2026-12-23",
+      "prompt": "A team moves its agent to a newer model. The memory file has 90 lines, each with an issue number and a date, and each hook counts its blocks under the rule's id. Over the last 400 runs, rule 12 blocked in 310 of them, rule 40 blocked in none, and rule 71, \"Write friendly commit messages\", has no hook. Two lines give different test commands. Plan the review: what do you do about each of these, how do you find rules that the new model no longer needs, what do the issue numbers help with, and when do the changes go in?",
       "kind": "design",
-      "solution": "1. **The trigger.** A model upgrade is the one scheduled pruning event: some rules encode gaps the new model no longer has, and a workaround for a weakness it lacks is pure cost.\n2. **The four criteria.** Remove rules that no longer apply; collapse contradictions into one; demote one-offs to a skill or the scratchpad; retire rules the better model made redundant.\n3. **Evidence.** Sort the hook counters per rule id. A hook that never fires means the line works or the situation is gone; the provenance note says what the rule was for, so the team can check whether that situation still exists. A hook that fires constantly means the line is not followed and needs rewriting, not deleting.\n4. **Redundancy checks.** For a candidate rule, run the failing case from its issue against the new model with the rule removed; delete it only if the model now passes.\n5. **Timing.** Batch the edits into one reviewed change between sessions, not mid-run: the file sits in the cached prefix, so a mid-run edit invalidates the cache from that point and the next call pays the write premium on everything after it.",
+      "solution": "1. **Why now?** A new model is an event with a date. Some rules work around a weakness that it may no longer have, and those are pure cost.\n2. **Rule 12** is enforced and not followed. Look at a sample of the blocks. If the hook was right, reword the line. If it blocked honest work, repair the pattern.\n3. **Rule 40** proves nothing by its silence. The line may work, the situation may be gone, or the pattern may never match. The issue leads to the old failure: try the hook on it, and see whether the failure can still happen.\n4. **Rule 71** can hardly be shown to be broken. It is advice, so it moves to a document or a skill, or goes.\n5. **The two test commands.** Find out which one is right, and keep one line. Otherwise the model picks one.\n6. **Rules the new model may not need.** For each candidate, replay the failure from its issue on the new model without the line, several times. Take the line out, with its hook if it has one, only if the failure stays away.\n7. **When?** In one reviewed change between sessions. A harness that reads the file before every call would otherwise lose the cached conversation behind it, and one that reads it only at the start would not see the change.",
       "rubric": [
         {
-          "criterion": "Identifies the upgrade as the scheduled pruning trigger, with the reason",
+          "criterion": "Names the change of model as the occasion for the review, with the reason",
           "points": 2
         },
         {
-          "criterion": "Applies the four pruning criteria",
+          "criterion": "Treats the contradiction and the uncheckable line correctly",
           "points": 2
         },
         {
-          "criterion": "Reads both extremes of the firing rate correctly",
+          "criterion": "Reads both the frequent and the silent hook correctly, with more than one explanation",
           "points": 2
         },
         {
-          "criterion": "Uses provenance to decide whether a rule is still load-bearing",
+          "criterion": "Uses the issues to replay old failures before a rule is removed",
           "points": 2
         },
         {
-          "criterion": "Batches the edits outside a run, citing the cached prefix",
+          "criterion": "Collects the changes between sessions and gives the reason",
           "points": 2
         }
       ],
       "answer_length": "one page",
-      "explanation": "Pruning needs a trigger, criteria and evidence. The model upgrade supplies the trigger, the four criteria the decisions, the firing rates and provenance the evidence, and the cache the timing.",
+      "explanation": "A review needs an occasion, evidence and a decision for each line. The new model is the occasion, the counters and the replayed failures are the evidence, and the origin of each rule says what to replay.",
       "hints": [
-        "Start with why an upgrade, of all events, is the moment to review the file.",
-        "For each rule, ask what the hook's counter and the provenance note together say."
+        "A counter is a question and not a verdict. What could explain 310 blocks, and what could explain none?",
+        "How would you find out, for one rule, whether the new model still needs it?"
       ]
     },
     {
@@ -649,39 +627,39 @@
         "mid-run-edit"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Halfway through a long session, the harness appends a newly learned rule to the memory file that sits near the front of the cached prompt prefix. What does that edit cost?",
+      "updated": "2026-12-23",
+      "prompt": "Your own harness reads the memory file again before every call and puts it between the system prompt and the conversation. In front of the file stand 3,000 tokens of tools and system prompt, and behind it 120,000 tokens of conversation. All of it is cached. In the middle of a session, a rule is added at the end of the file. What does the next call have to store in the cache again?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Nothing, because only the new line is billed at the full rate and the rest of the prefix stays cached",
+          "text": "Only the memory file, because everything else is unchanged",
           "correct": false,
-          "feedback": "Caching matches an exact prefix; a change near the front invalidates everything after it."
+          "feedback": "The cache matches from the front. The conversation has not changed, but what stands before it has."
         },
         {
           "key": "b",
-          "text": "The next request pays the write premium instead of the read rate on everything after the edit",
+          "text": "The memory file with its new line, and the 120,000 tokens behind it",
           "correct": true,
-          "feedback": "Correct. The edit breaks the prefix match, so the next request writes a new entry from that point at 1.25 times base input; later requests read it again."
+          "feedback": "Correct. Everything from the first changed block onwards is stored again, at a higher price than reading. The calls after that can read it."
         },
         {
           "key": "c",
-          "text": "Every later request in the session pays full uncached input from the edit on",
+          "text": "Everything, the 3,000 tokens at the front included",
           "correct": false,
-          "feedback": "Only the next request misses: it writes the new prefix to the cache, and later requests read it."
+          "feedback": "What stands before the change still matches and can be read from the cache."
         },
         {
           "key": "d",
-          "text": "Only the next session pays, because the cache is rebuilt at session start",
+          "text": "Nothing in this session, because a memory file is only read at the start",
           "correct": false,
-          "feedback": "The cost is mid-run; across sessions the entry has often expired anyway."
+          "feedback": "Some tools work like that. This harness reads the file before every call."
         }
       ],
-      "explanation": "Prompt caching is an exact prefix match and the memory file renders near the front of the prefix. An edit mid-run invalidates the cache from that point on, which is one more reason to batch rule changes into a deliberate review.",
+      "explanation": "A cached request is matched from the front up to the first block that differs. A short line near the front therefore makes a long conversation expensive once. Collect new rules and add them between sessions.",
       "hints": [
-        "Ask what a cache keyed on an exact prefix does when an early byte changes.",
-        "After one request writes the new prefix, what do the requests after it find in the cache?"
+        "Find the first block in which the new request differs from the old one.",
+        "What stands behind that block?"
       ],
       "connects": [
         "hrn-009",

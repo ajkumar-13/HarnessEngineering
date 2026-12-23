@@ -1,6 +1,5 @@
 """Post 10, hero: one failure becomes the ratchet's three teeth.
 
-Run from the series root:  uv run python posts/10-continual-learning-ratchet/diagrams/src/01-ratchet-mechanism.py
 Writes posts/10-continual-learning-ratchet/diagrams/01-ratchet-mechanism.svg.
 The failure and the three teeth are Osmani's worked example as section 4 quotes it ("Agent Harness Engineering",
 19 April 2026); the script asserts each quoted piece against the body. Roles (hrn_fig_design.md section 0): the
@@ -18,25 +17,24 @@ from figkit import Figure, text_width  # noqa: E402
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for phrase in (
-    "his worked example is a pull request (PR) with a commented-out test, merged by accident",
+    "the agent ships a pull request (PR) with a commented-out test, and he merges it by accident",
     "says 'never comment out tests; delete them or fix them.'",
     "The next version of my pre-commit hook greps for `.skip(` and `xit(` in the diff.",
     "The next version of my reviewer subagent flags commented-out tests as a blocker",
-    "1. **A memory-file line**: the model reads it every session",
-    "2. **A hook**: deterministic enforcement",
-    "3. **A reviewer check**: a reviewer or evaluator that flags it if it slips past the first two",
+    "| **Memory-file line** | a request, read at the start of a session | the model, each time |",
+    "| **Hook** | code that runs at a fixed point",
+    "| **Reviewer check** | an instruction to a second agent",
 ):
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "01-ratchet-mechanism", "One failure becomes three durable constraints",
+    "01-ratchet-mechanism", "One failure, three teeth: a request, code, and a reader",
     "On the left a red card, a failure: a pull request with a commented-out test is merged. Three arrows fan out "
     "from it to three cards on the right, each acting at a different moment. One, in green, a memory-file line in "
     "AGENTS.md, read at every session start: never comment out tests; delete them or fix them. Two, in purple, a "
     "hook that acts on every commit: the pre-commit hook greps the diff for .skip( and xit(. Three, in purple, a "
-    "reviewer check that acts at review: the reviewer sub-agent flags commented-out tests as a blocker.",
-    subtitle="Osmani's worked example: the model reads the rule, a hook blocks the mistake, a reviewer catches "
-             "what slips.",
+    "reviewer check that acts at review: the reviewer sub-agent flags commented-out tests as a blocker. The first is marked as a request to the model, the second as code, the third as another model's judgement.",
+    subtitle="Osmani's example. The label at the right of each card says what the tooth is.",
     data_w=True)
 
 # the failure, red at the source
@@ -51,13 +49,13 @@ fig.text(fx + 16, fy + 112, "is merged", "label")
 CX, CW, CH = 360, 560, 112
 TEETH = [
     (104, "state", "1  memory-file line", "read at every session start",
-     [("label", "never comment out tests; delete them or fix them.")], "in AGENTS.md"),
+     [("label", "never comment out tests; delete them or fix them.")], "in AGENTS.md", "a request to the model"),
     (232, "gate", "2  hook", "on every commit",
-     [("label", "the pre-commit hook greps the diff for")], ("code", ".skip(  and  xit(")),
+     [("label", "the pre-commit hook greps the diff for")], ("code", ".skip(  and  xit("), "code"),
     (360, "gate", "3  reviewer check", "at review",
-     [("label", "the reviewer sub-agent flags commented-out tests")], "as a blocker"),
+     [("label", "the reviewer sub-agent flags commented-out tests")], "as a blocker", "another model's judgement"),
 ]
-for y, role, head, when, line, note in TEETH:
+for y, role, head, when, line, note, kind in TEETH:
     fig.card(CX, y, CW, CH, color=role)
     fig.text(CX + 16, y + 32, head, "head", color=role)
     fig.text(CX + CW - 16, y + 32, when, "note", anchor="end")
@@ -68,7 +66,8 @@ for y, role, head, when, line, note in TEETH:
         x = math.ceil((x + w) / 4) * 4
     style, s = note if isinstance(note, tuple) else ("note", note)
     fig.text(CX + 16, y + 88, s, style)
+    fig.text(CX + CW - 16, y + 88, kind, "label", anchor="end", color=role)
     fig.arrow((fx + fw, fy + fh // 2), (CX, y + CH // 2))
 
-fig.caption("Not every failure earns all three; detectability and scope decide which.")
+fig.caption("Not every failure earns all three.")
 fig.write()

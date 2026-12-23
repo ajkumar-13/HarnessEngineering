@@ -1,9 +1,11 @@
-"""Post 10, section 2: what carrying a memory file costs in money, at a named rate.
+"""What does it cost to carry a memory file for a year? (post 10, section 2)
 
-Rates: Claude Opus 5 on Anthropic's "Pricing" page, consulted 14 October 2026: base input $5 per
-million tokens, a 5-minute cache write at 1.25 times that ($6.25), a cache read at 0.1 times ($0.50).
-The file's size (40 lines at about 20 tokens a line) and the call count (100 a day for a year)
-are illustrative. The file rides in the prefix of every model call, so it is priced per call. Standard library only.
+The file is part of every request, so we price it once per model call. The prices are those of Claude Opus 5 on
+Anthropic's pricing page, checked on 23 December 2026: $5 per million input tokens, 1.25 times that to store them in
+the cache for five minutes, and 0.1 times to read them from it. Other models have other prices, and some newer ones
+read the cache at 0.05 times. The size of the file and the number of calls are illustrative.
+
+Look at the last two lines: even the expensive case is small. The scarce thing is the model's attention.
 """
 LINES, TOKENS_PER_LINE = 40, 20                 # illustrative
 INPUT, WRITE, READ = 5.00, 6.25, 0.50           # dollars per million tokens, Claude Opus 5

@@ -1,11 +1,12 @@
-"""Post 10, "Make it run": the companion Ratchet, run twice, then across sessions.
+"""Does a written rule stop the same mistake? A toy that shows the mechanism (post 10, sections 4 and 8).
 
-Imports Ratchet and build() from post 26's snippets/project/coding-agent/src/coding_agent/ unchanged (memory.py and
-driver.py). The generator is a scripted stand-in for a model: it writes the buggy version of a task
-until a rule about that task appears in the context the driver hands it, then the correct one. Part 1
-is the two-run comparison of the plan's lab: the same generator with the ratchet learning and with
-learning switched off. Part 2 runs four sessions, each adding one task, with and without a memory
-file read back at session start. Standard library only; every file lives in a temporary directory.
+The class Ratchet and the driver build() come unchanged from the project of post 26. The "model" is a script. It
+writes a wrong version of each task until a rule about that task is in its context, and then the correct one. A real
+model does not obey so neatly, so read the output as a test of the plumbing and not as a measurement.
+
+Part 1 runs one task twice, with learning on and with learning off. Part 2 runs four sessions, each with one new
+task, with and without a memory file that is read back at the start. Look at the last two columns of part 2: with
+the file, a session fails only on the task that is new.
 """
 import sys
 import tempfile
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "posts" / "26-capstone-coding-agent" / "snippets" / "project" / "coding-agent" / "src"))
 from coding_agent import Ratchet, Spec, Task, Tracer, build, python_function_verifier  # noqa: E402
 
-# Each task: a file, a function, test cases, the correct source and the buggy one.
+# Each task: a file, a function, test cases, the correct code and the wrong one.
 TASKS = {
     "add": ("calc.py", "add", [((2, 3), 5), ((1, 1), 2)],
             "def add(a, b):\n    return a + b\n", "def add(a, b):\n    return a - b\n"),
@@ -71,9 +72,9 @@ def part1(tmp):
 
 
 def session(names, rules_file=None):
-    """One session: a fresh driver run. With a file, the rules are read back first."""
+    """One session: a fresh run. Ratchet never opens its file to read, so we load the rules and pass them in."""
     if rules_file is None:
-        ratchet = Ratchet()                       # nothing survives the last session
+        ratchet = Ratchet()                       # nothing is left of the last session
     else:
         known = rules_file.read_text(encoding="utf-8").splitlines() if rules_file.exists() else []
         ratchet = Ratchet(rules=known, path=str(rules_file))

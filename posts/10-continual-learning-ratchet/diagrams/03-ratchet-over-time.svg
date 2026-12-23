@@ -138,7 +138,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="631">With the file, each session fails only on its new task</text>
-<text x="40" y="76" class="t-subtitle" data-w="707">Computed by the post's snippet with the companion's Ratchet; a scripted toy, not a measurement.</text>
+<text x="40" y="76" class="t-subtitle" data-w="674">Computed by ratchet_demo.py. The model is a script, so this is a toy and not a measurement.</text>
 <text x="40" y="120" class="t-head" data-w="226">Failed attempts per session</text>
 <g data-grid="skip">
 <path d="M96,428H336M96,361H336M96,294H336M96,227H336M96,160H336" class="gridline"/>

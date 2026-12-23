@@ -1,20 +1,22 @@
-"""Post 10, section 4: the first two teeth as files, with the rule staged for review.
+"""A new rule goes into a waiting room and not straight into the memory file (post 10, section 4).
 
-propose_rule() appends the proposed memory-file line to AGENTS.proposed.md (a person moves accepted
-lines into AGENTS.md) and the enforcement check to .checks/enforce.txt. The demo proposes Osmani's
-worked example in a temporary directory and prints both files, then shows the live AGENTS.md was
-not touched. Standard library only.
+propose_rule() writes two notes. The proposed line goes to AGENTS.proposed.md, and a person moves it into AGENTS.md
+or doesn't. A description of the check that should enforce it goes to .checks/enforce.txt. That second file is a
+to-do list: nothing is enforced until somebody has built the hook.
+
+The demo proposes Osmani's example, the commented-out test. Look at the last line of the output: the real memory
+file is exactly as it was.
 """
 import tempfile
 from pathlib import Path
 
 
 def propose_rule(cwd: str | Path, rule: str, why: str, check: str) -> None:
-    """Turn a failure into two durable constraints: a memory-file line the model
-    will read, and an enforcement check that catches a regression deterministically.
+    """Stage a rule for review, with a note of the check that should stand behind it.
 
     The rule lands in a staging file; a person moves accepted lines into AGENTS.md.
     ``why`` is the provenance: the failure it came from, with a date or issue id.
+    ``check`` is only written down here. Somebody still has to build it.
     """
     proposed = Path(cwd, "AGENTS.proposed.md")
     with proposed.open("a", encoding="utf-8") as f:      # a person reviews this
@@ -22,7 +24,7 @@ def propose_rule(cwd: str | Path, rule: str, why: str, check: str) -> None:
 
     enforce = Path(cwd, ".checks", "enforce.txt")
     enforce.parent.mkdir(parents=True, exist_ok=True)
-    with enforce.open("a", encoding="utf-8") as f:       # a hook or reviewer reads this
+    with enforce.open("a", encoding="utf-8") as f:       # a to-do list for hooks, not a hook
         f.write(f"{check}\n")
 
 
