@@ -1,10 +1,11 @@
-"""Post 08, sections 6 and 7: a handoff file that survives a killed session, written so it cannot tear.
+"""What can a new session know, when the one before it was killed in the middle of the work?
 
-Session 1 works a four-step task in a temporary git repository, checkpoints after two verified steps, writes
-the handoff, then commits a bad third step on its own say-so and is killed. Every object it held is gone.
-Session 2 receives only the directory: it reads the handoff, finds that HEAD does not match the checkpoint the
-handoff names, rolls the bad commit back, and resumes at the step the Next field names. A last part kills a
-write half-way, once with a plain write and once with the atomic one. Uses git_checkpoint.py beside it.
+Session 1 does two of four steps, takes a checkpoint and writes a handoff file. Then it commits a broken third step
+that nobody has checked, and dies. Session 2 gets only the directory. In the output, follow the hashes: the handoff names
+one commit, git stands on another, and session 2 has to decide which to believe.
+The last two lines imitate a kill during the rewrite of the file itself, first with a plain write and then with an
+atomic one. No real process dies here: an exception ends the work at that point. No real tests run either, and the
+"verified" steps are part of the story. checkpoint() and rollback() come from git_checkpoint.py.
 """
 import os
 import sys
@@ -39,18 +40,18 @@ STEPS = ["header detection", "type coercion", "multiline quoted fields", "negati
 
 
 class Killed(Exception):
-    """The process dies here: nothing after this point runs, and nothing in memory survives."""
+    """Stands for the death of the process: the function stops here, and its variables are gone."""
 
 
 def do_step(cwd, step, broken=False):
-    """The model's work on one step: append one function to src/parse.py (a broken one if told to)."""
+    """Stands for the model's work: add one function to src/parse.py, and a broken one if told to."""
     body = "    raise NotImplementedError\n" if broken else "    return line\n"
     src = Path(cwd, "src/parse.py").read_text(encoding="utf-8")
     write(cwd, "src/parse.py", src + f"\ndef {step.replace(' ', '_')}(line):\n{body}")
 
 
 def sections(text):
-    """{'Spec': ..., 'Done': ..., 'Next': ..., 'State': ...} from the handoff's ## headings."""
+    """Split the handoff at its ## headings: {'Spec': ..., 'Done': ..., 'Next': ..., 'State': ...}."""
     parts = [p.split("\n", 1) for p in text.split("\n## ")[1:]]
     return {head.strip(): body.strip() for head, body in parts}
 
@@ -95,13 +96,13 @@ def session_two(cwd):
 
 
 def torn_writes(cwd):
-    """Kill a rewrite of the handoff half-way: a plain write, then the atomic one."""
+    """Interrupt a rewrite of the handoff: first a plain write, then the atomic one."""
     old = "# Handoff\n\n" + "\n".join(f"## {h}\nold" for h in ("Spec", "Done", "Next", "State")) + "\n"
     new = old.replace("old", "new")
     path = Path(cwd, "handoff.md")
     path.write_text(old, encoding="utf-8")
     with path.open("w", encoding="utf-8") as f:     # what write_text does: truncate, then write
-        f.write(new[:len(new) // 2])                 # the process dies half-way through
+        f.write(new[:len(new) // 2])                 # and here the process dies, with half of the text written
     left = path.read_text(encoding="utf-8")
     print(f"plain write killed:  {len(left)} of {len(new)} characters, a torn file")
 

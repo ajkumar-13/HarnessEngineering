@@ -1,13 +1,14 @@
-"""Post 08, section 3: what one 2,000-line build log costs a run, left in the window or offloaded to disk.
+"""What does one long build log cost, if it stays in the context window instead of going to a file?
 
-The log is generated here: 2,000 lines of 50 characters. Its token count uses the illustrative rule of about
-four characters to the token; the pointer left in its place is counted the same way. The log is the result of
-iteration 3 of a run capped at 12, so, as in post 03's run_cost.py, it is re-sent on every request after that
-turn. The rate is $3 per million input tokens, the Claude Sonnet 4.6 input rate post 03 uses (Anthropic's pricing
-page, consulted October 2026); output tokens are left out. Standard library only.
+The script makes a log of 2,000 lines, and the short pointer that could stand in its place. The log arrives in
+iteration 3 of a run with 12, and the loop sends the whole history again on each later request. Compare the last two
+columns of the output: the log arrives once, and nine requests carry it.
+Two assumptions: four characters make about one token, which is a rough rule, and a million input tokens cost
+$3 without caching, the Claude Sonnet 4.6 rate of post 03 (Anthropic's pricing page, checked in December 2026).
+Reading the log back from the file is not counted, and neither are output tokens.
 """
-LINES, CHARS_PER_LINE, CHARS_PER_TOKEN = 2_000, 50, 4    # the last is an illustrative rule, not a tokenizer
-ARRIVES, CAP, RATE = 3, 12, 3.00                         # turn, max_iters, $ per million input tokens
+LINES, CHARS_PER_LINE, CHARS_PER_TOKEN = 2_000, 50, 4    # the last is a rough rule, not a tokenizer
+ARRIVES, CAP, RATE = 3, 12, 3.00                         # iteration, iteration cap, $ per million input tokens
 
 log = "".join(f"[{i:05d}] compiling module_{i % 97:02d}.c ... ok".ljust(CHARS_PER_LINE - 1) + "\n"
               for i in range(LINES))
@@ -19,7 +20,7 @@ def tokens(text):
 
 
 def carried(size):
-    """Input tokens one tool result adds to the run: re-sent on every request after the turn it arrived."""
+    """How many requests carry a result of this size, and how many input tokens that makes in all."""
     resent = CAP - ARRIVES
     return resent, size * resent
 

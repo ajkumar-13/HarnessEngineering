@@ -1,13 +1,13 @@
 id: hrn-008
 slug: 08-state-filesystem-git
 title: "08 - State and the filesystem: durable memory and git as state"
-summary: "The window is volatile, expensive and small relative to the work, so a harness keeps its state on disk, makes it reversible with git, and carries it across a context reset in one handoff file written atomically."
+summary: "The context window is small, costs money on every turn, and is wiped at a reset. So a harness keeps its state on disk, makes it reversible with git, and hands it to the next session in one short file that it replaces atomically."
 date: 2026-07-20
-updated: 2026-10-14
+updated: 2026-12-23
 status: complete
 part: "Part II - Core primitives"
 level: intermediate
-reading_time: 24
+reading_time: 21
 tags: [harness-engineering, primitives, state, filesystem, git, handoff-file]
 hero: diagrams/01-filesystem-durable-state.svg
 prerequisites: [hrn-003]

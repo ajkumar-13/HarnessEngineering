@@ -17,29 +17,28 @@ POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for phrase in ("If the model needs it *this turn and every turn*, it belongs in the prompt",
                "Whole reads want a file; queries want an index.", "| Access pattern | read whole | queried over structured rows | queried by similarity |",
-               "| Concurrent writers | one; more needs one file per writer | many, serialised by the database | many |",
+               "| Concurrent writers | one; more needs one file per writer | several, who take turns |",
                "retrieval over a corpus too large to read whole", "**checkpoint after each verified step; revert on error.**",
-               "A one-line rule the model must honour on every turn belongs in the window",
-               "Write them to `scratch/build.log` and return a *pointer*", "Pasting a 2,000-line log into the transcript",
-               "so the agent spends its turns doing filesystem bookkeeping"):
+               "neither size nor importance decides about the window", "A log pasted into the conversation",
+               "the agent spends its turns opening files"):
     assert phrase in BODY, phrase
 
 REGIONS = [
     ("window", "needed this turn", ["and every turn:", "the task, the rules,", "pointers to the rest"], None),
     ("files", "read whole", ["plans, offloaded", "output, artefacts,", "the handoff"], "state"),
     ("git", "a point to return to", ["a checkpoint after", "each verified step"], "state"),
-    ("SQLite", "queried rows", ["many writers,", "transactions,", "still one file"], "state"),
+    ("SQLite", "queried rows", ["writers take turns,", "transactions,", "still one file"], "state"),
     ("index", "queried by similarity", ["a corpus too large", "to read whole"], "state"),
 ]
 
 fig = Figure(
-    "04-where-state-belongs", "State goes where it is needed, read the way it is read",
+    "04-where-state-belongs", "When is it needed, and how is it read?",
     "Five regions side by side. The window, drawn neutral, holds what is needed this turn and every turn: the task, "
     "the rules, and pointers to the rest. Four green regions on disk follow: files, read whole, "
     "for plans, offloaded output, artefacts and the handoff; git, a point to return to, a checkpoint after each "
-    "verified step; SQLite, queried rows, many writers, transactions, still one file; an index, queried by "
+    "verified step; SQLite, queried rows, writers take turns, transactions, still one file; an index, queried by "
     "similarity, for a corpus too large to read whole. Below, in red, the two mirror-image mistakes: a pasted log "
-    "in the window that belongs on disk, and a rule behind a file read that belongs in the window.",
+    "in the window that belongs on disk, and a rule in a file that belongs in the window.",
     subtitle="First ask when it is needed; if not every turn, the access pattern picks the store on disk.",
     data_w=True)
 
@@ -53,7 +52,7 @@ for x, (name, rule, lines, role) in zip(xs, REGIONS):
     for k, line in enumerate(lines):
         fig.text(x + 16, 252 + 24 * k, line, "note")
 MISTAKES = [("in the window, belongs on disk", "a pasted log: bloats every call, dies at a reset"),
-            ("on disk, belongs in the window", "a rule behind a read: turns spent on bookkeeping")]
+            ("on disk, belongs in the window", "a rule in a file: turns spent on opening it")]
 for k, (head, note) in enumerate(MISTAKES):
     x = 40 + k * 448
     fig.card(x, 368, 432, 72, color="error")

@@ -47,9 +47,9 @@ fig = Figure(
     f"Three columns. Session 1: checkpoint {good} after 2 of 4 steps, write handoff.md, commit {bad} unverified, "
     "killed; its window is wiped at the reset. In the middle, handoff.md on disk: Spec, the goal; Done, 2 of 4 "
     f"steps verified; Next, multiline quoted fields then negative amounts; State, last checkpoint {good}. Session "
-    f"2 reads only the file: it names {good} but HEAD is {bad}, so it rolls back to {good}, resumes at step 3, "
+    f"2 has only the directory: the file names {good} but HEAD is {bad}, so it rolls back to {good}, resumes at step 3, "
     f"and checkpoints {final} with 4 of 4 steps.",
-    subtitle="A run of handoff.py: session 1 is killed after an unverified commit; session 2 has only the file.",
+    subtitle="A run of handoff.py: session 1 is killed after an unverified commit; session 2 has only the directory.",
     data_w=True)
 
 

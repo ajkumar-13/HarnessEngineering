@@ -30,7 +30,7 @@ ROWS = [["path", "after the rollback", "why"], ["src/parse.py", "restored", "tra
 ROWS += [[p, verdict, why] for p, verdict, why in PATHS]
 
 fig = Figure(
-    "02-checkpoint-rollback", "A rollback restores only what the step could touch",
+    "02-checkpoint-rollback", "The rollback restores the code and keeps log and note",
     f"Three cards left to right: checkpoint {REF} with tests green, a risky step in red with tests red, and after "
     f"the rollback HEAD back at {REF}. A table of four paths: src/parse.py restored because it is tracked; "
     "src/debris.py removed, untracked under src/; scratch/build.log kept because it is ignored; notes.md kept, "
@@ -53,7 +53,7 @@ fig.table(40, 216, ROWS, [264, 240, 376], col_align=["start", "start", "start"])
 bad = Box(40, 400, 880, 64)
 fig.card(bad.x, bad.y, bad.w, bad.h, color="error")
 fig.text(56, 426, FAILED, "code")
-fig.text(56, 450, f"rev-parse HEAD still answers {REF}: only the return-code check raises", "note")
+fig.text(56, 450, f"rev-parse HEAD still answers {REF}: without the check, the old hash would pass for a new one", "note")
 
-fig.caption("Ignored and out-of-scope files survive the rollback; a failed commit must not return a hash.")
+fig.caption("Ignored files, and untracked files outside the two paths, survive the rollback.")
 fig.write()

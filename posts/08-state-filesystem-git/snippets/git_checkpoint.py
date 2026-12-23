@@ -1,7 +1,11 @@
-"""Post 08, section 4: checkpoint after a verified step, roll back a bad one, and catch a checkpoint that failed.
+"""Can we undo a bad step completely, and without deleting anything that is not ours?
 
-Real git commands in a temporary repository made under tempfile and deleted at the end. Author, committer and
-dates are fixed in the environment, so the commit hashes are the same on every run. Standard library and git.
+A checkpoint is a commit that we may want to return to. The script makes one, lets a risky step do damage, and rolls
+back. In the output, look at the three files in the middle: the new source file goes, and the ignored log and a note outside the
+two folders stay.
+Then look at the last two lines. A leftover lock file stops the next checkpoint, and git still answers with a hash,
+the old one. Everything happens in a temporary repository that is deleted at the end. Author and dates are fixed,
+so that the hashes are the same on every run.
 """
 import os
 import re
@@ -43,7 +47,7 @@ def write(cwd, rel, text):
 
 
 def new_repo(cwd):
-    """A repository whose scratch/ directory is ignored, with one source file and one test."""
+    """A small repository with one source file and one test. Git is told to ignore scratch/."""
     os.environ.update(FIXED)
     for args in (("init", "-q", "-b", "main"), ("config", "core.autocrlf", "false"),
                  ("config", "commit.gpgsign", "false")):
@@ -59,7 +63,7 @@ def demo(cwd):
     ref = checkpoint(cwd, "tests green")
     print(f"checkpoint {ref[:7]}  tests green")
 
-    # the risky step: one tracked edit, one new file in src/, one offloaded log, one note outside the paths
+    # the risky step edits a tracked file, adds a new one and writes a log; a colleague's note lies beside them
     write(cwd, "src/parse.py", "def parse(line):\n    return line.split(';')\n")
     write(cwd, "src/debris.py", "# half-written helper\n")
     write(cwd, "scratch/build.log", "1 failed, 0 passed\n")
@@ -74,11 +78,11 @@ def demo(cwd):
                      ("notes.md", "untracked, outside the paths")):
         print(f"{rel:18} {'kept' if Path(cwd, rel).exists() else 'removed':8} {why}")
 
-    # a checkpoint that fails: an index lock left behind by a crashed process
+    # git creates this lock while it writes; a process that crashed would leave it behind, so the commit is refused
     Path(cwd, ".git", "index.lock").touch()
     write(cwd, "src/parse.py", "def parse(line):\n    return [f.strip() for f in line.split(',')]\n")
     try:
-        print(f"checkpoint returned {checkpoint(cwd, 'strip fields')[:7]}")   # reached only without the check
+        print(f"checkpoint returned {checkpoint(cwd, 'strip fields')[:7]}")   # never reached: checkpoint() raises
     except RuntimeError as e:
         print(re.sub(r"'[^']*index\.lock'", "'.git/index.lock'", str(e).splitlines()[0]))
     head = _git("rev-parse", "HEAD", cwd=cwd).stdout.strip()

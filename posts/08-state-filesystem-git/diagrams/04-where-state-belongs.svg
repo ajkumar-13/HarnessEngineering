@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-04-where-state-belongs-title" aria-describedby="hrn-04-where-state-belongs-desc">
-<title id="hrn-04-where-state-belongs-title">State goes where it is needed, read the way it is read</title>
-<desc id="hrn-04-where-state-belongs-desc">Five regions side by side. The window, drawn neutral, holds what is needed this turn and every turn: the task, the rules, and pointers to the rest. Four green regions on disk follow: files, read whole, for plans, offloaded output, artefacts and the handoff; git, a point to return to, a checkpoint after each verified step; SQLite, queried rows, many writers, transactions, still one file; an index, queried by similarity, for a corpus too large to read whole. Below, in red, the two mirror-image mistakes: a pasted log in the window that belongs on disk, and a rule behind a file read that belongs in the window.</desc>
+<title id="hrn-04-where-state-belongs-title">When is it needed, and how is it read?</title>
+<desc id="hrn-04-where-state-belongs-desc">Five regions side by side. The window, drawn neutral, holds what is needed this turn and every turn: the task, the rules, and pointers to the rest. Four green regions on disk follow: files, read whole, for plans, offloaded output, artefacts and the handoff; git, a point to return to, a checkpoint after each verified step; SQLite, queried rows, writers take turns, transactions, still one file; an index, queried by similarity, for a corpus too large to read whole. Below, in red, the two mirror-image mistakes: a pasted log in the window that belongs on disk, and a rule in a file that belongs in the window.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -134,7 +134,7 @@
 <marker id="hrn-04-where-state-belongs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="641">State goes where it is needed, read the way it is read</text>
+<text x="40" y="48" class="t-title" data-w="463">When is it needed, and how is it read?</text>
 <text x="40" y="76" class="t-subtitle" data-w="624">First ask when it is needed; if not every turn, the access pattern picks the store on disk.</text>
 <text x="40" y="132" class="t-head" data-w="113">in the window</text>
 <path d="M220,140 Q220,136 228,136 L562,136 Q570,136 570,132 Q570,136 578,136 L912,136 Q920,136 920,140" class="brace"/>
@@ -161,7 +161,7 @@
 <rect x="580" y="160" width="160" height="184" rx="8" class="f-green-soft s-green-line w1"/>
 <text x="596" y="192" class="t-head" data-w="56">SQLite</text>
 <text x="596" y="220" class="t-label f-green-ink" data-w="87">queried rows</text>
-<text x="596" y="252" class="t-note" data-w="90">many writers,</text>
+<text x="596" y="252" class="t-note" data-w="120">writers take turns,</text>
 <text x="596" y="276" class="t-note" data-w="87">transactions,</text>
 <text x="596" y="300" class="t-note" data-w="77">still one file</text>
 <rect x="760" y="160" width="160" height="184" rx="8" class="f-green-soft s-green-line w1"/>
@@ -174,6 +174,6 @@
 <text x="56" y="420" class="t-note" data-w="303">a pasted log: bloats every call, dies at a reset</text>
 <rect x="488" y="368" width="432" height="72" rx="8" class="f-red-soft s-red-line w1"/>
 <text x="504" y="396" class="t-label b" data-w="220">on disk, belongs in the window</text>
-<text x="504" y="420" class="t-note" data-w="329">a rule behind a read: turns spent on bookkeeping</text>
+<text x="504" y="420" class="t-note" data-w="266">a rule in a file: turns spent on opening it</text>
 <text x="40" y="504" class="t-note" data-w="482">Size is a proxy: a tiny rule needed every turn still belongs in the window.</text>
 </svg>

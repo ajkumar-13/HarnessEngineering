@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-008",
+  "questions": [
+    {
+      "id": "hrn-008-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "7",
+      "est_minutes": 10,
+      "tags": [
+        "atomic-write",
+        "read-back"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`save_board` stores a task board, a dictionary, as JSON. It writes straight into the file, so a kill half-way leaves a torn board. Make it safe. Write to a temporary file in the board's own directory and swap it in with one `os.replace`. If the writing or the swap fails, delete the temporary file and let the error through. At the end, load the file again and raise `OSError` if it does not hold the board.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import json\nimport os\nfrom pathlib import Path\n\n\ndef save_board(path: Path, board: dict) -> None:\n    \"\"\"Replace the task board at `path` with `board`, in one step or not at all.\"\"\"\n    path.write_text(json.dumps(board, indent=2), encoding=\"utf-8\")\n",
+      "solution": "import json\nimport os\nfrom pathlib import Path\n\n\ndef save_board(path: Path, board: dict) -> None:\n    \"\"\"Replace the task board at `path` with `board`, in one step or not at all.\"\"\"\n    tmp = path.with_name(path.name + \".tmp\")\n    try:\n        tmp.write_text(json.dumps(board, indent=2), encoding=\"utf-8\")\n        os.replace(tmp, path)\n    except Exception:\n        tmp.unlink(missing_ok=True)\n        raise\n    if json.loads(path.read_text(encoding=\"utf-8\")) != board:\n        raise OSError(f\"{path} does not hold the board that was saved\")\n",
+      "tests": "import json\nimport os\nimport shutil\nimport tempfile\nfrom pathlib import Path\n\nd = Path(tempfile.mkdtemp())\np = d / \"board.json\"\nold = {\"clean pump\": \"done\"}\np.write_text(json.dumps(old), encoding=\"utf-8\")\nreal = os.replace\n\n\ndef names():\n    return sorted(x.name for x in d.iterdir())\n\n\n# 1. the new board lands, and nothing is left beside it\nnew = {\"clean pump\": \"done\", \"test valve\": \"open\"}\nsave_board(p, new)\nassert json.loads(p.read_text(encoding=\"utf-8\")) == new\nassert names() == [\"board.json\"], names()\n\n# 2. the swap is one os.replace, from a file in the board's own directory\nseen = []\ndef spy(src, dst):\n    seen.append((Path(src).parent, Path(dst)))\n    return real(src, dst)\nos.replace = spy\ntry:\n    save_board(p, old)\nfinally:\n    os.replace = real\nassert seen == [(d, p)], seen\n\n# 3. a swap that fails (Windows, another program has the board open) is reported; the old board is whole, no litter\ndef locked(src, dst):\n    raise PermissionError(\"the board is open in another program\")\nos.replace = locked\ntry:\n    save_board(p, new)\n    raise AssertionError(\"a swap that failed must be reported\")\nexcept PermissionError:\n    pass\nfinally:\n    os.replace = real\nassert json.loads(p.read_text(encoding=\"utf-8\")) == old\nassert names() == [\"board.json\"], names()\n\n# 4. a board that JSON cannot store leaves the old one whole, and no litter\ntry:\n    save_board(p, {\"when\": {1, 2}})\n    raise AssertionError(\"a board that cannot be stored must be reported\")\nexcept TypeError:\n    pass\nassert json.loads(p.read_text(encoding=\"utf-8\")) == old\nassert names() == [\"board.json\"], names()\n\n# 5. a swap that put something else there is noticed\ndef lossy(src, dst):\n    real(src, dst)\n    Path(dst).write_text(\"{}\", encoding=\"utf-8\")\nos.replace = lossy\ntry:\n    save_board(p, new)\n    raise AssertionError(\"a board that did not land must be reported\")\nexcept OSError:\n    pass\nfinally:\n    os.replace = real\n\nshutil.rmtree(d)\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "The old board is touched only by the rename, so it is whole whenever something goes wrong before that. The `except` block removes the temporary file and raises the same error again, because a caller who hears nothing believes that the board was saved. Loading the file at the end compares what is there with what was meant.",
+      "hints": [
+        "Which of the steps can fail, and what lies in the directory at that moment?",
+        "A bare `raise` inside `except` passes the same error on."
+      ]
+    }
+  ]
+}

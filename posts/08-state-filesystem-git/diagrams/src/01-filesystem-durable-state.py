@@ -18,9 +18,9 @@ BODY = (POST / "index.md").read_text(encoding="utf-8")
 FILES = [("plan.md", "rewritten each step"), ("scratch/build.log", "offloaded output"),
          ("output.json", "the artefact"), ("handoff.md", "survives a reset")]
 for phrase in ("**the window is for what the model needs to think about *now*; disk is for everything else.**",
-               "A `plan.md` or `task.md` that the agent writes early", "Write them to `scratch/build.log`",
-               "generated code, a report, `output.json`", "lets the work survive a context reset",
-               "**checkpoint after each verified step; revert on error.**", "rewritten, not appended"):
+               "The agent writes a `plan.md` early", "writes them to `scratch/build.log`",
+               "generated code, a report or an `output.json`", "full context resets",
+               "**checkpoint after each verified step; revert on error.**", "rewritten and not only extended"):
     assert phrase in BODY, phrase
 
 fig = Figure(
@@ -31,7 +31,7 @@ fig = Figure(
     "output, output.json the artefact, and handoff.md which survives a reset, and a git history of two "
     "checkpoints and a bad step in red, with an arrow resetting the bad step to the last checkpoint. An arrow "
     "from the window to disk reads write, offload; one back reads read on demand.",
-    subtitle="Act writes and offloads to disk; observe reads back on demand; git makes the disk side reversible.",
+    subtitle="Act writes and offloads to disk; observe reads back on demand; git makes tracked files reversible.",
     data_w=True)
 
 # the window: the loop, clockwise
@@ -69,5 +69,5 @@ fig.text(792, 448, "rollback: reset to the last checkpoint", "label", anchor="mi
 fig.arrow((384, 232), (496, 232), label="write, offload")
 fig.arrow((496, 296), (384, 296), label="read on demand")
 
-fig.caption("What the model needs this turn and every turn rides in the window; everything else goes to disk.")
+fig.caption("What the model needs on every turn stays in the window; the rest goes to disk.")
 fig.write()

@@ -141,7 +141,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="639">The loop thinks in the window; its state lives on disk</text>
-<text x="40" y="76" class="t-subtitle" data-w="703">Act writes and offloads to disk; observe reads back on demand; git makes the disk side reversible.</text>
+<text x="40" y="76" class="t-subtitle" data-w="700">Act writes and offloads to disk; observe reads back on demand; git makes tracked files reversible.</text>
 <rect x="40" y="120" width="344" height="352" rx="8" class="w15 nofill s-ink-muted" data-fit="skip"/>
 <text x="56" y="148" class="t-head" data-w="209">context window: this turn</text>
 <rect x="144" y="184" width="136" height="48" rx="8" class="f-blue-soft s-blue-line w1"/>
@@ -183,5 +183,5 @@
 <text x="440" y="220" text-anchor="middle" class="t-note" data-w="88">write, offload</text>
 <path d="M496,296 L387,296" class="flow" marker-end="url(#hrn-01-filesystem-durable-state-arrow)"/>
 <text x="440" y="284" text-anchor="middle" class="t-note" data-w="110">read on demand</text>
-<text x="40" y="504" class="t-note" data-w="643">What the model needs this turn and every turn rides in the window; everything else goes to disk.</text>
+<text x="40" y="504" class="t-note" data-w="528">What the model needs on every turn stays in the window; the rest goes to disk.</text>
 </svg>

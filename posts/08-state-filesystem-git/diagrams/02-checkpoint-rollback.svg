@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-checkpoint-rollback-title" aria-describedby="hrn-02-checkpoint-rollback-desc">
-<title id="hrn-02-checkpoint-rollback-title">A rollback restores only what the step could touch</title>
+<title id="hrn-02-checkpoint-rollback-title">The rollback restores the code and keeps log and note</title>
 <desc id="hrn-02-checkpoint-rollback-desc">Three cards left to right: checkpoint 240d0e4 with tests green, a risky step in red with tests red, and after the rollback HEAD back at 240d0e4. A table of four paths: src/parse.py restored because it is tracked; src/debris.py removed, untracked under src/; scratch/build.log kept because it is ignored; notes.md kept, untracked outside the paths. Below, in red, a checkpoint that fails on a leftover index.lock while rev-parse HEAD still answers 240d0e4.</desc>
 <style>
   :root {
@@ -133,7 +133,7 @@
 <marker id="hrn-02-checkpoint-rollback-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="615">A rollback restores only what the step could touch</text>
+<text x="40" y="48" class="t-title" data-w="660">The rollback restores the code and keeps log and note</text>
 <text x="40" y="76" class="t-subtitle" data-w="699">A run of git_checkpoint.py: the reset restores tracked files; the scoped clean removes only debris.</text>
 <rect x="40" y="120" width="232" height="64" rx="8" class="f-green-soft s-green-line w1"/>
 <text x="56" y="144" class="t-code" data-w="60">240d0e4</text>
@@ -182,6 +182,6 @@
 <text x="552" y="364" class="t-label" data-w="192">untracked, outside the paths</text>
 <rect x="40" y="400" width="880" height="64" rx="8" class="f-red-soft s-red-line w1"/>
 <text x="56" y="424" class="t-code" data-w="632">checkpoint failed: fatal: Unable to create '.git/index.lock': File exists.</text>
-<text x="56" y="448" class="t-note" data-w="488">rev-parse HEAD still answers 240d0e4: only the return-code check raises</text>
-<text x="40" y="504" class="t-note" data-w="608">Ignored and out-of-scope files survive the rollback; a failed commit must not return a hash.</text>
+<text x="56" y="448" class="t-note" data-w="649">rev-parse HEAD still answers 240d0e4: without the check, the old hash would pass for a new one</text>
+<text x="40" y="504" class="t-note" data-w="509">Ignored files, and untracked files outside the two paths, survive the rollback.</text>
 </svg>

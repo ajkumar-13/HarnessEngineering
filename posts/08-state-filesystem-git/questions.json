@@ -18,38 +18,38 @@
         "window"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Which of these belongs in the context window rather than in a file on disk?",
+      "updated": "2026-12-23",
+      "prompt": "An agent translates a museum's 900 wall labels, one per turn. Which of these belongs in its context window rather than in a file on disk?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The full 2,000-line build log from the last test run",
+          "text": "The 899 labels that are finished or still waiting",
           "correct": false,
-          "feedback": "The model needs at most a few lines of it, and only sometimes; it goes to a file with a pointer left behind."
+          "feedback": "On each turn the model needs one label. The others are the work itself, and they lie in files."
         },
         {
           "key": "b",
-          "text": "A one-line rule the model must honour on every turn",
+          "text": "A list of twelve names in the agreed spelling, which occur on almost every label",
           "correct": true,
-          "feedback": "Correct. It is tiny, but it is needed this turn and every turn, which is what decides the window."
+          "feedback": "Correct. The model needs the list on nearly every turn, and a read each time would cost a turn each time."
         },
         {
           "key": "c",
-          "text": "The generated report the run is producing",
+          "text": "The museum's style guide of 140 pages, because it is so important",
           "correct": false,
-          "feedback": "An artefact lives on disk; the window holds a reference to it, not the thing itself."
+          "feedback": "Importance does not decide. The model needs a passage of it now and then, so a file and a search will do."
         },
         {
           "key": "d",
-          "text": "The whole plan for the remaining steps of the task",
+          "text": "The rule for objects on loan, which applies to 5 of the 900 labels",
           "correct": false,
-          "feedback": "The plan lives in a file the agent rewrites and re-reads when the thread slips; the current step is what the window needs."
+          "feedback": "It is a rule, but one for five turns out of 900. The harness can load it when one of those labels comes up."
         }
       ],
-      "explanation": "Placement is decided by when state is needed, not by its size: this turn and every turn goes in the window, later or only sometimes goes on disk. A one-line rule is the smallest item here and still the only one that belongs in the window.",
+      "explanation": "The deciding question is when something is needed. The list of names is needed on nearly all of the 900 turns, so it stays in the window. The other three are needed later, or now and then, and wait on disk behind a pointer.",
       "hints": [
-        "Ask of each item how often the model needs it, not how big it is."
+        "Ask of each item on how many of the 900 turns the model needs it."
       ]
     },
     {
@@ -63,43 +63,43 @@
       "section": "2",
       "est_minutes": 2,
       "tags": [
-        "scratchpad",
-        "attention",
-        "manus"
+        "offloading",
+        "pointer"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "An agent keeps its plan in `todo.md` and rewrites the whole file after each step instead of appending a line. What does the rewrite buy that an append does not?",
+      "updated": "2026-12-23",
+      "prompt": "An agent has read a customs tariff of 80 pages from the web. The harness drops the text from the window and leaves one line in its place. After a reset, which line lets the next session look up a rate?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It keeps the file smaller on disk, which saves storage",
+          "text": "\"Read the customs tariff, 80 pages; it is saved and can be used when needed.\"",
           "correct": false,
-          "feedback": "Disk is cheap; storage is not the reason. The point is where the goal sits in the window."
+          "feedback": "Saved where? The next session has no memory of it and no path to try."
         },
         {
           "key": "b",
-          "text": "It puts the current goal back at the end of the context, where the model attends best",
+          "text": "\"Customs tariff: refs/tariff.html in the workspace, 80 pages; search it by goods code.\"",
           "correct": true,
-          "feedback": "Correct. Manus describes this as reciting objectives into the end of the context, pushing the plan into the model's recent attention span."
+          "feedback": "Correct. The path outlives the reset, and the line says how to find a rate in the file."
         },
         {
           "key": "c",
-          "text": "It makes the file diffable under git, so a reviewer can follow the plan step by step",
+          "text": "\"Customs tariff: rates run from 0% to 17%, and most goods fall under 5%.\"",
           "correct": false,
-          "feedback": "An appended file is just as diffable; diffability does not separate the two."
+          "feedback": "The summary is short and may be right. The rate of one product cannot be won back from it."
         },
         {
           "key": "d",
-          "text": "It stops two agents from writing the file at the same time",
+          "text": "\"Customs tariff: /tmp/session-41/tariff.html, 80 pages, deleted when this session ends.\"",
           "correct": false,
-          "feedback": "Rewriting does nothing for concurrent writers; one file per writer does."
+          "feedback": "The path is exact and the file will be gone. A pointer has to outlive the reset."
         }
       ],
-      "explanation": "Manus rewrites `todo.md` step by step so that the global plan lands at the end of a window that has since filled with tool results, which counters lost-in-the-middle behaviour (Ji, Manus, 18 July 2025).",
+      "explanation": "Dropping text is safe when the line left behind leads back to it. That takes a place that still exists after the reset, and it helps to say how to search there. A summary or a note that the page was read has lost everything it does not mention.",
       "hints": [
-        "Think about where in a long window a re-read file ends up."
+        "The next session knows nothing except what this line says.",
+        "Ask whether the text can still be fetched from there after the reset."
       ]
     },
     {
@@ -117,18 +117,18 @@
         "tokens"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A tool returns a 12,000-token test log as the result of iteration 3 of a run capped at 12 iterations. The loop re-sends the whole history on every request, so the log rides on every request after the turn it arrived in. How many input tokens does that one log add to the run if it stays in the window?",
+      "updated": "2026-12-23",
+      "prompt": "A tool returns a list of 8,500 tokens in iteration 4 of a run with 15 iterations. The loop sends the whole history again with every request, so every later request carries the list. How many input tokens does the list add to the run if it stays in the window?",
       "answer": {
-        "value": 108000,
+        "value": 93500,
         "tolerance": 1,
         "unit": "tokens"
       },
-      "precision_note": "Requests 4 to 12 carry it: $12{,}000 \\times 9 = 108{,}000$, the rule `carried()` in snippets/offload_cost.py applies (re-sent on CAP - ARRIVES requests). Counting it 10 times (120,000), 12 times (144,000) or 8 times (96,000) falls outside the tolerance.",
-      "explanation": "A result produced at iteration 3 first appears in request 4 and is re-sent on every request up to the cap: 12 - 3 = 9 requests, so $12{,}000 \\times 9 = 108{,}000$ input tokens.",
+      "precision_note": "Requests 5 to 15 carry it: $8{,}500 \\times 11 = 93{,}500$, the rule that `carried()` in offload_cost.py applies. Counting 12 requests (102,000), 15 (127,500) or 10 (85,000) falls outside the tolerance.",
+      "explanation": "A result of iteration 4 is first sent in request 5, and then with each request up to number 15. That makes 15 - 4 = 11 requests, and $8{,}500 \\times 11 = 93{,}500$ input tokens.",
       "hints": [
-        "Find the first request that contains the log.",
-        "Count the requests from that one to the cap."
+        "Which request is the first to contain the list?",
+        "Count the requests from that one to the last."
       ]
     },
     {
@@ -146,18 +146,18 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A 30,000-token log arrives as the result of iteration 5 of a run capped at 12, and is re-sent on every request after that turn. Offloading it to a file leaves a 20-token pointer in its place. At 3 dollars per million input tokens, how many dollars of input does offloading save over the run? Give two decimals.",
+      "updated": "2026-12-23",
+      "prompt": "A log of 30,000 tokens arrives in iteration 5 of a run with 12 iterations, and every later request would carry it. The harness writes it to a file and leaves a pointer of 20 tokens. The model never opens the file. At 3 dollars per million input tokens, how many dollars of input does this save over the run? Give two decimals.",
       "answer": {
         "value": 0.63,
         "tolerance": 0.005,
         "unit": "dollars"
       },
       "precision_note": "Seven requests (6 to 12) carry each: $(30{,}000 - 20) \\times 7 = 209{,}860$ tokens, times $3 / 10^6$ = 0.6296, which rounds to 0.63; the method of snippets/offload_cost.py. Counting 8 requests gives 0.72 and 12 gives 1.08, both outside the tolerance.",
-      "explanation": "The log rides on requests 6 to 12, seven of them: 210,000 tokens left in the window against 140 for the pointer. The difference, 209,860 tokens, costs about 0.63 dollars at 3 dollars per million.",
+      "explanation": "Requests 6 to 12 would carry the log, seven of them. That is 210,000 tokens, against 140 for the pointer. The difference of 209,860 tokens costs about 0.63 dollars.",
       "hints": [
-        "The result of iteration 5 first appears in request 6.",
-        "Price the difference between what the log and the pointer each carry."
+        "A result of iteration 5 is first sent in request 6.",
+        "Price the difference between what the log and the pointer carry."
       ]
     },
     {
@@ -172,41 +172,42 @@
       "est_minutes": 2,
       "tags": [
         "checkpoint",
-        "return-code"
+        "staging"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "In the post's `checkpoint()`, remove the `if r.returncode:` check. A commit then fails because an index lock is left over from a crashed process. What does `checkpoint()` return?",
+      "updated": "2026-12-23",
+      "prompt": "In the post's `checkpoint()`, `PATHS` is `[\"src/\", \"tests/\"]`, and the commit runs with `--allow-empty`. A verified step has changed only `docs/manual.md`, a file that git tracks. The harness calls `checkpoint()`. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "An empty string, because the failed commit left no new hash for rev-parse to report",
+          "text": "It raises an error, because there is nothing to commit under src/ and tests/",
           "correct": false,
-          "feedback": "`rev-parse HEAD` still succeeds; HEAD exists, it is simply the old commit."
+          "feedback": "Without `--allow-empty` it would. With the flag, git makes a commit that records no change."
         },
         {
           "key": "b",
-          "text": "The hash of the previous commit, which the loop will treat as the new checkpoint",
+          "text": "It returns a new hash, and the commit does not contain the change to the manual",
           "correct": true,
-          "feedback": "Correct. `rev-parse HEAD` reports whatever HEAD is, and HEAD did not move, which is the trap the run of git_checkpoint.py shows."
+          "feedback": "Correct. Nothing failed, and the work is still not saved. The return codes cannot tell you that the paths were wrong."
         },
         {
           "key": "c",
-          "text": "It raises, because git refuses to answer while the lock exists",
+          "text": "It returns the hash of the previous commit, because HEAD does not move",
           "correct": false,
-          "feedback": "Reading HEAD needs no index lock; only writing does, so the read succeeds."
+          "feedback": "HEAD does move: an empty commit is a commit, with a hash of its own."
         },
         {
           "key": "d",
-          "text": "The hash the commit would have had",
+          "text": "It returns a new hash, and the commit contains the manual, because git tracks that file",
           "correct": false,
-          "feedback": "A commit that failed has no hash; git never wrote the object."
+          "feedback": "Tracking is not staging. `git add` was limited to two folders, and the manual is in neither."
         }
       ],
-      "explanation": "Without the check the function returns `rev-parse HEAD`, which answers with the last commit that did land. The loop then trusts a checkpoint that predates the work it believes it saved, and a later rollback discards that work.",
+      "explanation": "`git add` looks only at src/ and tests/, finds no change and succeeds. `--allow-empty` lets the commit go through without content, so HEAD moves and every return code is 0. The change in docs/ is still uncommitted, and `git reset --hard` to this checkpoint would discard it. The list of paths has to match what the step may write.",
       "hints": [
-        "Ask what HEAD points at after a commit that did not happen."
+        "Which paths does `git add` look at?",
+        "What does `--allow-empty` do to a commit that has nothing to record?"
       ]
     },
     {
@@ -224,42 +225,47 @@
         "rollback"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Put the steps of one checkpoint-and-rollback cycle in the order the pattern runs them.",
+      "updated": "2026-12-23",
+      "prompt": "A harness runs two steps of a job. The first succeeds, and the second fails at its first attempt. Put these events in the order that the post's pattern asks for.",
       "items": [
         {
           "key": "a",
-          "text": "Commit a checkpoint and keep its hash"
+          "text": "The kept hash is used for a reset, and the paths of the step are cleaned"
         },
         {
           "key": "b",
-          "text": "Reset to the kept hash and clean the step's paths"
+          "text": "The checkpoints are squashed into one commit for review"
         },
         {
           "key": "c",
-          "text": "Verify the finished step: its tests pass"
+          "text": "The tests pass on the first step"
         },
         {
           "key": "d",
-          "text": "Attempt the risky step"
+          "text": "The second step is tried again, with the failed report in the context, and passes"
         },
         {
           "key": "e",
-          "text": "The risky step's tests fail"
+          "text": "The tests fail on the second step"
+        },
+        {
+          "key": "f",
+          "text": "The first step is committed, and the hash is kept"
         }
       ],
       "answer": [
         "c",
+        "f",
+        "e",
         "a",
         "d",
-        "e",
         "b"
       ],
       "partial_credit": true,
-      "explanation": "A checkpoint is taken only after a step verifies, so the hash it keeps is a good tree. The risky step runs next; when its own check fails, the rollback resets to that hash and cleans only the paths the step could touch.",
+      "explanation": "Only a step that has passed its tests becomes a checkpoint. When the second step fails, the harness goes back to that hash and tries again with the report in view. The squash comes last, because a rollback still needs the separate checkpoints while the work goes on.",
       "hints": [
-        "A checkpoint is only worth returning to if something confirmed it first.",
-        "The rollback needs a hash, so it comes after the commit that produced one."
+        "The hash must exist before anything can go back to it.",
+        "When does nobody need the single checkpoints any more?"
       ]
     },
     {
@@ -277,39 +283,39 @@
         "git-clean"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A rollback runs `git reset --hard <ref>` and then `git clean -fd` with no path filter, instead of `git clean -fd -- src/ tests/`. The tree holds the four files below. Which one does the unscoped version lose that the scoped version keeps?",
+      "updated": "2026-12-23",
+      "prompt": "Somebody has added `-x` to the rollback, so it now runs `git reset --hard <ref>` and then `git clean -fdx -- src/ tests/`. The `.gitignore` lists `scratch/` and `*.local`. Which of these files is lost now, and was safe with the post's `git clean -fd -- src/ tests/`?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "`src/debris.py`, an untracked file the bad step created",
+          "text": "`scratch/build.log`, an offloaded log",
           "correct": false,
-          "feedback": "Both versions remove it: it is untracked and inside `src/`."
+          "feedback": "It is ignored, and it lies outside src/ and tests/. The clean does not look there."
         },
         {
           "key": "b",
-          "text": "`scratch/build.log`, an offloaded log the bad step wrote under the ignored `scratch/`",
+          "text": "`src/debris.py`, a new file of the failed step that nobody has added to git",
           "correct": false,
-          "feedback": "Both versions keep it: `git clean` leaves ignored files alone unless `-x` is given."
+          "feedback": "It is lost in both versions, because it is untracked and not ignored."
         },
         {
           "key": "c",
-          "text": "`notes.md`, an untracked note at the top of the tree that the agent never touched",
+          "text": "`src/settings.local`, a developer's own settings",
           "correct": true,
-          "feedback": "Correct. Only the path filter protects untracked files outside the step's directories."
+          "feedback": "Correct. The ignore list protected it, and `-x` switches that protection off."
         },
         {
           "key": "d",
-          "text": "`src/parse.py`, a tracked file the bad step edited",
+          "text": "`notes.md`, an untracked note in the top folder",
           "correct": false,
-          "feedback": "Both versions restore it: `reset --hard` puts tracked files back whatever the clean does."
+          "feedback": "It lies outside the two folders, so it stays in both versions."
         }
       ],
-      "explanation": "`reset --hard` restores tracked files; `clean -fd` deletes untracked files and leaves ignored ones. Scoped to the step's paths, it removes only that step's debris; unscoped, it also deletes untracked work the agent never went near, as the run of git_checkpoint.py shows with `notes.md`.",
+      "explanation": "With `-x`, git clean no longer spares ignored files, but the paths still limit where it looks. So the file that is lost is both ignored and inside src/ or tests/. The debris goes in both versions, and files outside the two folders stay in both.",
       "hints": [
-        "Sort the four into tracked, untracked and ignored first.",
-        "Then ask which of the untracked ones lies outside the directories the step could touch."
+        "What does `-x` change, and what do the paths still limit?",
+        "Look for a file that is ignored and lies inside one of the two folders."
       ]
     },
     {
@@ -325,20 +331,21 @@
       "est_minutes": 2,
       "tags": [
         "handoff",
-        "state-check"
+        "fields"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A fresh session reads a handoff whose State field says `last checkpoint 3db0e43`, but `git rev-parse` shows HEAD at `050bacd`. What should the session do before it resumes the Next step?",
+      "updated": "2026-12-23",
+      "prompt": "A session leaves this handoff. Spec: \"Turn 1,900 recipe cards into one JSON file each.\" Done: \"Cards 1 to 640; each file passes the schema check.\" Next: \"Go on with the awkward ones, as discussed.\" State: \"Branch `cards`, last checkpoint `77c1f0a`, 640 files.\" One of the four fields is of no use to a fresh session. Which one?",
       "answer": {
-        "model": "Not trust the tree as it stands: roll back to 3db0e43, the checkpoint the handoff names (or stop and report the mismatch), and only then resume.",
+        "model": "Next. A fresh session does not know which cards are awkward, or what was discussed.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure)\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!never )(?<!rather than )(?<!instead of )(?<!do not )(?<!don't )\\b(resume|continue|carry on|build|keep going|proceed|work)\\w*\\s+(from|on|at|with|off)\\s+(the\\s+)?(050bacd|head|current|new|latest|bad|unverified)\\b)(?![\\s\\S]*(?<!n't )(?<!not )(?<!never )\\btrust\\w*\\s+(the\\s+)?(head|commit|050bacd|tree|current tree)\\b(?![\\s\\S]*\\b(only after|after|once)\\b))(?![\\s\\S]*\\b(roll\\w*\\s*back|rollback|reset|revert|restore|return|go(es)?\\s+back|check\\w*\\s*out)\\s+(--hard\\s+)?(to\\s+|onto\\s+)?(the\\s+)?(050bacd|head)\\b)(?![\\s\\S]*\\b(handoff|state)\\b[^.\\n]{0,30}\\b(match|say|name|read|point)\\w*\\s+(to\\s+|at\\s+)?(the\\s+)?(head|050bacd)\\b)(?![\\s\\S]*\\b(not|never|n't|no need to|without)\\s+(\\w+\\s+)?(roll\\w*\\s*back|rollback|reset|revert|restore|return\\s+to)\\b)(?=[\\s\\S]*\\b((roll\\w*\\s*back|rollback|reset|revert|restore|return\\s+to|go(es)?\\s+back|check\\w*\\s*out|discard)\\b[^.;\\n]{0,60}?\\b(3db0e43|checkpoint|verified|named|names|known[- ]good|last good|previous commit|good (commit|state|tree))|(stop|halt|report|flag|escalat\\w*|refus\\w*)\\b[^.\\n]{0,40}?\\b(mismatch\\w*|discrepanc\\w*|human|resum\\w*|continu\\w*|proceed\\w*|disagree\\w*)))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|might be|could be)\\b)\\W*((the|it\\s+is|it's|field|that\\s+is|that's)\\W+)*(##\\s*)?next\\b(?!\\s+(session|step|one|day|card|window|to)\\b)(?!\\W+(field\\W+)?is\\s+(fine|good|useful|ok|clear|not)\\b)[\\s\\S]*$",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|isn't|state|done|spec|fine)\\b)[\\s\\S]*\\bnext\\b(?!\\s+(session|step|one|day|card|window|to)\\b)[\\s\\S]*$"
         ]
       },
-      "explanation": "The State field exists so that the resuming session can check the handoff against the tree. A mismatch means a commit landed after the last verified checkpoint, so the session returns to the named checkpoint, as handoff.py does, or reports the mismatch, rather than building on an unverified commit.",
+      "explanation": "Next has to be an instruction that somebody can carry out without the old conversation, for example \"Convert card 641 and those after it; card 702 has two recipes, make two files.\" Spec states the goal, Done gives a number and what was checked, and State can be compared with the repository.",
       "hints": [
-        "Which of the two hashes was verified?"
+        "Read each field as somebody who knows nothing else about the job."
       ]
     },
     {
@@ -356,17 +363,17 @@
         "rename"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "An atomic write puts its temporary file in the same directory as the target instead of in the system temporary directory. Why?",
+      "updated": "2026-12-23",
+      "prompt": "A container mounts the agent's workspace at `/work`. Its `/tmp` is on another filesystem. A harness writes the new handoff to `/tmp/handoff.tmp` and then calls `os.replace` to put it at `/work/handoff.md`, and this fails with `Invalid cross-device link`. Give the path of the directory in which the harness should create the temporary file.",
       "answer": {
-        "model": "Because a rename is only atomic within one filesystem, and the system temporary directory may be on a different one, where the replace fails or turns into a non-atomic copy.",
+        "model": "In /work, the directory of the target, so that the rename stays within one filesystem.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure)\\b)(?![\\s\\S]*\\bnot\\s+(because|due|about|related)\\b)(?![\\s\\S]*\\b(faster|speed|performance|permission|clutter|tidy|tidier)\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!never )\\batomic\\w*\\s+(even\\s+)?(across|between)\\s+(\\w+\\s+)?(file\\s*systems?|filesystems?|volumes?|devices?|disks?|partitions?|mounts?|drives?)\\b)(?![\\s\\S]*\\b(across|between)\\s+(\\w+\\s+)?(file\\s*systems?|filesystems?|volumes?|devices?|disks?|partitions?|mounts?|drives?)\\s+(\\w+\\s+)?(is|are)\\s+(still\\s+|also\\s+)?atomic\\b)(?![\\s\\S]*\\b(do(es)?\\s*n[o']t|never)\\s+(need|require)\\s+(the\\s+)?(same|one|a\\s+single)\\b)(?=[\\s\\S]*\\b(same|one|single|different|another|separate|other)\\s+(file\\s*system|filesystem|volume|device|disk|partition|mount|drive)s?\\b|[\\s\\S]*\\b(across|between)\\s+(two\\s+)?(file\\s*systems|filesystems|volumes|devices|partitions|mounts|drives)\\b|[\\s\\S]*\\bcross(es|ed|ing)?[- ]?(\\w+\\s+)?(device|file\\s*system|filesystem|volume|mount|drive|partition)s?\\b|[\\s\\S]*\\bexdev\\b)(?=[\\s\\S]*\\b(atomic\\w*|rename|replace|os\\.replace|mov(e|es|ing)|copy|cross)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|might be|could be)\\b)\\W*((it|the|temporary|temp|file|belongs|goes|should|must|be|created|directly|in|inside|under|directory|folder|workspace|use|path|is)\\W+)*/work(/|/handoff[\\w.]*)?(?![\\w/-])[\\s\\S]*$"
         ]
       },
-      "explanation": "`os.replace` swaps the file in one step only when source and target are on the same filesystem. A temporary directory on another volume makes the rename fail with a cross-device error, or a fallback copy that a crash can tear.",
+      "explanation": "A rename is one step only within one filesystem. A temporary file in /work lies on the same filesystem as handoff.md, so `os.replace` can swap it in whole. Copying from /tmp would get rid of the error, and a crash during the copy could leave half a file.",
       "hints": [
-        "What does a rename need to have in common with its destination to be one step?"
+        "What must the two ends of a rename have in common?"
       ]
     },
     {
@@ -384,67 +391,38 @@
         "torn-write"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A harness rewrites `handoff.md` with a plain `Path.write_text`, and the process is killed half-way through the write. What does the next session find?",
+      "updated": "2026-12-23",
+      "prompt": "A harness rewrites `handoff.md` with the post's `write_atomic`. The machine kills the process after the new text has been written and before `os.replace` runs. What does the next session find in the directory?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The old handoff, whole, because nothing was committed",
+          "text": "`handoff.md` with the new text, because the writing was finished",
           "correct": false,
-          "feedback": "A plain write truncates the file first, so the old content is gone before the new content arrives."
+          "feedback": "The new text was finished in another file. Only the rename would have put it under this name."
         },
         {
           "key": "b",
-          "text": "The new handoff, whole, because the operating system finishes a write the process began",
+          "text": "`handoff.md` with a part of the new text",
           "correct": false,
-          "feedback": "A killed process stops writing; nothing completes the rest of the text."
+          "feedback": "That is what a plain write can leave. Here, nothing has written into handoff.md yet."
         },
         {
           "key": "c",
-          "text": "A torn file holding part of the new text, which it may resume from as if it were true",
+          "text": "`handoff.md` with the old text, and `handoff.md.tmp` with the new text",
           "correct": true,
-          "feedback": "Correct. The run of handoff.py leaves 30 of 60 characters after a plain write killed half-way."
+          "feedback": "Correct. The old note is whole, and the new one lies beside it, waiting for a rename that never came."
         },
         {
           "key": "d",
-          "text": "No file at all, because the write was interrupted",
+          "text": "No `handoff.md`, because it was removed to make room",
           "correct": false,
-          "feedback": "The file exists; it was truncated and partly rewritten, which is worse than missing."
+          "feedback": "The atomic version does not remove the old file first. The rename replaces it in one step."
         }
       ],
-      "explanation": "`write_text` truncates the file and then writes. A kill between the two leaves half a file. Writing a temporary file beside it and renaming it over the target leaves either the old file or the new one, never a torn half.",
+      "explanation": "The new text goes to a second file first, and the old handoff is not touched before the rename. So the kill leaves two files: the old handoff, whole, and the temporary one that was never swapped in. A careful session reads handoff.md, compares its State with the files, and removes the leftover.",
       "hints": [
-        "What happens to the old content at the moment the file is opened for writing?"
-      ]
-    },
-    {
-      "id": "hrn-008-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "7",
-      "est_minutes": 10,
-      "tags": [
-        "atomic-write",
-        "read-back"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "`write_atomic` rewrites a handoff file with a plain write, so a kill half-way leaves a torn file, and nothing confirms that the text landed. Fix it: write the text to a temporary file in the target's own directory, swap it over the target with one `os.replace`, then read the target back and raise `OSError` if it does not hold the text.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import os\nfrom pathlib import Path\n\n\ndef write_atomic(path: Path, text: str) -> None:\n    \"\"\"Replace `path` in one step, so a reader never sees a half-written file, and confirm that it landed.\"\"\"\n    path.write_text(text, encoding=\"utf-8\")\n",
-      "solution": "import os\nfrom pathlib import Path\n\n\ndef write_atomic(path: Path, text: str) -> None:\n    \"\"\"Replace `path` in one step, so a reader never sees a half-written file, and confirm that it landed.\"\"\"\n    tmp = path.with_suffix(path.suffix + \".tmp\")\n    tmp.write_text(text, encoding=\"utf-8\")\n    os.replace(tmp, path)\n    if path.read_text(encoding=\"utf-8\") != text:\n        raise OSError(f\"{path} does not hold what was written\")\n",
-      "tests": "import os\nimport shutil\nimport tempfile\nfrom pathlib import Path\n\nd = Path(tempfile.mkdtemp())\np = d / \"handoff.md\"\np.write_text(\"old\", encoding=\"utf-8\")\nreal = os.replace\n\n# 1. the new text lands, and nothing is left beside it\nwrite_atomic(p, \"new text\")\nassert p.read_text(encoding=\"utf-8\") == \"new text\"\nassert sorted(x.name for x in d.iterdir()) == [\"handoff.md\"]\n\n# 2. the swap is one os.replace, from a file in the target's own directory\nseen = []\ndef spy(src, dst):\n    seen.append((Path(src).parent, Path(dst)))\n    return real(src, dst)\nos.replace = spy\ntry:\n    write_atomic(p, \"again\")\nfinally:\n    os.replace = real\nassert seen == [(d, p)], seen\nassert p.read_text(encoding=\"utf-8\") == \"again\"\n\n# 3. a kill between writing and replacing leaves the old file whole\nclass Killed(Exception):\n    pass\ndef die(src, dst):\n    raise Killed\nos.replace = die\ntry:\n    write_atomic(p, \"torn?\")\nexcept Killed:\n    pass\nfinally:\n    os.replace = real\nassert p.read_text(encoding=\"utf-8\") == \"again\"\nfor x in d.iterdir():\n    if x != p:\n        x.unlink()\n\n# 4. a write that did not land is reported, not inferred from the absence of an error\ndef lossy(src, dst):\n    real(src, dst)\n    Path(dst).write_text(\"chocked\", encoding=\"utf-8\")   # same length as the text, different content\nos.replace = lossy\ntry:\n    write_atomic(p, \"checked\")\n    raise AssertionError(\"a write that did not land must raise\")\nexcept OSError:\n    pass\nfinally:\n    os.replace = real\n\nshutil.rmtree(d)\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "The temporary file must share the target's filesystem for the rename to be one step, so it goes in the same directory. `os.replace` swaps it in whole, so a kill before the swap leaves the old file intact. Reading the target back turns \"no error was raised\" into \"the text is there\", the check the post's `write_atomic` makes.",
-      "hints": [
-        "A rename is one step only within one filesystem.",
-        "After the swap, compare what the file holds with what was meant to be written."
+        "How many files exist at that moment, and what is in each?"
       ]
     },
     {
@@ -462,24 +440,24 @@
         "access-pattern"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Match each piece of agent state to the store that suits how it is read and written. One store on the right suits none of them.",
+      "updated": "2026-12-23",
+      "prompt": "A letting agency's agent keeps four kinds of state. Match each one to the store that fits the way it is written and read. One store on the right fits none of them.",
       "left": [
         {
           "key": "a",
-          "text": "A plan the agent reads whole at the start of each session"
+          "text": "The house rules for letters, which the agent reads from top to bottom at the start of a session"
         },
         {
           "key": "b",
-          "text": "Order records that several workers update and query by order number"
+          "text": "Repair orders that four workers update, counted each morning by status and street"
         },
         {
           "key": "c",
-          "text": "Thousands of past tickets, searched for the three most like a new one"
+          "text": "9,000 old complaints, searched for the ones that describe a problem like today's"
         },
         {
           "key": "d",
-          "text": "A known-good state to return to if the next edit breaks the tests"
+          "text": "The letter templates as they were before tonight's rewrite, in case the rewrite goes wrong"
         }
       ],
       "right": [
@@ -510,10 +488,10 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "Read whole wants a file; queried structured rows with several writers want SQLite's transactions in one file; similarity search over a large corpus wants an index; a point to return to is a commit. None of the four is needed every turn, so none belongs in the window.",
+      "explanation": "A text that is read whole wants a file. Rows with several writers and exact questions want SQLite, where writers take turns. Finding what is similar in a large collection wants an index. A state to go back to is a commit. The window fits none of them, because none is needed on every turn.",
       "hints": [
-        "Ask for each: read whole, queried by key, queried by similarity, or returned to?",
-        "The unused store holds only what is needed this turn and every turn."
+        "For each one, ask whether it is read whole, counted by exact values, searched by likeness, or returned to.",
+        "The store that is left over is the one for things needed on every turn."
       ]
     },
     {
@@ -531,39 +509,39 @@
         "lost-writes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Two agents append to one shared `progress.md` and some of their lines go missing. Which changes stop the lost writes? Select all that apply.",
+      "updated": "2026-12-23",
+      "prompt": "Three agents share one `queue.json`. Each reads the file, adds its own entry, and writes the whole file back. Now and then an entry disappears, although no agent ever crashed. Which changes stop this? Select all that apply.",
       "select": "multiple",
       "options": [
         {
           "key": "a",
-          "text": "Give each agent its own file, so no file has two writers",
+          "text": "Each agent writes its entries to a file of its own, and a reader combines the files",
           "correct": true,
-          "feedback": "Correct. This series' answer to concurrency is fewer shared writers, not a bigger store."
+          "feedback": "Correct. No file has two writers any more, so nobody can overwrite somebody else's entry."
         },
         {
           "key": "b",
-          "text": "Move the records into SQLite, which serialises the writers",
+          "text": "The entries go into SQLite, and each agent inserts its own row in a transaction",
           "correct": true,
-          "feedback": "Correct. A database with transactions orders concurrent writes; it costs a dependency and the file's diffability."
+          "feedback": "Correct. The database lets the writers in one after another, and an insert does not touch the other rows."
         },
         {
           "key": "c",
-          "text": "Have each agent rewrite the whole file atomically with a temporary file and a rename",
+          "text": "Each agent writes a temporary file and renames it over `queue.json`",
           "correct": false,
-          "feedback": "The rename stops a torn file, not a lost update: two agents that each read, change and replace the file still overwrite each other."
+          "feedback": "The file is then never torn. The rename still replaces the whole file, together with an entry that the agent has not seen."
         },
         {
           "key": "d",
-          "text": "Move the log into the context window of a single orchestrating agent",
+          "text": "Each agent reads the file back after writing and compares it with what it wrote",
           "correct": false,
-          "feedback": "The window is volatile and paid for every call; it trades lost writes for lost state at the first reset."
+          "feedback": "The comparison succeeds, because the agent finds its own version there. The lost entry was somebody else's."
         }
       ],
-      "explanation": "Lost writes come from two writers on one file. Giving each writer its own file removes the contention; a transactional store serialises it. An atomic rename protects one writer from a crash, not two writers from each other.",
+      "explanation": "Two agents read the same version, and the one that writes last erases the entry of the other. Each write is complete and correct, so neither an atomic rename nor a read-back notices anything. The cure is to have one writer per file, or a store that takes the writers one after another.",
       "hints": [
-        "Separate what protects a file from a crash and what protects it from a second writer.",
-        "One working fix removes the second writer; another puts the writers in order."
+        "No file is ever torn here. What goes wrong between the reading and the writing?",
+        "One cure removes the second writer, and the other makes the writers wait."
       ]
     },
     {
@@ -583,37 +561,41 @@
         "reset"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A long task spans many context windows, with a reset between each. Explain how the handoff file and git checkpoints work together so that a fresh session neither loses the thread nor builds on a broken tree. Cover what each of the four fields does, when the handoff is written, how it is written, and what the fresh session checks first.",
+      "updated": "2026-12-23",
+      "prompt": "A session was killed in the night. Its handoff says: Spec \"Convert the 500 price lists to JSON.\" Done \"lists 1 to 300\". Next \"go on\". State \"branch main\". In the repository, the last commit has the message \"wip\", and 25 newer files are untracked. Explain what a fresh session can and cannot know from this. Then write a better handoff for the same moment, and say when and how the harness should have written it.",
       "kind": "explain",
-      "solution": "1. **The fields.** Spec is the goal and does not change; Done records what is verified, with a count; Next is an executable instruction a fresh window can act on without history; State is checkable: branch, last checkpoint hash, test count.\n2. **When.** At the checkpoint, before the risky step, so it is a plan rather than an after-the-fact summary, and it survives a session that dies mid-step.\n3. **How.** Rewritten, never appended, through a temporary file in the same directory and an atomic rename, then read back, so a kill leaves the old file whole and a failed write is reported.\n4. **The check.** The fresh session compares State with the tree: if HEAD is not the named checkpoint, a commit landed without verification, so it rolls back to the checkpoint (or reports the mismatch) before resuming at Next.\n5. **The division of labour.** Git holds the work and makes it reversible; the handoff holds the intent and the pointer into git; the window is disposable, which is what a reset (post 09) and a Ralph loop (post 18) rely on.",
+      "solution": "1. **What it can know.** The goal, and the claim that 300 lists are done.\n2. **What it cannot know.** Who or what checked the 300; whether \"wip\" is a verified checkpoint; what the 25 new files are; what \"go on\" means. State names no commit, so the note cannot be compared with the tree. The careful move is to run the check on what is there, and to report the doubt before anything is deleted.\n3. **A better handoff.** Spec: unchanged, with the rule for a correct file. Done: \"lists 1 to 300, each passes the schema check\". Next: \"convert list 301 and run the schema check after each file\". State: \"branch `prices`, last checkpoint `<hash>`, 300 of 500\".\n4. **When.** At the checkpoint after list 300 had passed, and before the risky work on the next lists. Then the note exists even if the session never returns.\n5. **How.** Rewritten whole and not extended, to a temporary file beside the target, renamed over it and read back. Code should do this after the check, so that it does not depend on the model's memory.\n6. **With that note,** the session compares the hash with HEAD, returns to the checkpoint if they differ or reports it, cleans only the folder of the step, and begins with list 301.",
       "rubric": [
         {
-          "criterion": "States what each of Spec, Done, Next and State is for, with Next executable and State checkable",
+          "criterion": "Says what cannot be known: whether the 300 were checked, what \"wip\" stands for, what the untracked files are",
           "points": 2
         },
         {
-          "criterion": "Places the write at the checkpoint, before the risky step, and says why",
+          "criterion": "Notices that State names no commit, so that the note cannot be compared with the tree",
           "points": 1
         },
         {
-          "criterion": "Describes the atomic rewrite: temporary file beside the target, rename, read back, never appended",
+          "criterion": "Writes a handoff with a Next that can be carried out and a State that can be checked",
           "points": 2
         },
         {
-          "criterion": "Has the fresh session compare State with HEAD and roll back or report on a mismatch",
-          "points": 2
+          "criterion": "Places the write at the verified checkpoint, before the risky work, and gives the reason",
+          "points": 1
         },
         {
-          "criterion": "Says what git holds and what the handoff holds, and that the window is disposable",
+          "criterion": "Describes the whole rewrite with a temporary file, a rename and a read-back",
+          "points": 1
+        },
+        {
+          "criterion": "Does not delete or commit the untracked files before somebody has looked or a check has run",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The run of handoff.py is this whole answer in miniature: the State field catches session 1's unverified commit, the rollback returns to the named checkpoint, and Next puts the fresh session on step 3.",
+      "explanation": "Each field has to answer a question that the fresh session will ask: what is the goal, what has been checked, what do I do first, and how do I know that this note belongs to these files? The old note answers only the first.",
       "hints": [
-        "Start from what a fresh window knows: nothing but the file and the tree.",
-        "Ask what could make the file and the tree disagree."
+        "Read the note as somebody who has never seen this job.",
+        "What would you compare with the repository, and can you?"
       ],
       "connects": [
         "hrn-009",
@@ -637,13 +619,13 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "Critique this harness. It pastes every test log (about 20,000 tokens each, arriving at iterations 2, 5 and 8 of runs capped at 12) into the transcript; keeps the plan only in the conversation; appends a line to `notes.md` after every step and injects the whole file each turn; and edits a working directory that is not under git. Name each placement mistake, the fix, and what the logs cost in input tokens over one run before and after the fix, with a pointer of 20 tokens.",
+      "updated": "2026-12-23",
+      "prompt": "Criticise this harness. It pastes every test log into the conversation. The logs have about 20,000 tokens each and arrive in iterations 2, 5 and 8 of a run with 12. The plan exists only in the conversation. After every step the agent adds a line to `notes.md`, and the harness puts the whole file into every request. The working directory is not under git. Name the mistake in each of the four habits and its repair. Then work out how many input tokens the logs cost in one run, before and after the repair, with a pointer of 20 tokens.",
       "kind": "critique",
-      "solution": "1. **Logs in the transcript.** State in the window that belongs on disk: write each to `scratch/` and return a pointer. Cost: a log from iteration $k$ rides on $12 - k$ requests, so $20{,}000 \\times (10 + 7 + 4) = 420{,}000$ tokens; with pointers $20 \\times 21 = 420$, a thousandfold less, and the logs stay a `grep` away.\n2. **Plan only in the conversation.** It dies at the first reset and drifts in a filling window: keep `plan.md` on disk and rewrite it each step.\n3. **An append-only `notes.md` injected every turn.** The window problem relocated to disk, read whole every turn and growing: rewrite or compact it, and inject only what is needed every turn.\n4. **No git.** Durable but not reversible: checkpoint after each verified step, with the return code checked, filtered staging and a scoped clean, and keep `scratch/` in `.gitignore`.\n5. **The rule behind all four.** Placement follows when state is needed, then how it is read; size is only a proxy.",
+      "solution": "1. **Logs in the conversation.** They are needed for a moment and paid for on every later turn. Write each to `scratch/` and leave a pointer. A log from iteration $k$ travels on $12 - k$ requests, so the three cost $20{,}000 \\times (10 + 7 + 4) = 420{,}000$ tokens. The pointers cost $20 \\times 21 = 420$, a thousandth, plus whatever the agent reads back.\n2. **A plan only in the conversation.** It is gone at the first reset, and it sinks under the logs. Keep a `plan.md` and rewrite it when a step is finished.\n3. **Notes that only grow and are always sent.** The file is on disk, and it costs what the window costs. Shorten it regularly, and send only what every turn needs.\n4. **No git.** The files survive, and a bad step cannot be undone. Commit after each verified step, check the return code, stage only the paths of the step, clean only those paths, and ignore `scratch/`.\n5. **The rule behind all four.** Ask first when something is needed and then how it is read. Size is only a hint.",
       "rubric": [
         {
-          "criterion": "Identifies the logs as window state that belongs on disk and fixes it with a file and a restorable pointer",
+          "criterion": "Moves the logs to files and leaves a pointer that leads back to them",
           "points": 2
         },
         {
@@ -651,23 +633,23 @@
           "points": 3
         },
         {
-          "criterion": "Moves the plan to a rewritten file on disk",
+          "criterion": "Moves the plan to a file that is rewritten",
           "points": 1
         },
         {
-          "criterion": "Treats the ever-growing notes.md as the window problem on disk and compacts or rewrites it",
+          "criterion": "Sees that the growing notes.md costs as much as the window, and shortens it",
           "points": 1
         },
         {
-          "criterion": "Adds git checkpoints with the three safeguards and an ignored scratch directory",
+          "criterion": "Adds git checkpoints with checked return codes, limited paths and an ignored scratch folder",
           "points": 1
         }
       ],
       "answer_length": "one page",
-      "explanation": "Every mistake is a placement mistake: state kept where it costs every turn, or where it cannot be returned to. The token arithmetic is the method of `offload_cost.py` applied to three logs.",
+      "explanation": "In three habits, something sits where it is paid for on every turn or where it is lost at the reset. In the fourth, the files are safe from a crash and not from a mistake. The sum for the logs uses the rule of `offload_cost.py` three times.",
       "hints": [
-        "Each log is re-sent on every request after the turn it arrived in.",
-        "For each of the four practices, ask: needed every turn, and reversible?"
+        "Each log is sent again with every request after the iteration in which it arrived.",
+        "For each habit, ask whether the thing is needed on every turn, and whether a mistake can be undone."
       ]
     },
     {
@@ -685,17 +667,17 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "In `offload_cost.py`, set `ARRIVES = 6` and run it. What does the `carried` column show for the log left in the window?",
+      "updated": "2026-12-23",
+      "prompt": "In `offload_cost.py`, the log arrives in iteration 3 (`ARRIVES = 3`). Suppose it arrived in iteration 6 instead, with everything else unchanged. What would the script print in the column `carried` for the log left in the window?",
       "answer": {
         "value": 150000,
         "tolerance": 1,
         "unit": "tokens"
       },
-      "precision_note": "carried() returns size * (CAP - ARRIVES) = 25,000 * (12 - 6) = 150,000; confirmed by running the edited snippet. 175,000 (counting 7 requests) and 25,000 * 12 = 300,000 fall outside.",
-      "explanation": "The log is still about 25,000 tokens; arriving at iteration 6 of 12, it rides on requests 7 to 12, six of them, so the run carries 150,000 tokens of it.",
+      "precision_note": "carried() returns size * (CAP - ARRIVES) = 25,000 * (12 - 6) = 150,000. Counting 7 requests (175,000) or 12 (300,000) falls outside the tolerance.",
+      "explanation": "The log still has about 25,000 tokens. It is a result of iteration 6, so requests 7 to 12 carry it. That is six requests, and $25{,}000 \\times 6 = 150{,}000$ tokens.",
       "hints": [
-        "The log's size does not change; only the number of requests that carry it does."
+        "The size of the log stays the same. Only the number of requests that carry it changes."
       ]
     }
   ]
