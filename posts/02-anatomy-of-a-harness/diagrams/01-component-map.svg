@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-01-component-map-title" aria-describedby="hrn-01-component-map-desc">
 <title id="hrn-01-component-map-title">Eleven components around one loop</title>
-<desc id="hrn-01-component-map-desc">The component map of a harness. At the centre, component 01, the loop: reason in the model colour, act in the act colour and observe in the state colour, joined clockwise. On the left, the four components that feed the model: 02 tools, 03 state, 04 context management, 05 memory, with an arrow into the loop labelled feed. On the right, the four that govern it: 06 verification, 07 hooks, 08 permissions, 11 observability, with an arrow into the loop labelled govern. A frame around everything carries the two at a larger scale: 09 orchestration and 10 long-horizon patterns. A legend names the four colours: model, act, state, gate.</desc>
+<desc id="hrn-01-component-map-desc">The component map of a harness. At the centre, component 01, the loop: reason in the model colour, act in the act colour and observe in the state colour, joined clockwise. On the left, the four components that feed the model: 02 tools, 03 state, 04 context management, 05 memory, with an arrow into the loop labelled feed. On the right, the four that govern it: 06 verification, 07 hooks, 08 permissions, 11 observability, with an arrow into the loop labelled govern. A frame around everything carries the two at a larger scale: 09 orchestration and 10 long-horizon patterns. Each card has a few words on its job. A legend names the four colours: model, act, state, gate.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -155,77 +155,87 @@
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="446">Eleven components around one loop</text>
 <text x="40" y="76" class="t-subtitle" data-w="650">Four feed the model, four govern it, and two work at a larger scale than one running agent.</text>
-<rect x="40" y="104" width="880" height="372" rx="8" class="w15 nofill s-rule" data-fit="skip"/>
+<rect x="40" y="104" width="880" height="404" rx="8" class="w15 nofill s-rule" data-fit="skip"/>
 <text x="72" y="136" class="t-head" data-w="125">Feed the model</text>
 <text x="376" y="136" class="t-head" data-w="71">The core</text>
 <text x="648" y="136" class="t-head" data-w="75">Govern it</text>
-<rect x="72" y="152" width="240" height="44" rx="8" class="f-orange-soft"/>
-<rect x="72" y="152" width="240" height="44" rx="8" class="w1 nofill s-orange-line" data-fit="skip"/>
-<text x="88" y="180" class="t-value f-orange-ink" data-w="17">02</text>
-<text x="120" y="180" class="t-label" data-w="38">Tools</text>
-<rect x="72" y="204" width="240" height="44" rx="8" class="f-green-soft"/>
-<rect x="72" y="204" width="240" height="44" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
-<text x="88" y="232" class="t-value f-green-ink" data-w="17">03</text>
-<text x="120" y="232" class="t-label" data-w="37">State</text>
-<rect x="72" y="256" width="240" height="44" rx="8" class="f-neutral-soft"/>
-<rect x="72" y="256" width="240" height="44" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="88" y="284" class="t-value f-ink-muted" data-w="17">04</text>
-<text x="120" y="284" class="t-label" data-w="146">Context management</text>
-<rect x="72" y="308" width="240" height="44" rx="8" class="f-green-soft"/>
-<rect x="72" y="308" width="240" height="44" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
-<text x="88" y="336" class="t-value f-green-ink" data-w="17">05</text>
-<text x="120" y="336" class="t-label" data-w="56">Memory</text>
-<rect x="648" y="152" width="240" height="44" rx="8" class="f-purple-soft"/>
-<rect x="648" y="152" width="240" height="44" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
-<text x="664" y="180" class="t-value f-purple-ink" data-w="17">06</text>
-<text x="696" y="180" class="t-label" data-w="76">Verification</text>
-<rect x="648" y="204" width="240" height="44" rx="8" class="f-purple-soft"/>
-<rect x="648" y="204" width="240" height="44" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
-<text x="664" y="232" class="t-value f-purple-ink" data-w="17">07</text>
-<text x="696" y="232" class="t-label" data-w="43">Hooks</text>
-<rect x="648" y="256" width="240" height="44" rx="8" class="f-purple-soft"/>
-<rect x="648" y="256" width="240" height="44" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
-<text x="664" y="284" class="t-value f-purple-ink" data-w="17">08</text>
-<text x="696" y="284" class="t-label" data-w="82">Permissions</text>
-<rect x="648" y="308" width="240" height="44" rx="8" class="f-green-soft"/>
-<rect x="648" y="308" width="240" height="44" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
-<text x="664" y="336" class="t-value f-green-ink" data-w="17">11</text>
-<text x="696" y="336" class="t-label" data-w="88">Observability</text>
-<rect x="376" y="152" width="208" height="200" rx="8" class="f-surface"/>
-<rect x="376" y="152" width="208" height="200" rx="8" class="w15 nofill s-ink-muted" data-fit="skip"/>
+<rect x="72" y="152" width="240" height="56" rx="8" class="f-orange-soft"/>
+<rect x="72" y="152" width="240" height="56" rx="8" class="w1 nofill s-orange-line" data-fit="skip"/>
+<text x="88" y="176" class="t-value f-orange-ink" data-w="17">02</text>
+<text x="120" y="176" class="t-label" data-w="38">Tools</text>
+<text x="120" y="196" class="t-note" data-w="95">what it can do</text>
+<rect x="72" y="216" width="240" height="56" rx="8" class="f-green-soft"/>
+<rect x="72" y="216" width="240" height="56" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
+<text x="88" y="240" class="t-value f-green-ink" data-w="17">03</text>
+<text x="120" y="240" class="t-label" data-w="37">State</text>
+<text x="120" y="260" class="t-note" data-w="158">the work, saved on disk</text>
+<rect x="72" y="280" width="240" height="56" rx="8" class="f-neutral-soft"/>
+<rect x="72" y="280" width="240" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="88" y="304" class="t-value f-ink-muted" data-w="17">04</text>
+<text x="120" y="304" class="t-label" data-w="146">Context management</text>
+<text x="120" y="324" class="t-note" data-w="164">what is in view right now</text>
+<rect x="72" y="344" width="240" height="56" rx="8" class="f-green-soft"/>
+<rect x="72" y="344" width="240" height="56" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
+<text x="88" y="368" class="t-value f-green-ink" data-w="17">05</text>
+<text x="120" y="368" class="t-label" data-w="56">Memory</text>
+<text x="120" y="388" class="t-note" data-w="190">what it still knows next week</text>
+<rect x="648" y="152" width="240" height="56" rx="8" class="f-purple-soft"/>
+<rect x="648" y="152" width="240" height="56" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
+<text x="664" y="176" class="t-value f-purple-ink" data-w="17">06</text>
+<text x="696" y="176" class="t-label" data-w="76">Verification</text>
+<text x="696" y="196" class="t-note" data-w="116">is the work right?</text>
+<rect x="648" y="216" width="240" height="56" rx="8" class="f-purple-soft"/>
+<rect x="648" y="216" width="240" height="56" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
+<text x="664" y="240" class="t-value f-purple-ink" data-w="17">07</text>
+<text x="696" y="240" class="t-label" data-w="43">Hooks</text>
+<text x="696" y="260" class="t-note" data-w="162">rules that code enforces</text>
+<rect x="648" y="280" width="240" height="56" rx="8" class="f-purple-soft"/>
+<rect x="648" y="280" width="240" height="56" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
+<text x="664" y="304" class="t-value f-purple-ink" data-w="17">08</text>
+<text x="696" y="304" class="t-label" data-w="82">Permissions</text>
+<text x="696" y="324" class="t-note" data-w="119">what it may touch</text>
+<rect x="648" y="344" width="240" height="56" rx="8" class="f-green-soft"/>
+<rect x="648" y="344" width="240" height="56" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
+<text x="664" y="368" class="t-value f-green-ink" data-w="17">11</text>
+<text x="696" y="368" class="t-label" data-w="88">Observability</text>
+<text x="696" y="388" class="t-note" data-w="171">what happened in the run</text>
+<rect x="376" y="152" width="208" height="248" rx="8" class="f-surface"/>
+<rect x="376" y="152" width="208" height="248" rx="8" class="w15 nofill s-ink-muted" data-fit="skip"/>
 <text x="392" y="180" class="t-value f-ink-muted" data-w="17">01</text>
 <text x="424" y="180" class="t-label b" data-w="37">Loop</text>
-<rect x="440" y="200" width="80" height="32" rx="8" class="f-blue-soft"/>
-<rect x="440" y="200" width="80" height="32" rx="8" class="w1 nofill s-blue" data-fit="skip"/>
-<text x="480" y="220" text-anchor="middle" class="t-label" data-w="46">reason</text>
-<rect x="496" y="288" width="72" height="32" rx="8" class="f-orange-soft"/>
-<rect x="496" y="288" width="72" height="32" rx="8" class="w1 nofill s-orange" data-fit="skip"/>
-<text x="532" y="308" text-anchor="middle" class="t-label" data-w="21">act</text>
-<rect x="392" y="288" width="80" height="32" rx="8" class="f-green-soft"/>
-<rect x="392" y="288" width="80" height="32" rx="8" class="w1 nofill s-green" data-fit="skip"/>
-<text x="432" y="308" text-anchor="middle" class="t-label" data-w="54">observe</text>
-<path d="M520,232 L538.99,285.17" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
-<path d="M496,304 L475,304" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
-<path d="M424,288 L446.82,234.76" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
-<path d="M312,252 L373,252" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
-<text x="344" y="240" text-anchor="middle" class="t-note" data-w="30">feed</text>
-<path d="M648,252 L587,252" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
-<text x="616" y="240" text-anchor="middle" class="t-note" data-w="47">govern</text>
-<text x="72" y="388" class="t-head" data-w="132">At a larger scale</text>
-<rect x="72" y="404" width="240" height="44" rx="8" class="f-neutral-soft"/>
-<rect x="72" y="404" width="240" height="44" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="88" y="432" class="t-value f-ink-muted" data-w="17">09</text>
-<text x="120" y="432" class="t-label" data-w="92">Orchestration</text>
-<rect x="328" y="404" width="256" height="44" rx="8" class="f-neutral-soft"/>
-<rect x="328" y="404" width="256" height="44" rx="8" class="w1 nofill s-border" data-fit="skip"/>
-<text x="344" y="432" class="t-value f-ink-muted" data-w="17">10</text>
-<text x="376" y="432" class="t-label" data-w="150">Long-horizon patterns</text>
-<rect x="648" y="400" width="16" height="16" class="f-blue s-blue w1"/>
-<text x="680" y="412" class="t-label" data-w="42">model</text>
-<rect x="648" y="432" width="16" height="16" class="f-green s-green w1"/>
-<text x="680" y="444" class="t-label" data-w="34">state</text>
-<rect x="776" y="400" width="16" height="16" class="f-orange s-orange w1"/>
-<text x="808" y="412" class="t-label" data-w="21">act</text>
-<rect x="776" y="432" width="16" height="16" class="f-purple s-purple w1"/>
-<text x="808" y="444" class="t-label" data-w="30">gate</text>
+<rect x="440" y="208" width="80" height="32" rx="8" class="f-blue-soft"/>
+<rect x="440" y="208" width="80" height="32" rx="8" class="w1 nofill s-blue" data-fit="skip"/>
+<text x="480" y="228" text-anchor="middle" class="t-label" data-w="46">reason</text>
+<rect x="496" y="312" width="72" height="32" rx="8" class="f-orange-soft"/>
+<rect x="496" y="312" width="72" height="32" rx="8" class="w1 nofill s-orange" data-fit="skip"/>
+<text x="532" y="332" text-anchor="middle" class="t-label" data-w="21">act</text>
+<rect x="392" y="312" width="80" height="32" rx="8" class="f-green-soft"/>
+<rect x="392" y="312" width="80" height="32" rx="8" class="w1 nofill s-green" data-fit="skip"/>
+<text x="432" y="332" text-anchor="middle" class="t-label" data-w="54">observe</text>
+<path d="M512,240 L535.05,309.15" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
+<path d="M496,328 L475,328" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
+<path d="M424,312 L447.05,242.85" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
+<path d="M312,276 L373,276" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
+<text x="344" y="264" text-anchor="middle" class="t-note" data-w="30">feed</text>
+<path d="M648,276 L587,276" class="flow" marker-end="url(#hrn-01-component-map-arrow)"/>
+<text x="616" y="264" text-anchor="middle" class="t-note" data-w="47">govern</text>
+<text x="72" y="424" class="t-head" data-w="132">At a larger scale</text>
+<rect x="72" y="436" width="240" height="56" rx="8" class="f-neutral-soft"/>
+<rect x="72" y="436" width="240" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="88" y="460" class="t-value f-ink-muted" data-w="17">09</text>
+<text x="120" y="460" class="t-label" data-w="92">Orchestration</text>
+<text x="120" y="480" class="t-note" data-w="156">several agents, one job</text>
+<rect x="328" y="436" width="256" height="56" rx="8" class="f-neutral-soft"/>
+<rect x="328" y="436" width="256" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>
+<text x="344" y="460" class="t-value f-ink-muted" data-w="17">10</text>
+<text x="376" y="460" class="t-label" data-w="150">Long-horizon patterns</text>
+<text x="376" y="480" class="t-note" data-w="170">work beyond one window</text>
+<rect x="648" y="428" width="16" height="16" class="f-blue s-blue w1"/>
+<text x="680" y="440" class="t-label" data-w="42">model</text>
+<rect x="648" y="460" width="16" height="16" class="f-green s-green w1"/>
+<text x="680" y="472" class="t-label" data-w="34">state</text>
+<rect x="776" y="428" width="16" height="16" class="f-orange s-orange w1"/>
+<text x="808" y="440" class="t-label" data-w="21">act</text>
+<rect x="776" y="460" width="16" height="16" class="f-purple s-purple w1"/>
+<text x="808" y="472" class="t-label" data-w="30">gate</text>
 </svg>

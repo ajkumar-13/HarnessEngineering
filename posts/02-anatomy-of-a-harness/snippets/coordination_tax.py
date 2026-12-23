@@ -1,27 +1,30 @@
-"""The coordination tax of orchestration, priced with Anthropic's cited token multipliers.
+"""What do several agents cost compared with one? This script puts numbers on the coordination tax.
 
-The multipliers are cited: agents use about 4x the tokens of a chat interaction and multi-agent
-systems about 15x (Anthropic, "How we built our multi-agent research system", 13 June 2025).
-The 40,000-token chat is illustrative. Standard library only; no network.
+It prices one task in three shapes: a chat, a single agent in a loop, and an orchestrator that leads
+sub-agents. Look at the last line of the output, which gives the gap between the last two.
+
+The multipliers come from Anthropic: in its data an agent uses about 4x the tokens of a chat, and a
+multi-agent system about 15x ("How we built our multi-agent research system", 13 June 2025). They
+are typical values and not a law. The 40,000 tokens for the chat are an illustrative number.
 """
 
-CHAT_TOKENS = 40_000  # illustrative: the chat form of one task
+CHAT_TOKENS = 40_000  # illustrative: what the task costs as a chat
 
-# shape, multiplier over one chat (cited, Anthropic 2025)
+# each shape, with its tokens as a multiple of the chat (Anthropic, 2025)
 SHAPES = [
-    ("one chat turn", 1),
+    ("one chat", 1),
     ("single agent in a loop", 4),
     ("orchestrator with sub-agents", 15),
 ]
 
 
 def rows(chat_tokens=CHAT_TOKENS):
-    """(shape, multiplier, tokens, tokens above the chat) for each shape."""
+    """For each shape: its name, its multiplier, its tokens, and its tokens above the chat."""
     return [(shape, m, m * chat_tokens, (m - 1) * chat_tokens) for shape, m in SHAPES]
 
 
 def coordination_tax(chat_tokens=CHAT_TOKENS):
-    """Tokens the orchestrator spends above the single agent, and that gap in chats."""
+    """How many tokens the orchestrator spends above the single agent, and how many chats that is."""
     single = 4 * chat_tokens
     multi = 15 * chat_tokens
     return multi - single, (multi - single) / chat_tokens

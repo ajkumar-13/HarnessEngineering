@@ -4,7 +4,7 @@ a comparison as cards side by side; section 2 colours, each card in the role of 
 Run from the series root:  uv run python posts/02-anatomy-of-a-harness/diagrams/src/03-prebuilt-custom-seam.py
 Writes posts/02-anatomy-of-a-harness/diagrams/03-prebuilt-custom-seam.svg.
 
-Left, the mechanism a tool or SDK ships; right, the policy a team writes. The three components that appear on
+Left, the mechanism a tool or SDK ships; right, the policy that you write. The three components that appear on
 both sides (tools, hooks, permissions) are the top three rows, joined across a dashed seam. Every item is a
 phrase of the section, asserted against the body; there are no numbers other than component numbers.
 """
@@ -16,15 +16,16 @@ sys.path.insert(0, r"C:\Users\admin\Desktop\series-standard\tools")
 from figkit import Figure, Box  # noqa: E402
 
 BODY = (Path(__file__).resolve().parents[2] / "index.md").read_text(encoding="utf-8")
-for phrase in ("ship a loop, tool dispatch, context management, a hook system, a permission model and some form of "
-               "trace", "its conventions in a memory file, its own tools, its evaluations, its enforcement hooks, "
-               "its sandbox policy", "An SDK gives a team a *hook system*, and the team writes the *hooks*",
-               "it gives *tool dispatch*, and the team writes the *tools*", "Evaluations sit on the custom side alone"):
+for phrase in ("ship a loop, tool dispatch (the code that runs the tool a model asks for), context management, a hook "
+               "system, a permission model and some form of trace",
+               "your conventions in a memory file, your own tools, your evaluations, your hooks, your sandbox policy",
+               "The SDK gives you a *hook system*, and you write the *hooks*",
+               "It gives you *tool dispatch*, and you write the *tools*", "Evaluations stand on your side alone"):
     assert phrase in BODY, phrase
 
 # (number, prebuilt mechanism, custom policy, role); None where a side has no counterpart
-ROWS = [("02", "Tool dispatch", "The team's tools", "act"),
-        ("07", "Hook system", "The team's hooks", "gate"),
+ROWS = [("02", "Tool dispatch", "Your tools", "act"),
+        ("07", "Hook system", "Your hooks", "gate"),
         ("08", "Permission model", "Sandbox policy", "gate"),
         ("01", "Loop", None, None),
         ("04", "Context management", None, None),
@@ -32,10 +33,10 @@ ROWS = [("02", "Tool dispatch", "The team's tools", "act"),
 CUSTOM_ONLY = [("05", "Memory file", "state"), ("", "Evaluations, post 22", None)]
 
 fig = Figure(
-    "03-prebuilt-custom-seam", "The SDK ships the mechanism; the team writes the policy",
+    "03-prebuilt-custom-seam", "The SDK ships the mechanism; you write the policy",
     "Two columns of cards split by a dashed vertical seam. Left, prebuilt, the mechanism a tool or SDK ships: "
     "02 tool dispatch, 07 hook system, 08 permission model, 01 loop, 04 context management, 11 trace format. "
-    "Right, custom, the policy a team writes: the team's tools (02), the team's hooks (07), sandbox policy (08), "
+    "Right, custom, the policy you write: your tools (02), your hooks (07), sandbox policy (08), "
     "a memory file (05), and evaluations, which are post 22 rather than a component. Arrows cross the seam from "
     "tool dispatch, the hook system and the permission model to their custom counterparts: same component, two "
     "owners.",
@@ -57,7 +58,7 @@ def card(x, y, n, name, role):
 
 
 fig.text(LX, 120, "Prebuilt: what the SDK ships", "head")
-fig.text(RX, 120, "Custom: what the team writes", "head")
+fig.text(RX, 120, "Custom: what you write", "head")
 with fig.data():
     fig.edge((SEAM, 104), (SEAM, TOP + 6 * STEP - 4), color="ink-muted", dash="lead")
 for k, (n, left, right, role) in enumerate(ROWS):
@@ -69,5 +70,5 @@ for k, (n, left, right, role) in enumerate(ROWS):
 for k, (n, name, role) in enumerate(CUSTOM_ONLY):
     card(RX, TOP + (3 + k) * STEP, n, name, role)
 fig.text(LX, TOP + 6 * STEP + 20, "The mechanism is inherited.", "note")
-fig.text(RX, TOP + 6 * STEP + 20, "The policy is the team's.", "note")
+fig.text(RX, TOP + 6 * STEP + 20, "The policy is yours.", "note")
 fig.write()

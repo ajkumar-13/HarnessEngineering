@@ -21,18 +21,18 @@ from coordination_tax import rows, coordination_tax  # noqa: E402
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 ROWS = rows()
 TAX, CHATS = coordination_tax()
-assert [(s, m, t) for s, m, t, _ in ROWS] == [("one chat turn", 1, 40_000), ("single agent in a loop", 4, 160_000),
+assert [(s, m, t) for s, m, t, _ in ROWS] == [("one chat", 1, 40_000), ("single agent in a loop", 4, 160_000),
                                               ("orchestrator with sub-agents", 15, 600_000)]
 assert (TAX, CHATS) == (440_000, 11)
 for phrase in ("about 4× more tokens than chat interactions", "about 15× more tokens than chats",
-               "an illustrative task whose chat form costs 40,000 tokens", "440,000 tokens, eleven chats' worth",
+               "an illustrative task whose chat form costs 40,000 tokens", "= 440{,}000$ tokens, eleven chats' worth",
                "(13 June 2025)"):
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "02-coordination-tax", "An orchestrator costs eleven chats more than one agent",
+    "02-coordination-tax", "Several agents cost about eleven chats more than one",
     "A horizontal bar chart of tokens per task, with dashed illustrative bars on one axis from 0 to 600,000. "
-    "One chat turn uses 40,000 tokens; a single agent in a loop 160,000, four times the chat; an orchestrator "
+    "One chat uses 40,000 tokens; a single agent in a loop 160,000, four times the chat; an orchestrator "
     "with sub-agents 600,000, fifteen times. A brace under the axis spans 160,000 to 600,000 and is labelled the "
     "coordination tax, 440,000 tokens or eleven chats. Multipliers cited from Anthropic, 13 June 2025.",
     subtitle="Multipliers cited from Anthropic (13 June 2025), applied to an illustrative 40,000-token task.",
@@ -57,7 +57,7 @@ with fig.data():
         fig.edge((sx(t), TOP), (sx(t), plot_bottom), color="grid", width=0.75)
         fig.text(sx(t), plot_bottom + 20, fmt(t), "tick", anchor="middle")
     fig.edge((X0, TOP), (X0, plot_bottom), color="ink-muted", width=1)
-LABELS = {"one chat turn": "One chat turn", "single agent in a loop": "Single agent in a loop",
+LABELS = {"one chat": "One chat", "single agent in a loop": "Single agent in a loop",
           "orchestrator with sub-agents": "Orchestrator, sub-agents"}
 for k, (shape, m, tokens, _) in enumerate(ROWS):
     y = TOP + 16 + k * ROW
@@ -69,7 +69,7 @@ for k, (shape, m, tokens, _) in enumerate(ROWS):
              color="ink")
 fig.text(X0 + (X1 - X0) / 2, plot_bottom + 44, "tokens per task", "note", anchor="middle")
 with fig.data():
-    fig.edge((sx(160_000), TOP + 16 + ROW + BAR), (sx(160_000), plot_bottom + 24), color="ink-muted", dash="ref")
+    fig.edge((sx(160_000), TOP + 16 + ROW + BAR), (sx(160_000), plot_bottom), color="ink-muted", dash="ref")
 fig.brace(sx(160_000), sx(600_000), plot_bottom + 68,
           label=f"coordination tax: {fmt(TAX)} tokens, {CHATS:.0f} chats", side="below")
 fig.legend(40, plot_bottom + 72, [dict(color="ink-muted", label="illustrative", mark="dashed-outline")])

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-prebuilt-custom-seam-title" aria-describedby="hrn-03-prebuilt-custom-seam-desc">
-<title id="hrn-03-prebuilt-custom-seam-title">The SDK ships the mechanism; the team writes the policy</title>
-<desc id="hrn-03-prebuilt-custom-seam-desc">Two columns of cards split by a dashed vertical seam. Left, prebuilt, the mechanism a tool or SDK ships: 02 tool dispatch, 07 hook system, 08 permission model, 01 loop, 04 context management, 11 trace format. Right, custom, the policy a team writes: the team's tools (02), the team's hooks (07), sandbox policy (08), a memory file (05), and evaluations, which are post 22 rather than a component. Arrows cross the seam from tool dispatch, the hook system and the permission model to their custom counterparts: same component, two owners.</desc>
+<title id="hrn-03-prebuilt-custom-seam-title">The SDK ships the mechanism; you write the policy</title>
+<desc id="hrn-03-prebuilt-custom-seam-desc">Two columns of cards split by a dashed vertical seam. Left, prebuilt, the mechanism a tool or SDK ships: 02 tool dispatch, 07 hook system, 08 permission model, 01 loop, 04 context management, 11 trace format. Right, custom, the policy you write: your tools (02), your hooks (07), sandbox policy (08), a memory file (05), and evaluations, which are post 22 rather than a component. Arrows cross the seam from tool dispatch, the hook system and the permission model to their custom counterparts: same component, two owners.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -142,10 +142,10 @@
 <marker id="hrn-03-prebuilt-custom-seam-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="704">The SDK ships the mechanism; the team writes the policy</text>
+<text x="40" y="48" class="t-title" data-w="627">The SDK ships the mechanism; you write the policy</text>
 <text x="40" y="76" class="t-subtitle" data-w="688">Tools, hooks and permissions appear on both sides of the seam: same component, two owners.</text>
 <text x="40" y="120" class="t-head" data-w="234">Prebuilt: what the SDK ships</text>
-<text x="560" y="120" class="t-head" data-w="245">Custom: what the team writes</text>
+<text x="560" y="120" class="t-head" data-w="194">Custom: what you write</text>
 <g data-grid="skip">
 <path d="M480,104 L480,444" class="s-ink-muted w1 nofill d-lead"/>
 </g>
@@ -156,7 +156,7 @@
 <rect x="560" y="136" width="360" height="44" rx="8" class="f-orange-soft"/>
 <rect x="560" y="136" width="360" height="44" rx="8" class="w1 nofill s-orange-line" data-fit="skip"/>
 <text x="576" y="164" class="t-value f-orange-ink" data-w="17">02</text>
-<text x="608" y="164" class="t-label" data-w="112">The team's tools</text>
+<text x="608" y="164" class="t-label" data-w="70">Your tools</text>
 <path d="M400,160 L557,160" class="flow" marker-end="url(#hrn-03-prebuilt-custom-seam-arrow)"/>
 <rect x="40" y="188" width="360" height="44" rx="8" class="f-purple-soft"/>
 <rect x="40" y="188" width="360" height="44" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
@@ -165,7 +165,7 @@
 <rect x="560" y="188" width="360" height="44" rx="8" class="f-purple-soft"/>
 <rect x="560" y="188" width="360" height="44" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
 <text x="576" y="216" class="t-value f-purple-ink" data-w="17">07</text>
-<text x="608" y="216" class="t-label" data-w="119">The team's hooks</text>
+<text x="608" y="216" class="t-label" data-w="77">Your hooks</text>
 <path d="M400,208 L557,208" class="flow" marker-end="url(#hrn-03-prebuilt-custom-seam-arrow)"/>
 <rect x="40" y="240" width="360" height="44" rx="8" class="f-purple-soft"/>
 <rect x="40" y="240" width="360" height="44" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
@@ -196,5 +196,5 @@
 <rect x="560" y="344" width="360" height="44" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="576" y="372" class="t-label" data-w="137">Evaluations, post 22</text>
 <text x="40" y="468" class="t-note" data-w="189">The mechanism is inherited.</text>
-<text x="560" y="468" class="t-note" data-w="163">The policy is the team's.</text>
+<text x="560" y="468" class="t-note" data-w="129">The policy is yours.</text>
 </svg>

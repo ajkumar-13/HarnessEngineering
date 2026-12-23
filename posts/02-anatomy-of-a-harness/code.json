@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-002",
+  "questions": [
+    {
+      "id": "hrn-002-q09",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "11",
+      "est_minutes": 10,
+      "tags": [
+        "components",
+        "groups",
+        "debugging"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`group(n)` should return the group of component `n` on the map: `\"core\"`, `\"feeds\"`, `\"governs\"` or `\"scale\"`. It accepts `\"01\"` to `\"11\"`, or the integers 1 to 11, and raises `ValueError` for anything else. The version below assumes that the groups follow the numbers in blocks. Fix it.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def group(n):\n    \"\"\"Return the group of component n (\"01\" to \"11\", or 1 to 11) on the map:\n    \"core\", \"feeds\", \"governs\" or \"scale\". Anything else raises ValueError.\"\"\"\n    k = int(n)\n    if k == 1:\n        return \"core\"\n    if 2 <= k <= 5:\n        return \"feeds\"\n    if 6 <= k <= 8:\n        return \"governs\"\n    return \"scale\"\n",
+      "solution": "GROUPS = {1: \"core\", 2: \"feeds\", 3: \"feeds\", 4: \"feeds\", 5: \"feeds\",\n          6: \"governs\", 7: \"governs\", 8: \"governs\", 11: \"governs\",\n          9: \"scale\", 10: \"scale\"}\n\n\ndef group(n):\n    \"\"\"Return the group of component n (\"01\" to \"11\", or 1 to 11) on the map:\n    \"core\", \"feeds\", \"governs\" or \"scale\". Anything else raises ValueError.\"\"\"\n    if isinstance(n, str) and len(n) == 2 and n.isdigit():\n        k = int(n)\n    elif isinstance(n, int) and not isinstance(n, bool):\n        k = n\n    else:\n        raise ValueError(f\"not a component number: {n!r}\")\n    if k not in GROUPS:\n        raise ValueError(f\"not a component number: {n!r}\")\n    return GROUPS[k]\n",
+      "tests": "expected = {\"01\": \"core\", \"02\": \"feeds\", \"03\": \"feeds\", \"04\": \"feeds\", \"05\": \"feeds\",\n            \"06\": \"governs\", \"07\": \"governs\", \"08\": \"governs\",\n            \"09\": \"scale\", \"10\": \"scale\", \"11\": \"governs\"}\nfor n, g in expected.items():\n    assert group(n) == g, (n, group(n), g)\n    assert group(int(n)) == g, (int(n), g)\n\n# observability is numbered last but governs the loop; it is not part of the scale tier\nassert group(\"11\") == \"governs\"\nassert group(9) == \"scale\" and group(10) == \"scale\"\n\n# anything that is not a component number, or not written as one, is refused\nfor bad in (0, 12, \"00\", \"12\", -1, \"011\", 1.5):\n    try:\n        group(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(f\"group({bad!r}) should raise ValueError\")\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "The numbers follow the order of the posts and not the groups. Observability is 11 and governs the loop, while orchestration (09) and long-horizon patterns (10) are the larger scale. The starter puts 11 under scale, and it silently accepts 0 and 12. A table of the eleven numbers, with a `ValueError` for everything outside it, repairs both. `int()` alone is not enough: it turns `\"011\"` into 11 and 1.5 into 1. So the solution checks the form of the input first.",
+      "hints": [
+        "To which group does component 11 belong?",
+        "Write down the group of each of the eleven numbers, and refuse any number that is not in your table."
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-coordination-tax-title" aria-describedby="hrn-02-coordination-tax-desc">
-<title id="hrn-02-coordination-tax-title">An orchestrator costs eleven chats more than one agent</title>
-<desc id="hrn-02-coordination-tax-desc">A horizontal bar chart of tokens per task, with dashed illustrative bars on one axis from 0 to 600,000. One chat turn uses 40,000 tokens; a single agent in a loop 160,000, four times the chat; an orchestrator with sub-agents 600,000, fifteen times. A brace under the axis spans 160,000 to 600,000 and is labelled the coordination tax, 440,000 tokens or eleven chats. Multipliers cited from Anthropic, 13 June 2025.</desc>
+<title id="hrn-02-coordination-tax-title">Several agents cost about eleven chats more than one</title>
+<desc id="hrn-02-coordination-tax-desc">A horizontal bar chart of tokens per task, with dashed illustrative bars on one axis from 0 to 600,000. One chat uses 40,000 tokens; a single agent in a loop 160,000, four times the chat; an orchestrator with sub-agents 600,000, fifteen times. A brace under the axis spans 160,000 to 600,000 and is labelled the coordination tax, 440,000 tokens or eleven chats. Multipliers cited from Anthropic, 13 June 2025.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -134,7 +134,7 @@
 <marker id="hrn-02-coordination-tax-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="686">An orchestrator costs eleven chats more than one agent</text>
+<text x="40" y="48" class="t-title" data-w="661">Several agents cost about eleven chats more than one</text>
 <text x="40" y="76" class="t-subtitle" data-w="655">Multipliers cited from Anthropic (13 June 2025), applied to an illustrative 40,000-token task.</text>
 <g data-grid="skip">
 <path d="M248,112 L248,352" class="s-grid w075 nofill"/>
@@ -147,7 +147,7 @@
 <text x="720" y="372" text-anchor="middle" class="t-tick" data-w="50">600,000</text>
 <path d="M248,112 L248,352" class="s-ink-muted w1 nofill"/>
 </g>
-<text x="40" y="156" class="t-label" data-w="92">One chat turn</text>
+<text x="40" y="156" class="t-label" data-w="61">One chat</text>
 <g data-grid="skip">
 <rect x="248" y="128" width="31.47" height="48" class="f-neutral-soft" data-fit="skip"/>
 </g>
@@ -169,7 +169,7 @@
 <text x="728" y="316" class="t-value f-ink" data-w="153">600,000, 15× the chat</text>
 <text x="484" y="396" text-anchor="middle" class="t-note" data-w="103">tokens per task</text>
 <g data-grid="skip">
-<path d="M373.87,256 L373.87,376" class="s-ink-muted w1 nofill d-ref"/>
+<path d="M373.87,256 L373.87,352" class="s-ink-muted w1 nofill d-ref"/>
 </g>
 <path d="M373.87,420 Q373.87,424 381.87,424 L538.93,424 Q546.93,424 546.93,428 Q546.93,424 554.93,424 L712,424 Q720,424 720,420" class="brace"/>
 <g data-grid="skip">

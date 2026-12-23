@@ -18,38 +18,38 @@
         "governs"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Which set is exactly the four components that govern the model on the map?",
+      "updated": "2026-12-23",
+      "prompt": "Which of these sets contains exactly the four components that govern the model?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Verification, hooks, permissions and orchestration",
           "correct": false,
-          "feedback": "Orchestration works at a larger scale than one running agent; it coordinates several agents and sits in the scale tier with long-horizon patterns."
+          "feedback": "Orchestration is not one of them. It coordinates several agents, so it belongs to the larger scale, together with long-horizon patterns."
         },
         {
           "key": "b",
           "text": "Tools, state, context management and memory",
           "correct": false,
-          "feedback": "These four feed the model: they decide what capability and information it has on each turn."
+          "feedback": "These four feed the model. They decide what it knows and what it can do on each turn."
         },
         {
           "key": "c",
           "text": "Verification, hooks, permissions and observability",
           "correct": true,
-          "feedback": "Correct. These decide what the model may do, whether its work is real, and what can be seen afterwards."
+          "feedback": "Correct. They decide what the model may do and whether its work is right, and they let you see afterwards what happened."
         },
         {
           "key": "d",
           "text": "Loop, verification, hooks and permissions",
           "correct": false,
-          "feedback": "The loop is the core the other ten attach to, not one of the governing four; observability is the fourth."
+          "feedback": "The loop is the core that the other ten attach to. The fourth governing component is observability."
         }
       ],
-      "explanation": "The governing four are verification (06), hooks (07), permissions (08) and observability (11). Observability is numbered last because it is taught in Part V, but it governs the loop like the other three.",
+      "explanation": "The governing four are verification (06), hooks (07), permissions (08) and observability (11). Observability has the last number because it is taught in Part V, but it belongs to the governing side like the other three.",
       "hints": [
-        "Ask which components decide what the model may do and what can be seen afterwards."
+        "Which components decide what the model may do, and which one shows you afterwards what it did?"
       ]
     },
     {
@@ -67,7 +67,7 @@
         "numbering"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "prompt": "Put these components in the order of their numbers on the map, lowest first.",
       "items": [
         {
@@ -109,10 +109,10 @@
         "c"
       ],
       "partial_credit": true,
-      "explanation": "The numbering is 01 loop, 02 tools, 04 context management, 06 verification, 08 permissions, 09 orchestration, 11 observability. The numbers follow the order of the posts that treat them, which is why observability (post 21) comes after orchestration (post 16) although it governs the loop.",
+      "explanation": "The numbers are 01 loop, 02 tools, 04 context management, 06 verification, 08 permissions, 09 orchestration and 11 observability. They follow the order of the posts. That is why observability (post 21) comes after orchestration (post 16), although it governs the loop.",
       "hints": [
-        "The loop is 01, and the four that feed the model come next.",
-        "Observability is numbered after both components of the scale tier."
+        "The loop is 01, and the four components that feed the model come next.",
+        "Observability comes after both components of the larger scale."
       ]
     },
     {
@@ -130,15 +130,15 @@
         "context-management"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Name component 04 of the map, the one that keeps a long-running loop's window useful as it fills.",
+      "updated": "2026-12-23",
+      "prompt": "Name component 04 of the map. It keeps the window of a long-running loop useful as it fills up.",
       "answer": {
         "model": "Context management.",
         "accept": [
           "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\bnot\\s+(called\\s+|named\\s+)?context\\s+management)(?![\\s\\S]*\\b(tools?|state|memory|loop|verification|hooks|permissions)\\s*(,|/|\\bor\\b|\\band\\b)\\s*context)(?![\\s\\S]*\\bcontext(-|\\s+)(window\\s+)?management\\s*(,|/|\\bor\\b|\\band\\b)\\s*(tools?|state|memory|loop|verification|hooks|permissions)\\b)[\\s\\S]*\\bcontext(-|\\s+)(window\\s+)?management\\b"
         ]
       },
-      "explanation": "Component 04 is context management, one of the four that feed the model. It fights context rot at runtime by offloading, clearing, compacting and resetting, and post 09 treats it.",
+      "explanation": "Component 04 is context management, one of the four that feed the model. It works against context rot while the agent runs: it offloads, clears, compacts and resets. Post 09 explains it.",
       "hints": [
         "It decides what enters and leaves the model's window."
       ]
@@ -158,36 +158,36 @@
         "de-macedo"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Laid over the map, which four components are the conditions a system must meet to count as an agent harness at all?",
+      "updated": "2026-12-23",
+      "prompt": "By the definition in the post, a system must meet four conditions to count as an agent harness at all. Which four components are they on our map?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Loop, tools, memory across sessions and verification",
           "correct": false,
-          "feedback": "Memory across sessions is standard in production but not required; the third condition is context management, which decides what enters and leaves the window."
+          "feedback": "Memory across sessions is standard in production and not required. The third condition is context management, which decides what enters and leaves the window."
         },
         {
           "key": "b",
           "text": "Loop, tools, context management and verification",
           "correct": true,
-          "feedback": "Correct. These are the agent loop, the tool interface, context management and the control mechanisms, which the series files under verification."
+          "feedback": "Correct. These are the agent loop, the tool interface, context management, and the control mechanisms, which this series files under verification."
         },
         {
           "key": "c",
           "text": "Loop, tools, verification and orchestration",
           "correct": false,
-          "feedback": "The definition states that a harness does not require a multi-agent architecture; orchestration is optional."
+          "feedback": "The definition says that a harness needs no team of agents, so orchestration is optional."
         },
         {
           "key": "d",
           "text": "Loop, hooks, permissions and observability",
           "correct": false,
-          "feedback": "A harness with no tool interface cannot perceive or alter its environment; hooks and permissions are standard but optional."
+          "feedback": "Without a tool interface the system cannot perceive or change its environment. Hooks and permissions are standard and optional."
         }
       ],
-      "explanation": "De Macedo (2026) gives four necessary and sufficient conditions: an agent loop, a tool interface, context management, and control mechanisms (limits, verification, deterministic actions). On the map they are 01, 02, 04 and 06; the other seven are standard but optional.",
+      "explanation": "De Macedo (2026) gives four conditions that are necessary and together sufficient: an agent loop, a tool interface, context management, and control mechanisms (limits, verification, deterministic actions). On the map they are 01, 02, 04 and 06. The other seven are standard and optional.",
       "hints": [
         "One of the four decides what enters and leaves the model's window."
       ]
@@ -207,39 +207,39 @@
         "boundary"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A system sends one request to a model with a tool schema, executes the single tool call the model returns, checks the result against a JSON schema, and returns it. Nothing is sent back to the model. By the constitutive test, what is it?",
+      "updated": "2026-12-23",
+      "prompt": "A system sends one request to a model, together with the description of a tool. It runs the single tool call that the model returns, checks the result against a JSON schema, and hands it to the user. Nothing goes back to the model. What is this system, by the four conditions?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "A harness, because it has a tool interface and a check",
           "correct": false,
-          "feedback": "Two conditions are not enough: the test needs all four, and this system has no loop and no context management."
+          "feedback": "Two conditions are not enough. The test needs all four, and this system has no loop and no context management."
         },
         {
           "key": "b",
           "text": "A harness that is missing only some of the optional components",
           "correct": false,
-          "feedback": "The loop and context management are constitutive, not optional; missing either makes it something else."
+          "feedback": "The loop and context management are not optional. If either is missing, the system is something else."
         },
         {
           "key": "c",
           "text": "Not a harness: with no loop it is a generator, not an agent",
           "correct": true,
-          "feedback": "Correct. Without an agent loop the system answers once and stops; it is a generator, not an agent, whatever else it has."
+          "feedback": "Correct. Without an agent loop the system answers once and stops. That makes it a generator and not an agent, whatever else it has."
         },
         {
           "key": "d",
           "text": "An orchestrator, because it coordinates a model and a tool",
           "correct": false,
-          "feedback": "An orchestrator coordinates several agents as units; this system has no agent at all."
+          "feedback": "An orchestrator, as this series uses the word, coordinates several agents. This system does not even contain one."
         }
       ],
-      "explanation": "The test is all four conditions at runtime. This system has a tool interface and a schema check, but the result never returns to the model, so there is no loop interleaving reasoning, action and observation; de Macedo's paper calls such a system a generator rather than an agent.",
+      "explanation": "A harness has to meet all four conditions while it runs. This system has a tool interface and a check, but the result never returns to the model. So no loop connects reasoning, action and observation, and de Macedo's paper calls such a system a generator and not an agent.",
       "hints": [
         "Count how many of the four conditions the system meets.",
-        "Ask whether the observation ever goes back to the model."
+        "Does the model ever see the result of its tool call?"
       ]
     },
     {
@@ -257,17 +257,17 @@
         "companion"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "The minimal harness, the companion of post 24, meets three of the four constitutive conditions. Which condition does it not meet?",
+      "updated": "2026-12-23",
+      "prompt": "The minimal harness of post 24 meets three of the four conditions that make a system a harness. Which condition does it not meet?",
       "answer": {
-        "model": "Context management: there is no compaction anywhere in harness.py, and its default cap of 12 iterations keeps the transcript short instead.",
+        "model": "Context management: nothing in harness.py compacts the conversation, and the default cap of 12 iterations keeps it short instead.",
         "accept": [
           "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(meets|has|includes|satisfies)\\s+(the\\s+)?(context|compaction))(?![\\s\\S]*\\b(not|no|lacks?|lacking|missing|skips?|without|fails?)\\b[^.;,]{0,30}\\b(loop|tools?|tool interface|verification|control)\\b)(?![\\s\\S]*\\b(loop|tools?|tool interface|verification|control)\\s*(,|\\bor\\b|/)\\s*(the\\s+)?context)(?![\\s\\S]*\\bcontext(\\s+management)?\\s*(,|\\bor\\b|/)\\s*(the\\s+)?(loop|tools?|tool interface|verification|control)\\b)[\\s\\S]*(\\bcontext(-|\\s+)(window\\s+)?management\\b|\\bcompaction\\b|\\bmanaging (the|its) (context|window)\\b|\\b(never|doesn't|does not|no)\\s+manag(e|es|ing)\\b[^.;]{0,20}\\b(context|window)\\b)"
         ]
       },
-      "explanation": "Build #1 has the loop, a tool registry and a verification gate, but no compaction anywhere in `harness.py`: it meets three of the four conditions and skips context management. Its short default cap of 12 iterations is what keeps the transcript small enough not to need managing.",
+      "explanation": "The project has the loop, a registry of tools and a verification gate. Nothing in `harness.py` compacts anything, so context management is missing. The default cap of 12 iterations keeps the conversation small enough to do without it in the small examples.",
       "hints": [
-        "List the four conditions and the three engine modules of the companion.",
+        "List the four conditions, and then the three modules that are components of the map.",
         "Which condition has no module in `harness.py`, `tools.py` or `verify.py`?"
       ]
     },
@@ -286,8 +286,8 @@
         "failure-modes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Match each complaint to the component a team should change first. Two components on the right fit none of them.",
+      "updated": "2026-12-23",
+      "prompt": "Match each complaint to the component that you should change first. Two components on the right fit none of the complaints.",
       "answer": {
         "a": "a",
         "b": "b",
@@ -306,7 +306,7 @@
         },
         {
           "key": "c",
-          "text": "\"It gets rushed and sloppy near the end of a long run.\""
+          "text": "\"It hurries to finish long runs and leaves the last steps undone.\""
         },
         {
           "key": "d",
@@ -347,10 +347,10 @@
           "text": "05 memory, with no hook"
         }
       ],
-      "explanation": "Victory declaration is fixed by verification on exit (1); a doom loop by the no-progress exit (4); context anxiety by context management; a destructive action by a deny-list hook plus a sandbox; and a failure nobody can locate is the symptom of missing observability. Another agent fixes none of them, and a memory line with no hook is the fix that decays.",
+      "explanation": "Victory declaration is repaired by verification on exit (1), a doom loop by the no-progress exit (4), context anxiety by context management, and a destructive action by a deny-list hook plus a sandbox. A failure that nobody can locate is the sign of missing observability. Another agent repairs none of them, and a line in the memory file without a hook wears off.",
       "hints": [
         "Name the failure mode behind each complaint first.",
-        "One complaint is not a failure of any component; it is the symptom of a missing one."
+        "One complaint does not point to a component that failed. It points to one that is missing."
       ]
     },
     {
@@ -368,68 +368,38 @@
         "silent-drift"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "\"It keeps ignoring a convention the team agreed last week.\" Which change does the map point to?",
+      "updated": "2026-12-23",
+      "prompt": "\"It keeps ignoring a convention the team agreed last week.\" Which change does the map suggest?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Write the convention into the memory file and enforce it with a hook",
           "correct": true,
-          "feedback": "Correct. The memory line is the feed fix that tells the model; the hook is the govern fix that makes the rule hold when the model forgets."
+          "feedback": "Correct. The line in the memory file tells the model. The hook makes the rule hold when the model forgets it."
         },
         {
           "key": "b",
           "text": "Write the convention into the memory file",
           "correct": false,
-          "feedback": "A memory line alone is a feed fix and can be ignored; without a hook the convention drifts again on a long run."
+          "feedback": "The model reads such a line and can still ignore it. Without a hook, the convention drifts away again on a long run."
         },
         {
           "key": "c",
           "text": "Switch to a stronger model that follows written conventions more reliably",
           "correct": false,
-          "feedback": "Silent drift is a harness failure: nothing in the harness carries or enforces the rule. A stronger model still forgets what nobody wrote down."
+          "feedback": "Silent drift is a failure of the harness: nothing carries the rule or enforces it. A stronger model does not know a convention that nobody wrote down either."
         },
         {
           "key": "d",
           "text": "Lower the iteration cap",
           "correct": false,
-          "feedback": "The cap bounds how long a stuck run lasts; it has nothing to do with whether a convention is followed."
+          "feedback": "The cap limits how long a stuck run lasts. It has nothing to do with following a convention."
         }
       ],
-      "explanation": "This is silent drift, and it spans two groups on purpose: memory (05) feeds the rule to the model, and a hook (07) enforces it unconditionally. The pair is the ratchet that post 10 builds.",
+      "explanation": "This is silent drift, and its repair takes two groups on purpose. Memory (05) feeds the rule to the model, and a hook (07) enforces it. Together they are part of the ratchet, which post 10 builds.",
       "hints": [
-        "The fix spans two groups: one feeds the model, one governs it."
-      ]
-    },
-    {
-      "id": "hrn-002-q09",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o1"
-      ],
-      "section": "11",
-      "est_minutes": 10,
-      "tags": [
-        "components",
-        "groups",
-        "debugging"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "`group(n)` should return the group of component `n` on the map (`\"core\"`, `\"feeds\"`, `\"governs\"` or `\"scale\"`), accepting `\"01\"` to `\"11\"` or 1 to 11, and raise `ValueError` for anything else. The version below assumes the groups follow the numbering in blocks. Fix it.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def group(n):\n    \"\"\"Return the group of component n (\"01\" to \"11\", or 1 to 11) on the map:\n    \"core\", \"feeds\", \"governs\" or \"scale\". Anything else raises ValueError.\"\"\"\n    k = int(n)\n    if k == 1:\n        return \"core\"\n    if 2 <= k <= 5:\n        return \"feeds\"\n    if 6 <= k <= 8:\n        return \"governs\"\n    return \"scale\"\n",
-      "solution": "GROUPS = {1: \"core\", 2: \"feeds\", 3: \"feeds\", 4: \"feeds\", 5: \"feeds\",\n          6: \"governs\", 7: \"governs\", 8: \"governs\", 11: \"governs\",\n          9: \"scale\", 10: \"scale\"}\n\n\ndef group(n):\n    \"\"\"Return the group of component n (\"01\" to \"11\", or 1 to 11) on the map:\n    \"core\", \"feeds\", \"governs\" or \"scale\". Anything else raises ValueError.\"\"\"\n    if isinstance(n, str) and len(n) == 2 and n.isdigit():\n        k = int(n)\n    elif isinstance(n, int) and not isinstance(n, bool):\n        k = n\n    else:\n        raise ValueError(f\"not a component number: {n!r}\")\n    if k not in GROUPS:\n        raise ValueError(f\"not a component number: {n!r}\")\n    return GROUPS[k]\n",
-      "tests": "expected = {\"01\": \"core\", \"02\": \"feeds\", \"03\": \"feeds\", \"04\": \"feeds\", \"05\": \"feeds\",\n            \"06\": \"governs\", \"07\": \"governs\", \"08\": \"governs\",\n            \"09\": \"scale\", \"10\": \"scale\", \"11\": \"governs\"}\nfor n, g in expected.items():\n    assert group(n) == g, (n, group(n), g)\n    assert group(int(n)) == g, (int(n), g)\n\n# observability is numbered last but governs the loop; it is not part of the scale tier\nassert group(\"11\") == \"governs\"\nassert group(9) == \"scale\" and group(10) == \"scale\"\n\n# anything that is not a component number, or not written as one, is refused\nfor bad in (0, 12, \"00\", \"12\", -1, \"011\", 1.5):\n    try:\n        group(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(f\"group({bad!r}) should raise ValueError\")\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "The numbering follows the order of the posts, not the groups: observability is 11 but governs the loop, while orchestration (09) and long-horizon patterns (10) are the scale tier. The starter files 11 under scale and also accepts 12 or 0 silently; an explicit table of the eleven, with a `ValueError` for anything outside it, fixes both. `int()` alone is not enough: it turns `\"011\"` into 11 and 1.5 into 1, so the form of the input is checked first.",
-      "hints": [
-        "Check which group component 11 belongs to.",
-        "Map each of the eleven numbers explicitly, and refuse any number that is not in the map."
+        "The repair comes from two groups: one part feeds the model, and one governs it."
       ]
     },
     {
@@ -447,17 +417,17 @@
         "custom"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "An SDK ships a hook system, a permission model and tool dispatch: the mechanism. In a word or a short phrase, what does the team using it still supply for each of the three?",
+      "updated": "2026-12-23",
+      "prompt": "An SDK ships a hook system, a permission model and tool dispatch. That is the mechanism. In a word or a short phrase, what do you still have to supply for each of the three?",
       "answer": {
         "model": "The policy: the hooks themselves, the permission rules and the tools.",
         "accept": [
           "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(nothing|no polic(y|ies)|none)\\b)(?![\\s\\S]*\\b(sdk|vendor|harness)\\s+(supplies|ships|writes|provides|gives)\\s+(the\\s+)?(polic|rules|hooks|tools))(?![\\s\\S]*\\bteam\\s+(supplies|writes|provides|adds)\\s+(only\\s+)?(the\\s+)?(mechanism|machinery))[\\s\\S]*\\b(polic(y|ies)|rules?|the (actual\\s+)?hooks|its own hooks|own tools)\\b"
         ]
       },
-      "explanation": "The mechanism is inherited and the policy is the team's: the SDK gives a hook system and the team writes the hooks, a permission model and the team writes the rules, tool dispatch and the team writes the tools.",
+      "explanation": "You inherit the mechanism, and the policy is yours. The SDK gives you a hook system, and you write the hooks. It gives you a permission model, and you write the rules. It gives you tool dispatch, and you write the tools.",
       "hints": [
-        "The SDK ships the machinery; ask what runs on it."
+        "The SDK ships the machinery. What runs on it?"
       ]
     },
     {
@@ -476,39 +446,39 @@
         "diagnosis"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A team adopts an agent SDK, keeps its default permission settings and adds its own tools. On the first long task the agent deletes a directory, and no error is raised anywhere. What is the most accurate diagnosis?",
+      "updated": "2026-12-23",
+      "prompt": "A team adopts an agent SDK, never looks at its permission settings, and adds its own tools. On the first long task the agent deletes a directory, and no error appears anywhere. Which diagnosis fits best?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "The SDK has no permission model, so the team must build one from scratch",
           "correct": false,
-          "feedback": "The SDK ships a permission model; the mechanism was there. What was missing was the policy that runs on it."
+          "feedback": "The SDK ships a permission model, so the mechanism was there. What was missing is the policy that runs on it."
         },
         {
           "key": "b",
-          "text": "Nobody wrote the permission policy, and an over-broad policy fails silently",
+          "text": "Nobody wrote the permission policy, and a policy that is too broad fails silently",
           "correct": true,
-          "feedback": "Correct. Permissions are on both sides of the seam: the mechanism is inherited, the policy is the team's, and a policy that is too broad emits no error."
+          "feedback": "Correct. Permissions stand on both sides of the seam. The mechanism is inherited and the policy is the team's, and a policy that is too broad gives no error message."
         },
         {
           "key": "c",
           "text": "The model should have refused the command; a more careful model is the right fix",
           "correct": false,
-          "feedback": "Bounding the blast radius is the harness's job, not the model's judgement; a sandbox and a deny-list hook hold whatever the model decides."
+          "feedback": "Limiting the damage is the job of the harness. A sandbox and a hook do not depend on the model's judgement, although a deny-list can miss a command."
         },
         {
           "key": "d",
           "text": "The agent needed a sub-agent to review each command",
           "correct": false,
-          "feedback": "Orchestration adds another agent and its token cost; the missing piece is a permission policy and a hook, both on one agent."
+          "feedback": "That adds a second agent and its tokens. What is missing is a permission policy and a hook, and one agent can have both."
         }
       ],
-      "explanation": "This is one of the mistakes the post lists: counting the SDK as the whole harness. Permissions (08) appear on both sides of the seam, and of the three ownership questions the second applies: getting it wrong fails silently, so the team owns the policy and tests it.",
+      "explanation": "The team counted the SDK as the whole harness, one of the traps in the post. Permissions (08) stand on both sides of the seam. Of the three questions about ownership, the second one applies: a mistake here fails silently, so the team has to own the policy and test it.",
       "hints": [
-        "Ask which side of the prebuilt and custom seam the missing piece sits on.",
-        "Recall which ownership question asks whether a mistake would fail silently."
+        "On which side of the seam between prebuilt and custom is the missing piece?",
+        "Which question about ownership asks whether a mistake would fail silently?"
       ]
     },
     {
@@ -529,13 +499,13 @@
         "lab"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A coding agent built on an agent SDK, with the team's own tools and memory file, keeps announcing that a refactor is complete while the test suite still fails. Locate the failure on the map, name the failure mode, say which component changes and on which exit, and say which half of the seam, prebuilt or custom, owns the fix and why. Then name the post that treats the component and the post that catalogues the failure mode. Say also why giving the agent more context about the task would not fix it.",
+      "updated": "2026-12-23",
+      "prompt": "A coding agent runs on an agent SDK, with the team's own tools and memory file. Again and again it announces that a refactor is complete while the test suite still fails. Locate the failure on the map and name the failure mode. Say which component changes, and on which exit of the loop. Say which half of the seam, prebuilt or custom, owns the repair, and why. Name the post that treats the component and the post that lists the failure mode. Finally, say why giving the agent more context about the task would not repair it.",
       "kind": "design",
-      "solution": "The complaint is \"it said it was done, and it wasn't\": victory declaration, the first failure mode post 05 catalogues. It sits in the governs group, and the component to change is verification (06), placed on exit (1), the final-answer exit, so that the loop may only finish when the test suite passes; a failing check is fed back into the loop rather than ending the run. The SDK supplies the loop and its exits, which is the prebuilt mechanism, but what counts as done for this repository, here the test command and its pass condition, is policy only the team can write: getting it wrong fails silently, and no competitor could copy it from public documentation. So the fix is custom, written on a prebuilt mechanism. Adding more context about the task would be a feed fix for a govern failure and would leave the false completion in place. Post 11 treats verification loops, and post 05 catalogues victory declaration; post 20 is where the prebuilt half is chosen.",
+      "solution": "The complaint is \"it said it was done, and it wasn't\". That is victory declaration, the first failure mode in post 05. It belongs to the governing side. The component to change is verification (06), on exit (1), the final answer: the loop may finish only when the test suite passes, and a failing check goes back into the loop instead of ending the run. The SDK supplies the loop and its exits, which is the prebuilt mechanism. What counts as done in this repository, here the test command and its pass condition, is policy that only the team can write. A mistake in it fails silently, and no competitor could copy it from public documentation. So the repair is custom, and it runs on a prebuilt mechanism. More context about the task would be a feeding repair for a governing failure, and the false \"done\" would stay. Post 11 treats verification loops, post 05 lists victory declaration, and post 20 is about choosing the prebuilt half.",
       "rubric": [
         {
-          "criterion": "Names victory declaration and places it in the governs group",
+          "criterion": "Names victory declaration and places it on the governing side",
           "points": 2
         },
         {
@@ -543,11 +513,11 @@
           "points": 2
         },
         {
-          "criterion": "Assigns the fix to the custom layer, with a reason from the ownership questions (silent failure, or not copyable)",
+          "criterion": "Gives the repair to the custom layer, with a reason from the questions about ownership (it fails silently, or it cannot be copied)",
           "points": 2
         },
         {
-          "criterion": "Rejects a feed fix such as more context or a bigger model, with the reason",
+          "criterion": "Rejects a feeding repair such as more context or a bigger model, with the reason",
           "points": 1
         },
         {
@@ -556,10 +526,10 @@
         }
       ],
       "answer_length": "one paragraph",
-      "explanation": "The map turns the complaint into a located one: victory declaration, verification on the final-answer exit, and a pass condition only the team can define. The mechanism of the loop is inherited; the definition of done is policy.",
+      "explanation": "The map gives the complaint an address: victory declaration, verification on the final-answer exit, and a pass condition that only the team can define. The mechanism of the loop is inherited. The definition of done is policy.",
       "hints": [
-        "Translate the complaint into a failure mode first, then into a group and a component.",
-        "Run the three ownership questions on the check that decides when the agent may stop."
+        "Turn the complaint into a failure mode first, and then into a group and a component.",
+        "Put the three questions about ownership to the check that decides when the agent may stop."
       ],
       "connects": [
         "hrn-005",
@@ -583,8 +553,8 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "Run the post's snippet for a task whose chat form costs 25,000 tokens (illustrative). How many tokens does the single agent in a loop use, how many does the orchestrator with sub-agents use, and what is the coordination tax between them?",
+      "updated": "2026-12-23",
+      "prompt": "Here the post's script is called for a task whose chat form costs 25,000 tokens (an illustrative number). How many tokens does the single agent in a loop use, how many does the orchestrator with sub-agents use, and how large is the coordination tax between them?",
       "stimulus": {
         "kind": "code",
         "language": "python",
@@ -614,10 +584,10 @@
         ]
       },
       "precision_note": "4 x 25,000 = 100,000; 15 x 25,000 = 375,000; 375,000 - 100,000 = 275,000 (coordination_tax(25_000) returns (275000, 11.0)). Subtracting the chat instead of the single agent gives 350,000, outside the tolerance.",
-      "explanation": "The cited multipliers are about 4x and 15x a chat interaction (Anthropic, 2025), so the single agent uses $4 \\times 25{,}000 = 100{,}000$ tokens and the orchestrator $15 \\times 25{,}000 = 375{,}000$. The coordination tax is the gap between them, $275{,}000$ tokens, still eleven chats' worth.",
+      "explanation": "The cited multipliers are about 4x and 15x the tokens of a chat (Anthropic, 2025). So the single agent uses $4 \\times 25{,}000 = 100{,}000$ tokens and the orchestrator $15 \\times 25{,}000 = 375{,}000$. The coordination tax is the gap between them, $275{,}000$ tokens. That is again eleven chats' worth.",
       "hints": [
-        "Multiply the chat form by each cited multiplier.",
-        "The tax is the orchestrator minus the single agent, not minus the chat."
+        "Multiply the chat form by each multiplier.",
+        "The tax is the orchestrator minus the single agent, and not minus the chat."
       ]
     },
     {
@@ -635,8 +605,8 @@
         "budget"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A team has a budget of 1,000,000 tokens a day for one kind of task whose chat form costs 40,000 tokens (illustrative), and uses the cited multipliers of about 4x for a single agent and 15x for a multi-agent system. How many whole tasks a day fit in the budget with a single agent, and how many with the orchestrator?",
+      "updated": "2026-12-23",
+      "prompt": "A team has 1,000,000 tokens a day for one kind of task whose chat form costs 40,000 tokens (illustrative). It uses the cited multipliers, about 4x for a single agent and 15x for a multi-agent system. How many whole tasks a day fit into the budget with a single agent, and how many with the orchestrator?",
       "answer": {
         "parts": [
           {
@@ -654,10 +624,10 @@
         ]
       },
       "precision_note": "1,000,000 / 160,000 = 6.25, so 6 whole tasks; 1,000,000 / 600,000 = 1.67, so 1 whole task (a second would overrun the budget). Rounding 1.67 up to 2 is the nearest wrong method.",
-      "explanation": "A single agent spends $4 \\times 40{,}000 = 160{,}000$ tokens a task and fits $\\lfloor 1{,}000{,}000 / 160{,}000 \\rfloor = 6$ tasks; the orchestrator spends $600{,}000$ and fits $1$. A budget is a ceiling, so a partial task does not count.",
+      "explanation": "A single agent spends $4 \\times 40{,}000 = 160{,}000$ tokens on a task, so $\\lfloor 1{,}000{,}000 / 160{,}000 \\rfloor = 6$ tasks fit. The orchestrator spends $600{,}000$, so only $1$ fits. A budget is a ceiling, and a task that is only partly done does not count.",
       "hints": [
-        "Work out the tokens per task for each shape first.",
-        "Divide the budget by each and keep the whole number below it."
+        "Work out the tokens per task for each of the two first.",
+        "Divide the budget by each, and keep the whole number below the result."
       ]
     },
     {
@@ -675,18 +645,18 @@
         "share"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "With the cited multipliers of about 4x and 15x the tokens of a chat, what share of an orchestrator's token spend is the coordination tax over a single agent? Give a percentage to one decimal place.",
+      "updated": "2026-12-23",
+      "prompt": "A single agent uses about 4x the tokens of a chat, and an orchestrator with sub-agents about 15x. What share of the orchestrator's tokens is the coordination tax over a single agent? Give a percentage to one decimal place.",
       "answer": {
         "value": 73.3,
         "tolerance": 0.05,
         "unit": "%"
       },
       "precision_note": "(15 - 4) / 15 = 11 / 15 = 0.7333, which is 73.3%. It does not depend on the size of the task. 440,000 / 560,000 = 78.6% (the tax over the spend above the chat) is the nearest wrong method.",
-      "explanation": "The tax is $15c - 4c = 11c$ for a chat form of $c$ tokens, and the orchestrator spends $15c$, so the share is $11/15 \\approx 73.3\\%$ whatever $c$ is: on the post's 40,000-token task, 440,000 of 600,000 tokens.",
+      "explanation": "Let a chat cost $c$ tokens. The tax is $15c - 4c = 11c$ and the orchestrator spends $15c$, so the share is $11/15 \\approx 73.3\\%$, whatever $c$ is. For the 40,000-token task in the post, that is 440,000 of 600,000 tokens.",
       "hints": [
-        "Write both spends as multiples of the chat form.",
-        "Divide the difference by the orchestrator's multiple."
+        "Write both amounts as multiples of the chat.",
+        "Divide the difference by what the orchestrator spends."
       ]
     },
     {
@@ -704,13 +674,13 @@
         "context-management"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A demonstration agent has a loop, a few general tools and a verifier that runs the tests before it may finish. It passes every short demonstration, then on its first long task its output gets rushed and sloppy as the run goes on. Explain, using the constitutive test, why the demonstration looked complete and was not; name the failure mode it shows; say what the team should add, in the order to try it; and say why a bigger model would not fix it.",
+      "updated": "2026-12-23",
+      "prompt": "A demonstration agent has a loop, a few general tools, and a verifier that runs the tests before it may finish. It passes every short demonstration. On its first long task it starts to hurry as the run goes on, and it wraps up with steps still open. Use the four conditions to explain why the demonstration looked complete and was not. Name the failure mode, say what the team should add and in which order to try it, and say why a bigger model is not the first repair to try.",
       "kind": "explain",
-      "solution": "The demo has three of the four constitutive conditions: the loop (01), a tool interface (02) and a control mechanism in verification (06). It lacks the third, context management (04), the part that decides what enters and leaves the model's window. On short runs the window never fills, so the missing part is invisible and the demo looks complete. On a long task every turn appends to the transcript, the window fills with stale results, and the output degrades: the context anxiety failure mode, whose fix is context management. By the test the system was not yet a harness: in de Macedo's words, without context management \"there is no viable loop\". The team should add the ladder of post 09, tried cheapest first: offload large tool outputs to disk, clear results already acted on, compact older turns, and reset behind a handoff file. A bigger model would not fix it, because the problem is what the harness lets accumulate in the window.",
+      "solution": "The demo meets three of the four conditions: the loop (01), a tool interface (02), and a control mechanism in verification (06). Context management (04) is missing, the part that decides what enters and leaves the model's window. In a short run the window never fills, so nobody notices the gap. In a long run every turn adds to the conversation, the window fills with old results, and the agent hurries to finish. This is context anxiety, and context management is its repair. By the definition, the system was not yet a harness: in de Macedo's words, without context management \"there is no viable loop\". The team should add the four remedies of post 09 and try the ones that lose least first: offload large tool outputs to disk, clear results that have been used, compact older turns, and reset with a handoff file. A newer model may show less of this, but the window would still fill with old results, and by the definition the condition would still be missing.",
       "rubric": [
         {
-          "criterion": "Identifies context management (04) as the missing constitutive condition",
+          "criterion": "Identifies context management (04) as the missing condition",
           "points": 2
         },
         {
@@ -722,19 +692,19 @@
           "points": 1
         },
         {
-          "criterion": "Proposes the offload, clear, compact, reset moves, cheapest first",
+          "criterion": "Proposes offload, clear, compact and reset, starting with the ones that lose least",
           "points": 2
         },
         {
-          "criterion": "Rejects a bigger model as the fix, with the reason",
+          "criterion": "Explains why a bigger model does not supply the missing condition",
           "points": 1
         }
       ],
       "answer_length": "one paragraph",
-      "explanation": "The constitutive test makes the gap visible: loop, tools and verification without context management look complete only until the window fills. The fix is the component, not the model.",
+      "explanation": "The four conditions make the gap visible. A loop, tools and verification without context management look complete until the window fills. The missing component is the first repair, before another model.",
       "hints": [
-        "Count which of the four conditions the demonstration meets.",
-        "Ask what changes between a short run and a long one inside the window."
+        "Which of the four conditions does the demonstration meet?",
+        "What is different inside the window between a short run and a long one?"
       ]
     },
     {
@@ -752,38 +722,38 @@
         "evidence"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Anthropic reports that token usage by itself explains 80% of the performance variance on BrowseComp, and that its multi-agent system beat single-agent Claude Opus 4 by 90.2% on an internal research evaluation. What follows for the single-agent default?",
+      "updated": "2026-12-23",
+      "prompt": "Anthropic reports that token usage by itself explains 80% of the variance in performance on BrowseComp. It also reports that its multi-agent system beat single-agent Claude Opus 4 by 90.2% on an internal research evaluation. What follows for our rule to start with one agent?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Multi-agent systems are better in general, so orchestration should become the default shape for any task",
+          "text": "Several agents are better in general, so orchestration should become the default for any task",
           "correct": false,
-          "feedback": "Much of the gain is bought with tokens, about 15x a chat against 4x for one agent; the result holds for breadth-first research, not for every task."
+          "feedback": "Much of the gain is bought with tokens, about 15x a chat against 4x for one agent. The result comes from an evaluation of research tasks and does not cover every kind of task."
         },
         {
           "key": "b",
-          "text": "Spending tokens buys much of the gain, so orchestration needs a real reason such as breadth-first work",
+          "text": "Tokens buy much of the gain, so orchestration needs a real reason, such as breadth-first work",
           "correct": true,
-          "feedback": "Correct. The same report that gives the gain shows it is largely bought with tokens, so the extra spend has to be justified by work that splits into independent paths."
+          "feedback": "Correct. The report that shows the gain also says that tokens pay for much of it. Work that splits into independent directions can justify that price."
         },
         {
           "key": "c",
           "text": "Token count does not affect quality, so the coordination tax can be ignored",
           "correct": false,
-          "feedback": "The 80% figure says the opposite: token usage is the largest single factor in performance on that evaluation."
+          "feedback": "The 80% says the opposite. On that evaluation, token usage explained more of the variance than any other factor."
         },
         {
           "key": "d",
           "text": "The 15x multiplier is a measured constant for every task",
           "correct": false,
-          "feedback": "It is a typical figure from one team's systems, cited as about 15x; the post applies it to an illustrative task, not as a law."
+          "feedback": "It is a typical figure from one company's data, given as about 15x. The post applies it to an illustrative task and does not treat it as a law."
         }
       ],
-      "explanation": "The default is one agent, as simple as works (Anthropic, 2024). Orchestration survives because spending more tokens buys much of the improvement on breadth-first work (Anthropic, 2025), so it needs a reason of that kind; anything narrower is one agent with sub-tasks.",
+      "explanation": "The default is one agent, the simplest solution that works (Anthropic, 2024). Orchestration survives because more tokens buy much of the improvement on breadth-first work (Anthropic, 2025). So it needs a reason of that kind. Narrower work is for one agent with sub-tasks.",
       "hints": [
-        "Ask what the 80% figure says about where the improvement comes from."
+        "What does the 80% say about where the improvement comes from?"
       ]
     }
   ]
