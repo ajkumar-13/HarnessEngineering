@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-break-even-title" aria-describedby="hrn-03-break-even-desc">
-<title id="hrn-03-break-even-title">A deep compaction pays back fast; a shallow one barely</title>
+<title id="hrn-03-break-even-title">A deep compaction pays back fast; a shallow one slowly</title>
 <desc id="hrn-03-break-even-desc">A line chart of the net cost of one compaction of a 160,000-token session, in token-equivalents, against the number of later calls, both lines dashed and illustrative. The deep compaction, to 25,000 tokens, in ink, starts at 56,250 and falls by 13,500 a call, crossing zero after 4.2 calls, marked with a hollow circle. The shallow compaction, to 130,000 tokens, in muted ink, starts at 187,500 and falls by 3,000 a call, crossing zero after 62.5 calls, marked with a hollow square. A dotted line marks zero, break even.</desc>
 <style>
   :root {
@@ -133,8 +133,8 @@
 <clipPath id="hrn-03-break-even-clip-1"><rect x="90" y="122" width="580" height="312"/></clipPath>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="683">A deep compaction pays back fast; a shallow one barely</text>
-<text x="40" y="76" class="t-subtitle" data-w="605">Net cost after compacting a 160,000-token session; cache_cost.py, illustrative sizes.</text>
+<text x="40" y="48" class="t-title" data-w="686">A deep compaction pays back fast; a shallow one slowly</text>
+<text x="40" y="76" class="t-subtitle" data-w="636">Net cost after compacting 160,000 tokens; illustrative sizes, prices of Claude Sonnet 4.6.</text>
 <g data-grid="skip">
 <path d="M96,353H664M96,259.25H664M96,165.5H664" class="gridline"/>
 <text x="88" y="357" text-anchor="end" class="t-tick" data-w="8">0</text>
@@ -171,10 +171,10 @@
 <text x="593.14" y="377" text-anchor="end" class="t-value" data-w="205">shallow: even after 62.5 calls</text>
 </g>
 <g data-grid="skip">
-<text x="106" y="292.27" class="t-label" data-w="199">deep, to 25,000: event 56,250</text>
+<text x="106" y="292.27" class="t-label" data-w="198">deep, to 25,000: costs 56,250</text>
 </g>
 <g data-grid="skip">
-<text x="106" y="169.22" class="t-label" data-w="232">shallow, to 130,000: event 187,500</text>
+<text x="106" y="169.22" class="t-label" data-w="231">shallow, to 130,000: costs 187,500</text>
 </g>
-<text x="40" y="504" class="t-note" data-w="681">The write premium is charged on the whole surviving prefix, so a shallow compaction earns little back.</text>
+<text x="40" y="504" class="t-note" data-w="589">The surviving prefix is written to the cache again, so a shallow compaction starts higher.</text>
 </svg>

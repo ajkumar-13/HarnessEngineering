@@ -86,5 +86,5 @@ for i in SHOWN[2:]:
     chip(XS[i], BOT, i)
 fig.text(X0, BOT + CH + 32, "The brief is a user turn of its own, so the roles still alternate: user, then the "
          "call that opens the tail.", "note")
-fig.caption("A cut by count orphans a result half the time; walking back to a call never does.")
+fig.caption("In this run, every second place to cut by count separates a result from its call.")
 fig.write()

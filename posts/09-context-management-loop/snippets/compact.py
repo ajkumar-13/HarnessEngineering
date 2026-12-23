@@ -1,12 +1,15 @@
-"""Post 09, section 5: the rolling compactor, and the cut that keeps the request valid.
+"""Compact: fold the older turns into one brief, and cut where the request stays valid (Section 5).
 
-compact() folds the head of the message list into one brief and keeps the last turns verbatim, cutting
-only where no tool call is left open. summarise() is a deterministic stand-in for the model call a real
-harness makes with the summarisation prompt of section 5: it keeps the named fields of that brief (the
-goal verbatim, decisions with their reasons, files touched, the last check, the live readings that could
-not be cleared, tickets opened, the next action) and drops everything else. The demonstration runs over
-the generated transcript of transcript.py and prints the naive cut, the safe cut, tokens before and after,
-and how much of the next request is still a byte-identical prefix.
+compact() replaces the older messages with a brief and keeps the newest ones word for word. It cuts only
+where every tool call has its result.
+
+summarise() stands in for the model that would write the brief in a real harness. It follows fixed rules
+and keeps the goal word for word, six of the decisions with their reasons (a repeated one counts where it
+first appeared), the files touched, the last check, the highest value of each live reading, the
+tickets and the next action. The rest is dropped.
+
+The first line of the output shows the cut that breaks: it keeps the result of call tu_38 and drops the
+call. The end of the output is the brief itself. Count the decisions in it: the run had made 37 by then.
 """
 import re
 
@@ -40,7 +43,7 @@ def compact(messages, summarise, *, keep_last=6):
 
 
 def summarise(head):
-    """A stand-in for the model's brief: the named fields of the section 5 contract, nothing else."""
+    """A stand-in for the model's brief: a few named fields, and nothing else."""
     first = head[0]["content"] if isinstance(head[0]["content"], str) else head[0]["content"][0]["text"]
     old = dict(re.findall(r"^- (goal|files touched|last check|tickets): (.*)$", first, re.M))
     goal = old.get("goal", first)                   # a rolling brief carries the goal forward verbatim

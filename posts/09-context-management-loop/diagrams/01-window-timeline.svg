@@ -219,5 +219,5 @@
 <g data-grid="skip">
 <text x="614.68" y="421.48" text-anchor="end" class="t-value" data-w="123">compact to 8,447</text>
 </g>
-<text x="40" y="504" class="t-note" data-w="548">The cheap rungs postpone the expensive one: the run compacts once, at call 138.</text>
+<text x="40" y="504" class="t-note" data-w="441">Offloading and clearing postpone the only compaction to call 138.</text>
 </svg>

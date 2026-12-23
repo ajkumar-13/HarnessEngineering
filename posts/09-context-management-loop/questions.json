@@ -18,24 +18,24 @@
         "information-loss"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Put the four context-management moves of a long-running harness in order of how much information each loses, least first.",
+      "updated": "2026-12-23",
+      "prompt": "An agent checks the wiring plans of a tram depot, and its window is filling up. Here are four things that the harness could do. Order them by how much of what the agent has seen would be lost, least first.",
       "items": [
         {
           "key": "a",
-          "text": "Reset the window behind a handoff file"
+          "text": "Start a new session that gets one page: the goal, the state and the next step"
         },
         {
           "key": "b",
-          "text": "Clear tool results already acted on"
+          "text": "Replace the thirty oldest plans in the history with one-line notes; the plan files can be opened again"
         },
         {
           "key": "c",
-          "text": "Offload a large output to disk and leave a pointer"
+          "text": "Write a new test report of 4,000 lines to a file, and put its name and both ends into the history"
         },
         {
           "key": "d",
-          "text": "Compact older turns into a summary"
+          "text": "Replace the sixty oldest turns with two pages that a model writes about them"
         }
       ],
       "answer": [
@@ -45,9 +45,10 @@
         "a"
       ],
       "partial_credit": true,
-      "explanation": "Offloading is lossless: the output is relocated, not dropped. Clearing is nearly lossless: the raw bytes go, but the call can be re-run. Compaction is lossy: the summary keeps what its brief names. A reset is total: everything not in the handoff file is gone.",
+      "explanation": "The report is only moved (offload), so nothing is lost. The plans can be opened again, so little is lost (clear). The two pages keep what their writer thought important (compact). With one page and a new session, everything that is not on the page is gone (reset).",
       "hints": [
-        "One of the four only moves bytes; one throws away a whole window."
+        "Ask of each: could the agent still get the original back?",
+        "One of the four only moves text to another place, and one throws a whole window away."
       ]
     },
     {
@@ -66,38 +67,38 @@
         "exclude-tools"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Thirty turns ago an agent called `charge_card`, which returned a payment confirmation identifier. The window is filling and the harness is about to clear spent tool results. What should happen to that result?",
+      "updated": "2026-12-23",
+      "prompt": "Thirty turns ago an agent for a tree nursery called `send_order`. The supplier accepted the order for 400 young oaks and returned its number. The window is filling, and the harness is about to clear used tool results. What should happen to this one?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Clear it to a stub like the others; the agent can re-run the call if it needs the identifier.",
+          "text": "Clear it to a stub like the others. The agent can call the tool again if it needs the number.",
           "correct": false,
-          "feedback": "Re-running the call charges the card again. The stub's recovery path does not exist for a call with a side effect."
+          "feedback": "A second call orders another 400 oaks. The stub promises a way back that does not exist for a call with a side effect."
         },
         {
           "key": "b",
-          "text": "Exclude it from clearing and carry it in the compaction brief.",
+          "text": "Exclude it from clearing, and carry the number in the brief of the next compaction.",
           "correct": true,
-          "feedback": "Correct. A result that cannot be cheaply re-obtained is excluded from clearing and summarised, the one case where the cheaper rung is wrong."
+          "feedback": "Correct. This result cannot be fetched again, so it is kept and later summarised."
         },
         {
           "key": "c",
-          "text": "Drop it with no stub at all, since the agent has already acted on it and moved on.",
+          "text": "Delete it without a stub, because the agent has acted on it and moved on.",
           "correct": false,
-          "feedback": "Dropping it silently loses the only record of a payment the agent made; a later turn may need the identifier."
+          "feedback": "The only record of the order would be gone. A later turn may need the number, for example to change the delivery."
         },
         {
           "key": "d",
-          "text": "Reset the window, because a side effect means the context cannot be managed safely.",
+          "text": "Reset the window, because a history with side effects cannot be managed safely.",
           "correct": false,
-          "feedback": "A reset loses everything not written to the handoff, which would have to carry the identifier anyway; nothing here needs the most aggressive rung."
+          "feedback": "A reset loses everything that is not in the handoff, and the handoff would have to carry the number anyway."
         }
       ],
-      "explanation": "Only deterministic results that are cheap to re-issue are safe to clear. A payment confirmation comes from a call with a side effect, so it is excluded (Anthropic's `exclude_tools` is this rule as configuration) and summarised instead.",
+      "explanation": "Clear only results that are deterministic and cheap to get again. An order number comes from a call with a side effect. Exclude the tool from clearing (`exclude_tools` in Anthropic's context editing) and put the number into the summary.",
       "hints": [
-        "Ask what \"re-run the call if needed\" would do for this particular call."
+        "What would \"re-run the call if needed\" do in this case?"
       ]
     },
     {
@@ -115,39 +116,39 @@
         "tool-result-pairing"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "A transcript holds the goal and then 40 turns, each an assistant message with one `tool_use` block followed by a user message with its `tool_result`: 81 messages. A compactor keeps `messages[-5:]` verbatim and summarises the rest. What does the next request look like?",
+      "updated": "2026-12-23",
+      "prompt": "A history holds the goal and then 25 turns. Each turn is an assistant message with two tool calls, followed by one user message with both results: 51 messages in all. A compactor summarises the older messages in one user message and puts it in front of a slice that it keeps word for word. With which slice is the next request valid?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It opens on a `tool_result` whose `tool_use` was folded away, and the API rejects it.",
-          "correct": true,
-          "feedback": "Correct. The last five messages start on turn 38's result; its call, one message earlier, went into the summary."
+          "text": "`messages[-7:]`",
+          "correct": false,
+          "feedback": "This slice starts at index 44. That is a user message with the results of turn 22, and the calls for them have been folded away."
         },
         {
           "key": "b",
-          "text": "It is valid, because five is odd and an odd slice always starts on an assistant turn.",
-          "correct": false,
-          "feedback": "With 81 messages the slice starts at index 81 - 5 = 76, a user turn; the parity of the start depends on the length and the count together, not on the count alone."
+          "text": "`messages[-8:]`",
+          "correct": true,
+          "feedback": "Correct. It starts at index 43, the assistant message of turn 22, so every kept result still has its call."
         },
         {
           "key": "c",
-          "text": "It is valid, but the goal is lost, because the goal sits in the first message, which is folded.",
+          "text": "`messages[-9:]`",
           "correct": false,
-          "feedback": "The goal sits in the head that is summarised, and the brief's contract keeps it verbatim; the request's problem is structural."
+          "feedback": "This slice starts at index 42, on the results of turn 21. Keeping more messages does not help if the cut falls inside a turn."
         },
         {
           "key": "d",
-          "text": "It is valid, and the whole history is still read from the prompt cache.",
+          "text": "`messages[-1:]`",
           "correct": false,
-          "feedback": "A compaction rewrites the message list, so the cache keeps at most the tools and system prompt; and this request is not valid at all."
+          "feedback": "The last message holds the results of turn 25. Their calls are one message earlier and would be in the summary."
         }
       ],
-      "explanation": "In an agentic transcript every user turn after the first carries the result of the call just before it, so a cut by count lands between a call and its result half the time. `compact.py` prints exactly this case: `messages[-5:]` starts on a user turn with the orphaned `tool_result` tu_38.",
+      "explanation": "The goal is message 0, assistant messages have odd indexes, and user messages with results have even ones. A slice of the last n messages starts at index 51 - n. Only an odd start is clean, so n has to be even here. Two calls in one message change nothing, because their results also come together.",
       "hints": [
-        "Work out which message index the slice starts at, and what role it has.",
-        "A user message in this transcript carries the result of the message before it."
+        "Number the messages from 0. Which indexes hold calls, and which hold results?",
+        "Work out the index at which each slice starts."
       ]
     },
     {
@@ -166,18 +167,18 @@
         "break-even"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A session sits at 160,000 tokens. A compaction brings it to 40,000 tokens, with a brief of 5,000 output tokens. Use Claude Sonnet 4.6's multipliers (output 5×, five-minute cache write 1.25×, cache read 0.1× of base input) and the model of one compaction: the summary call reads the cached 160,000 warm and writes the brief; the first call after writes the new prefix in place of the 0.1× read of the old one; every later call reads the shorter prefix. After how many later calls does the compaction break even? Give one decimal place.",
+      "updated": "2026-12-23",
+      "prompt": "A session holds 160,000 tokens. A compaction brings it to 40,000, with a brief of 5,000 output tokens. Use the prices of Claude Sonnet 4.6, relative to normal input: output 5×, writing to the five-minute cache 1.25×, reading from it 0.1×. The summary call reads the 160,000 tokens from the cache and writes the brief. The first call after it writes the new prefix instead of reading the old one. Every later call reads the shorter prefix. After how many later calls has the compaction paid for itself? Give one decimal place.",
       "answer": {
         "value": 6.25,
         "tolerance": 0.06,
         "unit": "calls"
       },
-      "precision_note": "Event: $16{,}000 + 5 \\times 5{,}000 + (1.25 \\times 40{,}000 - 16{,}000) = 16{,}000 + 25{,}000 + 34{,}000 = 75{,}000$ token-equivalents. Saving per later call: $0.1 \\times 120{,}000 = 12{,}000$. Break-even: $75{,}000 / 12{,}000 = 6.25$, as `event(40_000)` in `snippets/cache_cost.py` gives. Leaving out the brief's output gives 4.17, and not offsetting the first call's read gives 7.58; both fall outside the tolerance.",
-      "explanation": "The event is the summary call plus the write premium on the new prefix; the saving is the reads no longer paid on the 120,000 tokens removed. Dividing one by the other gives the number of later calls needed to earn the compaction back.",
+      "precision_note": "The compaction: $16{,}000 + 5 \\times 5{,}000 + (1.25 \\times 40{,}000 - 16{,}000) = 16{,}000 + 25{,}000 + 34{,}000 = 75{,}000$ token-equivalents. Saved per later call: $0.1 \\times 120{,}000 = 12{,}000$. So $75{,}000 / 12{,}000 = 6.25$. Leaving out the brief gives 4.17, and leaving out the read that the first call no longer makes gives 7.58. Both are outside the tolerance.",
+      "explanation": "Add the summary call to the extra price of the first call after it. Then divide by what each later call saves, which is the reading price of the 120,000 tokens that are gone. At a lower reading price, as on Claude Sonnet 5.6, the same compaction would need more calls.",
       "hints": [
-        "Split the event into the summary call (a warm read and an output) and the first call's write premium.",
-        "The saving per later call is 0.1× of the tokens the compaction removed."
+        "Split the cost in two: the summary call (a read and an output), and the first call after it (a write instead of a read).",
+        "Each later call saves 0.1× of the tokens that were removed."
       ]
     },
     {
@@ -195,17 +196,17 @@
         "tokens"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "At the tool boundary, a 35,907-token build log is replaced by a 486-token pointer. The run then makes 20 more calls, each re-sending the whole history. How many input tokens does the offload save across those 20 calls, ignoring the prompt cache?",
+      "updated": "2026-12-23",
+      "prompt": "A tool wrapper replaces a build log of 35,907 tokens with a pointer of 486 tokens before it enters the history. The run then makes 20 more calls, and each sends the whole history again. How many input tokens does this save over the 20 calls? Ignore the prompt cache.",
       "answer": {
         "value": 708420,
         "tolerance": 1,
         "unit": "tokens"
       },
-      "precision_note": "$(35{,}907 - 486) \\times 20 = 35{,}421 \\times 20 = 708{,}420$; the sizes are the ones `snippets/offload.py` prints. Forgetting the pointer gives 718,140, outside the tolerance.",
-      "explanation": "Every later call re-sends the history, so the saving per call is the log's size less the pointer's, and it is paid on each of the 20 calls.",
+      "precision_note": "$(35{,}907 - 486) \\times 20 = 35{,}421 \\times 20 = 708{,}420$. Forgetting the pointer gives 718,140, which is outside the tolerance.",
+      "explanation": "Each later call would have carried the log, and now it carries the pointer. The difference is saved 20 times.",
       "hints": [
-        "What does each later call send instead of the log?"
+        "What does each later call carry instead of the log?"
       ]
     },
     {
@@ -223,8 +224,8 @@
         "trace"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "Running `transcript.py` prints the output shown. The test runs' tool results are failing build logs. What percentage of the whole run, sent as one request, are those build logs? Give one decimal place.",
+      "updated": "2026-12-23",
+      "prompt": "This is the output of `transcript.py`. The results of the tool `run_tests` are failed build logs. What percentage of the whole run, sent as one request, are these logs? Give one decimal place.",
       "stimulus": {
         "kind": "code",
         "language": "text",
@@ -235,41 +236,11 @@
         "tolerance": 0.06,
         "unit": "%"
       },
-      "precision_note": "$227{,}592 / 463{,}530 = 0.4910$, so 49.1%. Dividing by the tool-result total instead ($227{,}592 / 331{,}604$, 68.6%) answers a different question and falls outside the tolerance.",
-      "explanation": "The tool-result share decides the branch: here half of the whole run is build logs, a single kind of output that offloading at the tool boundary removes, which is why the managed run of `ladder.py` never needs to clear before call 97.",
+      "precision_note": "$227{,}592 / 463{,}530 = 0.4910$, so 49.1%. Dividing by all tool results ($227{,}592 / 331{,}604$, 68.6%) answers another question and is outside the tolerance.",
+      "explanation": "One kind of output makes up almost half of the run. Offloading it in the tool wrapper removes most of that weight before it enters the history.",
       "hints": [
-        "The share is of the whole request, not of the tool results.",
-        "Divide the run_tests line by the whole-run total."
-      ]
-    },
-    {
-      "id": "hrn-009-q07",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "5",
-      "est_minutes": 12,
-      "tags": [
-        "compaction",
-        "tool-result-pairing",
-        "cut"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "This compactor keeps the last `keep_last` messages verbatim and folds the rest into a brief. On an agentic transcript it sometimes produces a request the API rejects. Fix `compact` so that the kept tail never starts on a tool result whose call was folded away, the request still opens on a user turn and the roles alternate, and at least `keep_last` messages are kept verbatim.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def open_tool_uses(msgs):\n    \"\"\"Ids of tool_use blocks in msgs whose tool_result is not also in msgs.\"\"\"\n    used, answered = set(), set()\n    for m in msgs:\n        for b in m[\"content\"] if isinstance(m[\"content\"], list) else []:\n            if b.get(\"type\") == \"tool_use\":\n                used.add(b[\"id\"])\n            elif b.get(\"type\") == \"tool_result\":\n                answered.add(b[\"tool_use_id\"])\n    return used - answered\n\n\ndef compact(messages, summarise, *, keep_last=6):\n    \"\"\"Fold the head into one brief, cutting only where no tool call is left open.\"\"\"\n    head, tail = messages[:-keep_last], messages[-keep_last:]\n    if len(head) < 2:\n        return messages\n    brief = {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": summarise(head)}]}\n    return [brief] + tail\n",
-      "solution": "def open_tool_uses(msgs):\n    \"\"\"Ids of tool_use blocks in msgs whose tool_result is not also in msgs.\"\"\"\n    used, answered = set(), set()\n    for m in msgs:\n        for b in m[\"content\"] if isinstance(m[\"content\"], list) else []:\n            if b.get(\"type\") == \"tool_use\":\n                used.add(b[\"id\"])\n            elif b.get(\"type\") == \"tool_result\":\n                answered.add(b[\"tool_use_id\"])\n    return used - answered\n\n\ndef compact(messages, summarise, *, keep_last=6):\n    \"\"\"Fold the head into one brief, cutting only where no tool call is left open.\"\"\"\n    cut = max(1, len(messages) - keep_last)\n    while cut > 1 and (open_tool_uses(messages[:cut])\n                       or messages[cut][\"role\"] != \"assistant\"):\n        cut -= 1\n    head, tail = messages[:cut], messages[cut:]\n    if len(head) < 2:\n        return messages\n    brief = {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": summarise(head)}]}\n    return [brief] + tail\n",
-      "tests": "def run(n):\n    \"\"\"The goal, then n turns of (assistant tool_use, user tool_result).\"\"\"\n    msgs = [{\"role\": \"user\", \"content\": \"goal\"}]\n    for k in range(1, n + 1):\n        msgs.append({\"role\": \"assistant\", \"content\": [\n            {\"type\": \"text\", \"text\": f\"turn {k}\"},\n            {\"type\": \"tool_use\", \"id\": f\"tu_{k}\", \"name\": \"read_file\", \"input\": {\"path\": f\"f{k}.py\"}}]})\n        msgs.append({\"role\": \"user\", \"content\": [\n            {\"type\": \"tool_result\", \"tool_use_id\": f\"tu_{k}\", \"content\": f\"contents {k}\"}]})\n    return msgs\n\n\ndef check(msgs, keep_last):\n    seen = []\n    out = compact(msgs, lambda head: seen.append(len(head)) or f\"brief of {len(head)}\", keep_last=keep_last)\n    assert out[0][\"role\"] == \"user\", \"the request must open on a user turn\"\n    assert all(a[\"role\"] != b[\"role\"] for a, b in zip(out, out[1:])), \"roles must alternate\"\n    assert not open_tool_uses(out), \"a kept tool_use lost its result\"\n    for m in out:\n        for b in m[\"content\"] if isinstance(m[\"content\"], list) else []:\n            if b.get(\"type\") == \"tool_result\":\n                assert any(c.get(\"id\") == b[\"tool_use_id\"] for x in out if isinstance(x[\"content\"], list)\n                           for c in x[\"content\"]), \"a tool_result whose tool_use was cut away\"\n    assert out[1:] == msgs[len(msgs) - len(out) + 1:], \"the tail must be the original messages, verbatim\"\n    assert len(out) - 1 >= min(keep_last, len(msgs) - 1), \"keep at least keep_last messages verbatim\"\n    assert len(out) < len(msgs), \"a long run must actually be compacted\"\n    assert seen == [len(msgs) - len(out) + 1], \"summarise must see exactly the folded head\"\n    return out\n\n\n# 1. odd and even keep_last on the same run: both land on a call, never on a result\nfor keep in (2, 3, 4, 5, 6, 7):\n    out = check(run(40), keep)\n    assert out[1][\"role\"] == \"assistant\"\n# 2. the cut walks back, not forward: keep_last=5 keeps 6 messages, not 4\nassert len(check(run(40), 5)) == 7\n# 3. a short run with nothing worth folding comes back unchanged\nassert compact(run(1), lambda h: \"x\", keep_last=6) == run(1)\n# 4. a transcript whose last turn is still open: the open call stays with its turn\nmsgs = run(10) + [{\"role\": \"assistant\", \"content\": [{\"type\": \"tool_use\", \"id\": \"tu_x\", \"name\": \"grep\", \"input\": {}}]}]\nout = compact(msgs, lambda h: \"x\", keep_last=4)\nassert out[0][\"role\"] == \"user\" and out[-1] == msgs[-1] and out[1][\"role\"] == \"assistant\"\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "A cut by count lands between a call and its result whenever the arithmetic says so. The fix walks the cut back until no tool call in the head is left open and the tail starts with an assistant turn; the brief then goes in front as a user turn of its own, so the roles still alternate.",
-      "hints": [
-        "Start the cut where the slice would, then move it towards the front of the list.",
-        "Stop when the head has no call without its result and the first kept message is an assistant turn."
+        "The share is of the whole request, and not of the tool results.",
+        "Divide the `run_tests` line by the total of the whole run."
       ]
     },
     {
@@ -287,17 +258,17 @@
         "pointer"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "An offloader replaces a 2,000-line build log with a pointer that keeps its first 15 lines. Why should the pointer keep its last 15 lines as well?",
+      "updated": "2026-12-23",
+      "prompt": "The function `offload_if_big` of Section 3 gets a tool output of 20 lines, each 1,000 characters long. That is over its limit, so it returns a pointer. How many lines of the output does the pointer repeat below its headings \"first 15 lines\" and \"last 15 lines\" together?",
       "answer": {
-        "model": "Because a failing build's error, and its final verdict, is at the end of the log.",
+        "model": "30 lines: 15 at the head and 15 at the tail, which is more than the output itself has.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?=\\W*\\w[\\w'-]*\\W+\\S+\\s+\\S)(?![\\s\\S]*\\bnot\\s+(only\\s+)?because\\b)(?![\\s\\S]*\\b(not|never|isn'?t|aren'?t|rarely|no)\\s+(at|in|near|on)\\s+the\\s+(very\\s+)?(end|ends|ending|last|bottom|tail|close)\\b)(?![\\s\\S]*\\b(errors?|fail\\w*|exceptions?|tracebacks?|stack\\s+traces?|what\\s+went\\s+wrong|exit\\s+(code|status)|verdicts?|outcomes?|final\\s+(results?|status))\\b(?:(?!\\b(not|never|isn'?t|aren'?t|rarely|no)\\b)[^.;\\n]){0,40}?\\b(at|in|near|on)\\s+the\\s+(very\\s+)?(start|beginning|top|head|first(\\s+\\d+)?\\s+lines?)\\b)(?![\\s\\S]*\\b(start|beginning|top|head|first(\\s+\\d+)?\\s+lines?)\\b[^.;\\n]{0,30}?\\b(contains?|holds?|shows?|has|have|carr(y|ies))\\s+the\\s+(errors?|fail\\w*|exceptions?|tracebacks?|stack\\s+traces?|what\\s+went\\s+wrong|exit\\s+(code|status)|verdicts?|outcomes?|final\\s+(results?|status))\\b)(?=[\\s\\S]*?(\\b(errors?|fail\\w*|exceptions?|tracebacks?|stack\\s+traces?|what\\s+went\\s+wrong|exit\\s+(code|status)|verdicts?|outcomes?|final\\s+(results?|status))\\b[^.;\\n]{0,80}?\\b(end|ends|ending|last|bottom|tail|close)\\b|\\b(end|ends|ending|last|bottom|tail|close)\\b[^.;\\n]{0,80}?\\b(errors?|fail\\w*|exceptions?|tracebacks?|stack\\s+traces?|what\\s+went\\s+wrong|exit\\s+(code|status)|verdicts?|outcomes?|final\\s+(results?|status))\\b|\\bfinal\\s+(results?|status|verdicts?|outcomes?)\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)\\s*(?:(?:it|the\\s+pointer)\\s+(?:carries|contains|holds|has|keeps|shows|repeats)\\s+|the\\s+answer\\s+is\\s+|there\\s+are\\s+|=\\s*)?(?:about\\s+|exactly\\s+|all\\s+|(?:a|in)\\s+total\\s+(?:of\\s+)?)?(?:30|thirty|15\\s*(?:\\+|plus|and)\\s*15(?:\\s*(?:=|is|makes)\\s*30)?)(?![\\d.,]*\\d)(?:\\s+(?:output\\s+)?(?:lines?|rows?))?\\b[^\\d]*(?:15[^\\d]*15[^\\d]*|\\b10[^\\d]*(?:duplicat|twice|repeat|overlap)[^\\d]*|\\b(?:has|have|only|of)\\s+20\\b[^\\d]*)?$"
         ]
       },
-      "explanation": "Offloading exists mostly for outputs like a build log, and a failing build reports its error and verdict at the end. A head-only pointer hides exactly the part the agent needs, which would force a re-read of the whole file.",
+      "explanation": "The function takes the first 15 lines and the last 15 lines without checking whether they overlap. With 20 lines, ten of them appear twice, so the pointer is longer than the output that it replaces. A limit in characters and a head in lines do not fit together when the lines are long.",
       "hints": [
-        "Where in a failing build's output does the useful part appear?"
+        "Read the two slices, `lines[:15]` and `lines[-15:]`. Does either look at the other?"
       ]
     },
     {
@@ -316,18 +287,18 @@
         "render-order"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A harness places a cache breakpoint at the end of its system prompt and then compacts the message list. On the first call after the compaction, which part of the request can still be read from the prompt cache?",
+      "updated": "2026-12-23",
+      "prompt": "A harness marks two cache breakpoints: one at the end of its system prompt, and one at the last message. On the same call it compacts the history and also puts a new tool at the top of its tool list. Which part of this request can still be read from the prompt cache?",
       "answer": {
-        "model": "The tools and the system prompt: everything that renders before the messages.",
+        "model": "Nothing. The tools come first, so both stored entries contain the old tool list.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?=\\W*\\w[\\w'-]*\\W+\\S+\\s+\\S)(?![\\s\\S]*\\bnothing\\b(?!\\s+(but|except|beyond|after|past|other\\s+than)\\b))(?![\\s\\S]*\\b(none\\s+of\\s+it|no\\s+part|neither|the\\s+whole\\s+(history|request|conversation|message\\s+list))\\b)(?![\\s\\S]*\\b(everything|all)\\s+(after|past|beyond|following)\\b)(?![\\s\\S]*\\b(not|except|but\\s+not|excluding|nor)\\s+(the\\s+)?(tools?|tool\\s+(definitions?|schemas?)|system(\\s+prompt)?)\\b)(?![\\s\\S]*\\bonly\\s+the\\s+(messages?|summary|brief|compaction|tail|recent|kept|history|tools?(?!\\s*(and|\\+|,|&))|system(\\s+prompt)?(?!\\s*(and|\\+|,|&)))\\b)(?![\\s\\S]*\\b(tools?|tool\\s+(definitions?|schemas?)|system(\\s+prompt)?)\\b(?:(?!messages?|history|summary|brief|tail)[^.;\\n]){0,40}?\\b(are|is|get|gets|must\\s+be|has\\s+to\\s+be|have\\s+to\\s+be|will\\s+be)\\s+(also\\s+)?(invalidated|lost|rewritten|re-?written|written\\s+again|missed|evicted|dropped|broken|re-?sent|re-?cached)\\b)(?=[\\s\\S]*(\\b(tools?|tool\\s+definitions?|tool\\s+schemas?)\\b[\\s\\S]*\\bsystem\\b|\\bsystem\\b[\\s\\S]*\\b(tools?|tool\\s+definitions?|tool\\s+schemas?)\\b|\\b(everything|all|the\\s+part|what(ever)?|the\\s+prefix)\\b[^.]*\\b(before|ahead\\s+of|but|except|up\\s+to)\\b[^.]*\\b(messages?|message\\s+list|breakpoint)\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(except|but|besides|apart\\s+from|other\\s+than|beyond|only)\\b)(?![\\s\\S]*\\bnothing\\s+(else|(is|was|gets|has\\s+to\\s+be|needs\\s+to\\s+be|will\\s+be)\\s+(\\w+\\s+)?(lost|invalidated|rewritten|re-?written|missed|changed|stored|written|broken)|changes|breaks)\\b)(?![\\s\\S]*\\b(not|isn'?t)\\s+(nothing|none|zero)\\b)(?![\\s\\S]*\\bjust\\s+the\\b)(?![\\s\\S]*\\b(system\\s+prompt|tools?)\\b[^.]{0,30}\\bstill\\b)(?![\\s\\S]*\\b(nothing|none)\\s+(of|from|in)\\s+the\\s+(history|messages?|conversation)\\b(?![\\s\\S]*\\b(n?or|none\\s+of)\\s+(the\\s+)?system\\b))(?=[\\s\\S]*(\\b(nothing|none|zero|nil)\\b|\\bno\\s+(cache\\s+)?(hits?|reads?|reuse)\\b|\\bneither\\s+(the\\s+)?(system|messages?|history|entry|of)\\b|\\bno\\s+(part|parts|tokens?|segment|block)\\b|\\bnot\\s+(a\\s+single|one|any)\\s+(part|token|block|segment)\\b|^\\s*0\\s*(%|tokens?|percent)?\\W*$))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "The request renders tools, then system, then messages, and an entry covers everything up to its breakpoint. A compaction rewrites only the messages, so the entry ending at the system prompt still matches; in the snippet that is the 773 tokens of tools and system prompt.",
+      "explanation": "The request is ordered tools, then system prompt, then messages. A compaction alone would leave the entry that ends at the system prompt valid. The new tool stands in front of that breakpoint, so this entry no longer matches either.",
       "hints": [
-        "Recall the order in which the request is rendered.",
-        "A rewrite invalidates only what comes at or after it."
+        "In which order are the parts of a request stored?",
+        "Which of the two changes stands further to the front?"
       ]
     },
     {
@@ -346,38 +317,39 @@
         "deep-vs-shallow"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "Compacting a 160,000-token session to 130,000 tokens takes 62.5 later calls to pay for itself; compacting it to 25,000 takes 4.2. What makes the shallow compaction so slow to pay back?",
+      "updated": "2026-12-23",
+      "prompt": "With a brief of 5,000 tokens, compacting a session from 160,000 to 130,000 tokens needs 62.5 later calls to pay for itself. A team halves the brief to 2,500 tokens. The session still ends at 130,000 tokens, and the prices are those of Claude Sonnet 4.6 (output 5×, cache write 1.25×, cache read 0.1×). What happens to the 62.5?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The write is charged on the whole surviving prefix; the saving only on the tokens removed.",
+          "text": "It falls to about 58, because most of the bill is storing the 130,000 tokens that stay.",
           "correct": true,
-          "feedback": "Correct. 1.25× of 130,000 is nearly the whole write, and 0.1× of 30,000 is a small saving per call."
+          "feedback": "Correct. The brief costs 12,500 token-equivalents less, and the whole bill falls only from 187,500 to 175,000."
         },
         {
           "key": "b",
-          "text": "Its brief has more to cover, so its summary call writes more output tokens at 5× the input price.",
+          "text": "It falls to about 31, because the brief is half as long.",
           "correct": false,
-          "feedback": "Both use the same 5,000-token brief, so the summary call costs the same 41,000 equivalents in both columns; the length of the history does not change the brief."
+          "feedback": "Only the output halves, from 25,000 to 12,500. The cost of storing the surviving 130,000 tokens is the same as before."
         },
         {
           "key": "c",
-          "text": "After a shallow compaction every later call is read at the full input price.",
+          "text": "It stays at 62.5, because the length of the brief does not count.",
           "correct": false,
-          "feedback": "Later calls read the shorter prefix from cache at 0.1× in both cases; the difference is how much shorter it is."
+          "feedback": "The brief is output, at five times the input price. It counts, and it is a small part of this bill."
         },
         {
           "key": "d",
-          "text": "A shallow compaction also invalidates the system prompt's cache entry.",
+          "text": "It falls to about 4, because the compaction is now a deep one.",
           "correct": false,
-          "feedback": "With a breakpoint at the end of the system prompt, neither compaction touches that entry."
+          "feedback": "Deep and shallow describe how far the session shrinks. It still ends at 130,000 tokens, so this is as shallow as before."
         }
       ],
-      "explanation": "The table of `cache_cost.py` splits the event: the same summary call in both columns, then a write premium of 15,250 for the deep compaction against 146,500 for the shallow one, while the shallow one saves 3,000 a call against 13,500. Compact rarely and deeply.",
+      "explanation": "The bill was 25,000 for the brief and 162,500 for storing the new prefix; the read in the summary call and the read that the first call no longer makes cancel out. With half the brief it is 175,000. Each later call still saves 3,000, so it takes 58.3 calls. To make a compaction pay, shrink what stays.",
       "hints": [
-        "Compare which line of the cost table differs most between the two columns."
+        "Write the bill as two parts: the brief, and storing what stays.",
+        "The saving per later call does not change."
       ]
     },
     {
@@ -396,54 +368,54 @@
         "observability"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Match each signal logged on a long run to what it tells the harness. One description on the right matches none of them.",
+      "updated": "2026-12-23",
+      "prompt": "An agent has been restoring the records of a radio museum for three hours. Match each observation in its trace to the best conclusion. One conclusion on the right fits none of them.",
       "left": [
         {
           "key": "a",
-          "text": "Window fill on every call"
+          "text": "The input is 171,000 tokens, and the budget is 180,000"
         },
         {
           "key": "b",
-          "text": "Tool-result share of input tokens"
+          "text": "83% of the input is catalogue pages that the agent opened"
         },
         {
           "key": "c",
-          "text": "Re-read rate of paths already read"
+          "text": "The same unchanged style guide was read on turns 12, 31 and 44"
         },
         {
           "key": "d",
-          "text": "Output tokens per turn plotted against fill"
+          "text": "At 75% fill the replies get shorter, and the agent offers to finish with nine steps open"
         },
         {
           "key": "e",
-          "text": "Cleared tool uses and tokens freed"
+          "text": "Every response reports `cleared_tool_uses: 0`"
         }
       ],
       "right": [
         {
           "key": "a",
-          "text": "The number every trigger depends on"
+          "text": "A trigger should have fired by now"
         },
         {
           "key": "b",
-          "text": "Whether offloading or clearing will help, or history itself is the weight"
+          "text": "Offloading or clearing will help more than a summary of the history"
         },
         {
           "key": "c",
-          "text": "A decision the agent has lost sight of"
+          "text": "The agent has lost sight of something it already knew"
         },
         {
           "key": "d",
-          "text": "One shape context anxiety can take"
+          "text": "Check for context anxiety"
         },
         {
           "key": "e",
-          "text": "Whether the clearing policy fired, and what it bought"
+          "text": "The clearing policy has never done anything"
         },
         {
           "key": "f",
-          "text": "Whether the model is large enough for the task"
+          "text": "The model is too small for the task"
         }
       ],
       "answer": {
@@ -453,9 +425,9 @@
         "d": "d",
         "e": "e"
       },
-      "explanation": "The five signals are ordinary trace attributes. Window fill drives the triggers, the tool-result share picks the branch, repeat reads show a lost decision, shrinking turns as fill climbs are one shape of context anxiety, and the provider's edit report shows whether clearing fired. None of them measures whether a larger model is needed.",
+      "explanation": "Window fill is what the triggers read, and this one is at 95%. A high share of tool results points to offloading and clearing. Repeated reads of an unchanged file are a symptom of lost context. Shrinking turns with steps still open are one shape of context anxiety. The provider's report shows whether clearing ran. None of the five says anything about the size of the model.",
       "hints": [
-        "Start with the one every threshold in a context policy is compared against."
+        "Begin with the observation that can be written as a share of the budget."
       ]
     },
     {
@@ -474,39 +446,39 @@
         "prevention"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Offloading turn 9's build log at the tool boundary, the next call reads 95% of itself from the prompt cache. Swapping the same pointer in ten turns later, after the log was appended, only 46% of that call matches the call before byte for byte. Why the difference?",
+      "updated": "2026-12-23",
+      "prompt": "Two harnesses shorten the same twelve laboratory reports to the same pointers. The first does it in the tool wrapper. The second puts each full report into the history and swaps in the pointer three turns later. After 100 turns, both histories are identical. Whose cache bill is higher, and why?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The swap rewrites a message earlier in the history, so every block after it misses the cache.",
+          "text": "The second, because each report was stored in full, and each swap changed the history at a place that was already stored.",
           "correct": true,
-          "feedback": "Correct. A cache entry covers everything up to its breakpoint, so a change at the log's position invalidates all ten later turns."
+          "feedback": "Correct. The full report is written and read for three turns, and after the swap everything from its place on has to be stored again."
         },
         {
           "key": "b",
-          "text": "The pointer is larger when it is written later, so more of the request is new.",
+          "text": "Neither, because the two histories are identical in the end.",
           "correct": false,
-          "feedback": "It is the same 486-token pointer in both cases; size is not what changed."
+          "feedback": "The bill is made call by call. What counts is how each request differed from the one before it, and not what the last one looks like."
         },
         {
           "key": "c",
-          "text": "The cache entry for the early turns expired during the ten turns in between.",
+          "text": "The first, because its wrapper has to process every report before the model sees it.",
           "correct": false,
-          "feedback": "Nothing in the comparison involves time; the snippet measures which bytes of the next request match the previous one."
+          "feedback": "Writing a file and building a pointer needs no model tokens."
         },
         {
           "key": "d",
-          "text": "Any offload invalidates the system prompt's entry, and the later call has a larger history to re-read.",
+          "text": "The second, because each swap also loses the stored tools and system prompt.",
           "correct": false,
-          "feedback": "An offload at the tool boundary leaves the whole prefix, system prompt included, untouched; that is why the first case reads 95%."
+          "feedback": "They stand in front of the change. If a breakpoint ends there, that entry stays valid. The loss begins at the report."
         }
       ],
-      "explanation": "At the tool boundary the log never enters the prefix, so the offload is preventative and costs nothing in cache terms. Done after the append it is a clear, with a clear's bill: the rewrite at the log's position invalidates everything after it.",
+      "explanation": "Offloading in the wrapper is preventative: the report never enters the stored prefix. The same function three turns later is corrective, and has the bill of a clear. An equal result does not mean an equal price.",
       "hints": [
-        "Find where in the request each version changes bytes the previous call sent.",
-        "A prefix match stops at the first changed block."
+        "Compare each request with the one before it.",
+        "Where in the request does the swap change something?"
       ]
     },
     {
@@ -527,37 +499,37 @@
         "exclude-tools"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A customer-support agent runs for hours. Its tools are `search_kb` (deterministic knowledge-base search), `read_logs` (returns up to 3,000 lines of a service log), `get_order_status` (live, changes over time) and `issue_refund` (a side effect returning a refund identifier). Design its context-management policy: which rung handles which results, where it runs, what triggers each rung, what is excluded from clearing and why, what the compaction brief must keep, and how the policy is checked.",
+      "updated": "2026-12-23",
+      "prompt": "A customer-support agent runs for hours. Its tools are `search_kb` (a search in a fixed knowledge base), `read_logs` (up to 3,000 lines of a service log), `get_order_status` (live, and it changes) and `issue_refund` (a side effect that returns a refund number). Design its context management. Say which move handles which results and where it runs, what triggers each move, what is excluded from clearing and why, what the brief of a compaction must keep, and how you check the policy.",
       "kind": "design",
-      "solution": "1. **Offload at the tool boundary.** `read_logs` output over a few thousand characters goes to disk with a pointer carrying the head, the tail and a grep pattern; done inside the tool wrapper it is preventative and leaves the cached prefix untouched.\n2. **Clear spent results in batches.** `search_kb` results are deterministic and cheap to re-issue, so once acted on they become stubs, oldest first, keeping the newest few, and only when a clear frees enough tokens to be worth the cache invalidation (a `clear_at_least` floor).\n3. **Exclude what cannot be re-obtained.** `get_order_status` is live and `issue_refund` has a side effect: a stub promising a re-run would re-read a changed status or issue a second refund. Both are excluded from clearing and summarised into the brief instead, the case where the cheaper rung is wrong.\n4. **Compact rarely and deeply.** At a hard trigger with headroom for the summary call, fold the old head into a structured brief that keeps the goal verbatim, decisions with reasons, refund identifiers, the last order statuses with their times, and the next action; cut only where no tool call is left open; keep the system prompt outside the history with a cache breakpoint at its end.\n5. **Triggers on fill.** A soft trigger for the cheap moves and a hard one for compaction, in absolute tokens or a fraction of the budget, never turn counts.\n6. **Reset only across sessions.** If a case outgrows one window, write a handoff with the six contract fields and test it by seeding a fresh window with it alone.\n7. **Check it.** Log window fill, tool-result share and edits applied per call, and evaluate the agent with and without compaction to see whether the brief drops a load-bearing fact.",
+      "solution": "1. **Offload in the tool wrapper.** An output of `read_logs` over a few thousand characters goes to disk. The window gets a pointer with the head, the tail, the file name and a hint to search it. Done before the log enters the history, this leaves the stored prefix untouched.\n2. **Clear in batches.** Results of `search_kb` can be fetched again at little cost. Once used, they become stubs, oldest first. The newest few stay, and nothing is cleared unless it frees enough tokens to be worth storing the history again (a `clear_at_least` floor).\n3. **Exclude what cannot be fetched again.** `get_order_status` is live, and `issue_refund` has a side effect. A stub that says \"re-run the call\" would bring a different status or a second refund. Both stay, and later go into the brief.\n4. **Compact rarely and deeply.** At a hard trigger with room left for the summary call, fold the older turns into a brief with named fields: the goal word for word, decisions with reasons, refund numbers, the last order statuses with their times, and the next action. Cut only where every call has its result. Keep the system prompt outside the history, with a cache breakpoint at its end.\n5. **Trigger on fill.** Use a soft trigger for the cheap moves and a hard one for the compaction, in tokens or as a share of a budget, and not a number of turns.\n6. **Reset only if a case outgrows one window.** Write a handoff, and test it by giving a fresh window nothing else.\n7. **Check it.** Record fill, tool-result share and applied edits on each call. Run the agent with and without compaction, and look for facts that the brief has lost.",
       "rubric": [
         {
-          "criterion": "Offloads read_logs at the tool boundary with an actionable head-and-tail pointer, and says why the boundary matters for the cache",
+          "criterion": "Offloads read_logs in the tool wrapper with a pointer that holds head and tail, and says why the place matters for the cache",
           "points": 2
         },
         {
-          "criterion": "Clears search_kb results in batches with a floor on tokens freed",
+          "criterion": "Clears search_kb results in batches, with a floor on the tokens freed",
           "points": 2
         },
         {
-          "criterion": "Excludes get_order_status and issue_refund from clearing, with the reason, and carries them in the summary",
+          "criterion": "Excludes get_order_status and issue_refund from clearing, gives the reason, and carries them in the summary",
           "points": 3
         },
         {
-          "criterion": "Specifies a compaction brief with named fields and a safe cut, triggered on fill with headroom",
+          "criterion": "Describes a brief with named fields and a safe cut, triggered on fill with room for the summary call",
           "points": 2
         },
         {
-          "criterion": "Includes a way to check the policy: per-call signals and an evaluation with and without compaction",
+          "criterion": "Says how the policy is checked: signals on each call, and a comparison with and without compaction",
           "points": 1
         }
       ],
       "answer_length": "one page",
-      "explanation": "Section 9's ladder applied to a new agent: the cheapest rung that solves each problem, prevention first, the exception for results that cannot be re-obtained, deep compactions, and measurement before trust.",
+      "explanation": "This is the ladder of Section 9 for a new agent. Prevent first, take the lowest rung that solves each problem, make an exception for results that cannot be fetched again, compact deeply, and measure.",
       "hints": [
-        "Sort the four tools by whether their results can be re-obtained cheaply, then by how large they are.",
-        "Decide which moves run before bytes enter the prefix and which rewrite it afterwards."
+        "Sort the four tools: can the result be fetched again, and how large is it?",
+        "Decide which moves run before the text enters the history, and which change it afterwards."
       ]
     },
     {
@@ -577,21 +549,21 @@
         "ralph-loop"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Explain how the reset rung depends on the handoff file of post 08 and becomes the Ralph loop of post 18. Name the fields a handoff needs before a reset is safe, the test that shows it is complete, and the sign in a trace that a handoff is short a field.",
+      "updated": "2026-12-23",
+      "prompt": "Explain how a reset depends on the handoff file of post 08, and how it turns into the Ralph loop of post 18. Name the fields that a handoff needs before a reset is safe, a test that shows whether it is complete, and the sign in a trace that a field is missing.",
       "kind": "connect",
-      "solution": "1. **Dependence on post 08.** A reset discards the window entirely, so the only thing that crosses it is state written to disk: the handoff file post 08 introduces, written atomically and rewritten rather than appended. Without it a fresh window starts from nothing.\n2. **The contract.** Six fields: a pointer to the spec, not a paraphrase; what is done, in verifiable terms such as commits and passing checks; the next concrete action; the state, meaning the branch, the last checkpoint and the paths that matter, including scratch files earlier rungs wrote; decisions with their reasons; open questions.\n3. **The completeness test.** Seed a fresh window with only the handoff and check that it can name the next action without asking a question.\n4. **The failure signature.** Repeated work at the start of each fresh window: the resumed session re-derives a decision the last one had settled, and each reset costs turns of rediscovery.\n5. **Post 18.** Doing the reset over and over against a written spec, one chunk of work per fresh window, is the Ralph loop: the move of this post becomes the architecture of long-horizon execution.",
+      "solution": "1. **What it depends on.** A reset throws the window away. Only what has been written to disk gets across, and that is the handoff file of post 08. Without it, the fresh window starts from nothing.\n2. **The fields.** A pointer to the spec; what is done, in a form that can be checked, such as commits and passing tests; the next concrete action; the state, meaning branch, last checkpoint and important paths, with the scratch files that offloading wrote; decisions with their reasons; and open questions.\n3. **The test.** Give a fresh window the handoff and nothing else. It should name the next concrete action without asking a question.\n4. **The sign.** Repeated work at the start of each window: the new session settles again what the last one had settled.\n5. **Post 18.** Do this again and again against a written spec, one piece of work per fresh window, and you have the Ralph loop. The emergency move of this post becomes the normal way of working.",
       "rubric": [
         {
-          "criterion": "Explains that a reset carries only what is on disk, the post 08 handoff file",
+          "criterion": "Explains that only what is on disk survives a reset: the handoff file of post 08",
           "points": 2
         },
         {
-          "criterion": "Names the handoff fields, including verifiable done and the next concrete action",
+          "criterion": "Names the fields, among them checkable results and the next concrete action",
           "points": 2
         },
         {
-          "criterion": "States the completeness test and the failure signature in a trace",
+          "criterion": "Gives the test for completeness and the sign of a missing field in a trace",
           "points": 2
         },
         {
@@ -600,10 +572,10 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 6 treats the reset as the post 08 handoff doing context-management duty, defines the contract, its test and its failure signature, and names the repeated reset as post 18's Ralph loop.",
+      "explanation": "Section 6 uses the handoff of post 08 for a reset, adds two fields, and says how to test it. A reset repeated against a written spec is the Ralph loop of post 18.",
       "hints": [
-        "Ask what survives when the window is thrown away.",
-        "Think of the reset done again and again against the same spec."
+        "What is left when the window is thrown away?",
+        "Imagine the reset done again and again against the same spec."
       ],
       "connects": [
         "hrn-008",
@@ -625,38 +597,38 @@
         "prevention"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Which of these moves leaves the cached prefix of the next request whole?",
+      "updated": "2026-12-23",
+      "prompt": "A travel agency's assistant is on turn 50, and the history up to turn 49 is stored in the prompt cache. Which of these changes lets the next call still read all of it from the cache?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Offloading a big output inside the tool wrapper",
+          "text": "A hotel list of 5,000 lines arrives; the wrapper writes it to a file and adds a pointer to the history.",
           "correct": true,
-          "feedback": "Correct. Inside the wrapper the output is offloaded before it is appended: the bytes never enter the prefix, so nothing already cached changes."
+          "feedback": "Correct. The pointer comes after everything that is stored, so nothing in front of it changes."
         },
         {
           "key": "b",
-          "text": "Clearing the oldest spent tool results to one-line stubs",
+          "text": "The harness sorts the tool list by name, without changing a word in it.",
           "correct": false,
-          "feedback": "Clearing rewrites a message already sent, so the cache breaks from the first cleared result."
+          "feedback": "The tools stand at the very front. A new order there means that nothing behind it matches any more."
         },
         {
           "key": "c",
-          "text": "Compacting the older turns into a structured brief",
+          "text": "The harness corrects a misspelt street name in the tool result of turn 3.",
           "correct": false,
-          "feedback": "Compaction rewrites the message list; at best the tools and system prompt stay cached."
+          "feedback": "One changed character is enough. Everything from turn 3 on has to be stored again."
         },
         {
           "key": "d",
-          "text": "Resetting the window behind a complete handoff file",
+          "text": "The harness replaces the first ten turns with a short brief.",
           "correct": false,
-          "feedback": "A reset throws the window away and starts the message history over."
+          "feedback": "At best the tools and the system prompt can still be read. The messages have to be stored again."
         }
       ],
-      "explanation": "Preventative moves act before bytes enter the prefix; corrective moves rewrite a prefix already built and cached. Offloading at the tool boundary is the only rung of the ladder that is preventative.",
+      "explanation": "A cached prefix can be read as long as it is exactly the same. Adding to the end keeps it. Changing something inside it loses the stored version from that place on, even if the change is tiny or makes the request shorter.",
       "hints": [
-        "Ask which move acts before the bytes are sent at all."
+        "For each change, ask where in the request it happens."
       ]
     },
     {
@@ -676,8 +648,8 @@
         "batching"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "`ladder.py` prints the rungs that fired in the managed run (shown). After the clear at call 97, 3% of that call matched the call before byte for byte; after the clear at call 123, 76% did. Why?",
+      "updated": "2026-12-23",
+      "prompt": "`ladder.py` clears used results at the soft trigger of 160,000 tokens, if that frees at least 10,000. After the clear at call 123 the request still holds 161,705 tokens (see the output). No clear happens on calls 124 to 137, although all of them are over the trigger. What is the reason?",
       "stimulus": {
         "kind": "code",
         "language": "text",
@@ -687,33 +659,33 @@
       "options": [
         {
           "key": "a",
-          "text": "The first clear had stubbed the oldest results, so the second rewrote from much later in the list.",
+          "text": "Too few used results have come in since, so a clear would not free 10,000 tokens.",
           "correct": true,
-          "feedback": "Correct. Oldest-first clearing rewrites from the first result it stubs; the second time, that result sat far down the list, so the prefix before it still matched."
+          "feedback": "Correct. The older results are stubs already, and the newest three and the excluded tools do not count."
         },
         {
           "key": "b",
-          "text": "The second clear freed far fewer tokens, and the share of the cache a clear destroys is proportional to the tokens it frees.",
+          "text": "The harness allows only two clears in a run.",
           "correct": false,
-          "feedback": "What breaks the cache is the position of the first rewritten message, not the number of tokens freed."
+          "feedback": "There is no such limit in the policy. The two conditions are the trigger and the tokens that a clear would free."
         },
         {
           "key": "c",
-          "text": "Between the two clears the harness moved the system prompt's breakpoint.",
+          "text": "The soft trigger is switched off as soon as the hard trigger is near.",
           "correct": false,
-          "feedback": "The breakpoint and the system prompt are the same throughout; only the message list changes."
+          "feedback": "The hard trigger is checked first, but it fires only at 190,000 tokens. Until then the soft trigger is checked on each call."
         },
         {
           "key": "d",
-          "text": "The compaction at call 138 restored the cache entries the first clear had broken.",
+          "text": "A clear would break the prompt cache, so the harness waits until the entry has expired.",
           "correct": false,
-          "feedback": "The compaction came after both clears, and a compaction rewrites the history; it restores nothing."
+          "feedback": "The script has no clock and does not look at the cache. The floor of 10,000 tokens is what keeps the clears rare."
         }
       ],
-      "explanation": "A clear rewrites the history from the first result it replaces. The first clear started at the run's first tool result, near the front; by call 123 those were stubs, so the rewrite began much later and the prefix up to it was still cached. Batching clears, and clearing enough each time, keeps the number of such rewrites small.",
+      "explanation": "A floor on the tokens freed keeps the harness from changing the history for little gain. By call 123 most of the weight is the agent's own text and results that must not be cleared. So the window goes on growing until the hard trigger, and the run is compacted at call 138.",
       "hints": [
-        "Ask where in the message list each clear made its first change.",
-        "A prefix stays cached up to the first changed block."
+        "A clear has two conditions. Which one holds on call 124, and which does not?",
+        "What did the clear at call 123 leave behind that can still be cleared?"
       ]
     }
   ]

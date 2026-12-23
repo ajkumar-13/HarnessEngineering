@@ -72,5 +72,5 @@ for (c, rung, before, after), dy in zip(rungs, (-10, -10, 0)):
 NAMES = {97: "clear", 123: "clear", 138: "compact to 8,447"}
 for (c, rung, before, after), (dx, dy, anchor) in zip(rungs, ((-10, 18, "end"), (10, 24, "start"), (-10, 5, "end"))):
     ax.text(c, after, NAMES[c], "value", anchor=anchor, dx=dx, dy=dy)
-fig.caption("The cheap rungs postpone the expensive one: the run compacts once, at call 138.")
+fig.caption("Offloading and clearing postpone the only compaction to call 138.")
 fig.write()

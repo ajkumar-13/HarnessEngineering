@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-04-ladder-title" aria-describedby="hrn-04-ladder-desc">
-<title id="hrn-04-ladder-title">Each rung up loses more and rewrites more of the cache</title>
-<desc id="hrn-04-ladder-desc">Four cards stepping up from left to right, one per rung of the ladder, cheapest first. 1 offload, lossless: loses nothing; the cached message history is untouched at the tool boundary. 2 clear, nearly lossless: loses the raw bytes; the cache is broken from the first cleared result. 3 compact, lossy: loses what the brief drops; the cache is rewritten after the system prompt. 4 reset, total: loses all the handoff lacks; the cache starts over from the handoff.</desc>
+<title id="hrn-04-ladder-title">Four moves: each rung up loses more</title>
+<desc id="hrn-04-ladder-desc">Four cards stepping up from left to right, one per rung of the ladder, ordered by what is lost. 1 offload, lossless: loses nothing; the cached message history is untouched at the tool boundary. 2 clear, nearly lossless: loses the raw bytes; the cache is broken from the first cleared result. 3 compact, lossy: loses what the brief drops; the cache is rewritten after the system prompt. 4 reset, total: loses all the handoff lacks; the cache is rewritten after the system prompt.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -130,8 +130,8 @@
 <marker id="hrn-04-ladder-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="688">Each rung up loses more and rewrites more of the cache</text>
-<text x="40" y="76" class="t-subtitle" data-w="600">The four moves, cheapest first, and what each does to the cached message history.</text>
+<text x="40" y="48" class="t-title" data-w="460">Four moves: each rung up loses more</text>
+<text x="40" y="76" class="t-subtitle" data-w="652">Ordered by what is lost. The second line of a card says what happens to the prompt cache.</text>
 <rect x="40" y="320" width="208" height="136" rx="8" class="card"/>
 <text x="56" y="352" class="t-head" data-w="77">1  offload</text>
 <text x="232" y="352" text-anchor="end" class="t-note" data-w="54">lossless</text>
@@ -158,9 +158,9 @@
 <text x="904" y="136" text-anchor="end" class="t-note" data-w="31">total</text>
 <path d="M728,152 L904,152" class="s-border w1 nofill"/>
 <text x="728" y="176" class="t-label" data-w="178">loses: all the handoff lacks</text>
-<text x="728" y="204" class="t-label" data-w="154">cache: starts over from</text>
-<text x="728" y="224" class="t-label" data-w="77">the handoff</text>
+<text x="728" y="204" class="t-label" data-w="168">cache: rewritten after the</text>
+<text x="728" y="224" class="t-label" data-w="101">system prompt</text>
 <path d="M56,296 L461.1,188.77" class="flow" marker-end="url(#hrn-04-ladder-arrow)"/>
-<text x="40" y="192" class="t-note" data-w="255">each rung up: dearer, and more is lost</text>
-<text x="40" y="504" class="t-note" data-w="620">Only offloading at the tool boundary leaves the prefix whole; make every other rewrite count.</text>
+<text x="40" y="192" class="t-note" data-w="174">each rung up: more is lost</text>
+<text x="40" y="504" class="t-note" data-w="451">Only offloading at the tool boundary leaves the stored prefix whole.</text>
 </svg>

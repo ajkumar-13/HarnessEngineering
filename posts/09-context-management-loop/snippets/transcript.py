@@ -1,11 +1,14 @@
-"""Post 09: the generated transcript every other snippet of the post runs over.
+"""The generated run that all the other scripts of this post work on.
 
-One coding task, turn by turn, in the shape the Anthropic Messages API uses: an assistant message
-carrying a tool_use block, then a user message carrying its tool_result. Everything is generated
-here with a fixed seed, so every run prints the same numbers; no model is called and nothing touches
-the network. The sizes are illustrative. Tokens are counted with tiktoken's cl100k_base encoding, an
-OpenAI tokenizer standing in for the provider's own, one message at a time; a request is the tools,
-then the system prompt, then the messages, in the order the provider renders them.
+It is one coding task of 140 turns, in the shape of Anthropic's Messages API: an assistant message
+that asks for a tool (a tool_use block), then a user message that brings back the tool_result. The
+script writes everything itself with a fixed seed, so it prints the same numbers each time. No model
+is called, and nothing goes over the network. All sizes are illustrative.
+
+Tokens are counted with tiktoken's cl100k_base encoding, an OpenAI tokeniser that stands in for the
+provider's own. A request is the tools, then the system prompt, then the messages.
+
+In the output, look at how much of the whole run is tool results, and which tool they come from.
 """
 import json
 import random
@@ -148,7 +151,7 @@ def request(msgs):
 
 
 def shared_prefix(old, new):
-    """Tokens at the front of the next request that are byte-identical to this one: the cacheable part."""
+    """Tokens at the front of the next request that are byte-identical to this one: the most a cache can reuse."""
     n = HEAD
     for a, b in zip(old, new):
         if a != b:

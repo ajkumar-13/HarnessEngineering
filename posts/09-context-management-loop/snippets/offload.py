@@ -1,11 +1,12 @@
-"""Post 09, sections 3 and 4: the two rungs that act on observations, offload and clear.
+"""Offload and clear: the two moves that act on tool results (Sections 3 and 4 of the post).
 
-offload_if_big() is the offloader of section 3: a large tool output goes to a scratch directory and the
-window gets a pointer with the head and the tail. clear_spent() is the clear rung of section 4: tool
-results already acted on become one-line stubs, except the most recent few and those of tools whose
-results cannot be cheaply re-obtained. The demonstration runs both over the generated transcript of
-transcript.py and prints tokens before and after each, and how much of the next request is still a
-byte-identical prefix (what a prompt cache can reuse). The scratch directory is temporary.
+offload_if_big() writes a large output to a scratch directory and gives the window a pointer with the
+first and the last lines. clear_spent() turns used results into one-line stubs. It keeps the newest few,
+and all results of tools that cannot simply be called again.
+
+The script tries both on the run of transcript.py. Look at the percentages in the output. They say how
+much of the next request is byte for byte the same as the one before, which is the most that a prompt
+cache can reuse from it. An offload in time keeps 95%, and the same offload ten turns later keeps 46%.
 """
 import re
 import tempfile

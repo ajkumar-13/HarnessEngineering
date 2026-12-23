@@ -1,12 +1,15 @@
-"""Post 09: the whole ladder on one run, managed against unmanaged (the Lab/gate of the post).
+"""The moves together on one run: managed against unmanaged.
 
-The same generated transcript (transcript.py) is sent twice, call by call. Unmanaged, every tool result
-is appended as it comes. Managed, the policy of section 5 runs before each call: every tool output is
-offloaded at the tool boundary when it is over 4,000 characters (offload.py); at the soft trigger, 80
-per cent of the illustrative window, spent results are cleared if that frees at least 10,000 tokens
-(the clear_at_least idea); at the hard trigger, 95 per cent, the head is compacted (compact.py). For each
-rung that fires it prints the tokens before and after, and how much of the rewritten request that call can
-still read from the prompt cache. The window, the triggers and every size are illustrative.
+The run of transcript.py is sent twice, call by call. Unmanaged, each tool result enters the history as it
+comes. Managed, three rules apply before each call:
+
+  a tool output of more than 4,000 characters is offloaded before it enters the history;
+  at the soft trigger, 80% of the window, used results are cleared if that frees at least 10,000 tokens;
+  at the hard trigger, 95% of the window, the older turns are compacted.
+
+For each clear and compaction, the output shows the tokens before and after, and how much of the rewritten
+request is the same as the call before. Look at how late the compaction comes. The window, the triggers
+and all sizes are illustrative. The fourth move, the reset, does not occur in this run.
 """
 import tempfile
 

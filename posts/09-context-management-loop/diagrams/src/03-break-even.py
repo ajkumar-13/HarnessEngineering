@@ -40,13 +40,13 @@ def line(r):
 
 
 fig = Figure(
-    "03-break-even", "A deep compaction pays back fast; a shallow one barely",
+    "03-break-even", "A deep compaction pays back fast; a shallow one slowly",
     "A line chart of the net cost of one compaction of a 160,000-token session, in token-equivalents, against the "
     "number of later calls, both lines dashed and illustrative. The deep compaction, to 25,000 tokens, in ink, "
     "starts at 56,250 and falls by 13,500 a call, crossing zero after 4.2 calls, marked with a hollow circle. The "
     "shallow compaction, to 130,000 tokens, in muted ink, starts at 187,500 and falls by 3,000 a call, crossing zero "
     "after 62.5 calls, marked with a hollow square. A dotted line marks zero, break even.",
-    subtitle="Net cost after compacting a 160,000-token session; cache_cost.py, illustrative sizes.",
+    subtitle="Net cost after compacting 160,000 tokens; illustrative sizes, prices of Claude Sonnet 4.6.",
     data_w=True)
 
 full = fig.panel(fig.row(1)[0])
@@ -62,7 +62,7 @@ ax.point(deep["calls"], 0, "circle", "ink", size=10, hollow=True)
 ax.point(shallow["calls"], 0, "square", "ink", size=10, hollow=True)
 ax.text(deep["calls"], 0, "deep: even after 4.2 calls", "value", dx=10, dy=-10)
 ax.text(shallow["calls"], 0, "shallow: even after 62.5 calls", "value", anchor="end", dx=-10, dy=24)
-ax.text(0, deep["total"], "deep, to 25,000: event 56,250", "label", dx=10, dy=-8)
-ax.text(0, shallow["total"], "shallow, to 130,000: event 187,500", "label", dx=10, dy=-8)
-fig.caption("The write premium is charged on the whole surviving prefix, so a shallow compaction earns little back.")
+ax.text(0, deep["total"], "deep, to 25,000: costs 56,250", "label", dx=10, dy=-8)
+ax.text(0, shallow["total"], "shallow, to 130,000: costs 187,500", "label", dx=10, dy=-8)
+fig.caption("The surviving prefix is written to the cache again, so a shallow compaction starts higher.")
 fig.write()

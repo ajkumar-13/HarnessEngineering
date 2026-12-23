@@ -3,11 +3,11 @@ slug: 09-context-management-loop
 title: "09 - Context management inside the loop: compaction, offloading, resets"
 summary: "A running agent fills its own window. The harness pushes back with a ladder tried cheapest first: offload, clear, compact, reset, each priced against the prompt cache it rewrites."
 date: 2026-07-22
-updated: 2026-10-14
+updated: 2026-12-23
 status: complete
 part: "Part II - Core primitives"
 level: intermediate
-reading_time: 25
+reading_time: 22
 tags: [harness-engineering, primitives, context-management, compaction, offloading, prompt-caching, context-rot]
 hero: diagrams/01-window-timeline.svg
 prerequisites: [hrn-008]

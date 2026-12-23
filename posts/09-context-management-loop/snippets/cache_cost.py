@@ -1,18 +1,23 @@
-"""Post 09, section 7: what a compaction costs the prompt cache, deep against shallow.
+"""What a compaction costs with a prompt cache: a deep one against a shallow one (Section 7).
 
-Costs are in token-equivalents: tokens times their price relative to base input. The multipliers are
-Claude Sonnet 4.6's on Anthropic's pricing and prompt-caching pages (consulted October 2026): base input
-$3 per million tokens, output $15 (5x), a five-minute cache write $3.75 (1.25x), a cache read $0.30
-(0.1x). The window sizes and the summary length are illustrative. The model of one compaction:
+Costs are in token-equivalents: one is the price of a normal input token. The prices are those of Claude
+Sonnet 4.6 on Anthropic's pricing page (checked on 23 December 2026), in dollars per million tokens:
+input 3, output 15 (5x), writing to the five-minute cache 3.75 (1.25x), reading from it 0.30 (0.1x).
+Other models read at 0.05x or less, and then both compactions need more calls to pay for themselves.
+The session sizes and the length of the summary are illustrative.
 
-  without it, every later call reads the whole 160,000-token prefix from cache at 0.1x;
-  with it, a summary call reads that same cached prefix warm at 0.1x and writes the summary as output,
-  the first call after it writes the new, shorter prefix at 1.25x in place of the 0.1x read it would
-  have made, and every later call reads the shorter prefix at 0.1x.
+  Without a compaction, every later call reads the whole 160,000 tokens from the cache.
+  With one, the summary call reads them once more and writes the summary. The next call stores the new,
+  shorter prefix, and every later call reads that.
+
+What the script assumes: the old session is still in the cache, nothing new is added to the history, and
+the whole new prefix is stored again, although tools and system prompt could keep an entry of their own.
+
+In the output, compare the two columns. The line that differs most is the first call after.
 """
 import math
 
-INPUT, OUTPUT, WRITE, READ = 3.00, 15.00, 3.75, 0.30            # $ per million tokens, Claude Sonnet 4.6
+INPUT, OUTPUT, WRITE, READ = 3.00, 15.00, 3.75, 0.30            # dollars per million tokens
 OUT_X, WRITE_X, READ_X = OUTPUT / INPUT, WRITE / INPUT, READ / INPUT
 BEFORE, SUMMARY = 160_000, 5_000                                 # the session, and the brief a model writes
 
