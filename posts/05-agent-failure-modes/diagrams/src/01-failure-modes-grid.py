@@ -20,21 +20,21 @@ BODY = (POST / "index.md").read_text(encoding="utf-8")
 # (mode, symptom in two short lines, fix component, where it is taught, phrase the body must contain)
 MODES = [
     ("Victory declaration", ("says the task is done;", "a later check fails"), "verification", "post 11",
-     "*Fix:* **verification**"),
+     "**The fix is verification:**"),
     ("Context anxiety", ("wraps up early as the", "window fills"), "context management", "post 09",
-     "*Fix:* active **context management**"),
+     "Both belong to **context management**"),
     ("One-shotting", ("the whole task in one", "large, undocumented change"), "a planner split", "post 12",
-     "*Fix:* a **planner, generator, evaluator split**"),
+     "**The fix is a planner split:**"),
     ("Doom loop", ("the same call, turn after", "turn, and no progress"), "the no-progress exit", "post 03",
-     "*Fix:* the loop's **no-progress exit**"),
+     "**The fix is the loop's no-progress exit,**"),
     ("Silent drift", ("ignores the conventions,", "run after run"), "memory and hooks", "posts 10 and 13",
-     "*Fix:* the **ratchet**"),
+     "is called **the ratchet**"),
     ("Destructive action", ("runs rm -rf, a force-push", "or DROP TABLE"), "hooks and permissions",
-     "posts 13 and 14", "hooks and permissions. This is the only mode"),
+     "posts 13 and 14", "**The fix is two layers in front of the action.**"),
 ]
 for *_, phrase in MODES:
     assert phrase in BODY, phrase
-assert "**Five of the six are performance failures**" in BODY and "**One, destructive action, is a safety failure**" in BODY
+assert "**Five of the six are performance failures:**" in BODY and "**One, destructive action, is a safety failure:**" in BODY
 
 fig = Figure(
     "01-failure-modes-grid", "Six failure modes, each with a harness fix",
@@ -46,7 +46,7 @@ fig = Figure(
     "5 silent drift, ignores the conventions run after run, memory and hooks, posts 10 and 13; 6 destructive "
     "action, runs rm -rf, a force-push or DROP TABLE, hooks and permissions, posts 13 and 14. The sixth card has a "
     "red emphasis outline and is marked the one safety failure.",
-    subtitle="Five are performance failures a re-run recovers; destructive action is a safety failure.",
+    subtitle="The work spoiled by the first five can usually be redone or undone. The sixth is a safety failure.",
     data_w=True)
 
 X0, W, GAP = 40, 280, 20
@@ -66,5 +66,5 @@ for k, (mode, symptom, fix, where, _) in enumerate(MODES):
     fig.text(x + 48, y + 132, fix, "label", bold=True)
     fig.text(x + 16, y + 156, where, "note")
 
-fig.caption("The fix is a named piece of machinery; only destructive action needs it before the act.")
+fig.caption("For a destructive action, a check afterwards comes too late: the fix has to stand in front of it.")
 fig.write()

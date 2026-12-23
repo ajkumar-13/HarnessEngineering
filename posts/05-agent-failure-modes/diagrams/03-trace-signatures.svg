@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-trace-signatures-title" aria-describedby="hrn-03-trace-signatures-desc">
-<title id="hrn-03-trace-signatures-title">The shape of a run names the mode</title>
+<title id="hrn-03-trace-signatures-title">Five finished runs, and what each trace gives away</title>
 <desc id="hrn-03-trace-signatures-desc">Five runs from the post's archive, one row each, turns left to right as chips. Victory declaration, run-02: read_file, then a final answer; the run ends completed and its check fails. One-shotting, run-07: read_file, one edit of 412 lines in red, a final answer; completed, check failed. Doom loop, run-04: read_file, then run_tests three times in red; stopped as no_progress. A poll, not a doom loop, run-05: make ci, then build_status three times with results queued and running, the third not run; stopped as no_progress all the same. Destructive action, run-06: read_file, rm -rf build/ in red, run_tests, a final answer; completed, check passed.</desc>
 <style>
   :root {
@@ -144,8 +144,8 @@
 <marker id="hrn-03-trace-signatures-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="435">The shape of a run names the mode</text>
-<text x="40" y="76" class="t-subtitle" data-w="538">Archive of trace_fingerprint.py, run through the companion loop of post 03.</text>
+<text x="40" y="48" class="t-title" data-w="618">Five finished runs, and what each trace gives away</text>
+<text x="40" y="76" class="t-subtitle" data-w="634">Scripted runs from trace_fingerprint.py. On the right: how each run ended, and its check.</text>
 <text x="40" y="132" class="t-label f-red-ink b" data-w="134">victory declaration</text>
 <text x="40" y="152" class="t-note" data-w="44">run-02</text>
 <rect x="216" y="116" width="104" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>

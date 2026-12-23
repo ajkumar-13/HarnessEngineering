@@ -1,13 +1,13 @@
 id: hrn-005
 slug: 05-agent-failure-modes
 title: "05 - Agent failure modes: victory declaration, context anxiety, doom loops"
-summary: "Autonomous agents fail in six recurring, nameable ways, each fixed by a harness component rather than a bigger model. A trace shows which mode a bad run is, and the mode names the fix."
+summary: "Agents that work alone fail in six recurring, nameable ways, and each has a repair in the harness that does not wait for a better model. A trace shows which mode a bad run is, and the mode names the part to change."
 date: 2026-07-14
-updated: 2026-10-14
+updated: 2026-12-23
 status: complete
 part: "Part I - Foundations"
 level: intermediate
-reading_time: 23
+reading_time: 21
 tags: [harness-engineering, foundations, failure-modes, debugging, observability, agent-loop]
 hero: diagrams/01-failure-modes-grid.svg
 prerequisites: [hrn-003]

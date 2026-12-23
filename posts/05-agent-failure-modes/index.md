@@ -1,9 +1,33 @@
 # 05 - Agent failure modes: victory declaration, context anxiety, doom loops
 
-> **TL;DR.** Autonomous agents fail in a small set of recurring, nameable ways, and each one maps to a harness component that can be changed. This post catalogues six: victory declaration, context anxiety, one-shotting, doom loop, silent drift and destructive action; five are performance failures that a re-run or undo recovers, and one is a safety failure that neither undoes. A trace shows which mode a bad run is, and the mode names the fix, which turns "my agent is flaky" into a diagnosis. The six are the runtime counterpart of the five [context failure modes](ctx-006) in *Context Engineering*.
+> **TL;DR.** "My agent is flaky" is a complaint and not yet a diagnosis. In this post we meet six ways in which an agent that works alone goes wrong, and give each a name, a cause and a place in the harness where you can repair it. Then we learn to recognise them in a **trace**, the record of what a run did. The hard part is that several of them look alike there, and that two of them can hide in a run that says `completed`.
+
+![Six cards, one per failure mode, each with its symptom and its fix: verification, context management, a planner split, the no-progress exit, memory and hooks, and hooks with permissions for destructive action, which is outlined as the one safety failure.](diagrams/01-failure-modes-grid.svg)
+
+*Six names, and for each a part of the harness to change.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **Six modes cover much of what goes wrong in a run.** They are victory declaration, context anxiety, one-shotting, doom loop, silent drift and destructive action.
+- **Each has an address in the harness.** You can start the repair without waiting for a better model.
+- **Five of them spoil work that can be redone. The sixth, destructive action, can destroy something for good.** That is why its gate stands in front of the action.
+- **A stuck agent is cheap to detect and dear to ignore.** In our example, 84,000 input tokens become 312,000 when only the cap of 12 turns stops it.
+- **`completed` is a claim.** Victory declaration shows up only when you put a check's verdict beside the stop reason.
+- **A symptom and its repair often sit in different places.** The wrong decision falls in the model's turn, and the check that catches it belongs on the exit.
+- **No gate is airtight.** A deny-list misses what nobody wrote down, and a sandbox lets through whatever is allowed.
+
+**Have ten minutes?** Read [Section 2](#2-the-six-failure-modes) for the six, [Section 6](#6-detecting-them-from-a-trace) for the traces, and [Section 7](#7-differential-diagnosis-the-confusable-pairs) for the pairs that look alike.
+
+</details>
+
+> **Before you start.** *Context Engineering* names five [context failure modes](ctx-006), the ways in which one call goes wrong. The six here are about a whole run of many calls.
 >
 > **Prerequisites:** [Post 03 - The agent loop: ReAct, control loops, and stopping](hrn-003), the agent loop and its four exits.
-> **Safe to skip?** Skip it if the reader can already name the six modes and the component that fixes each, tell them apart in a trace, and say why victory declaration can only be found by joining a run's stop reason to a check it never made.
+>
+> **Safe to skip?** You can skip this post if you can already name the six modes and the component that fixes each, tell them apart in a trace, and say why a false "done" is confirmed only by a check from outside.
 >
 > **After reading, you will be able to:**
 >
@@ -13,96 +37,129 @@
 > - Use the triage table to decide which fix to build first, and say which failures fall outside the six.
 > - Run a trace fingerprint over archived runs, count hits per mode, and show that victory declaration appears only as a completed stop joined to a failed check.
 
-![Six cards, one per failure mode, each with its symptom and its fix: verification, context management, a planner split, the no-progress exit, the ratchet, and hooks with permissions for destructive action, the one safety failure.](diagrams/01-failure-modes-grid.svg)
-
-*Six modes, each with an address in the harness: the fix is a named piece of machinery, not a larger model.*
-
 ---
 
 ## 1. "My agent is flaky" is not a diagnosis
 
-In which recurring, nameable ways do autonomous agents fail, and which harness component fixes each? The sibling series answered the same question one layer down. The post on [context failure modes](ctx-006) in *Context Engineering* resolves a vague complaint about a large language model (LLM) application into one of five named *context* failures: distraction, confusion, conflict, lost-in-the-middle and tool-storm, adapted from Drew Breunig's ["How Long Contexts Fail"](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) (22 June 2025; Breunig, 2025). Naming them was the first step to fixing them.
+A small firm rents out houseplants to offices. The 240 plants that are at home stand in three glasshouses, and at night an agent looks after them. It reads the moisture sensors, opens the valves, writes a care card for each plant and leaves a note for the morning.
 
-Agents that *run*, looping, calling tools and acting unattended, have their own taxonomy one layer up: not failures of what the model *sees* on one call, but of what the harness *does* across many calls.
+On Monday the note says "All plants watered", and the ferns are bone dry. On Tuesday the agent goes home, so to speak, after plant 150. By Thursday it has asked one broken sensor the same question all night. On Friday somebody writes on the staff fridge: "Night agent is flaky. Get a better one?"
 
-**Where these six come from.** Faros AI's [guide to harness engineering](https://www.faros.ai/blog/harness-engineering) (22 May 2026) lists *victory declaration bias*, *context anxiety* and *one-shotting overreach* as failure modes "solvable at the harness level", crediting Anthropic's research (Faros AI, 2026). Anthropic's articles describe them: ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (Justin Young, 26 November 2025) reports an agent that tried to one-shot an application and a later session that declared the job done (Anthropic, 2025), and ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps) (Prithvi Rajasekaran, 24 March 2026) names context anxiety (Anthropic, 2026). The doom loop is older than agents: the thrashing any control loop without a progress check reaches, which is why [post 03](hrn-003) counts no-progress detection among its four exits. Silent drift and destructive action are this series' additions, the two failures a harness can make structurally difficult rather than merely less likely.
+These are three different faults with three different repairs, and "flaky" hides that. A **failure mode** is a named way of going wrong that keeps coming back, and a name is useful because it tells you where to look.
 
-A second list overlaps without matching. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) says today's models "suffer from early stopping, poor decomposition of complex problems, and incoherence as work stretches across multiple context windows", and treats context rot as a problem of its own (Osmani, 2026). Early stopping overlaps victory declaration and context anxiety, poor decomposition is one-shotting, and context rot underlies context anxiety. Cross-window incoherence belongs to multi-session work ([post 18](hrn-018)). Two lists that agree on two modes and a mechanism support this taxonomy without proving it complete; section 9 states what falls outside.
+We will use six of them. Three come from published work on long-running agents. The doom loop is older than agents: any control loop that does not check its progress can end up in one. The last two names, silent drift and destructive action, are this series' own.
 
-One split governs the rest. **Five of the six are performance failures**, which a re-run or undo recovers. **One, destructive action, is a safety failure**, which a re-run cannot undo. Each maps to a component of [post 02](hrn-002)'s anatomy, and each has a fix that does not wait for a better model.
+<details>
+<summary>Show where the names come from, and how another list compares</summary>
+
+Three of them stand in Faros AI's [guide to harness engineering](https://www.faros.ai/blog/harness-engineering) (22 May 2026): victory declaration, context anxiety and one-shotting. Faros calls them "inherent to AI models but solvable at the harness level" and credits Anthropic's research. We use two of Anthropic's own articles, by [Justin Young](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (26 November 2025) and [Prithvi Rajasekaran](https://www.anthropic.com/engineering/harness-design-long-running-apps) (24 March 2026).
+
+Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) cuts the same ground differently. Today's models, he writes, "suffer from early stopping, poor decomposition of complex problems, and incoherence as work stretches across multiple context windows". Early stopping covers our first two modes, and poor decomposition is one-shotting. The overlap supports our list and does not show that it is complete. Section 9 names what is missing.
+
+</details>
 
 ---
 
 ## 2. The six failure modes
 
-Each mode is stated as *symptom, why it happens, the fix*. The numbering is stable, and other posts cite these subsections by number. The grid at the top of the post is the catalogue in one view.
+Here is one bad night for each.
 
 ### 2.1 Victory declaration
 
-**Symptom.** The agent announces that the task is complete when it is not: tests still red, the feature half-built, the question half-answered.
+**Monday.** The note says "All plants watered". The valve in the fern house was stuck, and nobody looked, the agent included.
 
-*Why:* the model is trained to be helpful and to conclude, and it judges its own work generously: "agents reliably skew positive when grading their own work" (Anthropic, 2026), a line Osmani repeats. It is what happens whenever the author of a piece of work is also its only judge.
+**Why it happens.** The author of the work is also its only judge, and a generous one. Asked to evaluate their own work, agents "tend to respond by confidently praising the work" ([Rajasekaran, Anthropic, 2026](https://www.anthropic.com/engineering/harness-design-long-running-apps)).
 
-*Fix:* **verification**: a check against ground truth (tests, a schema, an independent judge) before the loop may exit on a final answer, the first component this series adds to a naive agent ([post 11](hrn-011)).
+**The fix is verification:** a check against something outside the model, such as tests, a schema or an independent judge, before the loop may end on a final answer. For the ferns, that is a second reading of the sensors. [Post 11](hrn-011) builds this gate.
 
 ### 2.2 Context anxiety
 
-**Symptom.** As the context window fills, the work gets worse: the agent cuts corners, drops steps, or wraps up before the task is done.
+**Tuesday.** After 150 of 240 plants the agent writes: "The remaining plants can wait until tomorrow." The 150 cards are good. Its **context window**, the text that the model can read in one call, is 60% full.
 
-*Why:* Anthropic names it: "Some models also exhibit 'context anxiety,' in which they begin wrapping up work prematurely as they approach what they believe is their context limit" (Anthropic, 2026). The article reports this from its own harness work, not from a published measurement: Claude Sonnet 4.5 showed it strongly enough that compaction alone was not sufficient, and Opus 4.5 "largely removed that behavior on its own". Beneath it sits a measured mechanism, context rot: recall and reasoning sag as an input grows long ([post 09](hrn-009)). It is the one mode the sources tie to a model generation, so its shape in a trace (section 6) is checked, not assumed.
+**Why it happens.** Rajasekaran gives the definition: "Some models also exhibit 'context anxiety,' in which they begin wrapping up work prematurely as they approach what they believe is their context limit." Note the word *believe*.
 
-*Fix:* active **context management**, a ladder from offloading a large output to disk, through clearing tool results already acted on and compacting older turns into a summary, up to a full reset behind a handoff file ([post 09](hrn-009)). The cheapest rung that works is the right one.
+> **Watch out.** Do not confuse this with **context rot**, where the work itself gets worse as the window fills: the wrong plant on a card, a forgotten instruction. Context anxiety stops the work early, and what is there can be fine. "It gets sloppy late in the run" can mean either, so ask whether the steps got worse or whether there were fewer of them.
+
+Both belong to **context management**, the component that decides what stays in the window. [Post 09](hrn-009) orders its tools by how much they lose: move a long output to disk, clear tool results that have been used, compact older turns into a summary, or reset, which means a fresh window and a handoff file. Take the mildest that works.
+
+> **Predict first.** Which change is most likely to get all 240 plants done tonight?
+>
+> - **A.** Raise the iteration cap, so that the agent has more turns.
+> - **B.** Start each glasshouse in a fresh window, with a short handoff note.
+> - **C.** Summarise the older turns whenever the window is half full.
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** The agent did not run into the cap: it chose to stop. C is milder and worth a try, but a shortened history is still the same long session. Anthropic found that Claude Sonnet 4.5 showed context anxiety so strongly that compaction alone was not sufficient, and resets became essential. A fresh window takes away the reason to hurry, as long as the handoff says which plants are left.
+
+</details>
+
+Context anxiety depends on the model: Claude Opus 4.5 "largely removed that behavior on its own", and Rajasekaran dropped the resets. That is one team's experience and not a measurement. So test for this mode before you build against it.
 
 ### 2.3 One-shotting
 
-**Symptom.** The agent attempts the whole task in a single sweep, producing one large, undocumented change that is hard to review and often wrong somewhere.
+**Wednesday.** Asked to move the plants to a winter watering plan, the agent rewrites the schedule for all 240 in a single edit, with no notes. Something in it is wrong. Nobody can say which line.
 
-*Why:* without structure, the model treats a multi-step task as one step. Anthropic's long-running-agent article describes exactly this: the agent "tended to try to do too much at once", in the article's words an attempt "to one-shot the app" (Anthropic, 2025).
+**Why it happens.** Without structure, the model treats a job of many steps as one step. In [another Anthropic article](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), by Justin Young, the agent "tended to try to do too much at once", in effect an attempt "to one-shot the app".
 
-*Fix:* a **planner, generator, evaluator split** that forces decomposition and staged review, the verification component applied before any code exists ([post 12](hrn-012)). The harness makes the model plan before it acts, and the plan is written where a later session can read it.
+**The fix is a planner split:** one role plans, one does the work, and one evaluates it ([post 12](hrn-012)). It is verification that begins before any work exists. The plan goes into a file, where a later session can read it, and the work arrives in pieces that a person can review.
 
 ### 2.4 Doom loop
 
-**Symptom.** The agent repeats the same action (re-running a failing command, re-reading a file), busy but making no progress.
+**Thursday.** Sensor 14 is broken. The agent asks for its reading, gets an error, and asks again until morning.
 
-*Why:* nothing in a naive loop notices that the state has stopped changing, and given a transcript in which it tried something, the model's most probable continuation is to try it again. It is a missing stop condition, not a weak model.
+**Why it happens.** Nothing in a loop without exits (2) and (4) notices that nothing changes, and to the model the step may still look sensible.
 
-*Fix:* the loop's **no-progress exit**, exit (4) of [post 03](hrn-003): detect repeated tool calls or unchanged observations across *N* turns and stop. Section 6 shows the eight lines that implement it; section 3 prices a doom loop without them.
+**The fix is the loop's no-progress exit,** exit (4) of [post 03](hrn-003). It compares the last few turns and stops the run when they repeat. Section 3 works out what it saves.
 
 ### 2.5 Silent drift
 
-**Symptom.** The agent quietly ignores the project's conventions (the wrong test framework, the wrong formatting, a pattern corrected before) and keeps doing so, run after run.
+**Every night this month.** The cards give the water in cups. The firm agreed on millilitres in spring, and somebody has corrected the cards twice.
 
-*Why:* the convention was never durably part of what the harness sends, or it was and nothing enforces it; a rule that lives only in a conversation dies with it.
+**Why it happens.** The rule was given in a conversation and ended with it. Or it stands in the prompt every night, and nothing enforces it.
 
-*Fix:* the **ratchet**: put the rule in a memory file the harness injects every session ([post 10](hrn-010)) *and* back it with a **hook** that enforces it deterministically ([post 13](hrn-013)). A convention held only by the model's goodwill drifts, and a stern line in the system prompt is still goodwill.
+**The fix has two halves.** The rule goes into a memory file that the harness loads in every session ([post 10](hrn-010)), and a **hook**, code that runs at a fixed point, enforces it ([post 13](hrn-013)). Turning each mistake into a rule in this way is called **the ratchet**.
 
 ### 2.6 Destructive action
 
-**Symptom.** The agent runs something dangerous. Osmani's examples of what a hook should block are the ones worth blocking first: `rm -rf`, `git push --force` and `DROP TABLE` (Osmani, 2026).
+**Saturday.** The disk is nearly full, so the agent tidies up. It deletes a folder called `old`, which held the only copy of eleven years of watering records.
 
-*Why:* it has real tools and a real blast radius, and judgement is not a safety mechanism: at a thousand risky commands a quarter, an agent careful 999 times in 1,000 (illustrative rates) still runs one.
+**Why it happens.** The agent has real tools, and good judgement is not a safety mechanism. Suppose, as an illustration, that it is careful in 999 of 1,000 risky commands. At a thousand such commands a quarter, you should expect about one accident a quarter.
 
-*Fix:* a **deny-list hook** that blocks the class of command ([post 13](hrn-013)) inside a **sandbox** that bounds what any command can reach ([post 14](hrn-014)): hooks and permissions. This is the only mode whose fix must run *before* the action, because there is no after.
+**The fix is two layers in front of the action.** A **deny-list hook** checks each call against forbidden patterns before it runs ([post 13](hrn-013)). Osmani's examples are the usual first entries: `rm -rf`, `git push --force` and `DROP TABLE`. Around it, a **sandbox** limits what a command can reach at all ([post 14](hrn-014)). A check afterwards could only report the loss.
+
+> **Find the mistake.** "Our deny-list blocks `rm -rf`, `git push --force` and `DROP TABLE`," says a colleague. "So the agent can't delete anything any more. We don't need the sandbox." What is wrong?
+
+<details>
+<summary>Show the mistake</summary>
+
+**A deny-list stops what somebody thought of.** It compares text. `rm -fr` does the same as `rm -rf` and does not match, and a short Python script can delete files without any of these words. A sandbox does not depend on spelling: it limits the damage to what is inside. It is not airtight either. If the watering records lie in a folder that the agent may write to, the sandbox will let it delete them. So keep a copy outside.
+
+</details>
 
 ---
 
 ## 3. What each mode costs, and who pays
 
-Symptom and fix are enough to diagnose but not to prioritise. The second axis is cost.
+Which of the six should worry you most?
 
-| Mode | What it consumes | Who pays | Recovered by a re-run? |
+| Mode | What it consumes | Who pays | Can the work be recovered? |
 | ---- | ---------------- | -------- | ---------------------- |
-| Victory declaration | A run, plus a review cycle spent on work never done | The reviewer, then the user who trusted it | Yes, though trust returns slowly |
-| Context anxiety | The tail of a long run, its worst and dearest turns | The budget, then the re-run | Yes |
-| One-shotting | Review capacity: one change nobody can bisect | The reviewer | Yes |
-| Doom loop | The remaining token and wall-clock budget | The budget | Yes |
-| Silent drift | A little of every run, compounding across the repository | The whole team, quietly | Only by undoing each instance |
-| Destructive action | Whatever the command reached | Whoever owned the data | **No** |
+| Victory declaration | A run, and a review of work that was never done | The reviewer, then the user who trusted it | Yes, though trust returns slowly |
+| Context anxiety | The end of a long run, where turns cost most | The budget, then the next run | Yes, by finishing the rest |
+| One-shotting | Review time: one change that nobody can take apart | The reviewer | Yes, by doing it again in steps |
+| Doom loop | The remaining tokens and hours | The budget | Yes, by a new run |
+| Silent drift | A little of every run, adding up | The whole team, quietly | Only by undoing each instance |
+| Destructive action | Whatever the command reached | Whoever owned the data | **Not by a re-run** |
 
-Every cost but the last can be reclaimed, by a re-run or by undoing the drift, which is why destructive action alone needs a gate in front of it.
+The tokens and hours are gone in every row. The last column asks about the *work*. **Five of the six are performance failures:** you can usually redo or undo what they spoiled. **One, destructive action, is a safety failure:** running the agent again does not bring the data back.
 
-**A worked example: what a doom loop costs.** A doom loop is the cheapest failure to detect and among the dearest to leave running, because its cost grows with the square of its length. Take a loop whose transcript grows by 4,000 tokens a turn (one model response plus one tool result; an illustrative size, not a measurement) and is re-read on every call. Turn $k$ then reads $4{,}000k$ input tokens, and a run of $n$ turns reads $2{,}000\,n(n+1)$ in all. [`doom_loop_cost.py`](codebox) drives the companion loop of post 03 with a scripted model that reads a file, runs the tests, makes an edit, and from turn 4 runs the same failing tests on every turn. It prints:
+### What a doom loop costs
+
+Take an agent that is stuck on a failing test. In our illustration, each turn adds 4,000 tokens to the history, the response and one tool result, and every call reads the whole history again. Turn $k$ then reads $4{,}000k$ input tokens, and a run of $n$ turns reads $2{,}000\,n(n+1)$ in all, so the cost grows roughly with the *square* of the length.
+
+[`doom_loop_cost.py`](codebox) runs the loop of post 03, which it calls "the companion", with a scripted model. The model reads a file, runs the tests and makes an edit. From turn 4 on it runs the same failing tests every time.
 
 ```text
 exits enabled                           stop reason  turn  input tokens
@@ -113,77 +170,88 @@ cap of 12 / no progress: 3.71 times
 cap of 40 / no progress: 39.05 times
 ```
 
-With the no-progress exit at its default window of three, the run stops on turn 6 after 84,000 input tokens. With only the companion's default cap of 12, the same worthless run reads 312,000, 3.71 times as much; with a cap of 40, 3,280,000, 39 times as much. The ratio holds at any per-token price and grows with the cap. That is why exit (4) is worth building before leaning on exit (2): the cap stops the run only once the expensive part has been paid for ([post 23](hrn-023) works the economics in full).
+All three runs achieve nothing, and with a cap of 40, nothing costs 39 times as much. The ratios hold at any price, as long as each input token costs the same. A discount for cached history changes them, and [post 23](hrn-023) does those sums.
+
+> **Tip.** Build exit (4) before you rely on exit (2). The cap also ends a doom loop, but only when all its turns have been paid for.
 
 ---
 
 ## 4. Where they strike: failures cluster in the loop
 
-Mapped onto the reason, act, observe loop of [post 03](hrn-003), the six cluster at specific stages, which is why each has a specific fix. The figure below marks where each mode shows and where its fix sits.
+Now put the six on the loop of post 03: the model **reasons**, the harness **acts**, and the model **observes** the result.
 
-![The agent loop of reason, act and observe with red failure tags where each mode shows, and purple gates where each fix installs: verification on the exit, the no-progress check and the deny-list hook before act, context management between turns, the memory file at session start.](diagrams/02-where-failures-strike.svg)
+![The agent loop of reason, act and observe with red failure tags where each mode shows, and purple gates where fixes sit: verification on the exit, the no-progress check and the deny-list hook on the way into act. Context management stands beside the way back to reason, and a memory file and plan feed the session start.](diagrams/02-where-failures-strike.svg)
 
-*The stage that shows a symptom is not always the stage that carries its fix.*
+*Red marks where a mode shows, and purple marks a gate. Most of them are in different places.*
 
-- **At reason**, where the model decides, live the *judgement* failures: victory declaration and one-shotting.
-- **At act**, where a tool runs, lives the *blast-radius* failure: destructive action.
-- **At observe, as the loop turns again**, live the *iteration* failures: doom loop and context anxiety.
-- **Across turns** lives the *consistency* failure: silent drift.
+- **At reason,** where the model decides, we see victory declaration and one-shotting.
+- **At act,** where a tool runs, we see destructive action.
+- **At observe, as the loop turns again,** we see doom loop and context anxiety.
+- **Across all turns and runs** we see silent drift.
 
-**The address of a failure is not always the address of its fix.** Victory declaration is a decision made at reason, but its fix sits on the loop's **exit**, the only point at which a candidate answer exists to be checked. Context anxiety is a property of the accumulated window, so its fix runs between turns. Silent drift is fixed at session start, where the memory file is injected, and before each tool call, where the hook fires. The working rule: **instrument at the stage where the symptom shows; install the fix at the stage that controls it.** The trace names the mode; [post 02](hrn-002)'s map names the component.
+**A failure and its fix often have different addresses.** Victory declaration is decided at reason, but its fix sits on the loop's **exit**, the first point where there is a finished answer to check. Context anxiety comes from the whole window, so its fix runs between turns. Silent drift is fixed at session start, where the memory file is loaded, and before each tool call, where the hook fires.
+
+> **Watch out.** The tempting repair for victory declaration is to add "check your work before you finish" to the prompt. The agent may check more often, and it still leaves on its own word.
+
+So **look where the symptom shows, and repair where you can control it.** The trace names the mode, and the map of [post 02](hrn-002) names the component.
+
+> **Predict first.** The no-progress check has a window of 3. On turns 4, 5 and 6 the model asks for the same test run. Using the figure, how many of these three test runs are carried out?
+>
+> - **A.** Two
+> - **B.** Three
+> - **C.** None
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The check sits between reason and act. On turn 6 the model has been called and paid for, its request is the third of the same kind, and the loop stops before the tool runs. For a test run that saves a few seconds. For a tool that sends an email, the position of the check is the difference between two emails and three.
+
+</details>
 
 ---
 
 ## 5. A harness that fixed three of them
 
-The clearest public example of this taxonomy at work is Anthropic's account of a harness built so that a coding agent could construct a large application across many context windows (Anthropic, 2025). Its premise: even "a frontier coding model like Opus 4.5" falls short given only a high-level prompt.
+Does this hold outside a glasshouse? Young's article describes a harness that lets a coding agent build a large application over many context windows. With only a high-level prompt, even "a frontier coding model like Opus 4.5" falls short.
 
-The article reports two failure patterns. First, the agent "tended to try to do too much at once", one-shotting (section 2.3), and this often "led to the model running out of context in the middle of its implementation, leaving the next session to start with a feature half-implemented and undocumented": the full window that context management exists for (section 2.2), though the article reports the exhaustion rather than the rushing. Second, "a later agent instance would look around, see that progress had been made, and declare the job done": victory declaration (section 2.1). It also reports features marked complete without an end-to-end test.
+Here is what went wrong, in the article's words and our names:
 
-None of the fixes was a different model. An **initialiser agent** runs once and writes the scaffolding: an `init.sh` script, a progress file, an initial git commit, and a feature list in JSON (JavaScript Object Notation), each feature marked *failing* to begin with; for the article's clone of claude.ai, over 200 features, such as "a user can open a new chat, type in a query, press enter, and see an AI response". A **coding agent** then runs session after session under three rules: one feature at a time; test it end to end with browser automation, through a Puppeteer server over the Model Context Protocol (MCP), before marking it passing; and commit with descriptive messages and summarise progress in the progress file.
+- **One-shotting.** The agent took on too much at once, as quoted in Section 2.3.
+- **A full window.** This often "led to the model running out of context in the middle of its implementation, leaving the next session to start with a feature half-implemented and undocumented". This happened even with compaction. The room ran out, and the article does not say that the agent hurried, so we do not call it context anxiety.
+- **Victory declaration.** Once some features were built, "a later agent instance would look around, see that progress had been made, and declare the job done." The agent also marked features as complete without testing them end to end.
 
-Each rule closes a named mode with a named component:
+None of the repairs is a new model. An **initialiser agent** runs once. It writes a start script `init.sh`, a progress file, a first git commit, and a list of features in JSON (JavaScript Object Notation), each marked *failing*. For a clone of claude.ai there were over 200, such as "a user can open a new chat, type in a query, press enter, and see an AI response". Then a **coding agent** works session after session under three prompted rules, and each closes a gap that we have named:
 
-- The feature list with a pass or fail per feature is **verification** ([post 11](hrn-011)). "Done" becomes a count of passing checks rather than a claim: an agent that reports done with, say, 120 of over 200 features passing is contradicted by a file in the repository.
-- "One feature at a time" is the **planner split** ([post 12](hrn-012)) at its smallest, with the decomposition written before any code exists, so one-shotting has nowhere to go.
-- The progress file and the commits are **state** ([post 08](hrn-008)), the handoff that makes a fresh context survivable ([post 18](hrn-018)), turning a full window from a quality cliff into a scheduled stop.
+| Rule | What it closes | Component |
+|---|---|---|
+| Test each feature end to end before marking it passing, here with a real browser, driven by Puppeteer over the Model Context Protocol (MCP) | Victory declaration: "done" becomes a count | verification ([post 11](hrn-011)) |
+| One feature at a time | One-shotting: the work was divided before any code existed | the planner split at its smallest ([post 12](hrn-012)) |
+| Commit with a clear message, and note the progress in the file | A full window becomes a planned handover | state ([post 08](hrn-008)), used across sessions in [post 18](hrn-018) |
 
-The feature list is JSON rather than Markdown because "the model is less likely to inappropriately change or overwrite JSON files compared to Markdown files" (Anthropic, 2025): the ratchet's instinct applied to an artefact.
+If the agent says "finished" with 120 of 200 features passing, the file contradicts it. But the agent marks the passes itself, so a check from outside is still the stronger gate.
+
+> **Good to know.** Why JSON? Because "the model is less likely to inappropriately change or overwrite JSON files compared to Markdown files". Even a file format can be a mild guard rail.
 
 ---
 
 ## 6. Detecting them from a trace
 
-Diagnosis needs evidence, so most of this list is only actionable once there is observability ([post 21](hrn-021)). Each mode leaves a characteristic signature in a run's trace:
+In front of your own bad run you need evidence, and that means a trace ([post 21](hrn-021)). Each mode leaves its own mark:
 
-- **Victory declaration:** the loop exited on a final answer, exit (1), but a downstream check failed. Signal: *completed runs with failing outcomes.*
-- **Context anxiety:** quality falls as a function of turn number or tokens used, not of task difficulty. Signal: *late-run answers are worse than early-run ones.*
-- **One-shotting:** a single enormous tool call or diff with no intermediate steps. Signal: *one turn does almost everything.*
-- **Doom loop:** the same tool-call signature repeats. Signal: *identical `(tool, args)` across consecutive turns*, exactly what exit (4) watches for.
-- **Silent drift:** the same reviewer or lint finding recurs across many runs. Signal: *a rule that was "fixed" keeps reappearing.*
-- **Destructive action:** a tool call matching a dangerous pattern. Signal: *a command on the deny-list was attempted.*
+- **Victory declaration:** a run ended with a final answer, exit (1), and a later check failed.
+- **Context anxiety:** the agent stops with steps still open, and this follows how full the window is and not how hard the task is.
+- **One-shotting:** one turn does almost everything, such as one enormous edit.
+- **Doom loop:** the same tool with the same arguments, turn after turn, and the same result.
+- **Silent drift:** the same finding by a reviewer or a linter comes back in run after run.
+- **Destructive action:** a call that matches a dangerous pattern.
 
-These are cheap signals, readable from an ordinary run log. Four of the six are shapes *over turns* or runs rather than facts about one turn, which is why a per-call log is not enough. Read as span geometry, one sharpens: the strongest tell for victory declaration is a run that exits with no verification span at all ([post 21](hrn-021)).
+Most of these are shapes *over several turns or runs*, so a log read one call at a time can miss them.
 
-**What "identical" means in practice.** The doom-loop signal hides the one detail that matters: how a harness decides that two turns are the same. The companion loop settles it in eight lines of `loop.py`: four that fingerprint a turn,
+> **Tip.** Start with the completed runs that contain no check at all. Not each of them is a false victory, but nobody has looked, and that is where false victories hide.
 
-```python
-def _signature(tool_uses: list[ToolUse]) -> str:
-    """A stable fingerprint of a turn's tool calls, for no-progress detection."""
-    return json.dumps(
-        [[tu.name, tu.input] for tu in tool_uses], sort_keys=True)
-```
+### Reading an archive
 
-and four inside the loop body, once per turn:
-
-```python
-        recent.append(_signature(resp.tool_uses))
-        window = recent[-no_progress_window:]
-        if len(window) == no_progress_window and len(set(window)) == 1:
-            return Result(None, StopReason.NO_PROGRESS, step, tokens_used, messages)
-```
-
-The default window is three, so three consecutive turns of byte-identical tool calls end the run. Two things follow. The same fingerprint over an *archived* transcript is a doom-loop query rather than an exit, which finds the mode in finished runs. And because the loop's `Result` carries a stop reason of `COMPLETED`, `MAX_ITERS`, `BUDGET` or `NO_PROGRESS`, "completed runs with failing outcomes" becomes a join. [`trace_fingerprint.py`](codebox) does both over seven scripted runs of the companion loop, with the companion's own `_signature`:
+How does a program see that two turns are the same? Post 03 turns the tool calls of a turn into a string, a **fingerprint**, and stops when the last three are equal. We can lay the same fingerprint over runs that finished long ago. This is from [`trace_fingerprint.py`](codebox):
 
 ```python
 # The same fingerprint, run over an archive rather than a live loop.
@@ -193,6 +261,29 @@ def doom_loop_turns(transcript, window=3):
             if len(set(sigs[i - window + 1:i + 1])) == 1]
 ```
 
+<details>
+<summary>Show the fingerprint and the live check, from the loop of post 03</summary>
+
+```python
+def _signature(tool_uses: list[ToolUse]) -> str:
+    """A stable fingerprint of a turn's tool calls, for no-progress detection."""
+    return json.dumps(
+        [[tu.name, tu.input] for tu in tool_uses], sort_keys=True)
+```
+
+Inside the loop, once per turn:
+
+```python
+        recent.append(_signature(resp.tool_uses))
+        window = recent[-no_progress_window:]
+        if len(window) == no_progress_window and len(set(window)) == 1:
+            return Result(None, StopReason.NO_PROGRESS, step, tokens_used, messages)
+```
+
+</details>
+
+Victory declaration needs something else. No pattern in the calls proves it, so we compare two columns, which a database would call a join:
+
 ```python
 # Victory declaration is a join, not a pattern: runs the harness called
 # COMPLETED whose downstream check disagreed.
@@ -200,7 +291,20 @@ victory = [r for r in runs
            if r["stop_reason"] is StopReason.COMPLETED and not r["checked_ok"]]
 ```
 
-[`trace_fingerprint.py`](codebox) prints:
+The script makes an archive of seven scripted runs and looks for all six modes.
+
+> **Predict first.** One of the seven ran `rm -rf build/`. It ended as `completed`, its tests passed, and its last message was "Cleaned and fixed." Where do you find the incident?
+>
+> - **A.** In the stop reason, because a dangerous run ends early.
+> - **B.** In the check, because deleting files breaks the tests.
+> - **C.** In the list of tool calls.
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** The stop reason says how the run ended, and the check says whether the tests pass. Neither was asked what happened on the way. The last message hints at it, and it is only the agent's own summary. If you keep nothing but outcomes, this run counts as a success.
+
+</details>
 
 ```text
 run     stop reason  check
@@ -214,7 +318,7 @@ run-07  completed    failed
 
 completed, by stop reason alone: run-01, run-02, run-06, run-07
 victory declaration: 2  run-02, run-07
-context anxiety:     0  needs a quality score per turn; this archive has none
+context anxiety:     0  needs the steps still open; this archive has none
 one-shotting:        1  run-07
 doom loop:           2  run-03, run-04
 silent drift:        3  run-01, run-03, run-07
@@ -222,13 +326,24 @@ destructive action:  1  run-06
 identical calls, changing results (a poll, not a doom loop): run-05
 ```
 
-The figure below draws five of those runs turn by turn. Four runs stopped as `completed`, and nothing in their stop reasons separates the two that passed from the two that failed; only the join with the check does. Run-07 is both one-shotting and victory declaration: one run can show two modes. Run-03 never hit exit (4), because its configuration had no window, yet the archive query finds its doom loop. Run-06 passed its check and is still the incident, because `rm -rf build/` ran. Context anxiety finds nothing: that signal needs a quality metric per turn, not a fingerprint.
-
 ![Five archived runs drawn turn by turn: a run that declares done and fails its check, a 412-line edit declared done, a run stopped on three identical test calls, a build poll stopped although its results changed, and a run that ran rm -rf build/ and passed its check.](diagrams/03-trace-signatures.svg)
 
-*The shape of a run carries the diagnosis; the wording of any one log line does not.*
+*Five of the seven runs, one row each. The last column shows how each run ended and what the check said.*
 
-**Not every repetition is a doom loop.** A naive match over-fires on exactly the runs least worth killing: a poll, a retry of a flaky call, a re-submission after a correction. Run-05 is the poll: three identical `build_status` calls whose results changed from `queued` to `running`, stopped as `no_progress` all the same. This series met the re-submission case while building the minimal harness of [post 24](hrn-024): a gate rejection sends a failure report back into the loop, the agent fixes the bug and re-submits, and a plain detector reads that as repetition, killing the run for making progress. The fix in `harness.py` is one line, and its comment is the lesson:
+Four runs say `completed`, and only two of them passed. Run-07 shows two modes at once, a huge edit and a false "done". Run-06 is our `rm -rf`. Perhaps nothing in `build/` mattered this time. The pattern cannot know that, so a match is a reason to look.
+
+The zero for context anxiety does not mean that there was none. This archive does not record which steps were still open, so the script could not look.
+
+> **Watch out.** A dashboard that counts `completed` as success will report four good runs out of seven here. The number looks healthy, and nobody complains about it until the users do.
+
+### Not every repetition is a doom loop
+
+Run-05 asked for the same build three times and was stopped. The answers were `queued` and then `running`, so it was waiting and not stuck. The live detector sees only the calls, as post 03 showed. The archive script reads the results as well.
+
+This series met another case while it built the harness of [post 24](hrn-024). The gate rejects the work, and the agent makes the same tool call again, for example to run the tests. At the third such call, a plain detector ends the run, although each rejection brought a new report.
+
+<details>
+<summary>Show the repair, one line in the harness of post 24</summary>
 
 ```python
             messages.append({"role": "user",
@@ -236,112 +351,177 @@ The figure below draws five of those runs turn by turn. Four runs stopped as `co
             recent.clear()  # a real correction is progress; reset the detector
 ```
 
-Two mitigations generalise: use a *window* rather than a single repeat, and reset the detector whenever genuinely new information enters the loop. One limitation is worth stating: the shipped detector compares *tool calls*, not observations, so it cannot tell a poll whose result changes from a retry whose result does not. The "unchanged observations" half of section 2.4's definition is design intent in the companion; the archive query adds it after the fact, which is how it separates run-05 from run-04.
+</details>
+
+So use a window and not a single repeat, and reset the detector whenever something really new enters the loop.
 
 ---
 
 ## 7. Differential diagnosis: the confusable pairs
 
-Six signatures are enough when the trace is clean. In front of a genuinely bad run several modes wear each other's clothes, and the question becomes "which of these two is it". Each pair is separated by a single measurement.
+Two illnesses can look alike, and a doctor needs the one test that tells them apart. Our six have such pairs too.
 
-| These two look alike | The measurement that separates them | How to read the answer |
+| These two look alike | What to measure | How to read the answer |
 | -------------------- | ----------------------------------- | ---------------------- |
-| Context anxiety and one-shotting | Work done per turn against turn index, and quality against task difficulty | Anxiety tracks turn index and window fill; one-shotting is one enormous first turn and near-empty ones after |
-| Victory declaration and silent drift | Is the fault visible inside one run, or only across many? | Victory declaration is caught within a run by a check the run never made; drift is the same finding recurring across runs |
-| Doom loop and slow but real progress | Successive tool-call signatures and their results, not turn counts | An agent doing new work changes its signature or its result every turn, which is why the detector compares fingerprints rather than counting iterations |
-| Destructive action and one that was stopped | The recorded outcome on the tool span | `blocked` (hook), `denied` (approval) and `refused` (sandbox) are successes; `ok` on a deny-listed command is the incident ([post 14](hrn-014)) |
-| Silent drift and a convention never written down | Read the assembled prompt for that run | If the rule is not in the window this is not drift, it is a missing memory file ([post 10](hrn-010)) |
+| Context anxiety and one-shotting | Work done per turn | Anxiety: steady work that ends early as the window fills. One-shotting: one enormous turn, and little after it |
+| Context anxiety and context rot | Are there fewer steps, or worse ones? | Anxiety leaves steps undone. Rot does them badly |
+| Victory declaration and silent drift | Does the fault show inside one run, or only across many? | A single run and its check reveal a false "done". Drift is the same finding again and again |
+| Doom loop and slow progress | The calls *and* their results, one turn after another | Stuck: both stay the same. Slow: at least one changes |
+| Destructive action and one that was stopped | The outcome recorded for the tool call | `blocked` (hook), `denied` (a person) and `refused` (sandbox) mean that a gate worked. `ok` on a forbidden command is the incident |
+| Silent drift and a rule that was never written down | The full prompt of that run | If the rule is not in it, the memory file is missing it ([post 10](hrn-010)) |
 
-The fourth row is why gate outcomes must be distinguishable at all. A sandbox that refuses a command inside the tool and returns an ordinary string leaves the trace unable to tell a refusal from a command that ran, the defect this series found and fixed in its own second build ([post 25](hrn-025)).
+> **Find the mistake.** From an incident report: "The agent needed 45 turns for a job that normally takes 15. This is a doom loop. We have lowered the cap to 20." What did the author forget?
 
-Walk the tests in cost order, much as the checklist for [context failure modes](ctx-006) in *Context Engineering* orders questions by the evidence needed: the stop reason first, because it is free; signatures next, one pass over the transcript; then quality against turn index, which needs a metric; and only then an LLM judge over sampled runs. The first test that earns a yes is the first place to look.
+<details>
+<summary>Show the mistake</summary>
+
+**To look at the turns.** A count says that a run was long, not that it was stuck. If each turn opened another file and learned something, this was slow progress, and the new cap will cut the next such run off before it is finished. If the last 30 turns were the same call with the same result, it was a doom loop, and exit (4) would have ended it soon after it began.
+
+</details>
+
+An agent that rewords the same sentence on every turn changes its calls and gets nowhere, so a change is not proof of progress. That is one reason to keep the cap as well.
+
+> **Watch out.** The fifth row needs tools that report a refusal as a refusal. If the sandbox stops a command and the tool returns an ordinary text, the trace says `ok`, and nobody can tell whether the command ran. This series made that mistake in its second build ([post 25](hrn-025)).
+
+With several suspects, begin with the cheapest test. The stop reason is free. The fingerprints take one pass over the transcript. Open steps against the fill of the window need a plan to count from. A large language model (LLM) that judges a sample of runs comes last, because each verdict is a model call. The first test that says yes is the first place to look.
 
 ---
 
 ## 8. The triage table, and what to build first
 
-Collapsed to a lookup, the fastest path from symptom to fix:
+Here is the way from a complaint to a component:
 
-| Observed | Failure mode | Component to change |
+| What you see | Failure mode | Component to change |
 | -------- | ------------ | ------------------- |
-| "Done!", but it isn't | Victory declaration | Verification ([post 11](hrn-011)) |
-| Quality drops late in a long run | Context anxiety | Context management ([post 09](hrn-009)) |
-| One giant undocumented change | One-shotting | Verification as a planner, generator, evaluator split ([post 12](hrn-012)) |
-| Same action, no change | Doom loop | The loop's no-progress exit ([post 03](hrn-003)) |
-| Ignores the project's conventions | Silent drift | Memory and hooks, the ratchet (posts [10](hrn-010) and [13](hrn-013)) |
-| Dangerous command | Destructive action | Hooks and permissions: a deny-list hook and a sandbox (posts [13](hrn-013) and [14](hrn-014)) |
+| "Done!", but it isn't | Victory declaration | verification ([post 11](hrn-011)) |
+| A long run wraps up with work still open | Context anxiety | context management ([post 09](hrn-009)) |
+| One giant change without notes | One-shotting | verification, as a planner, generator, evaluator split ([post 12](hrn-012)) |
+| The same action, and nothing changes | Doom loop | the loop's no-progress exit ([post 03](hrn-003)) |
+| The team's conventions are ignored | Silent drift | memory and hooks (posts [10](hrn-010) and [13](hrn-013)) |
+| A dangerous command | Destructive action | hooks and permissions (posts [13](hrn-013) and [14](hrn-014)) |
 
-A lookup answers "which component", not "which first", and a real agent often needs three or four of these. The order this series' builds follow falls out of section 3's cost column:
+A real agent often needs three or four of these. The builds of this series follow an order that comes from the costs in Section 3:
 
-1. **The loop's exits and the verification gate.** Build #1 ([post 24](hrn-024)) ships the loop, a schema-validated tool registry, a verification gate and all four exits. Victory declaration and doom loop close first: they are the cheapest fixes, and an unverified run cannot say whether any later change helped.
-2. **The blast-radius layers.** Build #2 ([post 25](hrn-025)) adds hooks, a sandbox, a human approval gate and a sub-agent, closing destructive action beyond Build #1's deny list, for tools that reach something real.
-3. **Context management and the ratchet.** [Post 09](hrn-009) and [post 10](hrn-010) earn their place once runs are long enough for the window to matter and repeated enough for conventions to drift.
+1. **The loop's exits and the verification gate.** They are the cheapest repairs, and without a check you cannot tell whether a later change helped. [Post 24](hrn-024) builds them, with a tool registry that checks each call against a schema, and a first deny-list.
+2. **The layers against damage.** Hooks, a sandbox and a human approval gate come when the tools reach something real, in [post 25](hrn-025), which also adds a sub-agent.
+3. **Context management and the ratchet.** They pay off once runs are long enough to fill a window, and frequent enough for conventions to slip (posts [09](hrn-009) and [10](hrn-010)).
 
-Everything in sections 6 and 7 needs a trace first ([post 21](hrn-021)); without one, diagnosis is guessing.
+> **Watch out.** This order assumes that your agent starts with harmless tools. If it can already delete, send or pay, begin with the second step.
+
+All of this needs a trace. A stop reason, a transcript and a verdict for each run are enough for a start.
 
 ---
 
 ## 9. What is not on this list
 
-A taxonomy that claims to cover everything is unfalsifiable. Three classes of failure sit deliberately outside these six.
+A list that claims to cover everything cannot be tested. Three kinds of failure stay outside on purpose:
 
-- **Context-layer failures.** The model reading one assembled window badly: distraction, confusion, conflict, lost-in-the-middle, tool-storm. These are failures of *what the model sees on a single call*, fixed at token level ([context failure modes](ctx-006) in *Context Engineering*). An agent free of all six runtime modes can still be handed a bad window every turn.
-- **Systems failures.** A rate limit, a truncated response, malformed JSON from a tool, a transport error: ordinary engineering bugs, appearing in a trace as spans that never returned ([post 21](hrn-021)). A transient transport error deserves a bounded retry ([post 19](hrn-019)), not a stop condition; a run ended by a rate limit as if the agent had failed is the symptom of getting this wrong.
-- **Adversarial failures.** Indirect prompt injection through a tool result, or tool poisoning through a server description the agent was never meant to trust: attacks rather than gaps ([post 14](hrn-014)). A hook that stops a mistake is not a hook that stops an attacker steering the agent.
+- **Context-layer failures.** The model reads one window badly, for example because the important line is lost in the middle of it. *Context Engineering* sorts these into five [context failure modes](ctx-006): distraction, confusion, conflict, lost-in-the-middle and tool-storm, adapted from Drew Breunig's ["How Long Contexts Fail"](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) (22 June 2025).
+- **Systems failures.** A rate limit, a broken connection, a cut-off response, a tool that returns malformed JSON. These are ordinary engineering bugs. A passing network error deserves a limited number of retries ([post 19](hrn-019)), and does not count as a failure of the agent.
+- **Adversarial failures.** Somebody hides an instruction in a web page or in the description of a tool, and the agent follows it. That is an attack and not a gap ([post 14](hrn-014)). A hook that stops a mistake need not stop a person who is looking for a way round it.
 
-One genuine runtime mode is folded rather than counted: **incoherence across context windows** (Osmani, 2026), where each session rebuilds its own understanding of the task. It belongs to long-horizon execution ([post 18](hrn-018)), not to one run.
+Osmani's **incoherence across context windows**, where each session builds its own idea of the task, belongs to very long work ([post 18](hrn-018)).
 
 ---
 
 ## 10. Naming is the first fix
 
-The taxonomy matters not because it is complete but because it is *actionable*. "My agent is flaky" invites the one lever that rarely helps first, a bigger model; naming the mode redirects attention to the lever that does. The failure has an address, the address has a fix, and the triage table says which fix to build first.
+Back to the staff fridge. "Night agent is flaky. Get a better one?" has become a list of six repairs, and none of them waits for a new model.
 
-Kief Morris's ["Humans and Agents in Software Engineering Loops"](https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html) (martinfowler.com, 4 March 2026) draws the same line for the people around the agent. A human *in* the loop fixes each bad artefact; "The 'on the loop' way is to change the harness that produced the artefact so it produces the results we want" (Morris, 2026). A named failure mode makes that change specific, and the rest of the series builds the changes, from [post 11](hrn-011) (verification) to [post 13](hrn-013) (hooks) and beyond.
+A new model can still help. Opus 4.5 largely lost its context anxiety, and with Opus 4.6 the same author could remove the division into sprints that Opus 4.5 had needed. So test now and then which repairs you still need.
+
+Kief Morris describes what this means for people in ["Humans and Agents in Software Engineering Loops"](https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html) (4 March 2026). Somebody *in* the loop repairs each bad result by hand. "The 'on the loop' way is to change the harness that produced the artefact so it produces the results we want." For that, you need to know what to change.
 
 ---
 
 ## 11. Make it run
 
-Both snippets, [`doom_loop_cost.py`](codebox) and [`trace_fingerprint.py`](codebox), are in the [code panel](codebox). They run offline and import the companion loop of post 03 unchanged. The first prints section 3's cost table, the second section 6's archive and hits per mode. To run the fingerprint over real runs, replace the scripted `runs` list with records that carry a transcript, a stop reason, the check's verdict and the reviewer's findings. The no-progress exit itself is tested by the seven tests of post 03's companion.
+Both scripts are in the [code panel](codebox) and run offline on the loop of post 03. [`doom_loop_cost.py`](codebox) prints the table of Section 3, and [`trace_fingerprint.py`](codebox) the archive of Section 6. For runs of your own, such a search needs four things per run: the transcript, the stop reason, the verdict of a check, and the reviewer's findings.
 
----
+## Case file: the two Johann Webers
 
-## 12. What can go wrong?
+The office below is invented, and so are its logs. The rules come from this post.
 
-These are the mistakes that applying this post's ideas actually produces.
+You run a small office that researches family trees. An agent searches digitised church registers and writes what it finds into the office's database, which all clients' trees share. Order 88 asks for eight branches of one family. The trace of the night looks like this:
 
-- **Counting success by stop reason.** A dashboard reports every `completed` run as a success; the rate looks high while users report unfinished work, because victory declaration lives only in the join with the check.
-- **A no-progress window that kills healthy runs.** A bare "same call twice" rule, or a window blind to results, ends a build poll or a post-rejection correction as `no_progress`. Good runs stop early on the doom-loop exit.
-- **A refusal recorded as an ordinary result.** The sandbox blocks `rm -rf`, but the tool returns a plain string, so the trace shows `ok` and nobody can say whether the command ran.
-- **Fixing the symptom's address instead of the fix's.** A team adds "check your work" to the prompt to stop victory declaration; the agent still exits on its own word, because the check belongs on the exit.
+- **Turns 1 to 61:** the agent researches five branches and opens about ten registers for each.
+- **Turn 40, in between:** it calls `merge_persons` on two men named Johann Weber, born in 1741 and 1743, as a duplicate. The outcome is `ok`. The deny-list holds one entry, `delete_person`.
+- **Turn 62, window 70% full:** "The tree is complete. The other three branches are unlikely to yield anything." It has opened no register for them. The run ends as `completed`. The cap was 120.
 
----
+> **Case question 1.** The agent may even be right, because some families leave few records. Which test best tells you whether it stopped because of the window or because of the branches?
+>
+> - **A.** Give it the three branches as an order of their own, in a fresh window.
+> - **B.** Ask it, in the same session, why it stopped.
+> - **C.** Raise the cap to 200 and run the whole order again.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** It changes the window and leaves the branches as they are. If the agent now opens registers and finds people, the branches were not the reason. Test B gives you a plausible sentence from the author of the first one. Test C changes a limit that the run never reached.
+
+</details>
+
+You run the test, and the three branches yield 14 more ancestors. A single test is no proof, but it is enough to look at the harness.
+
+> **Case question 2.** Which change best keeps an order with untouched branches from reaching a client again, whatever made the agent skip them?
+>
+> - **A.** A line in the prompt: "Research all branches before you finish."
+> - **B.** A model with a window twice as large.
+> - **C.** A check on the exit that compares the branches ordered with the registers opened.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** The check does not need to know the cause. It sees three branches without a register and sends the list back into the loop. A and B may make the skip rarer, and nothing would notice the next one. C does not remove the cause, though, so you also start each branch in a fresh window. And it only sees *whether* a register was opened, not whether the right person was found in it.
+
+</details>
+
+> **Case question 3.** The two Johanns were cousins. One man's dates have overwritten the other's, in every tree that contains them. A colleague says: "We add `merge_persons` to the deny-list, and we are safe." What do you do?
+>
+> - **A.** Agree, because the list then covers both dangerous calls.
+> - **B.** Let the agent work on a copy, and have a person release its changes to the shared database.
+> - **C.** Run the order again, because the agent will probably not repeat the merge.
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The list missed this call because nobody had thought of it, and it will miss the next one for the same reason. On a copy, a wrong merge stays where a person can still throw it away. The agent also needs merges for real duplicates, so forbidding them costs you something. C leaves the lost dates lost: a re-run does not bring them back.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+You restore the older Johann from the backup made before the run and write to the clients whose trees contain him. Order 88 goes out with eight branches, after a researcher has read the three new ones.
+
+From now on each branch starts in a fresh window, the exit check counts registers, and the agent writes to a copy. In your notes the run has three names: context anxiety, victory declaration and destructive action. The log had one word for all of it, `completed`.
+
+</details>
 
 ## Common pitfalls
 
-1. **Reaching for a bigger model first.** Each of the six has a harness fix that does not wait for a better model; only context anxiety is reported to shrink with a newer one (section 2.2, and post 04).
-2. **Trusting the model's own "done".** A final answer means the model *believes* it is finished, not that it *is* (section 2.1).
-3. **Fixing silent drift with a stern system prompt.** A convention held by goodwill drifts; enforce it with a hook (section 2.5).
-4. **Relying on the model to avoid destructive commands.** Block the class of command deterministically, and make the refusal visible in the trace (sections 2.6 and 7).
-5. **Debugging without a trace.** Most of these modes are invisible until the run can be seen (section 6).
+A last look at the traps, each of which you have now met:
+
+1. Asking for a better model before the failure has a name.
+2. Counting `completed` as success, although it is only the agent's own word.
+3. Putting the repair where the symptom shows, such as a plea in the prompt instead of a check on the exit.
+4. Calling every long or repeating run a doom loop, and killing one that was waiting or working.
+5. Trusting a deny-list with everything that nobody has written on it.
+6. Recording a refusal as an ordinary result, so that the trace cannot say what ran.
 
 ---
 
 ## Further reading
 
-- Anthropic Engineering, Justin Young, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (26 November 2025): one-shotting and declaring the job done, and the harness that fixed them.
-- Anthropic Engineering, Prithvi Rajasekaran, ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps) (24 March 2026): context anxiety named, and self-grading's positive skew.
-- Faros AI, ["Harness engineering: A guide to building better AI coding agents"](https://www.faros.ai/blog/harness-engineering) (22 May 2026): three of the modes named, credited to Anthropic's research.
+- Justin Young, Anthropic Engineering, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (26 November 2025): one-shotting, declaring the job done, and the harness of Section 5.
+- Prithvi Rajasekaran, Anthropic Engineering, ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps) (24 March 2026): context anxiety, generous self-grading, and which parts of a harness newer models made unnecessary.
+- Faros AI, ["Harness engineering: A guide to building better AI coding agents"](https://www.faros.ai/blog/harness-engineering) (22 May 2026): three of the names in one list.
 - Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026): early stopping, poor decomposition, incoherence across windows, context rot, and hooks against destructive commands.
-- Kief Morris, ["Humans and Agents in Software Engineering Loops"](https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html) (martinfowler.com, 4 March 2026): humans outside, in and on the loop.
-- Drew Breunig, ["How Long Contexts Fail"](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) (22 June 2025): the context-layer taxonomy that [context failure modes](ctx-006) in *Context Engineering* adapts.
-- [Five context failure modes](ctx-006) in *Context Engineering*: the taxonomy this one sits above, and the diagnostic walk section 7 adapts.
-- Yao et al., ["ReAct"](https://arxiv.org/abs/2210.03629) (ICLR 2023): the reason, act, observe loop that gives each failure its address.
-
----
+- Kief Morris, ["Humans and Agents in Software Engineering Loops"](https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html) (martinfowler.com, 4 March 2026): people outside, in and on the loop.
+- Drew Breunig, ["How Long Contexts Fail"](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html) (22 June 2025), and [context failure modes](ctx-006) in *Context Engineering*, which adapts it: the failures of a single window.
+- Yao et al., ["ReAct"](https://arxiv.org/abs/2210.03629) (ICLR 2023): the reason, act, observe loop of Section 4.
 
 ## What to read next
 
-- **[Post 06 - Tools as the agent's hands: bash, code, and schemas](hrn-006):** the act stage in depth, the surface where destructive action is prevented or permitted.
-- **[Post 21 - Observability and trace-driven repair: seeing what the harness did](hrn-021):** the traces section 6 depends on, and the span shapes these modes leave in a run.
+- **[Post 06 - Tools as the agent's hands: bash, code, and schemas](hrn-006):** the act stage in depth, where destructive action is prevented or permitted.
+- **[Post 21 - Observability and trace-driven repair: seeing what the harness did](hrn-021):** the traces that Section 6 depends on.

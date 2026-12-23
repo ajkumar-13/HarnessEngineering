@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/05-agent-failure-modes/diagrams/src/03-trace-signatures.py
 Writes posts/05-agent-failure-modes/diagrams/03-trace-signatures.svg.
 Every run, turn, tool call, result, stop reason and check verdict comes from trace_fingerprint.py,
-imported (it builds its archive by running the companion loop of post 03's snippets/project/agent-loop/); the mode named on each
+imported (it builds its archive by running the loop of post 03); the mode named on each
 row is the snippet's own hit list. Turn-by-turn form of hrn_fig_design.md section 1: a tool call is an act chip
 (orange), the final answer a model chip (blue), a failing turn red, a result returned green, the exit purple.
 """
@@ -25,8 +25,8 @@ for name, mode in ROWS:
     if mode:
         assert name in tf.hits[mode], (name, mode)
 assert tf.polls == {"run-05"} and "run-07" in tf.hits["victory declaration"]
-for phrase in ("three identical `build_status` calls whose results changed from `queued` to `running`",
-               "Run-06 passed its check and is still the incident", "Run-07 is both one-shotting and victory"):
+for phrase in ("The answers were `queued` and then `running`",
+               "Run-06 is our `rm -rf`", "Run-07 shows two modes at once"):
     assert phrase in BODY, phrase
 
 
@@ -59,14 +59,14 @@ def chips(run):
 
 
 fig = Figure(
-    "03-trace-signatures", "The shape of a run names the mode",
+    "03-trace-signatures", "Five finished runs, and what each trace gives away",
     "Five runs from the post's archive, one row each, turns left to right as chips. Victory declaration, run-02: "
     "read_file, then a final answer; the run ends completed and its check fails. One-shotting, run-07: read_file, "
     "one edit of 412 lines in red, a final answer; completed, check failed. Doom loop, run-04: read_file, then "
     "run_tests three times in red; stopped as no_progress. A poll, not a doom loop, run-05: make ci, then "
     "build_status three times with results queued and running, the third not run; stopped as no_progress all the same. Destructive "
     "action, run-06: read_file, rm -rf build/ in red, run_tests, a final answer; completed, check passed.",
-    subtitle="Archive of trace_fingerprint.py, run through the companion loop of post 03.",
+    subtitle="Scripted runs from trace_fingerprint.py. On the right: how each run ended, and its check.",
     data_w=True)
 
 LEFT, CHIP0, EXIT_X = 40, 216, 760

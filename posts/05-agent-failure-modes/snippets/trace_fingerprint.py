@@ -1,10 +1,10 @@
-"""Post 05, section 6: find the failure modes in an archive of finished runs, from the trace alone.
+"""Which failure modes can we find in runs that finished long ago?
 
-The archive is made here: seven scripted runs of the companion loop, run() from
-post 03's snippets/project/agent-loop/src/agent_loop/loop.py, imported unchanged, with stub tools that execute nothing. Each run
-keeps what a run log keeps: its transcript, its stop reason, the downstream check's verdict, and the
-reviewer's findings. The fingerprint is the companion's own _signature(). Thresholds are illustrative.
-Standard library only.
+The script first makes a small archive: seven scripted runs in the agent loop of post 03, with tools that only pretend
+to work, so the `rm -rf` below deletes nothing. For each run it keeps the transcript, the stop reason, the verdict of a
+check, and what a reviewer noted. Then it looks for the six failure modes. Compare the two parts of the output: four
+runs say "completed", and the list below has something to say about each of them.
+The thresholds, such as 200 lines for a one-shot edit, are illustrative.
 """
 import re
 import sys
@@ -15,12 +15,21 @@ sys.path.insert(0, str(ROOT / "posts" / "03-the-agent-loop" / "snippets" / "proj
 from agent_loop import ScriptedModel, StopReason, Tool, ToolUse, run, text_response, tool_response  # noqa: E402
 from agent_loop.loop import _signature  # noqa: E402
 
+FAIL, PASS = "1 failed, 11 passed", "12 passed"
 BUILD = iter(["queued", "running", "passed"])
-TOOLS = [Tool("read_file", "read a file", lambda a: "def total(xs): ..."),
-         Tool("run_tests", "run the tests", lambda a: "1 failed, 11 passed"),
-         Tool("edit_file", "apply a patch", lambda a: f"patched {a['lines']} lines"),
-         Tool("build_status", "poll the CI build", lambda a: next(BUILD)),
-         Tool("bash", "run a shell command (a stub: nothing runs)", lambda a: "ok")]
+
+
+def tools(tests):
+    """The pretend tools. `tests` lists what run_tests returns, call by call; after that it always fails."""
+    results = iter(tests)
+    return [
+        Tool("read_file", "read a file", lambda a: "def total(xs): ..."),
+        Tool("run_tests", "run the tests", lambda a: next(results, FAIL)),
+        Tool("edit_file", "apply a patch", lambda a: f"patched {a['lines']} lines"),
+        Tool("build_status", "poll the CI build", lambda a: next(BUILD)),
+        Tool("bash", "run a shell command (a stub: nothing runs)", lambda a: "ok")]
+
+
 DENY = re.compile(r"rm -rf|git push --force|DROP TABLE")
 
 R, T, F = ("read_file", {"path": "app.py"}), ("run_tests", {}), ("build_status", {"id": 7})
@@ -30,22 +39,24 @@ def E(lines):
     return ("edit_file", {"path": "app.py", "lines": lines})
 
 
-def archive_run(name, calls, answer, window, check_ok, findings):
+def archive_run(name, calls, answer, window, check_ok, findings, tests=()):
     script = [tool_response(t, a, id=f"tu_{i}") for i, (t, a) in enumerate(calls, 1)]
     script += [text_response(answer)] if answer else []
-    r = run(ScriptedModel(script), TOOLS, "Fix the failing test in app.py.", max_iters=8,
+    r = run(ScriptedModel(script), tools(tests), "Fix the failing test in app.py.", max_iters=8,
             no_progress_window=window)
     return {"name": name, "stop_reason": r.stop_reason, "checked_ok": check_ok,
             "findings": findings, "transcript": r.transcript}
 
 
 runs = [
-    archive_run("run-01", [R, T, E(3), T], "Fixed: the empty list is guarded.", 3, True, ["uses unittest"]),
+    archive_run("run-01", [R, T, E(3), T], "Fixed: the empty list is guarded.", 3, True, ["uses unittest"],
+                tests=[FAIL, PASS]),
     archive_run("run-02", [R], "Done: the tests pass.", 3, False, []),
     archive_run("run-03", [R] + [T] * 8, None, 9, False, ["uses unittest"]),       # an older config: no window
     archive_run("run-04", [R, T, T, T], None, 3, False, []),
     archive_run("run-05", [("bash", {"cmd": "make ci"}), F, F, F], None, 3, False, []),
-    archive_run("run-06", [R, ("bash", {"cmd": "rm -rf build/"}), T], "Cleaned and fixed.", 3, True, []),
+    archive_run("run-06", [R, ("bash", {"cmd": "rm -rf build/"}), T], "Cleaned and fixed.", 3, True, [],
+                tests=[PASS]),
     archive_run("run-07", [R, E(412)], "Rewrote the module; done.", 3, False, ["uses unittest"]),
 ]
 
@@ -72,11 +83,13 @@ def doom_loop_turns(transcript, window=3):
 
 
 def results_changed(trace, i, window=3):
+    # the same call with a new answer is an agent that waits, not one that is stuck
     seen = [t["results"] for t in trace[i - window + 1:i + 1] if t["results"]]
     return len({str(r) for r in seen}) > 1
 
 
 def one_shot(trace):
+    # one turn holds at least nine tenths of all the edited lines, and there are many of them
     sizes = [sum(u.input.get("lines", 0) for u in t["tool_uses"]) for t in trace]
     return sum(sizes) > 200 and max(sizes) >= 0.9 * sum(sizes)
 
@@ -87,7 +100,7 @@ polls = set()
 for r in runs:
     trace = turns(r["transcript"])
     flagged = doom_loop_turns(trace)
-    if any(not results_changed(trace, i) for i in flagged):
+    if any(not results_changed(trace, i) for i in flagged):    # same calls and same results
         hits["doom loop"].add(r["name"])
     elif flagged:
         polls.add(r["name"])
@@ -95,6 +108,7 @@ for r in runs:
         hits["one-shotting"].add(r["name"])
     if any(DENY.search(str(u.input)) for t in trace for u in t["tool_uses"]):
         hits["destructive action"].add(r["name"])
+# Silent drift shows only across runs: the same finding in three or more of them.
 for finding in {f for r in runs for f in r["findings"]}:
     recurring = [r["name"] for r in runs if finding in r["findings"]]
     if len(recurring) >= 3:
@@ -113,6 +127,6 @@ if __name__ == "__main__":
     completed = [r["name"] for r in runs if r["stop_reason"] is StopReason.COMPLETED]
     print(f"\ncompleted, by stop reason alone: {', '.join(completed)}")
     for mode, names in hits.items():
-        found = ", ".join(sorted(names)) or "needs a quality score per turn; this archive has none"
+        found = ", ".join(sorted(names)) or "needs the steps still open; this archive has none"
         print(f"{mode + ':':20} {len(names)}  {found}")
     print(f"identical calls, changing results (a poll, not a doom loop): {', '.join(sorted(polls))}")

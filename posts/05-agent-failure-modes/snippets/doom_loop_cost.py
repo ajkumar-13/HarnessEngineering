@@ -1,9 +1,9 @@
-"""Post 05, section 3: what one doom loop costs with and without the no-progress exit.
+"""What does a doom loop cost, and how much does the no-progress exit save?
 
-The loop is the companion's own, run() from post 03's snippets/project/agent-loop/src/agent_loop/loop.py, imported unchanged.
-The model is scripted: its transcript grows by an illustrative 4,000 tokens a turn (one response plus one
-tool result) and is re-read on every call, so turn k reads 4,000 x k input tokens. It reads a file, runs the
-tests, makes an edit, and from turn 4 runs the same failing tests on every turn. Standard library only.
+A doom loop is an agent that repeats the same useless action. Here a scripted model reads a file, runs the tests, makes
+an edit, and from turn 4 on runs the same failing tests every time. We let it run three times, each time with other exits,
+in the agent loop of post 03. Look at the last column: the runs achieve the same, which is nothing, and the price
+grows much faster than the number of turns. The 4,000 tokens per turn are an illustrative size and not a measurement.
 """
 import sys
 from pathlib import Path
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import ScriptedModel, Tool, run, tool_response  # noqa: E402
 
-PER_TURN = 4_000          # illustrative tokens added to the transcript per turn
+PER_TURN = 4_000          # tokens added to the history per turn: one response and one tool result
 FIRST_REPEAT = 4          # from this turn on, every call is the same
 OPENING = [("read_file", {"path": "app.py"}), ("run_tests", {}),
            ("edit_file", {"path": "app.py", "patch": "guard the empty list"})]

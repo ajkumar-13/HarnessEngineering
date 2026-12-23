@@ -19,14 +19,14 @@ from figkit import Box, Figure  # noqa: E402
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for phrase in (
-    "**At reason**, where the model decides, live the *judgement* failures: victory declaration and one-shotting.",
-    "**At act**, where a tool runs, lives the *blast-radius* failure: destructive action.",
-    "**At observe, as the loop turns again**, live the *iteration* failures: doom loop and context anxiety.",
-    "**Across turns** lives the *consistency* failure: silent drift.",
+    "**At reason,** where the model decides, we see victory declaration and one-shotting.",
+    "**At act,** where a tool runs, we see destructive action.",
+    "**At observe, as the loop turns again,** we see doom loop and context anxiety.",
+    "**Across all turns and runs** we see silent drift.",
     "its fix sits on the loop's **exit**",
     "so its fix runs between turns",
-    "Silent drift is fixed at session start, where the memory file is injected, and before each tool call",
-    "the plan is written where a later session can read it",
+    "Silent drift is fixed at session start, where the memory file is loaded, and before each tool call",
+    "The plan goes into a file, where a later session can read it",
 ):
     assert phrase in BODY, phrase
 LOOP = (POST.parents[1] / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src" / "agent_loop" / "loop.py").read_text(encoding="utf-8")
@@ -40,12 +40,12 @@ fig = Figure(
     "turn. Purple diamonds mark where fixes install: verification on the exit arrow to the final answer, the "
     "no-progress check and then the deny-list hook on the arrow into act, and context management, a note "
     "without a gate, beside the arrow back to reason. A green card, memory file and plan, feeds reason at session start.",
-    subtitle="Red: where a mode shows. Purple: a gate where its fix installs. Green: state written before the run.",
+    subtitle="Red: where a mode shows. Purple: a gate where its fix installs. Green: state.",
     data_w=True)
 
 # silent drift: the frame around every turn of the loop
 fig.outline(Box(192, 120, 552, 328), "error", width=1.5, dash="proj", radius=8)
-fig.text(468, 472, "silent drift: across every turn", "label", anchor="middle", color="error")
+fig.text(468, 472, "silent drift: across turns and runs", "label", anchor="middle", color="error")
 
 # the loop: reason (model), act (act), observe (state), clockwise
 reason = Box(400, 160, 160, 48)

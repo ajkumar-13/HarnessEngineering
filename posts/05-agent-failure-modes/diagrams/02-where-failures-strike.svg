@@ -141,9 +141,9 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="581">Where each failure shows, and where its fix sits</text>
-<text x="40" y="76" class="t-subtitle" data-w="706">Red: where a mode shows. Purple: a gate where its fix installs. Green: state written before the run.</text>
+<text x="40" y="76" class="t-subtitle" data-w="546">Red: where a mode shows. Purple: a gate where its fix installs. Green: state.</text>
 <rect x="192" y="120" width="552" height="328" rx="8" class="w15 nofill s-red d-proj" data-fit="skip"/>
-<text x="468" y="472" text-anchor="middle" class="t-label f-red-ink" data-w="191">silent drift: across every turn</text>
+<text x="468" y="472" text-anchor="middle" class="t-label f-red-ink" data-w="220">silent drift: across turns and runs</text>
 <rect x="400" y="160" width="160" height="48" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="480" y="188" text-anchor="middle" class="t-label b" data-w="49">reason</text>
 <rect x="560" y="336" width="160" height="48" rx="8" class="f-orange-soft s-orange-line w1"/>

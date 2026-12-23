@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-005",
+  "questions": [
+    {
+      "id": "hrn-005-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5",
+        "o3"
+      ],
+      "section": "6",
+      "est_minutes": 10,
+      "tags": [
+        "no-progress",
+        "fingerprint",
+        "polling"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`doom_loop_turns` searches an archived run for a doom loop. It compares only the calls, so it also flags an agent that waits for a build and gets a new answer each time. Fix it so that a window counts only when all its calls are identical and the results that came back did not change. Leave out calls that never ran: their result is `None`.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def doom_loop_turns(turns, window=3):\n    \"\"\"Indices of turns where a doom loop shows: the last `window` turns made identical calls\n    and nothing they returned changed. Each turn is (signature, result); result is None when\n    the call never ran (the exit fired first).\"\"\"\n    sigs = [sig for sig, _ in turns]\n    return [i for i in range(window - 1, len(sigs))\n            if len(set(sigs[i - window + 1:i + 1])) == 1]\n",
+      "solution": "def doom_loop_turns(turns, window=3):\n    \"\"\"Indices of turns where a doom loop shows: the last `window` turns made identical calls\n    and nothing they returned changed. Each turn is (signature, result); result is None when\n    the call never ran (the exit fired first).\"\"\"\n    hits = []\n    for i in range(window - 1, len(turns)):\n        recent = turns[i - window + 1:i + 1]\n        same_calls = len({sig for sig, _ in recent}) == 1\n        returned = {res for _, res in recent if res is not None}\n        if same_calls and len(returned) <= 1:\n            hits.append(i)\n    return hits\n",
+      "tests": "t = (\"run_tests\", \"{}\")\ns = (\"build_status\", \"{\\\"id\\\": 7}\")\nr = (\"read_file\", \"{\\\"path\\\": \\\"app.py\\\"}\")\n\n# 1. a doom loop: the same call, the same failure; the third call never ran\nassert doom_loop_turns([(r, \"src\"), (t, \"1 failed\"), (t, \"1 failed\"), (t, None)]) == [3]\n\n# 2. a poll: identical calls, but the build moved on, so it is progress\nassert doom_loop_turns([((\"bash\", \"make ci\"), \"ok\"), (s, \"queued\"), (s, \"running\"), (s, None)]) == []\n\n# 3. a poll that then stalls: flagged only once three turns show the same call and the same result\nassert doom_loop_turns([(s, \"queued\"), (s, \"running\"), (s, \"running\"), (s, \"running\")]) == [3]\n\n# 4. different calls that happen to return the same text are not a doom loop, nor is a window with one repeat\nassert doom_loop_turns([(r, \"ok\"), (t, \"ok\"), ((\"edit_file\", \"{}\"), \"ok\")]) == []\nassert doom_loop_turns([(t, \"1 failed\"), (t, \"1 failed\"), (r, None)]) == []\n\n# 5. a long doom loop is flagged at every full window; short runs and other windows\nassert doom_loop_turns([(t, \"1 failed\")] * 5) == [2, 3, 4]\nassert doom_loop_turns([(t, \"1 failed\")] * 2) == []\nassert doom_loop_turns([(t, \"1 failed\")] * 2, window=2) == [1]\nassert doom_loop_turns([(t, None)] * 3) == [2]\nassert doom_loop_turns([]) == []\n\n# 6. a result that changes in the middle of the window is progress, even if the first and last match\nassert doom_loop_turns([(t, \"1 failed\"), (t, \"2 failed\"), (t, \"1 failed\")]) == []\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "The starter uses the rule of the live detector: identical signatures over the window. That rule cannot tell a poll whose result changes from a retry whose result does not, so the solution compares the results as well. A call that never ran returned nothing. It cannot show a change, so it is left out. Three identical calls without any result stay flagged, because nothing shows progress.",
+      "hints": [
+        "Keep the signature test, and add a second condition on the results inside the same window.",
+        "Collect the results that are not None into a set; more than one distinct value means something changed."
+      ]
+    }
+  ]
+}

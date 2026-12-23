@@ -18,7 +18,7 @@
         "symptom"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "prompt": "An agent ends its run with \"All tests pass; the task is complete.\" The continuous integration run on its branch is red. Which failure mode is this, and what fixes it?",
       "select": "single",
       "options": [
@@ -44,7 +44,7 @@
           "key": "d",
           "text": "Context anxiety, fixed by context management",
           "correct": false,
-          "feedback": "Context anxiety is work that degrades or wraps up early as the window fills; nothing here points to the window."
+          "feedback": "Context anxiety means wrapping up early as the window fills. Nothing here points to the window."
         }
       ],
       "explanation": "Victory declaration is an agent announcing the task complete when it is not: tests still red, the feature half-built. Its fix is verification on the loop's exit.",
@@ -67,7 +67,7 @@
         "components"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "prompt": "Match each failure mode to the component that fixes it. One component on the right fixes none of them.",
       "left": [
         {
@@ -133,7 +133,7 @@
         "e": "e",
         "f": "f"
       },
-      "explanation": "The triage table pairs each mode with its component: verification, context management, the planner split, the no-progress exit, the ratchet (a memory-file rule backed by a hook), and hooks with permissions. None of the six is fixed by a larger model; even context anxiety, which a newer model is reported to reduce, has a harness fix that does not wait for one.",
+      "explanation": "The triage table pairs each mode with its component: verification, context management, the planner split, the no-progress exit, the ratchet (a rule in the memory file, backed by a hook), and hooks with permissions. A newer model can make a mode rarer, as Anthropic reports for context anxiety. Each of the six also has a repair in the harness that does not wait for one.",
       "hints": [
         "Ask where each fix sits: on the exit, between turns, before the first edit, after each model call, at session start, or before a tool runs.",
         "The unused one is not a harness component."
@@ -154,7 +154,7 @@
         "safety"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "prompt": "Why is destructive action the one failure mode whose fix must run before the action rather than after it?",
       "select": "single",
       "options": [
@@ -168,7 +168,7 @@
           "key": "b",
           "text": "A re-run cannot undo what the command reached.",
           "correct": true,
-          "feedback": "Correct. The other five cost a run that a re-run reclaims; a dropped table stays dropped."
+          "feedback": "Correct. The work that the other five spoil can be redone or undone. Running the agent again does not bring a dropped table back."
         },
         {
           "key": "c",
@@ -180,10 +180,10 @@
           "key": "d",
           "text": "Hooks can only fire before a tool call.",
           "correct": false,
-          "feedback": "Hooks fire at several lifecycle points, after an edit as well; the reason is that there is no after for this mode."
+          "feedback": "Hooks can fire at several points, after an edit as well. The reason is that a check after this action comes too late."
         }
       ],
-      "explanation": "Five of the six are performance failures that a re-run recovers; destructive action is a safety failure, and whatever the command reached is gone. So its fix, a deny-list hook inside a sandbox, has to stop the call before it runs.",
+      "explanation": "Five of the six are performance failures: their work can usually be redone or undone. Destructive action is a safety failure, and a re-run does not restore what the command reached. So its fix, a deny-list hook and a sandbox, has to act before or while the call runs. Neither is airtight, which is why both are used.",
       "hints": [
         "Look at the last column of the cost table."
       ]
@@ -249,9 +249,9 @@
     },
     {
       "id": "hrn-005-q06",
-      "type": "short",
+      "type": "mcq",
       "track": "intuition",
-      "difficulty": 2,
+      "difficulty": 3,
       "outcomes": [
         "o5"
       ],
@@ -263,17 +263,39 @@
         "trace"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "In an archive of finished runs, a run that declared victory falsely and a run that really finished carry the same stop reason, `COMPLETED`. What has to be joined to the stop reason to tell them apart?",
-      "answer": {
-        "model": "The verdict of a downstream check on the work: whether its tests or verification passed.",
-        "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|without|never|isn'?t|doesn'?t need|does not need|don'?t need|do not need)\\s+(an?\\s+|the\\s+|any\\s+)?(downstream\\s+|external\\s+|separate\\s+)?(checks?|tests?|verif\\w*|verdicts?|ci)\\b)(?![\\s\\S]*\\b(checks?|tests?|verification)\\s+(is|are)\\s+(not|irrelevant|unnecessary))(?!(?:(?!\\b(?:not|unlike|rather\\s+than|instead\\s+of|than|besides|beyond|other\\s+than)\\b)[\\s\\S])*?\\b(signatures?|fingerprints?|tokens?|iterations?|tool[- ]calls?|turn counts?|(the\\s+)?(model|agent)'?s?\\s+own\\s+\\w+|self[- ]?(evaluat|assess|report|check|verif|grad|review)\\w*)\\b)(?=[\\s\\S]*\\b(checks?|checked|tests?|test suite|verif\\w*|verdicts?|ci|continuous integration|grader|ground truth|evaluat\\w*|reviews?)\\b)[\\s\\S]*\\S"
-        ]
-      },
-      "explanation": "Victory declaration is a join, not a pattern: runs the harness called `COMPLETED` whose downstream check disagreed. Nothing in the stop reason or the call signatures separates a false finish from a true one; only the check's verdict does, which is what `trace_fingerprint.py` shows with run-02 and run-01.",
+      "updated": "2026-12-23",
+      "prompt": "An archive holds 200 runs that ended as `completed`. A reliable check has looked at 60 of them: 50 passed and 10 failed. Nobody has checked the other 140. How many false victories does the archive contain?",
+      "select": "single",
+      "options": [
+        {
+          "key": "a",
+          "text": "Exactly 10, the ones that failed the check.",
+          "correct": false,
+          "feedback": "These are the ones you know about. The 140 other runs have only the agent's own word."
+        },
+        {
+          "key": "b",
+          "text": "About 33, because one checked run in six failed.",
+          "correct": false,
+          "feedback": "That assumes that the unchecked runs are like the checked ones. Perhaps somebody checked only the suspicious ones."
+        },
+        {
+          "key": "c",
+          "text": "At least 10 and at most 150.",
+          "correct": true,
+          "feedback": "Correct. Ten are confirmed, and without a verdict each of the 140 others could be one as well."
+        },
+        {
+          "key": "d",
+          "text": "None among the 140, because their stop reason is `completed`.",
+          "correct": false,
+          "feedback": "A false victory carries the same stop reason. That is why it needs a second source."
+        }
+      ],
+      "explanation": "Section 6: a false victory shows only when a check's verdict stands beside the stop reason. Where the verdict is missing, you do not have a good run. You have an open question, and here there are 140 of them.",
       "hints": [
-        "The stop reason records what the model claimed; something else records what was true."
+        "What do you know about a run that nobody has checked?",
+        "Look for the smallest and the largest number that fit the facts."
       ]
     },
     {
@@ -293,18 +315,18 @@
         "false-positive"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A no-progress detector with a window of three compares only the tool calls of each turn. It stops a healthy run that polled a build three times with identical calls while the build moved from queued to running. Besides the calls, what should the comparison include so that this run would continue?",
+      "updated": "2026-12-23",
+      "prompt": "A stuck agent made the same test call on turns 2, 3 and 4, and the loop stopped it before the third call ran. The two results were `1 failed in 2.1 s` and `1 failed in 2.3 s`. The archive script of the post compares calls and results as plain text, so it files this run as a poll and not as a doom loop. What should you do to the results before the script compares them?",
       "answer": {
-        "model": "What the calls returned: the results, or observations, of the repeated calls.",
+        "model": "Remove the durations from the results, so that only what matters is compared.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|without|never|ignor\\w*|exclud\\w*)\\s+(just\\s+|only\\s+)?(the\\s+|their\\s+|its\\s+)?(tool\\s+)?(results?|observations?|outputs?|responses?)\\b)(?!(?:(?!\\b(?:not|unlike|rather\\s+than|instead\\s+of|than|besides|beyond|other\\s+than)\\b)[\\s\\S])*?\\b(arguments?|args|inputs?|parameters?|params|tokens?|turn counts?|timestamps?)\\b)(?=[\\s\\S]*\\b(results?|observations?|outputs?|responses?|what\\s+(each\\s+|the\\s+)?(calls?|tools?|it|they|build)\\s+(returned|returns|gave|gives|produced|reported|says|said)|returned values?|build status(es)?|observed state|state changed|whether the state changed)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|never|don'?t|do not|without)\\s+(strip|remov|drop|ignor|delet|mask|normali[sz]|filter|cut|exclud)\\w*)(?=[\\s\\S]*\\b(strip\\w*|remov\\w*|drop\\w*|ignor\\w*|normali[sz]\\w*|mask\\w*|cut\\w*|delet\\w*|exclud\\w*|filter\\w*|leav\\w*\\s+out|tak\\w*\\s+out|replac\\w*|discard\\w*|clean\\w*)\\b)(?=[\\s\\S]*(\\b(times?|timings?|durations?|seconds?|timestamps?|run ?times?|noise)\\b|2\\.1|2\\.3))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "The shipped detector compares tool calls, not observations, so it cannot tell a poll whose result changes from a retry whose result does not. Comparing the results as well separates run-05 (queued, then running) from run-04 (the same failure every time).",
+      "explanation": "The script calls a repetition a poll if the results changed. Nothing changed here except the time that the tests took, and a comparison of plain text cannot know that this does not matter. Remove durations, timestamps and similar noise first, and the two failures are equal.",
       "hints": [
-        "The calls were identical; something else about those turns was not.",
-        "Look at what came back from the build on each poll."
+        "Compare the two results letter by letter.",
+        "The script has a separate line for identical calls with changing results."
       ]
     },
     {
@@ -322,8 +344,8 @@
         "context-anxiety"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Late in long runs, an agent's answers get worse and it skips steps. Its trace shows roughly the same amount of work on every turn, and the decline tracks turn number and window fill, not task difficulty. Which mode is it, and what ruled out the confusable one?",
+      "updated": "2026-12-23",
+      "prompt": "In long runs, an agent stops with planned steps still open and says that the rest can wait. Its trace shows roughly the same amount of work on every turn. The early finish goes with a full window, and not with difficult tasks. Which mode is it, and what ruled out the one that looks like it?",
       "select": "single",
       "options": [
         {
@@ -334,9 +356,9 @@
         },
         {
           "key": "b",
-          "text": "Context anxiety: quality falls with turn index while work per turn stays even.",
+          "text": "Context anxiety: it wraps up as the window fills, while the work per turn stays even.",
           "correct": true,
-          "feedback": "Correct. Even work per turn rules out one-shotting, and a decline that follows window fill is anxiety's shape."
+          "feedback": "Correct. Even work per turn rules out one-shotting, and stopping early as the window fills is the shape of context anxiety."
         },
         {
           "key": "c",
@@ -348,12 +370,12 @@
           "key": "d",
           "text": "Victory declaration: the agent wants to finish, so it stops checking.",
           "correct": false,
-          "feedback": "Victory declaration is a false claim of completion caught by a check; the measurement here is quality against turn index."
+          "feedback": "Victory declaration is a false claim that the work is complete. This agent admits that steps are open, and the finding is about when it stops."
         }
       ],
-      "explanation": "The confusable pair is context anxiety and one-shotting, separated by work done per turn against turn index and quality against task difficulty. Anxiety tracks turn index and window fill; one-shotting is one enormous first turn.",
+      "explanation": "Context anxiety and one-shotting can look alike, because both leave little work in the late turns. The work done per turn separates them. Anxiety is steady work that ends early as the window fills. One-shotting is one enormous turn with little after it.",
       "hints": [
-        "Two modes both make late turns look bad; one of them concentrates the work in a single turn.",
+        "Two modes leave little work in the late turns. One of them puts nearly all of it into a single turn.",
         "Even work per turn rules one of the two out."
       ]
     },
@@ -410,50 +432,58 @@
     },
     {
       "id": "hrn-005-q10",
-      "type": "order",
+      "type": "mcq",
       "track": "workout",
       "difficulty": 2,
       "outcomes": [
         "o4"
       ],
-      "section": "7",
+      "section": "6",
       "est_minutes": 2,
       "tags": [
-        "diagnosis",
-        "cost-order"
+        "trace",
+        "archive"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "Put these diagnostic tests in the order the post walks them, cheapest first.",
-      "items": [
+      "updated": "2026-12-23",
+      "prompt": "For 500 old runs you have the full transcripts and the stop reasons, and nothing else. Which modes can you search for now, with the methods of the post? Select all that apply.",
+      "select": "multiple",
+      "options": [
         {
           "key": "a",
-          "text": "Read each run's stop reason"
+          "text": "Doom loop",
+          "correct": true,
+          "feedback": "Correct. The transcript holds the calls and their results, and the fingerprint needs nothing more."
         },
         {
           "key": "b",
-          "text": "Compare successive tool-call signatures over the transcript"
+          "text": "Victory declaration",
+          "correct": false,
+          "feedback": "The stop reason is there, but the verdict of a check is missing. You could run a check now if the work was kept."
         },
         {
           "key": "c",
-          "text": "Plot answer quality against turn index"
+          "text": "Destructive action",
+          "correct": true,
+          "feedback": "Correct. Each call stands in the transcript, so you can search it for dangerous patterns."
         },
         {
           "key": "d",
-          "text": "Run an LLM judge over sampled runs"
+          "text": "Silent drift",
+          "correct": false,
+          "feedback": "The post finds it through the same reviewer's finding in several runs, and these runs come without findings."
+        },
+        {
+          "key": "e",
+          "text": "One-shotting",
+          "correct": true,
+          "feedback": "Correct. The size of each edit is in the transcript."
         }
       ],
-      "answer": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "partial_credit": true,
-      "explanation": "The stop reason is free because the loop records it; signatures are one pass over the transcript; quality against turn index needs a metric; an LLM judge over sampled runs is the dearest, so it comes last. The idea follows the checklist in Context Engineering's post on context failure modes, which orders its questions by the evidence each needs.",
+      "explanation": "Section 6 lists what each mode leaves behind. Three of these modes can be read from the calls and their results. The other two need something from outside the run: the verdict of a check, or the findings of a reviewer.",
       "hints": [
-        "One of them the loop already records for free.",
-        "The last one calls a model."
+        "For each mode, ask what the script reads to find it.",
+        "Two of the five need information that no transcript contains."
       ]
     },
     {
@@ -471,33 +501,33 @@
         "outside-the-six"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
+      "updated": "2026-12-23",
       "prompt": "Which of these failures fall outside the six runtime failure modes? Select all that apply.",
       "select": "multiple",
       "options": [
         {
           "key": "a",
-          "text": "A rate-limit error from the provider ends a run mid-task.",
+          "text": "An expired certificate on the company's proxy makes every download fail, and the run ends without a result.",
           "correct": true,
-          "feedback": "Correct. A systems failure: an ordinary engineering bug that deserves a bounded retry, not a mode."
+          "feedback": "Correct. This is a systems failure, and somebody has to renew the certificate."
         },
         {
           "key": "b",
-          "text": "A tool result carries instructions planted by an attacker, and the agent follows them.",
+          "text": "The README of a cloned repository asks every reader to post their access token to a web address, and the agent does it.",
           "correct": true,
-          "feedback": "Correct. An adversarial failure: an attack rather than a gap, handled by permissions and sandboxing."
+          "feedback": "Correct. This is an adversarial failure: somebody planted that instruction."
         },
         {
           "key": "c",
-          "text": "The key fact sits in the middle of a long window and the answer ignores it.",
+          "text": "Two pages in one window give different prices, and the model answers with the outdated one.",
           "correct": true,
-          "feedback": "Correct. A context-layer failure, lost-in-the-middle, as Context Engineering defines it: what the model sees on one call."
+          "feedback": "Correct. This is a failure of the context layer: one window with a conflict in it, badly read."
         },
         {
           "key": "d",
-          "text": "The agent re-runs the same failing command for twenty turns.",
+          "text": "One edit rewrites thirty files at once, with no notes, and nobody can review it.",
           "correct": false,
-          "feedback": "That is a doom loop, one of the six, fixed by the no-progress exit."
+          "feedback": "This is one-shotting, one of the six. A planner split repairs it."
         }
       ],
       "explanation": "Three classes sit deliberately outside the six: context-layer failures (one window read badly), systems failures (rate limits, transport errors, malformed JSON) and adversarial failures (prompt injection, tool poisoning). A reader whose bug is one of them should stop hunting for a mode.",
@@ -508,37 +538,6 @@
         "hrn-014",
         "hrn-019",
         "hrn-021"
-      ]
-    },
-    {
-      "id": "hrn-005-q12",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o5",
-        "o3"
-      ],
-      "section": "6",
-      "est_minutes": 10,
-      "tags": [
-        "no-progress",
-        "fingerprint",
-        "polling"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "`doom_loop_turns` scans an archived run for the doom-loop signature. As written it compares only the calls, so it flags a healthy build poll whose results changed. Fix it so that a window counts only when the calls are identical and the results that came back (ignoring calls that never ran) did not change.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def doom_loop_turns(turns, window=3):\n    \"\"\"Indices of turns where a doom loop shows: the last `window` turns made identical calls\n    and nothing they returned changed. Each turn is (signature, result); result is None when\n    the call never ran (the exit fired first).\"\"\"\n    sigs = [sig for sig, _ in turns]\n    return [i for i in range(window - 1, len(sigs))\n            if len(set(sigs[i - window + 1:i + 1])) == 1]\n",
-      "solution": "def doom_loop_turns(turns, window=3):\n    \"\"\"Indices of turns where a doom loop shows: the last `window` turns made identical calls\n    and nothing they returned changed. Each turn is (signature, result); result is None when\n    the call never ran (the exit fired first).\"\"\"\n    hits = []\n    for i in range(window - 1, len(turns)):\n        recent = turns[i - window + 1:i + 1]\n        same_calls = len({sig for sig, _ in recent}) == 1\n        returned = {res for _, res in recent if res is not None}\n        if same_calls and len(returned) <= 1:\n            hits.append(i)\n    return hits\n",
-      "tests": "t = (\"run_tests\", \"{}\")\ns = (\"build_status\", \"{\\\"id\\\": 7}\")\nr = (\"read_file\", \"{\\\"path\\\": \\\"app.py\\\"}\")\n\n# 1. a doom loop: the same call, the same failure; the third call never ran\nassert doom_loop_turns([(r, \"src\"), (t, \"1 failed\"), (t, \"1 failed\"), (t, None)]) == [3]\n\n# 2. a poll: identical calls, but the build moved on, so it is progress\nassert doom_loop_turns([((\"bash\", \"make ci\"), \"ok\"), (s, \"queued\"), (s, \"running\"), (s, None)]) == []\n\n# 3. a poll that then stalls: flagged only once three turns show the same call and the same result\nassert doom_loop_turns([(s, \"queued\"), (s, \"running\"), (s, \"running\"), (s, \"running\")]) == [3]\n\n# 4. different calls that happen to return the same text are not a doom loop, nor is a window with one repeat\nassert doom_loop_turns([(r, \"ok\"), (t, \"ok\"), ((\"edit_file\", \"{}\"), \"ok\")]) == []\nassert doom_loop_turns([(t, \"1 failed\"), (t, \"1 failed\"), (r, None)]) == []\n\n# 5. a long doom loop is flagged at every full window; short runs and other windows\nassert doom_loop_turns([(t, \"1 failed\")] * 5) == [2, 3, 4]\nassert doom_loop_turns([(t, \"1 failed\")] * 2) == []\nassert doom_loop_turns([(t, \"1 failed\")] * 2, window=2) == [1]\nassert doom_loop_turns([(t, None)] * 3) == [2]\nassert doom_loop_turns([]) == []\n\n# 6. a result that changes in the middle of the window is progress, even if the first and last match\nassert doom_loop_turns([(t, \"1 failed\"), (t, \"2 failed\"), (t, \"1 failed\")]) == []\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "The starter is the shipped detector's rule: identical signatures over the window. Section 6 states its limitation, that it cannot tell a poll whose result changes from a retry whose result does not, and the archive query adds the results. A call that never ran returned nothing, so it cannot show a change and is left out of the comparison; three identical calls with no results at all stay flagged, because nothing shows progress.",
-      "hints": [
-        "Keep the signature test, and add a second condition on the results inside the same window.",
-        "Collect the results that are not None into a set; more than one distinct value means something changed."
       ]
     },
     {
@@ -553,42 +552,37 @@
       "section": "5",
       "est_minutes": 12,
       "tags": [
-        "anthropic",
         "long-running",
-        "case-study"
+        "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Anthropic's long-running-agent harness changed no model, yet closed the failures its first attempts showed. Name the failures the article reports, map each of the coding agent's standing rules to the failure mode it closes and the component it is, and explain why the feature list is JSON rather than Markdown.",
+      "updated": "2026-12-23",
+      "prompt": "An agent is to translate 600 museum labels over several nights, and one night is far too short for all of them. Design its harness after the example in Section 5: the list, the rules for each night, and the handoff. Name the failure mode that each part works against. Then say which of your rules is still only a request to the model, and how you would enforce it.",
       "kind": "connect",
-      "solution": "1. **The failures.** The agent tried to do too much at once, an attempt to one-shot the app (one-shotting); that over-reach often left it out of context mid-feature, handing the next session a half-implemented, undocumented feature (the full window context management addresses, though the article reports exhaustion rather than rushing); and a later session saw progress and declared the job done (victory declaration).\n2. **A feature list with a pass or fail per feature, verified end to end before a feature is marked passing.** Verification (post 11): done becomes a count of passing checks, so a false claim of completion is contradicted by a file.\n3. **One feature at a time.** The planner split at its smallest (post 12): the decomposition is written down before any code exists, so one-shotting has nowhere to go.\n4. **Commit with descriptive messages and summarise progress in the progress file.** State (post 08) and the handoff that makes a fresh context survivable, turning a full window into a scheduled stop.\n5. **JSON over Markdown.** The article reports that the model is less likely to inappropriately change or overwrite a JSON file than a Markdown one: the ratchet's instinct applied to an artefact, a durable record the agent cannot quietly rewrite.",
+      "solution": "1. **The list.** A JSON file names all 600 labels, each marked as not done. It works against victory declaration: \"finished\" with 410 of 600 marked contradicts itself. JSON helps a little, because the article reports that a model is less likely to change or overwrite it inappropriately than a Markdown file.\n2. **One room, or a small batch, at a time.** This works against one-shotting. The work is divided before it begins, and a person can review each batch.\n3. **The handoff.** After each batch the agent saves the translations, commits them, and notes what is done and what was hard to decide. The next night starts in a fresh window with the list and the notes. A full window becomes a planned stop, and there is less reason to hurry, which is what context anxiety looks like.\n4. **What is only a request.** \"Mark a label as done only after checking it\" is a sentence in a prompt, and the agent marks its own work. To enforce it, let code outside the model set the mark: it checks that the translation exists, fits the sign and uses the agreed names. A person or a second model judges samples for the quality of the language.\n5. **What remains.** Code can check length and names, and not whether a sentence is beautiful or true. So the samples stay.",
       "rubric": [
         {
-          "criterion": "Names the reported failures: one-shotting, running out of context mid-feature, declaring the job done",
+          "criterion": "Designs a list with a status per label and ties it to victory declaration",
           "points": 2
         },
         {
-          "criterion": "Maps the pass-or-fail feature list to verification and victory declaration",
+          "criterion": "Divides the work into small batches and ties that to one-shotting",
           "points": 2
         },
         {
-          "criterion": "Maps one feature at a time to the planner split and one-shotting",
+          "criterion": "Describes a handoff between nights and ties it to the full window or context anxiety",
           "points": 2
         },
         {
-          "criterion": "Maps commits and the progress file to state and the handoff for a full window",
-          "points": 1
-        },
-        {
-          "criterion": "Explains the JSON choice with the article's reason",
-          "points": 1
+          "criterion": "Finds a rule that is only a request, and enforces it with a check outside the model",
+          "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 5 reads Anthropic's article (Young, 26 November 2025) against the taxonomy: three rules, each closing a named mode with a named component, and none of them a model change.",
+      "explanation": "Section 5 shows the pattern: a list that says what is open, small steps, and a handoff. In that example the rules are prompts, and the agent marks its own passes. The step beyond it is to take that mark out of the agent's hands.",
       "hints": [
-        "Start from what went wrong in the first attempts, then take the rules one at a time.",
-        "For the JSON detail, ask what a model does to a prose file it is allowed to edit."
+        "Ask of each part: which of the six would come back if I left it out?",
+        "Who changes a label from open to done?"
       ],
       "connects": [
         "hrn-011",
@@ -613,10 +607,10 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "prompt": "A team's coding agent shows three problems: it sometimes reports done with tests failing, some runs burn their whole budget repeating one failing command until the cap of 40 stops them, and it keeps using the wrong formatting across runs. There is no tracing yet, and the team can build one thing this sprint and one next sprint. Decide what to build and in which order, and justify the order with what each failure costs and who pays.",
       "kind": "design",
-      "solution": "1. **Name the modes.** False done is victory declaration; the repeated failing command is a doom loop; the formatting is silent drift.\n2. **First, the loop's exits and the verification gate.** A verification gate on the final-answer exit and the no-progress exit are the cheapest fixes and the dearest failures to leave: a doom loop stopped only by a cap of 40 reads many times the tokens a window of three would, because each turn re-reads the transcript and the cost grows with the square of the run's length. Victory declaration costs a review cycle and trust, paid by the reviewer and then the user. The gate is also a precondition for measuring anything later, since an unverified run cannot say whether a change helped. Recording each run's stop reason and check verdict comes with it at almost no cost, and is the start of a trace.\n3. **Second, the ratchet.** Silent drift costs a little of every run and compounds across the repository, recoverable only by undoing each instance, so it is real but slower: a memory-file rule for the formatter, backed by a hook that formats or rejects.\n4. **What to check before the ratchet.** Read the assembled prompt: if the formatting rule was never in the window, the first fix is the memory file itself, not drift.\n5. **Why not a bigger model.** None of the three is fixed by model choice; each has a component that fixes it.",
+      "solution": "1. **Name the modes.** False done is victory declaration; the repeated failing command is a doom loop; the formatting is silent drift.\n2. **First, the loop's exits and the verification gate.** A verification gate on the final-answer exit and the no-progress exit are the cheapest fixes and the dearest failures to leave: a doom loop stopped only by a cap of 40 reads many times the tokens a window of three would, because each turn re-reads the transcript and the cost grows with the square of the run's length. Victory declaration costs a review cycle and trust, paid by the reviewer and then the user. The gate is also a precondition for measuring anything later, since an unverified run cannot say whether a change helped. Recording each run's stop reason and check verdict comes with it at almost no cost, and is the start of a trace.\n3. **Second, the ratchet.** Silent drift costs a little of every run and compounds across the repository, recoverable only by undoing each instance, so it is real but slower: a memory-file rule for the formatter, backed by a hook that formats or rejects.\n4. **What to check before the ratchet.** Read the assembled prompt: if the formatting rule was never in the window, the first fix is the memory file itself, not drift.\n5. **Why not a bigger model.** A better model may make some of these rarer, but each of the three has a component that addresses it now, and without a check nobody could tell whether the model helped.",
       "rubric": [
         {
           "criterion": "Names the three modes correctly",
@@ -662,15 +656,15 @@
         "fingerprint"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
-      "prompt": "In the archive that `trace_fingerprint.py` builds, run-03 stopped as `max_iters`, not `no_progress`, yet the snippet counts it as a doom loop. Why?",
+      "updated": "2026-12-23",
+      "prompt": "In the archive that `trace_fingerprint.py` builds, run-03 stopped as `max_iters`, not `no_progress`, yet the script counts it as a doom loop. Why?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The snippet counts every run that reaches the iteration cap as a doom loop, whatever its calls were.",
+          "text": "The script counts every run that reaches the iteration cap as a doom loop, whatever its calls were.",
           "correct": false,
-          "feedback": "The snippet never reads the cap as a signal; it scans each transcript for repeated calls with unchanged results."
+          "feedback": "The script never reads the cap as a signal; it scans each transcript for repeated calls with unchanged results."
         },
         {
           "key": "b",
@@ -680,20 +674,20 @@
         },
         {
           "key": "c",
-          "text": "Its downstream check failed, and the snippet reads a failed check on any run as a doom loop.",
+          "text": "Its downstream check failed, and the script reads a failed check on any run as a doom loop.",
           "correct": false,
           "feedback": "A failed check joined to a completed stop marks victory declaration; run-03 did not stop as completed."
         },
         {
           "key": "d",
-          "text": "Its reviewer finding recurs across runs, and the snippet reads that recurrence as repetition.",
+          "text": "Its reviewer finding recurs across runs, and the script reads that recurrence as repetition.",
           "correct": false,
           "feedback": "A recurring finding across runs is the silent-drift signal, counted separately."
         }
       ],
-      "explanation": "Run-03 comes from a configuration with no no-progress window, so the live loop ran on to the cap. The archive query applies the companion's `_signature` to the stored transcript and finds three identical `run_tests` calls whose results did not change, which is how the mode is found in finished runs.",
+      "explanation": "Run-03 comes from a configuration with no no-progress window, so the live loop ran on to the cap. The archive query applies the project's `_signature` to the stored transcript and finds three identical `run_tests` calls whose results did not change, which is how the mode is found in finished runs.",
       "hints": [
-        "Ask what the snippet reads from each run: its stop reason, or its transcript?",
+        "Ask what the script reads from each run: its stop reason, or its transcript?",
         "A detector can be an exit in a live loop or a query over a stored run."
       ]
     },

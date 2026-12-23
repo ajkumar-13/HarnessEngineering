@@ -133,7 +133,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="506">Six failure modes, each with a harness fix</text>
-<text x="40" y="76" class="t-subtitle" data-w="604">Five are performance failures a re-run recovers; destructive action is a safety failure.</text>
+<text x="40" y="76" class="t-subtitle" data-w="677">The work spoiled by the first five can usually be redone or undone. The sixth is a safety failure.</text>
 <rect x="40" y="104" width="280" height="176" rx="8" class="card"/>
 <text x="56" y="136" class="t-head f-red-ink" data-w="173">1  Victory declaration</text>
 <text x="56" y="168" class="t-label" data-w="145">says the task is done;</text>
@@ -184,5 +184,5 @@
 <text x="656" y="428" class="t-note" data-w="16">fix</text>
 <text x="688" y="428" class="t-label b" data-w="166">hooks and permissions</text>
 <text x="656" y="452" class="t-note" data-w="108">posts 13 and 14</text>
-<text x="40" y="504" class="t-note" data-w="572">The fix is a named piece of machinery; only destructive action needs it before the act.</text>
+<text x="40" y="504" class="t-note" data-w="618">For a destructive action, a check afterwards comes too late: the fix has to stand in front of it.</text>
 </svg>
