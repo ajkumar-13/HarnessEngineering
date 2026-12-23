@@ -22,7 +22,7 @@ from agent_loop import run  # noqa: E402
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 assert "for tu in resp.tool_uses:" in inspect.getsource(run)          # the companion runs tools in sequence
 for phrase in ("parse them once the block's `content_block_stop` event arrives", "streaming saves nothing",
-               "the companion is batch"):
+               "Start with batch, as the project does"):
     assert phrase in BODY, phrase
 
 # schematic units: narration, call A, call B are generated in turn; each tool takes the same time
@@ -47,7 +47,7 @@ fig = Figure(
     "block is complete, while call B is still being generated; tool B starts when its own block is complete. The "
     "streaming lane reaches the next call earlier, and a bracket marks the time saved, which comes from the part of "
     "the response generated after call A.",
-    subtitle="Schematic, no measured durations: two tool calls in one response, run one after another as the companion does.",
+    subtitle="Schematic, no measured durations: two tool calls in one response, run one after another as the project does.",
     data_w=True)
 
 LANES = {"batch": 136, "streaming": 288}

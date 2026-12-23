@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-003",
+  "questions": [
+    {
+      "id": "hrn-003-q06",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o4"
+      ],
+      "section": "7",
+      "est_minutes": 12,
+      "tags": [
+        "exits",
+        "stop-reason"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`check_exits` runs after each model call. It returns the exit that fires, or `None` to keep looping. The version below has two bugs. It takes a truncated or refused turn for a final answer, and it can report a run that has just finished as over budget. Fix it so that exit (1) needs a terminal `stop_reason` and no tool call, and so that the exits are checked in the order of the post's project.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "TERMINAL = {\"end_turn\", \"stop_sequence\"}\n\n\ndef check_exits(stop_reason, tool_calls, step, max_iters, tokens_used, token_budget, recent, window=3):\n    \"\"\"Return the exit that fires after this model call, or None to keep looping.\n\n    stop_reason   the provider's stop_reason for the response just received\n    tool_calls    the tool calls that response asked for (a list, possibly empty)\n    step          the iteration just completed, counting from 1\n    tokens_used   tokens spent so far, including this call\n    token_budget  the budget in tokens, or None for no budget\n    recent        fingerprints of every tool-calling turn so far, oldest first, this turn's included\n    Exits are checked in the order of the post's project and carry its names:\n    \"completed\", \"budget\", \"no_progress\", \"max_iters\".\n    \"\"\"\n    if token_budget is not None and tokens_used >= token_budget:\n        return \"budget\"\n    if not tool_calls:\n        return \"completed\"\n    last = recent[-window:]\n    if len(last) == window and len(set(last)) == 1:\n        return \"no_progress\"\n    if step >= max_iters:\n        return \"max_iters\"\n    return None\n",
+      "solution": "TERMINAL = {\"end_turn\", \"stop_sequence\"}\n\n\ndef check_exits(stop_reason, tool_calls, step, max_iters, tokens_used, token_budget, recent, window=3):\n    \"\"\"Return the exit that fires after this model call, or None to keep looping.\n\n    stop_reason   the provider's stop_reason for the response just received\n    tool_calls    the tool calls that response asked for (a list, possibly empty)\n    step          the iteration just completed, counting from 1\n    tokens_used   tokens spent so far, including this call\n    token_budget  the budget in tokens, or None for no budget\n    recent        fingerprints of every tool-calling turn so far, oldest first, this turn's included\n    Exits are checked in the order of the post's project and carry its names:\n    \"completed\", \"budget\", \"no_progress\", \"max_iters\".\n    \"\"\"\n    if stop_reason in TERMINAL and not tool_calls:\n        return \"completed\"\n    if token_budget is not None and tokens_used >= token_budget:\n        return \"budget\"\n    last = recent[-window:]\n    if len(last) == window and len(set(last)) == 1:\n        return \"no_progress\"\n    if step >= max_iters:\n        return \"max_iters\"\n    return None\n",
+      "tests": "def ex(stop_reason=\"tool_use\", tool_calls=(\"call\",), step=1, max_iters=12, tokens_used=0, token_budget=None,\n       recent=(\"a\",), window=3):\n    return check_exits(stop_reason, list(tool_calls), step, max_iters, tokens_used, token_budget, list(recent), window)\n\n# exit (1) is a terminal stop_reason with no tool call, not merely a missing tool call\nassert ex(\"end_turn\", ()) == \"completed\"\nassert ex(\"stop_sequence\", ()) == \"completed\"\nassert ex(\"end_turn\", (\"call\",)) is None   # a turn that asks for a tool is never the answer\nfor reason in (\"max_tokens\", \"refusal\", \"pause_turn\", \"model_context_window_exceeded\"):\n    assert ex(reason, (), recent=()) is None, reason\n\n# exit (1) is checked first: a run that has just finished is not cut off by a guard\nassert ex(\"end_turn\", (), tokens_used=500, token_budget=100) == \"completed\"\nassert ex(\"end_turn\", (), step=12, max_iters=12) == \"completed\"\n\n# exit (3): the budget, reached exactly or passed\nassert ex(tokens_used=120, token_budget=120) == \"budget\"\nassert ex(tokens_used=150, token_budget=120) == \"budget\"\nassert ex(tokens_used=119, token_budget=120) is None\nassert ex(tokens_used=10**9, token_budget=None) is None\n\n# exit (4): the last `window` fingerprints are identical, and only once there are that many\nassert ex(recent=(\"a\", \"a\", \"a\")) == \"no_progress\"\nassert ex(recent=(\"a\", \"a\")) is None\nassert ex(recent=(\"a\",), window=3) is None\nassert ex(recent=(\"b\", \"a\", \"a\", \"a\")) == \"no_progress\"\nassert ex(recent=(\"a\", \"a\", \"a\", \"b\")) is None\nassert ex(recent=(\"a\", \"a\"), window=2) == \"no_progress\"\n\n# exit (2): the cap, after the others\nassert ex(step=12, max_iters=12, recent=(\"x\", \"y\")) == \"max_iters\"\nassert ex(step=11, max_iters=12, recent=(\"x\", \"y\")) is None\nassert ex(step=12, max_iters=12, tokens_used=200, token_budget=100) == \"budget\"\nassert ex(step=12, max_iters=12, recent=(\"z\", \"z\", \"z\")) == \"no_progress\"\nprint(\"all tests passed\")\n",
+      "explanation": "Sections 4 and 7: exit (1) is a terminal `stop_reason` (`end_turn` or `stop_sequence`) with no tool call. It is checked first, so that no guard cuts off a run that has just succeeded. The budget, no progress and the cap follow. The tests also check a budget that is reached exactly, and a no-progress window that is not yet full.",
+      "hints": [
+        "Which test fails first on the starter, and which value of `stop_reason` does it use?",
+        "Move the final-answer check to the top, and make it read `stop_reason` as well as the tool calls."
+      ]
+    }
+  ]
+}

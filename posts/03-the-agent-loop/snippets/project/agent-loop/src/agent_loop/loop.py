@@ -1,7 +1,8 @@
-"""The agent loop: reason -> act -> observe, with four layered stop conditions.
+"""The agent loop: reason, act, observe, with four stop conditions.
 
-This is the whole engine from Post 03. The loop body is small; the four exits
-are the point. Read `run` top to bottom.
+The body of the loop is small, and the four exits are the point. Read `run` from
+top to bottom. This is the teaching version: `is_final` only asks whether a tool
+call is missing, while a real loop should read the provider's `stop_reason`.
 """
 from __future__ import annotations
 
@@ -54,11 +55,11 @@ def run(model: Model, tools: Sequence[Tool], task: str, *,
         if resp.is_final():
             return Result(resp.text, StopReason.COMPLETED, step, tokens_used, messages)
 
-        # --- stop (3): a real cost ceiling, checked before we spend more ----
+        # --- stop (3): the budget, checked after this call was paid for -----
         if token_budget is not None and tokens_used >= token_budget:
             return Result(None, StopReason.BUDGET, step, tokens_used, messages)
 
-        # --- stop (4): thrashing — same action, no change, N turns running --
+        # --- stop (4): no progress, the same calls N turns running ----------
         recent.append(_signature(resp.tool_uses))
         window = recent[-no_progress_window:]
         if len(window) == no_progress_window and len(set(window)) == 1:
@@ -73,5 +74,5 @@ def run(model: Model, tools: Sequence[Tool], task: str, *,
                             "content": output})
         messages.append({"role": "user", "content": results})
 
-    # --- stop (2): the backstop — a loop must always be able to terminate ---
+    # --- stop (2): the backstop, so that every loop comes to an end ---------
     return Result(None, StopReason.MAX_ITERS, max_iters, tokens_used, messages)

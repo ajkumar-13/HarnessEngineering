@@ -1,9 +1,10 @@
-"""Exit (1) read from stop_reason, against exit (1) read from a missing tool call.
+"""When may the loop stop? The field stop_reason, compared with "there was no tool call".
 
-The seven stop_reason values are those of Anthropic's "Stop reasons and fallback" page (Messages API, 2026). For each,
-a response is built the way the API returns it (a tool_use turn carries a tool call; the others carry none),
-and two checks are asked whether the loop may stop with an answer: the naive one, "no tool call", and
-is_final(), "a terminal stop_reason and no tool call".
+We build one response for each of seven stop_reason values of the Anthropic Messages API. Only the tool_use response
+carries a tool call. Then two checks say whether the loop may take the response as its final answer. The naive one asks
+only whether a tool call is missing. is_final() also asks for a stop_reason which means that the model really finished.
+Look for the rows where the last two columns differ. Two newer values, server_timeout (beta) and
+schema_enforcement_failed, are not in the table, and is_final() says "no" to them as well.
 """
 from dataclasses import dataclass, field
 

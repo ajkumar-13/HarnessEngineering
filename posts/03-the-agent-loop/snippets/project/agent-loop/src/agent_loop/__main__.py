@@ -1,8 +1,8 @@
 """Offline demo of the agent_loop package.
 
-Runs the loop with a scripted model (no API key needed) so you can watch one
-reason -> act -> observe -> reason -> answer cycle and the transcript it builds.
-Swap `ScriptedModel` for `AnthropicModel()` to drive it with a real model.
+The model is scripted, so no API key is needed. The output shows one cycle (reason, act, observe, reason, answer)
+as the transcript that the loop builds. With `AnthropicModel()` in place of `ScriptedModel`, the same loop drives a
+real model.
 """
 from .loop import run
 from .models import ScriptedModel, text_response, tool_response

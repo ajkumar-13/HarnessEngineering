@@ -26,7 +26,7 @@ class ModelResponse:
     `content_blocks` is what to append to the transcript as the assistant
     message (Anthropic content-block shape). `tool_uses` is the same tool calls
     parsed out for convenience. `is_final()` is true when the model asked for no
-    tools — that is stop condition ① (a final answer).
+    tools, which this loop takes for exit (1), a final answer.
     """
     content_blocks: list[dict]
     tool_uses: list[ToolUse] = field(default_factory=list)
@@ -61,9 +61,9 @@ def tool_response(name: str, tool_input: dict, *, id: str = "tu_1",
 @dataclass
 class ScriptedModel:
     """A deterministic model for tests and demos: replays a fixed list of
-    responses in order. Ignores `messages` — the point is reproducibility, not
-    realism. Once the script is exhausted it returns a final answer so no loop
-    can hang."""
+    responses in order. It ignores `messages`, because the point is that every run
+    is the same. When the script is used up it returns a final answer, so that no
+    loop can hang."""
     script: list[ModelResponse]
     _i: int = 0
 
@@ -79,8 +79,8 @@ class ScriptedModel:
 class AnthropicModel:
     """Real adapter over the Anthropic Messages API.
 
-    Requires the `anthropic` extra and an `ANTHROPIC_API_KEY`. Not covered
-    by the offline test suite. The message format the loop maintains is already
+    It needs the `anthropic` package and an API key, and the offline tests do not
+    cover it. The message format the loop maintains is already
     Anthropic-native, so this simply forwards it.
     """
     model: str = "claude-sonnet-5"
@@ -105,5 +105,7 @@ class AnthropicModel:
                      for b in blocks if b.get("type") == "tool_use"]
         text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
         usage = getattr(resp, "usage", None)
+        # With prompt caching on, input_tokens leaves out the cached tokens. Add those fields too,
+        # or the budget counts too little.
         tokens = (usage.input_tokens + usage.output_tokens) if usage else 0
         return ModelResponse(blocks, tool_uses, text, tokens)

@@ -29,12 +29,12 @@ for line in ("doom loop                    turn 3              turn 3           
     assert line in BODY, line
 
 SHAPES = ["square", "circle", "diamond"]
-LABELS = ["calls only (companion)", "+ observation", "+ window 6, polling"]
+LABELS = ["calls only (project)", "+ observation", "+ window 6, polling"]
 
 fig = Figure(
     "04-no-progress", "Only the doom loop should stop",
     "Four scripted traces as rows of turns, each cell the turn's observation. Doom loop, run_tests, returns 1 failed "
-    "five times. Build poll, build_status, returns running, running, passed, then run_tests returns all passed. Long "
+    "five times. Build poll, build_status, returns running, running, passed, then a run_tests call, labelled tests pass. Long "
     "build, build_status, returns running five times, then passed. Healthy edits, edit_file on a new line each turn, "
     "returns ok five times. Marks under turn 3 show where each detector fires, window 3 unless noted: the "
     "calls-only fingerprint, a square, stops the doom loop, the build poll and the long build; with the observation "
@@ -57,7 +57,7 @@ for r, (name, trace) in enumerate(TRACES.items()):
     for t, (calls, obs) in enumerate(trace, start=1):
         x = CX + (t - 1) * CS
         fig.card(x, y, CW, CH, radius=4, color="act")
-        fig.text(x + CW // 2, y + 25, obs, "label", anchor="middle")
+        fig.text(x + CW // 2, y + 25, "tests pass" if obs == "all passed" else obs, "label", anchor="middle")
     for k, turn in enumerate(FIRES[name]):
         if turn:
             x = CX + (turn - 1) * CS + CW // 2 + (k - 1) * 20

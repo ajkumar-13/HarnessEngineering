@@ -1,8 +1,8 @@
-"""Make the companion's scripted model trigger each of the four exits in turn, and read the stop reason.
+"""One run for each of the four exits, with the loop of the post's project and a scripted model.
 
-Each run drives run() from snippets/project/agent-loop/src/agent_loop/loop.py, unchanged, with a ScriptedModel written to
-reach one exit: an answer on the first turn; distinct tool calls forever under a cap of 5; 50 tokens a turn
-under a budget of 120; and the identical call every turn under a no-progress window of 3.
+The scripts are written so that each run meets a different exit first: an answer on the first turn, new tool calls
+without end under a cap of 5, 50 tokens a turn under a budget of 120, and the same call again and again. Look at the
+tokens in row (3): the budget is checked after the call that crosses it.
 """
 import sys
 from pathlib import Path

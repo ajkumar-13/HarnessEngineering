@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-01-agent-loop-title" aria-describedby="hrn-01-agent-loop-desc">
-<title id="hrn-01-agent-loop-title">The loop is three steps; the engineering is in four exits</title>
-<desc id="hrn-01-agent-loop-desc">The agent loop as a clockwise cycle of three cards: reason, the model call, in blue; act, run the tools, in orange; observe, append the results, in green; an arrow from observe back to reason carries the next call with the whole history. Between reason and act a purple diamond, the stop check, runs after every model call and leads to four purple exit cards, in order: (1) final answer, a terminal stop_reason and no tool call, completed in the companion; (2) iteration cap, turns reach the cap, max_iters=12; (3) budget, tokens or seconds reach the ceiling, token_budget=None, so off by default; (4) no progress, the same calls 3 turns running, no_progress_window=3. When no exit fires the run goes on to act.</desc>
+<title id="hrn-01-agent-loop-title">The loop has three steps, and four ways to end</title>
+<desc id="hrn-01-agent-loop-desc">The agent loop as a clockwise cycle of three cards: reason, the model call, in blue; act, run the tools, in orange; observe, append the results, in green; an arrow from observe back to reason carries the next call with the whole history. Between reason and act a purple diamond, the stop check, runs after every model call and leads to four purple exit cards, in order: (1) final answer, a terminal stop_reason and no tool call, completed in the post's project; (2) iteration cap, turns reach the cap, max_iters=12; (3) budget, tokens or seconds reach the ceiling, token_budget=None, so off by default; (4) no progress, the same calls 3 turns running, no_progress_window=3. When no exit fires the run goes on to act.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -142,7 +142,7 @@
 <marker id="hrn-01-agent-loop-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="f-purple"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="665">The loop is three steps; the engineering is in four exits</text>
+<text x="40" y="48" class="t-title" data-w="571">The loop has three steps, and four ways to end</text>
 <text x="40" y="76" class="t-subtitle" data-w="713">After every model call the harness checks exits (1), (3) and (4); the cap (2) fires as the turns run out.</text>
 <rect x="48" y="112" width="176" height="84" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="64" y="144" class="t-head" data-w="56">reason</text>

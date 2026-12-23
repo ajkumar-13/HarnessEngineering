@@ -36,15 +36,15 @@ EXITS = [
 ]
 for *_, phrase in EXITS:
     assert phrase in BODY, phrase
-assert "The companion's window is 3" in BODY and "The companion's default of 12 is a demo number" in BODY
+assert "The project's window is 3" in BODY and "The project's 12 is a demo number" in BODY
 
 fig = Figure(
-    "01-agent-loop", "The loop is three steps; the engineering is in four exits",
+    "01-agent-loop", "The loop has three steps, and four ways to end",
     "The agent loop as a clockwise cycle of three cards: reason, the model call, in blue; act, run the tools, in "
     "orange; observe, append the results, in green; an arrow from observe back to reason carries the next call with "
     "the whole history. Between reason and act a purple diamond, the stop check, runs after every model call and "
     "leads to four purple exit cards, in order: (1) final answer, a terminal stop_reason and no tool call, "
-    "completed in the companion; (2) iteration cap, turns reach the cap, max_iters=12; (3) budget, tokens or "
+    "completed in the post's project; (2) iteration cap, turns reach the cap, max_iters=12; (3) budget, tokens or "
     "seconds reach the ceiling, token_budget=None, so off by default; (4) no progress, the same calls 3 turns "
     "running, no_progress_window=3. When no exit fires the run goes on to act.",
     subtitle="After every model call the harness checks exits (1), (3) and (4); the cap (2) fires as the turns run out.",

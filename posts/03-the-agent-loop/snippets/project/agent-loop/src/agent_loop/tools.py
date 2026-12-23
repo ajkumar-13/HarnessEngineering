@@ -1,8 +1,8 @@
 """A couple of tiny tools for the loop.
 
-The calculator uses a safe AST evaluator, not `eval`, on purpose: this series
-is about harnesses, and a tool is an execution surface. Real sandboxing of
-arbitrary tools is Post 14.
+The calculator walks the syntax tree of the expression instead of calling
+`eval`, because a tool is a place where things get executed. It accepts numbers
+and basic arithmetic. Sandboxing tools in general is a subject of its own.
 """
 from __future__ import annotations
 

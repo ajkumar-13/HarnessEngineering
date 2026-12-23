@@ -1,4 +1,4 @@
-"""Offline tests for the agent loop — every stop condition, no API key needed.
+"""Offline tests for the agent loop: every stop condition, and no API key needed.
 
 The safety surface here is the set of exits: each test forces exactly one of the
 four stop conditions and asserts the loop takes it.

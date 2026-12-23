@@ -23,7 +23,7 @@ rows = table()
 assert [(t, total, round(d, 2)) for _, t, total, d in rows] == [(6, 82_500, 0.25), (12, 276_600, 0.83),
                                                                 (12, 416_600, 1.25)]
 for phrase in ("answering at iteration 6 stops at 82,500", "reaches 276,600", "reaches 416,600",
-               "at 3 dollars per million input tokens, the Claude Sonnet 4.6 input rate", "illustrative sizes"):
+               "3 dollars per million input tokens, the Claude Sonnet 4.6 input rate", "illustrative sizes"):
     assert phrase in BODY, phrase
 
 
@@ -38,7 +38,7 @@ fig = Figure(
     "tokens, $0.25. The run to the cap, a square, ends at 276,600, $0.83. The run to the cap with a 20,000-token log "
     "read at turn 5, a diamond, follows it to turn 5 and then pulls away, ending at 416,600, $1.25. A dotted line marks "
     "turn 5. Dollars at $3 per million input tokens.",
-    subtitle="Illustrative sizes from run_cost.py; $3 per million input tokens (Claude Sonnet 4.6), October 2026.",
+    subtitle="Illustrative sizes from run_cost.py; $3 per million input tokens (Claude Sonnet 4.6), December 2026.",
     data_w=True)
 
 SHAPES = ["circle", "square", "diamond"]

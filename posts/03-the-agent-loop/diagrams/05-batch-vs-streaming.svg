@@ -137,7 +137,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="654">Streaming starts a tool as soon as its call is complete</text>
-<text x="40" y="76" class="t-subtitle" data-w="810">Schematic, no measured durations: two tool calls in one response, run one after another as the companion does.</text>
+<text x="40" y="76" class="t-subtitle" data-w="780">Schematic, no measured durations: two tool calls in one response, run one after another as the project does.</text>
 <text x="40" y="156" class="t-label b" data-w="41">batch</text>
 <text x="120" y="156" class="t-note" data-w="42">model</text>
 <text x="120" y="204" class="t-note" data-w="53">harness</text>

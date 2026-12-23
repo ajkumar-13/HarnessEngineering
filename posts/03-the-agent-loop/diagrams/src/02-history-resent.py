@@ -70,13 +70,13 @@ for phrase in ("one on call 1, three on call 2, five on call 3", "rendered in th
 
 fig = Figure(
     "02-history-resent", "Every call re-sends the whole history",
-    "Three columns, one per model call of a scripted run of the companion's loop: two tool calls, then an answer. "
+    "Three columns, one per model call of a scripted run of the project's loop: two tool calls, then an answer. "
     "Each column lists the request in the order sent: tools and system prompt, the same head every time, then the "
     "messages so far. Call 1 carries 1 message, the user's task; call 2 carries 3, adding the assistant's "
     "calculator tool_use and its tool_result; call 3 carries 5, adding the echo tool_use and its result. Under each "
     "column, the response the model returned: tool_use calculator, tool_use echo, the final answer. Arrows show each "
     "response appended to the next call's request. The model keeps nothing between calls.",
-    subtitle="What the companion's loop sent the model on each call of one scripted run, recorded.",
+    subtitle="What the project's loop sent the model on each call of one scripted run, recorded.",
     data_w=True)
 
 X0, CW, GAP = 56, 256, 40

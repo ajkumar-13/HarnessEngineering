@@ -1,6 +1,4 @@
-"""A minimal ReAct agent loop with layered stop conditions.
-
-Companion to Harness Engineering, Post 03 — "The agent loop".
+"""A minimal ReAct agent loop with four stop conditions: the project of the post "The agent loop".
 """
 from .loop import Result, StopReason, run
 from .models import (AnthropicModel, Model, ModelResponse, ScriptedModel,

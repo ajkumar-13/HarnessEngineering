@@ -1,7 +1,7 @@
 [project]
 name = "agent-loop"
 version = "0.1.0"
-description = "A minimal ReAct agent loop with layered stop conditions — companion to Harness Engineering Post 03."
+description = "A minimal ReAct agent loop with four stop conditions, the project of Harness Engineering post 03."
 requires-python = ">=3.11"
 dependencies = []
 

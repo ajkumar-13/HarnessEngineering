@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-04-no-progress-title" aria-describedby="hrn-04-no-progress-desc">
 <title id="hrn-04-no-progress-title">Only the doom loop should stop</title>
-<desc id="hrn-04-no-progress-desc">Four scripted traces as rows of turns, each cell the turn's observation. Doom loop, run_tests, returns 1 failed five times. Build poll, build_status, returns running, running, passed, then run_tests returns all passed. Long build, build_status, returns running five times, then passed. Healthy edits, edit_file on a new line each turn, returns ok five times. Marks under turn 3 show where each detector fires, window 3 unless noted: the calls-only fingerprint, a square, stops the doom loop, the build poll and the long build; with the observation folded in, a circle, the doom loop and the long build; with a window of 6 for build_status, a diamond, only the doom loop. Stopping the doom loop is drawn in the gate colour; the other stops are false positives, in red. No detector stops the healthy edits.</desc>
+<desc id="hrn-04-no-progress-desc">Four scripted traces as rows of turns, each cell the turn's observation. Doom loop, run_tests, returns 1 failed five times. Build poll, build_status, returns running, running, passed, then a run_tests call, labelled tests pass. Long build, build_status, returns running five times, then passed. Healthy edits, edit_file on a new line each turn, returns ok five times. Marks under turn 3 show where each detector fires, window 3 unless noted: the calls-only fingerprint, a square, stops the doom loop, the build poll and the long build; with the observation folded in, a circle, the doom loop and the long build; with a window of 6 for build_status, a diamond, only the doom loop. Stopping the doom loop is drawn in the gate colour; the other stops are false positives, in red. No detector stops the healthy edits.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -169,7 +169,7 @@
 <rect x="352" y="220" width="80" height="40" rx="4" class="f-orange-soft s-orange-line w1"/>
 <text x="392" y="244" text-anchor="middle" class="t-label" data-w="49">passed</text>
 <rect x="436" y="220" width="80" height="40" rx="4" class="f-orange-soft s-orange-line w1"/>
-<text x="476" y="244" text-anchor="middle" class="t-label" data-w="68">all passed</text>
+<text x="476" y="244" text-anchor="middle" class="t-label" data-w="69">tests pass</text>
 <path d="M366.6,270.6 H377.4 V281.4 H366.6 Z" class="f-red s-surface w1"/>
 <text x="40" y="320" class="t-label b" data-w="71">long build</text>
 <text x="40" y="340" class="t-code" data-w="103">build_status</text>
@@ -201,7 +201,7 @@
 <text x="560" y="412" text-anchor="middle" class="t-label" data-w="16">ok</text>
 <text x="708" y="140" class="t-head" data-w="69">detector</text>
 <path d="M711.5,159.5 H720.5 V168.5 H711.5 Z" class="f-ink s-surface w1"/>
-<text x="740" y="168" class="t-label" data-w="151">calls only (companion)</text>
+<text x="740" y="168" class="t-label" data-w="123">calls only (project)</text>
 <circle cx="716" cy="188" r="5" class="f-ink s-surface w1"/>
 <text x="740" y="192" class="t-label" data-w="94">+ observation</text>
 <path d="M716,206 L722,212 L716,218 L710,212 Z" class="f-ink s-surface w1"/>

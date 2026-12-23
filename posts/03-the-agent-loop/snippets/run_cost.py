@@ -1,10 +1,10 @@
-"""What one task's re-sent history is billed, for three runs under the same iteration cap of 12.
+"""What does one task cost when the whole history is sent again on every turn? Three runs under the same cap of 12.
 
-Illustrative sizes, the series' running example (post 23): the first request sends 6,000 input tokens and each
-turn appends 3,100 more, so request n sends 6,000 + 3,100 * (n - 1) and the twelfth sends 40,100. In the third run
-a 20,000-token log is read at turn 5: it enters the history with that turn's result and is re-sent on every turn
-after it. The rate is $3 per million input tokens, the Claude Sonnet 4.6 input rate on Anthropic's pricing page
-(consulted October 2026); output tokens are left out.
+The sizes are illustrative, the running example of the series. The first request sends 6,000 input tokens and each turn
+adds 3,100, so request n sends 6,000 + 3,100 * (n - 1). In the third run a log of 20,000 tokens is read on turn 5. It
+joins the history and is sent again on every later turn. The rate is $3 per million input tokens, the Claude Sonnet 4.6
+input rate on Anthropic's pricing page (checked in December 2026). Output tokens and caching are left out.
+Look at the last line: the ratios between the runs do not depend on the rate.
 """
 FIRST, GROWTH, LOG, LOG_TURN, RATE = 6_000, 3_100, 20_000, 5, 3.00   # tokens, tokens, tokens, turn, $ per million
 

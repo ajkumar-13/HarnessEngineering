@@ -1,9 +1,9 @@
-"""A tool never raises into the loop: failures come back as observations, flagged with is_error.
+"""A tool never raises into the loop: a failure goes back to the model as a result, marked with is_error.
 
-call_tools() answers every tool call of one turn by id, in one list for one user message. A tool that raises
-and a tool the model invented both become a tool_result with "is_error": true, so the run goes on and the
-model reads the failure on its next turn. The companion's calculator catches its own errors and returns
-"error: ..." as plain content, without the flag; the last line shows that string.
+One turn asks for three things: a sum, a file that does not exist, and a tool that nobody offered. call_tools() answers
+all three by id, in one list for one user message. Look at the second and third line of the output: both calls failed,
+and the run can still go on. The last line shows the calculator of the post's project ("the companion"), which returns
+its error as plain text without the flag.
 """
 import json
 import sys

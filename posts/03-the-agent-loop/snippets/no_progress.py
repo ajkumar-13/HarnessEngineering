@@ -1,9 +1,9 @@
-"""No-progress detection, exit (4): the companion's fingerprint, its false positive, and the folded fix.
+"""Is the agent stuck, or is it waiting? Three detectors for exit (4), tried on four scripted runs.
 
-signature() is the companion's _signature (asserted equal below). no_progress() is its window check. Four
-scripted traces of (tool call, observation) per turn are fed to three detectors: the calls only, as the
-companion fingerprints them; the calls with each turn's observation folded in; and the folded fingerprint with
-a wider window of 6 for a tool that is legitimately polled. Every window is 3 unless that tool is the one polled.
+A fingerprint is a string made from the tool calls of one turn. If the last few fingerprints are equal, the detector
+fires. The first detector looks at the calls only. The second adds each turn's result to the fingerprint. The third also
+gives a tool that is meant to be polled a wider window, 6 instead of 3. Only the doom loop should be stopped, so every
+other "turn 3" in the table is a false alarm.
 """
 import json
 import sys
@@ -16,7 +16,7 @@ from agent_loop.loop import _signature  # noqa: E402
 
 
 def signature(tool_uses):
-    """A stable fingerprint of a turn's tool calls, the companion's _signature."""
+    """A stable fingerprint of a turn's tool calls, the same as the project's _signature."""
     return json.dumps([[tu.name, tu.input] for tu in tool_uses], sort_keys=True)
 
 
@@ -27,7 +27,7 @@ def no_progress(recent, window=3):
 
 
 def folded(tool_uses, observation):
-    """The same fingerprint with the turn's observation folded in."""
+    """The same fingerprint with the turn's result added to it."""
     return json.dumps([signature(tool_uses), observation])
 
 

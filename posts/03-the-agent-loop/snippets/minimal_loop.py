@@ -1,9 +1,8 @@
-"""The minimal control loop of post 03, run offline against the companion's scripted model.
+"""The minimal agent loop: reason, act, observe, run offline with a scripted model.
 
-run() below is the companion's run() (snippets/project/agent-loop/src/agent_loop/loop.py) with exits (3) and (4)
-removed for legibility. It drives the companion's ScriptedModel and tools through the companion's demo task,
-then prints the answer and the one turn that went over the wire: the assistant message the model returned and
-the user message the harness sent back.
+run() is the project's loop with exits (3) and (4) taken out, so that its shape is easy to see. The model is a script
+that asks for one calculator call and then answers. The output shows the answer first. The two lines after it are one
+turn on the wire: what the model returned, and what the harness sent back. Compare the id in both lines.
 """
 import json
 import sys
@@ -33,7 +32,7 @@ def run(model, tools, task, *, system=None, max_iters=12):
 
 
 def demo_model():
-    """The companion's demo script (agent_loop/__main__.py): one calculator call, then an answer."""
+    """The script of the project's demo: one calculator call, then an answer."""
     return ScriptedModel([
         tool_response("calculator", {"expression": "(2 + 3) * 4"},
                       text="I'll compute that.", tokens=12),
