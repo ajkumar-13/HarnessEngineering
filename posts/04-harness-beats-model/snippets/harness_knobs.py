@@ -1,7 +1,8 @@
-"""Which arguments of the minimal build's entry point are the model, which the task, and which the harness.
+"""Which arguments of a small harness are the model, which the task, and which the harness?
 
-Reads post 24's snippets/project/minimal-harness/src/minimal_harness/harness.py with the standard library's ast module
-(nothing is imported or run from the companion) and prints the parameters of run() in three groups.
+Post 24 builds a minimal harness, and its function run() starts it. This script reads the source code of run()
+without running it, and sorts its parameters into three groups. Look at how long the third group is: one name is
+the model, one is the task, and everything else is harness.
 """
 import ast
 from pathlib import Path
@@ -11,6 +12,7 @@ SOURCE = ROOT / "posts" / "24-build-minimal-harness" / "snippets" / "project" / 
 
 
 def run_parameters(source=SOURCE):
+    # ast turns the source text into a tree that we can search, so nothing of the harness is executed
     tree = ast.parse(source.read_text(encoding="utf-8"))
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name == "run":

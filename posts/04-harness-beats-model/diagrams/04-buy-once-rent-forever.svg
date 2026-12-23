@@ -170,5 +170,5 @@
 </g>
 <path d="M120,148 H144" class="s-ink w15 nofill d-proj"/>
 <text x="152" y="152" class="t-label" data-w="107">illustrative sizes</text>
-<text x="40" y="504" class="t-note" data-w="511">A constant against a rate: real numbers move the crossing, never the shape.</text>
+<text x="40" y="504" class="t-note" data-w="599">A constant against a rate. Upkeep of the fix is left out, and other sizes move the crossing.</text>
 </svg>

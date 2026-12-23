@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-01-graded-evidence-title" aria-describedby="hrn-01-graded-evidence-desc">
-<title id="hrn-01-graded-evidence-title">Hold the model fixed, and the harness moves the score</title>
-<desc id="hrn-01-graded-evidence-desc">A dot plot on a 0 to 100% axis, one row per cited result, each row one model under a weaker harness, a hollow circle, and a stronger harness, a hollow diamond. Terminal-Bench 2.0 with gpt-5.2-codex, 52.8% to 66.5%, firm (Trivedy, 17 February 2026). A tau-squared-bench subset with GPT-5.3-Codex, 33% to 53%, and with Claude Opus 4.7, 43% to 53%, both firm (Trivedy and Daugherty, 29 April 2026). SWE-bench Lite with GPT-4 Turbo, 11.0% to 18.0%, controlled (Yang et al., 2024). GAIA Level 2 with Claude Opus 4.7, 56% to 84%, controlled (Starace, 7 June 2026). A last row, up to 6x for the same model, reported (MindStudio, 8 May 2026), has no marks: no model, benchmark or base is given. The caption warns that the rows are different benchmarks.</desc>
+<title id="hrn-01-graded-evidence-title">With the model held fixed, five scores moved</title>
+<desc id="hrn-01-graded-evidence-desc">A dot plot on a 0 to 100% axis, one row per cited result, each row one model under a weaker harness, a hollow circle, and a stronger harness, a hollow diamond. Terminal-Bench 2.0 with gpt-5.2-codex, 52.8% to 66.5%, firm (Trivedy, 17 February 2026). A tau-squared-bench subset with GPT-5.3-Codex, 33% to 53%, and with Claude Opus 4.7, 43% to 53%, both firm (Trivedy and Daugherty, 29 April 2026). SWE-bench Lite with GPT-4 Turbo, 11.0% to 18.0%, controlled (Yang et al., 2024). GAIA Level 2 with Claude Opus 4.7, 56% to 84%, controlled, the largest gap in that study (Starace, 7 June 2026). A last row, up to 6x for the same model, reported (MindStudio, 8 May 2026), has no marks: no model, benchmark or base is given. The caption warns that the rows are different benchmarks.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -134,8 +134,8 @@
 <marker id="hrn-01-graded-evidence-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="671">Hold the model fixed, and the harness moves the score</text>
-<text x="40" y="76" class="t-subtitle" data-w="650">Cited results, each row one model under two harnesses. Grades as this post defines them.</text>
+<text x="40" y="48" class="t-title" data-w="550">With the model held fixed, five scores moved</text>
+<text x="40" y="76" class="t-subtitle" data-w="609">Five cited results, each row one model in two harnesses, and one claim without data.</text>
 <g data-grid="skip">
 <path d="M304,128V560M400,128V560M496,128V560M592,128V560M688,128V560M784,128V560" class="gridline"/>
 <text x="304" y="580" text-anchor="middle" class="t-tick" data-w="20">0%</text>
@@ -186,7 +186,7 @@
 <text x="346.8" y="385" text-anchor="end" class="t-value f-ink-muted" data-w="43">11.0%</text>
 <text x="400.4" y="385" class="t-value f-ink" data-w="43">18.0%</text>
 <text x="824" y="385" class="t-label b" data-w="73">controlled</text>
-<text x="40" y="477" class="t-note" data-w="142">Starace, 7 June 2026</text>
+<text x="40" y="477" class="t-note" data-w="225">Starace, 7 June 2026, largest gap</text>
 <text x="562.8" y="457" text-anchor="end" class="t-value f-ink-muted" data-w="30">56%</text>
 <text x="717.2" y="457" class="t-value f-ink" data-w="30">84%</text>
 <text x="824" y="457" class="t-label b" data-w="73">controlled</text>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-co-training-loop-title" aria-describedby="hrn-03-co-training-loop-desc">
-<title id="hrn-03-co-training-loop-title">Models are trained inside harnesses, and fit to them</title>
-<desc id="hrn-03-co-training-loop-desc">A cycle of four cards, clockwise: a useful primitive is discovered in a harness; it is added to the harness; the next model is trained with it; the model becomes more capable inside that harness. The first two are neutral harness steps, the last two blue model steps, and the cycle repeats each generation. Beside it, a card of cited measurements from Ding et al., 2026: discovered skills add 8.1 points on FeatureBench, the distilled model passes 27.7% with no scaffold, and 85.2% of the with-skills rate is kept. A red card names the side effect, overfitting: Opus 4.6 in Claude Code scores far below Opus 4.6 in other harnesses (Trivedy, 10 March 2026).</desc>
+<title id="hrn-03-co-training-loop-title">Models are trained inside harnesses, and can overfit</title>
+<desc id="hrn-03-co-training-loop-desc">A cycle of four cards, clockwise: a useful primitive is discovered in a harness; it is added to the harness; the next model is trained with it; the model becomes more capable inside that harness. The first two are neutral harness steps, the last two blue model steps, and the cycle repeats each generation. Beside it, a card of cited measurements from Ding et al., 2026: discovered skills add 8.1 points on FeatureBench; with the skills trained in and no scaffold the model passes 27.7%, and 3.3 of the 8.1 points remain. A red card names the side effect, overfitting: change the logic of a tool that the model was trained on, such as apply_patch, and it does worse (Trivedy, 10 March 2026).</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -133,7 +133,7 @@
 <marker id="hrn-03-co-training-loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="635">Models are trained inside harnesses, and fit to them</text>
+<text x="40" y="48" class="t-title" data-w="638">Models are trained inside harnesses, and can overfit</text>
 <text x="40" y="76" class="t-subtitle" data-w="569">The loop as Trivedy describes it, 10 March 2026; cited measurements beside it.</text>
 <rect x="40" y="136" width="200" height="96" rx="8" class="card"/>
 <text x="56" y="168" class="t-label" data-w="131">1. a useful primitive</text>
@@ -156,13 +156,13 @@
 <text x="260" y="280" text-anchor="middle" class="t-note" data-w="109">each generation</text>
 <rect x="520" y="136" width="400" height="132" rx="8" class="card"/>
 <text x="536" y="168" class="t-head" data-w="271">Measured: Ding et al., 2026, cited</text>
-<text x="536" y="200" class="t-label" data-w="297">discovered skills: +8.1 points, FeatureBench</text>
-<text x="536" y="224" class="t-label" data-w="237">distilled, no scaffold: 27.7% passed</text>
-<text x="536" y="248" class="t-label" data-w="223">kept: 85.2% of the with-skills rate</text>
+<text x="536" y="200" class="t-label" data-w="226">with discovered skills: +8.1 points</text>
+<text x="536" y="224" class="t-label" data-w="278">trained in, no scaffold: passed rate 27.7%</text>
+<text x="536" y="248" class="t-label" data-w="213">left of the gain: 3.3 of 8.1 points</text>
 <rect x="520" y="320" width="400" height="132" rx="8" class="f-red-soft s-red-line w1"/>
 <text x="536" y="352" class="t-head" data-w="184">Side effect: overfitting</text>
-<text x="536" y="384" class="t-label" data-w="282">Opus 4.6 in Claude Code scores far below</text>
-<text x="536" y="408" class="t-label" data-w="188">Opus 4.6 in other harnesses</text>
+<text x="536" y="384" class="t-label" data-w="289">change the logic of a tool it was trained on,</text>
+<text x="536" y="408" class="t-label" data-w="323">such as apply_patch, and the model does worse</text>
 <text x="536" y="432" class="t-label" data-w="208">(Trivedy, 10 March 2026, cited)</text>
-<text x="40" y="504" class="t-note" data-w="790">Optimise the fit to the task, not the brand: the native harness is a baseline to measure against, not a guaranteed best.</text>
+<text x="40" y="504" class="t-note" data-w="650">The harness that a model was trained in is a baseline to measure against, not a guaranteed best.</text>
 </svg>

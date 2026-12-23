@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-changes-around-the-model-title" aria-describedby="hrn-02-changes-around-the-model-desc">
-<title id="hrn-02-changes-around-the-model-title">Seven changes, all around a model that never changed</title>
+<title id="hrn-02-changes-around-the-model-title">Seven changes around the same weights</title>
 <desc id="hrn-02-changes-around-the-model-desc">One Terminal-Bench run drawn left to right. A neutral bar over the whole run is the system prompt, which gained a build-verify loop and guidance for testable code. Three blue phase cards, plan and discover, build, and verify and fix, carry the reasoning setting of each, xhigh, high and xhigh. A purple gate at the exit is the pre-completion checklist. Below, local context acts at the start, loop detection, purple, on repeated edits during the build, and time-budget warnings injected as the run goes. A blue bar at the bottom is the model, gpt-5.2-codex, unchanged. No numbers are shown.</desc>
 <style>
   :root {
@@ -136,8 +136,8 @@
 <marker id="hrn-02-changes-around-the-model-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="664">Seven changes, all around a model that never changed</text>
-<text x="40" y="76" class="t-subtitle" data-w="662">deepagents-cli on Terminal-Bench 2.0; the changes as Trivedy lists them, 17 February 2026.</text>
+<text x="40" y="48" class="t-title" data-w="498">Seven changes around the same weights</text>
+<text x="40" y="76" class="t-subtitle" data-w="593">One run of deepagents-cli on Terminal-Bench 2.0, after Trivedy, 17 February 2026.</text>
 <rect x="40" y="112" width="736" height="48" rx="8" class="card"/>
 <text x="56" y="144" class="t-label" data-w="358">system prompt: a build-verify loop, and testable code</text>
 <rect x="40" y="192" width="216" height="88" rx="8" class="f-blue-soft s-blue-line w1"/>
@@ -171,5 +171,5 @@
 <text x="576" y="372" class="t-label" data-w="161">injected as the run goes</text>
 <rect x="40" y="428" width="736" height="48" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="56" y="460" class="t-label" data-w="383">model: gpt-5.2-codex, the same weights before and after</text>
-<text x="40" y="504" class="t-note" data-w="608">Every change acts on the prompt, the middleware or the run settings; none on the weights.</text>
+<text x="40" y="504" class="t-note" data-w="493">The reasoning setting is one of the seven: same weights, used differently.</text>
 </svg>

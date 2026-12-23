@@ -25,7 +25,7 @@ assert cross == 500 and cumulative(cross) == (1_000, 1_000) and upgrade[-1] == 2
 assert (PRICE_MULTIPLE, FIX_IN_RUNS, RUNS_PER_DAY) == (3, 1_000, 200)
 for phrase in ("an extra $2C$ on every run", "worth 1,000 runs at today's price",
                "break-even after 500 runs, 2.5 days at 200 runs a day", "$1{,}000 / 2 = 500$ runs",
-               "All of these sizes are illustrative"):
+               "all of them illustrative"):
     assert phrase in BODY, phrase
 
 
@@ -53,5 +53,5 @@ ax.point(cross, FIX_IN_RUNS, "diamond", "ink", size=10)
 ax.text(cross, FIX_IN_RUNS, f"break-even: {cross:,.0f} runs", "value", dx=14, dy=28)
 ax.text(cross, FIX_IN_RUNS, f"{cross / RUNS_PER_DAY:g} days at {RUNS_PER_DAY} runs a day", "note", dx=14, dy=48)
 fig.legend(ax.x + 24, ax.y + 24, [dict(color="ink", label="illustrative sizes", mark="dash")], direction="row")
-fig.caption("A constant against a rate: real numbers move the crossing, never the shape.")
+fig.caption("A constant against a rate. Upkeep of the fix is left out, and other sizes move the crossing.")
 fig.write()

@@ -17,38 +17,38 @@
         "evidence-grades"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A team reports its agent's score on one benchmark before and after a change to its harness, with the same model on both runs. Which grade does that evidence earn?",
+      "updated": "2026-12-23",
+      "prompt": "A team publishes the score of its agent on one benchmark, before and after a change to the harness. The model is the same in both runs. Which grade does this evidence earn?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Firm: the same model on the same benchmark, before and after a harness change.",
           "correct": true,
-          "feedback": "Correct. Holding the model and the benchmark fixed and changing only the harness is the strongest of the three grades."
+          "feedback": "Correct. The model and the benchmark stayed the same, and only the harness changed."
         },
         {
           "key": "b",
-          "text": "Controlled: a comparison of scaffolds set up as a study across several models.",
+          "text": "Controlled: a study that compares several scaffolds on the same models and tasks.",
           "correct": false,
-          "feedback": "Controlled is a designed comparison of scaffolds with the model and tasks held fixed, such as Starace's three scaffolds across five models; a single before-and-after is firm."
+          "feedback": "A controlled study is designed as a comparison, such as Starace's three scaffolds across five models. One team's before-and-after is firm."
         },
         {
           "key": "c",
-          "text": "Reported: a claim quoted at one remove whose base cannot be checked.",
+          "text": "Reported: a claim at second hand, whose base nobody can check.",
           "correct": false,
-          "feedback": "Here the model, the benchmark and both scores are given by the team that ran them, so nothing is quoted at one remove."
+          "feedback": "Here the team that ran the tests gives the model, the benchmark and both scores, so nothing is at second hand."
         },
         {
           "key": "d",
-          "text": "Illustrative: a number chosen to make the arithmetic concrete.",
+          "text": "Illustrative: a number chosen to make a calculation concrete.",
           "correct": false,
-          "feedback": "Illustrative is a claim label for invented sizes, not an evidence grade; these scores were measured."
+          "feedback": "\"Illustrative\" is a label for invented sizes and not a grade of evidence. These scores were measured."
         }
       ],
-      "explanation": "The post grades a claim that the harness beats the model as firm (same model, same benchmark, before and after a harness change), controlled (a comparison of scaffolds with the model and tasks held fixed) or reported (quoted at one remove, unchecked). LangChain's 52.8% to 66.5% on Terminal-Bench 2.0 is the firm example.",
+      "explanation": "Firm means the same model on the same benchmark, before and after a change to the harness. Controlled means a study that compares scaffolds with the model and the tasks held fixed. Reported means a claim at second hand that we cannot check. LangChain's move from 52.8% to 66.5% on Terminal-Bench 2.0 is the post's firm example.",
       "hints": [
-        "Ask what was held fixed and who measured it."
+        "Ask what was held fixed, and who measured it."
       ]
     },
     {
@@ -66,24 +66,24 @@
         "classification"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Assign each result to the grade it earns. One option on the right fits none of them.",
+      "updated": "2026-12-23",
+      "prompt": "Give each result the grade that it earns. One option on the right fits none of them.",
       "left": [
         {
           "key": "a",
-          "text": "`deepagents-cli` on Terminal-Bench 2.0, 52.8% then 66.5%, `gpt-5.2-codex` on both runs, only the harness changed"
+          "text": "`deepagents-cli` on Terminal-Bench 2.0: 52.8%, then 66.5%, with `gpt-5.2-codex` in both runs and a changed harness"
         },
         {
           "key": "b",
-          "text": "Three scaffolds across five models on GAIA, tasks and conditions held fixed, pre-registered, three attempts per question"
+          "text": "Three scaffolds across five models on GAIA, registered in advance, with three attempts per question"
         },
         {
           "key": "c",
-          "text": "\"Performance gaps of up to 6x\" for the same model, attributed to university research without a link"
+          "text": "\"Performance gaps of up to 6x\" for the same model, credited to university research without a link"
         },
         {
           "key": "d",
-          "text": "Per-model profiles on a subset of τ²-bench, each model scored against its own default harness by the team that built the profiles"
+          "text": "A profile for each model on a subset of τ²-bench, scored against the default harness with the same model by the team that built the profiles"
         }
       ],
       "right": [
@@ -110,16 +110,16 @@
         "c": "c",
         "d": "a"
       },
-      "explanation": "The LangChain campaign and the per-model profiles are both one model on one benchmark before and after a harness change: firm (the profiles with the qualification that the team chose the subset). Starace's study is a designed comparison of scaffolds with tasks held fixed: controlled. MindStudio's multiple names no model, benchmark or base: reported. Illustrative is a claim label for invented sizes, not a grade.",
+      "explanation": "The LangChain result and the profiles each compare one model on one benchmark before and after a harness change, so both are firm. For the profiles there is a reservation: the team chose the tasks. Starace's study was designed as a comparison of scaffolds, so it is controlled. The \"up to 6x\" names no model, benchmark or base, so it is reported. \"Illustrative\" is a label for invented sizes and not a grade.",
       "hints": [
-        "Firm and controlled both hold the model fixed; one is a before-and-after, the other a designed comparison."
+        "Firm and controlled both hold the model fixed. One is a before-and-after, and the other is a designed comparison."
       ]
     },
     {
       "id": "hrn-004-q03",
       "type": "mcq",
       "track": "edge",
-      "difficulty": 3,
+      "difficulty": 2,
       "outcomes": [
         "o2"
       ],
@@ -130,39 +130,39 @@
         "evidence-grades"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "SWE-agent, with GPT-4 Turbo as its model, resolved 12.47% of the full SWE-bench test set, against a previous best of 3.8%. Why can that pair not be read as the effect of the interface alone?",
+      "updated": "2026-12-23",
+      "prompt": "An invented paper reports two pairs of results. On the full benchmark, its agent with model P solves 41%, and the previous best, another agent with model Q, solved 19%. On a subset of 200 tasks, its agent solves 36% and a plain-shell agent 28%, both with model P. What can you say about the harness?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The 3.8% came from a different model, Claude 3 Opus, in a non-interactive retrieval setting.",
+          "text": "It was worth 8 points on that subset, with model P.",
           "correct": true,
-          "feedback": "Correct. Both the model and the harness differ between the two numbers. The interface-only comparison is the ablation on SWE-bench Lite: 18.0% against 11.0% for a shell-only agent, GPT-4 Turbo on both."
+          "feedback": "Correct. Only the second pair holds the model fixed, and the result belongs to that model and those tasks."
         },
         {
           "key": "b",
-          "text": "The 3.8% was measured on SWE-bench Lite, a smaller and easier 300-task subset of the full test set.",
+          "text": "It was worth 22 points, because the full benchmark is the larger test.",
           "correct": false,
-          "feedback": "Both numbers are on the full test set of 2,294 tasks; the Lite subset is where the paper's ablation runs."
+          "feedback": "In the first pair the model changed together with the harness. A larger test does not separate the two."
         },
         {
           "key": "c",
-          "text": "The paper is a preprint, so its comparison has not been checked by reviewers.",
+          "text": "It was worth 8 points, whichever model you put into it.",
           "correct": false,
-          "feedback": "SWE-agent was published at NeurIPS 2024; the problem is what the two numbers hold fixed, not the venue."
+          "feedback": "The second pair tests one model. Another model may gain more or less from the same harness."
         },
         {
           "key": "d",
-          "text": "A resolve rate under 50% on a benchmark is within noise and cannot show an effect.",
+          "text": "Nothing, because the two pairs disagree with each other.",
           "correct": false,
-          "feedback": "A low absolute rate does not make a difference noise; 286 of 2,294 tasks against 3.8% is a large gap. The issue is that the model changed too."
+          "feedback": "They do not disagree. They answer different questions, and one of them is about the harness alone."
         }
       ],
-      "explanation": "A harness-only comparison holds the model fixed. The 12.47% against 3.8% headline compares SWE-agent with GPT-4 Turbo to a retrieval-augmented system with Claude 3 Opus, so it mixes a model change with a harness change. The paper's own harness-only result is the SWE-bench Lite ablation: with GPT-4 Turbo fixed, 18.0% for the agent-computer interface against 11.0% for the default Linux shell, which the post grades controlled.",
+      "explanation": "To see what a harness does, you have to hold the model fixed. The first pair mixes a change of model with a change of harness, so its 22 points belong to both. The second pair changes only the harness: 36% against 28%. SWE-agent's paper has the same structure, with one striking pair and one fair one.",
       "hints": [
-        "List what differs between the system that scored 12.47% and the one that scored 3.8%.",
-        "A harness-only claim needs the model to be the same on both sides."
+        "List what differs between the two systems in each pair.",
+        "A claim about the harness needs the same model on both sides."
       ]
     },
     {
@@ -180,8 +180,8 @@
         "arithmetic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "On SWE-bench Lite's 300 tasks, with GPT-4 Turbo held fixed, the agent-computer interface resolved 18.0% and the shell-only agent 11.0%. How many more tasks did the interface resolve, and what is that as a relative increase over the shell-only agent, in percent to one decimal place?",
+      "updated": "2026-12-23",
+      "prompt": "On the 300 tasks of SWE-bench Lite, with GPT-4 Turbo on both sides, the agent-computer interface solved 18.0% and the agent with a plain shell 11.0%. How many more tasks did the interface solve? And how large is that as a relative increase over the plain shell, in percent, to one decimal place?",
       "answer": {
         "parts": [
           {
@@ -199,10 +199,10 @@
         ]
       },
       "precision_note": "0.18 x 300 = 54 and 0.11 x 300 = 33, so 21 more; 21 / 33 = 0.636, a 63.6% increase (the paper rounds it to 64%). Dividing by the larger rate, 7 / 18 = 38.9%, or quoting 7 points, is wrong.",
-      "explanation": "$0.18 \\times 300 = 54$ and $0.11 \\times 300 = 33$ tasks, so the interface resolved $21$ more. Relative to the shell-only agent that is $21 / 33 = 0.636$, a 63.6% increase, which the paper reports as 64%. The absolute difference is 7.0 points.",
+      "explanation": "$0.18 \\times 300 = 54$ tasks and $0.11 \\times 300 = 33$ tasks, so the interface solved $21$ more. Relative to the plain shell that is $21 / 33 = 0.636$, an increase of 63.6%, which the paper gives as 64%. In absolute terms the difference is 7.0 points.",
       "hints": [
-        "Turn each rate into a count of the 300 tasks first.",
-        "A relative increase divides the difference by the starting value."
+        "First turn each rate into a number of tasks out of 300.",
+        "For a relative increase, divide the difference by the starting value."
       ]
     },
     {
@@ -220,8 +220,8 @@
         "break-even"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Illustrative sizes. A model upgrade doubles the price per token, so each run costs $2C$ where $C$ is today's price. The harness fix that would do the same job costs one engineer-day, worth 1,500 runs at today's price, paid once. The system makes 300 runs a day. After how many runs has the upgrade's extra cost matched the fix, and how many days is that?",
+      "updated": "2026-12-23",
+      "prompt": "All sizes here are illustrative. A model upgrade doubles the price per token, so each run costs $2C$, where $C$ is today's price. A harness fix would do the same job. It costs one day of an engineer, once, which is worth 1,500 runs at today's price. The system makes 300 runs a day. After how many runs has the extra cost of the upgrade reached the cost of the fix, and how many days is that?",
       "answer": {
         "parts": [
           {
@@ -239,9 +239,9 @@
         ]
       },
       "precision_note": "The upgrade adds (2 - 1)C = C per run, so 1,500C / C = 1,500 runs, and 1,500 / 300 = 5 days (break_even_runs(multiple=2, fix=1_500) in snippets/upgrade_cost.py). Dividing by the multiple, 1,500 / 2 = 750 runs, is the nearest wrong method.",
-      "explanation": "Only the extra cost counts against the fix: doubling the price adds $(2 - 1)C = C$ per run, so the upgrade has spent the fix's $1{,}500C$ after $1{,}500$ runs, five days at 300 a day. After that the upgrade keeps costing and the fix does not.",
+      "explanation": "Only the *extra* cost counts against the fix. Doubling the price adds $(2 - 1)C = C$ to each run, so the upgrade has cost $1{,}500C$ after $1{,}500$ runs. At 300 runs a day that is five days. After that, the upgrade goes on costing.",
       "hints": [
-        "What does the upgrade add to each run, beyond what the run costs today?",
+        "What does the upgrade add to each run, on top of what a run costs today?",
         "Divide the one-off cost by the extra cost per run."
       ]
     },
@@ -260,8 +260,8 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "The post's illustrative run starts at 6,000 input tokens and appends 3,100 per turn, every turn re-reading the history before it. If the run takes 16 iterations instead of 12, how many input tokens does it read in total, and how many times the input of a context that stayed at 6,000 tokens on every turn? Give the factor to two decimal places.",
+      "updated": "2026-12-23",
+      "prompt": "The illustrative run of the post starts with 6,000 input tokens and adds 3,100 on each turn, and every turn reads the whole history again. Suppose that it takes 16 iterations instead of 12. How many input tokens does it read in total? And how many times as much is that as a context that stays at 6,000 tokens on every turn? Give the factor to two decimal places.",
       "stimulus": {
         "kind": "code",
         "language": "python",
@@ -285,9 +285,9 @@
         ]
       },
       "precision_note": "16 x 6,000 + 3,100 x (0 + 1 + ... + 15) = 96,000 + 372,000 = 468,000; 468,000 / 96,000 = 4.875. Scaling the 12-turn total linearly (276,600 x 16 / 12 = 368,800) is the nearest wrong method.",
-      "explanation": "Turn $i$ reads $6{,}000 + 3{,}100(i - 1)$ tokens, so 16 turns read $16 \\times 6{,}000 + 3{,}100 \\times 120 = 468{,}000$, against $96{,}000$ for a context that never grew: $4.875$ times. At 12 turns the factor was 3.84; it grows with the length of the run, which is why every extra turn of a stuck run costs more than the one before.",
+      "explanation": "Turn $i$ reads $6{,}000 + 3{,}100(i - 1)$ tokens. So 16 turns read $16 \\times 6{,}000 + 3{,}100 \\times 120 = 468{,}000$ tokens, and a context that never grew would read $96{,}000$. The factor is $4.875$. With 12 turns it was 3.84. It grows with the length of the run, because each extra turn costs more than the one before.",
       "hints": [
-        "Write the read on turn i, then add the 16 terms.",
+        "Write down what turn i reads, and then add the 16 terms.",
         "The growth part is 3,100 times the sum 0 + 1 + ... + 15."
       ]
     },
@@ -306,15 +306,15 @@
         "vocabulary"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Once a harness supplies the right tools, the right context and a sound control flow, a better harness stops helping, because what binds is whether the frozen weights can use them. What does the post call that limit?",
+      "updated": "2026-12-23",
+      "prompt": "A harness already supplies the right tools, the right context and a sound control flow. From here on, a better harness helps less and less, because the limit is whether the model can use what it gets. What does the post call this limit?",
       "answer": {
         "model": "The scaffolding ceiling.",
         "accept": [
           "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|isn't|is not|never|no)\\s+(the\\s+|a\\s+)?scaffold)[\\s\\S]*\\bscaffold(ing)?[\\s-]+ceiling\\b"
         ]
       },
-      "explanation": "Section 1 names the limit the scaffolding ceiling: no middleware supplies reasoning the weights lack, which is why the claim is not that any model with a good harness beats any model.",
+      "explanation": "Section 1 calls it the scaffolding ceiling. A harness cannot supply reasoning that the model does not have. That is why the claim is not that any model with a good harness beats any model.",
       "hints": [
         "It is named after the layer around the model, and after a limit overhead."
       ]
@@ -335,17 +335,17 @@
         "score"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A harness change took an agent \"from Top 30 to Top 5\" on a leaderboard and raised its score by 13.7 points on a fixed task set. In one sentence, why is the leaderboard move the weaker of the two numbers?",
+      "updated": "2026-12-23",
+      "prompt": "In an invented example, an agent solves 61 of 100 tasks in spring and is fourth on the leaderboard. In autumn it solves the same 61 tasks and is nineteenth. The tasks did not change. In one sentence, why did it fall?",
       "answer": {
-        "model": "Because a rank also moves with how crowded the leaderboard is around the agent, while the score measures the agent alone on a fixed set of tasks.",
+        "model": "Other agents with higher scores joined or improved, so its place fell although the agent did as well as before.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(score\\b(?!\\s+(gain|change|delta|increase|jump|improvement|rise)\\b)|scores\\b)[^.;]{0,40}\\b(depends?|moves?|changes?|varies|vary|shifts?|is affected|is influenced)\\b[^.;]{0,30}\\b(crowd|other|field|densit|dense|sparse|competitor|neighbo|who else))(?![\\s\\S]*\\bscores?\\b[^.;]{0,20}\\b(is|are)\\s+(the\\s+)?(weaker|less reliable|worse|less useful)\\b)(?![\\s\\S]*\\b(ranks?|rankings?|positions?|places?)\\b[^.;]{0,20}\\b(does not|doesn't|do not|don't|never|is not|isn't)\\b(?!\\s+(just|only|simply|merely)\\b)[^.;]{0,30}\\b(depend|move|change|vary|shift|affected|influenced|relative))(?![\\s\\S]*\\b(ranks?|rankings?|positions?)\\b[^.;]{0,30}\\b(stronger|better|more reliable|firmer)\\b)(?=[\\s\\S]*\\b(ranks?|ranking|position|places?|leaderboard)\\b)(?=[\\s\\S]*\\b(depend\\w*|mov\\w*|chang\\w*|var(y|ies)|shift\\w*|reflect\\w*|affect\\w*|influenc\\w*|relative|compar\\w*|measur\\w*|determin\\w*|conflat\\w*)\\b)[\\s\\S]*\\b(crowd(ed|ing)?|dens(e|ity)|sparse|other\\s+(entries|agents|submissions|teams|competitors|systems|models|harnesses|entrants)|competitors|the field|field around|neighbo\\w*|who else|rest of the (leaderboard|field|board))\\b"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(the agent|it)\\s+(has\\s+)?(got|gotten|became|become|performed|performs|is|was)\\s+(worse|weaker)\\b)(?![\\s\\S]*\\b(others?|rivals?|competitors?|competition|field)\\b[^.;,]{0,20}\\b(not|never|no)\\b)[\\s\\S]*\\b(others?|rivals?|competitors?|competition|the field|newer|new|more|better|stronger|fifteen|15|everyone else|rest of the)\\b[^.;]{0,60}\\b(agents?|entries|submissions|systems|models|harnesses|teams|competitors?|rivals?|others?|competition|field|better|improv\\w*|overt\\w*|passed|higher|stronger|joined|entered|added|ahead|above)\\b"
         ]
       },
-      "explanation": "A rank conflates the improvement with the density of the field: the same 13.7 points could move two places on a sparse leaderboard and twenty on a crowded one (illustrative numbers). The score is measured on fixed tasks with fixed weights, so it carries the argument.",
+      "explanation": "The score did not move, so the agent did as well as before. The place fell because fifteen more agents now stand above it. A rank mixes the agent with the crowd around it, and a score on fixed tasks does not. That is why the post follows the score.",
       "hints": [
-        "What else, besides the agent, decides where it sits on a leaderboard?"
+        "What stayed the same between spring and autumn, and what else is on a leaderboard?"
       ]
     },
     {
@@ -363,38 +363,38 @@
         "native-harness"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Models are post-trained with their harnesses in the loop. What does that imply about the best harness for a given task?",
+      "updated": "2026-12-23",
+      "prompt": "Models are trained with their harnesses in the loop. What does that tell you about the best harness for a given task?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It is the harness the model was post-trained with, because training made the model best at its conventions.",
+          "text": "It is the harness that the model was trained with, because training made the model best at its habits.",
           "correct": false,
-          "feedback": "Co-training makes the model better at its native harness's conventions, but the sources reject that conclusion: Opus 4.6 in Claude Code scores far below Opus 4.6 in other harnesses."
+          "feedback": "Training does make the model better at those habits, and on Terminal-Bench 2.1 six of seven models did better in their maker's harness than in Terminus 2. But the seventh, Gemini 3.1 Pro, did not, so it is no rule."
         },
         {
           "key": "b",
-          "text": "It need not be the one the model was trained with; the native harness is a baseline to measure against.",
+          "text": "It need not be the one that the model was trained with, which is a baseline to measure against.",
           "correct": true,
-          "feedback": "Correct. Trivedy: \"this doesn't mean that the best harness for your task is the one a model was post-trained with\"; fit to the model and the task is what pays."
+          "feedback": "Correct. In Trivedy's words, \"this doesn't mean that the best harness for your task is the one a model was post-trained with\". What counts is the fit to the model and the task."
         },
         {
           "key": "c",
-          "text": "Any harness works equally well, since a capable model adapts to whatever tools it is given.",
+          "text": "Any harness works equally well, because a capable model adapts to the tools that it is given.",
           "correct": false,
-          "feedback": "Co-training creates overfitting: change a tool's logic, such as `apply_patch`, and a model trained on it does worse."
+          "feedback": "Training with a harness creates overfitting. Change the logic of a tool such as `apply_patch`, and a model trained on it does worse."
         },
         {
           "key": "d",
-          "text": "It is the harness with the most middleware, since the LangChain gains all came from middleware.",
+          "text": "It is the harness with the most middleware, because LangChain's gains all came from middleware.",
           "correct": false,
-          "feedback": "The LangChain changes also touched the system prompt and the reasoning settings, and more middleware is not the same as a better fit."
+          "feedback": "LangChain also changed the system prompt and the reasoning setting. And more middleware is not the same as a better fit."
         }
       ],
-      "explanation": "Training with a harness in the loop couples a model to that harness's conventions, which is why changing a tool's logic can hurt. But both Trivedy and Osmani conclude that the best harness is the one designed for the task; the model's own harness is a reference fit to measure against, not a guaranteed best.",
+      "explanation": "Training with a harness in the loop ties a model to the habits of that harness, so a change to a tool can make it worse. The maker's harness is often ahead, and not always. So it is a good first thing to measure against, and not a guaranteed best.",
       "hints": [
-        "The post quotes a leaderboard observation about one model inside and outside its vendor's harness."
+        "Think of what the post says about one model inside and outside the harness of its own provider."
       ]
     },
     {
@@ -412,39 +412,39 @@
         "distillation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Ding et al. report that after distilling discovered skills into the weights, a model passes 27.7% on FeatureBench with no external scaffold, a retention of 85.2%. What does the 85.2% measure?",
+      "updated": "2026-12-23",
+      "prompt": "In an invented study, a model has a passed rate of 20%. With a set of skills attached it reaches 40%. The skills are then trained into its weights and taken away, and it reaches 30%. The press release says: \"Retention is 75%, so three quarters of the benefit stayed.\" What is right?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The post-distillation passed rate divided by the passed rate the model reached with the skills.",
+          "text": "Half of the benefit stayed: 10 of the 20 points that the skills had added.",
           "correct": true,
-          "feedback": "Correct. The paper defines retention as post-distillation over with-skill passed rate: 27.7% is 85.2% of what the model passed with the scaffold."
+          "feedback": "Correct. The 75% is 30 / 40, the share of the passed rate. The benefit is what the skills added to the 20%."
         },
         {
           "key": "b",
-          "text": "The share of FeatureBench tasks the distilled model passes once the scaffold is removed.",
+          "text": "Three quarters of the benefit stayed, because 30 / 40 is 75%.",
           "correct": false,
-          "feedback": "That share is the 27.7% itself; the 85.2% compares it with the scaffolded rate."
+          "feedback": "That ratio also counts the 20% that the model reached before it had any skills."
         },
         {
           "key": "c",
-          "text": "The share of the discovered skills that survive in the scaffold graph after distillation.",
+          "text": "A quarter of the benefit stayed, because the rate fell by a quarter.",
           "correct": false,
-          "feedback": "Retention here is about the model's passed rate, not about how many skills remain in the graph."
+          "feedback": "The rate did fall by a quarter, from 40% to 30%. In points, 10 of the 20 that the skills added are left."
         },
         {
           "key": "d",
-          "text": "The relative improvement of the distilled model over the original model before any skills were found.",
+          "text": "Nothing stayed, because the model does worse than with the skills.",
           "correct": false,
-          "feedback": "The improvement from discovered skills is the separate 8.1 points; 85.2% is a ratio of two passed rates."
+          "feedback": "It does worse than with the skills, and still 10 points better than before it had them."
         }
       ],
-      "explanation": "Retention is post-distillation passed rate over with-skill passed rate. It is the last step of the co-training loop measured directly: a pattern surviving in the weights once the harness that taught it is gone.",
+      "explanation": "Retention divides the passed rate after the training by the passed rate with the skills: 30 / 40 = 75%. Much of that rate was there before. The gain was 20 points, and 10 of them are left, so half of the benefit stayed. In Ding et al., a retention of 85.2% goes with 3.3 of 8.1 points.",
       "hints": [
-        "Two passed rates are involved: one with the scaffold, one without.",
-        "Which of them is 27.7%?"
+        "There are three passed rates. Which one is the starting point?",
+        "Work in points above the original model."
       ]
     },
     {
@@ -462,18 +462,18 @@
         "arithmetic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Ding et al. report a post-distillation passed rate of 27.7% on FeatureBench and a retention of 85.2%. What passed rate did the model reach with the skills still attached? Give a percentage to one decimal place.",
+      "updated": "2026-12-23",
+      "prompt": "Ding et al. report that a model has a passed rate of 27.7% on FeatureBench after its skills have been trained into the weights, and that this is a retention of 85.2%. What passed rate did the model reach with the skills still attached? Give a percentage to one decimal place.",
       "answer": {
         "value": 32.5,
         "tolerance": 0.05,
         "unit": "%"
       },
       "precision_note": "27.7 / 0.852 = 32.51, which rounds to 32.5. Multiplying instead (27.7 x 0.852 = 23.6) or adding the 8.1 points (35.8) are the nearest wrong methods.",
-      "explanation": "From retention $= 27.7 / r$, the with-skills rate is $r = 27.7 / 0.852 = 32.5\\%$. The distilled model with no scaffold keeps about five of every six tasks it passed with the skills.",
+      "explanation": "Retention is $27.7 / r$, where $r$ is the rate with the skills attached. So $r = 27.7 / 0.852 = 32.5\\%$. Without the scaffold, the passed rate is about five sixths of what it was with the skills.",
       "hints": [
-        "Write the definition as an equation with one unknown.",
-        "Solve for the with-skills rate by dividing, not multiplying."
+        "Write the definition of retention as an equation with one unknown.",
+        "Solve it for the rate with the skills. You have to divide and not multiply."
       ]
     },
     {
@@ -491,28 +491,28 @@
         "procedure"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "An agent underperforms. Put these moves in the order the post recommends.",
+      "updated": "2026-12-23",
+      "prompt": "An invented agent that plans delivery rounds disappoints. Put the team's steps into the order that the post recommends.",
       "items": [
         {
           "key": "a",
-          "text": "Name the failure mode behind the failing runs"
+          "text": "Read the failed runs and find that the agent repeats one map search until its budget is gone"
         },
         {
           "key": "b",
-          "text": "Add the cheap harness fixes: a verification gate, a stop condition, a hook"
+          "text": "Add a stop for the repeated search"
         },
         {
           "key": "c",
-          "text": "Fit the harness to the model: its prompting guide, its tool conventions, its SDK as a reference run"
+          "text": "Rewrite the tool descriptions in the way that the model's provider recommends"
         },
         {
           "key": "d",
-          "text": "Upgrade the model, once the three runs show a genuine model gap"
+          "text": "Move to the next model up, for the rounds that still fail with all facts in view and in a fitted harness"
         },
         {
           "key": "e",
-          "text": "Re-measure on the fixed task set"
+          "text": "Run the fixed set of rounds again, to see what the new model is worth"
         }
       ],
       "answer": [
@@ -523,10 +523,10 @@
         "e"
       ],
       "partial_credit": true,
-      "explanation": "Diagnose, exhaust the cheap harness fixes, fit the harness to the model, upgrade only for a genuine model gap, and re-measure after every change. The first three are paid once in engineer-hours; the upgrade is paid per token on every run, which is why it comes last of the changes.",
+      "explanation": "Diagnose, make the cheap harness fix, fit the harness to the model, and upgrade only for what is left. The first three cost engineering hours once, and the upgrade costs more on every run. Measuring follows every change, and the last item measures the upgrade.",
       "hints": [
-        "The only move that keeps costing on every run comes after every move that is paid once.",
-        "Measuring closes the sequence, because every change before it is a hypothesis."
+        "One step goes on costing on every run. It comes after all those that are paid once.",
+        "You can only measure a new model after you have moved to it."
       ]
     },
     {
@@ -544,68 +544,39 @@
         "diagnosis"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "For a task the agent fails, the replay with the missing information placed at the top of the window still fails, the same task under a harness fitted to the model passes, and the next model up, with the harness unchanged, also passes. What is the verdict?",
+      "updated": "2026-12-23",
+      "prompt": "Your agent fails a task, and you make three more runs. With the missing information placed at the top of the window, it still fails. In a harness fitted to the model, it passes. With the next model up and the harness unchanged, it passes too. What is the verdict?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A harness-fit problem: port the pattern that fixed it, and keep the current model.",
+          "text": "The harness did not fit: copy the pattern that helped, and keep the model.",
           "correct": true,
-          "feedback": "Correct. The fitted harness passed with the same model, so the gap closes without an upgrade; the bigger model passing as well does not make it a model problem."
+          "feedback": "Correct. The fitted harness passed with the same model, so no upgrade is needed. That the bigger model passes too does not make it a model problem."
         },
         {
           "key": "b",
-          "text": "A model problem, because the next model up passed with the harness unchanged.",
+          "text": "The model is too weak, because the next model up passed in the same harness.",
           "correct": false,
-          "feedback": "A model problem needs the replay and the fitted harness both to fail first. Reading the bigger model's pass on its own is the mistake of running the last run first."
+          "feedback": "For a model problem, the first two runs both have to fail. If you read only the third run, you blame the model for a gap in the harness."
         },
         {
           "key": "c",
-          "text": "A context-placement problem, because the window was assembled by the same harness.",
+          "text": "The information was badly placed, because the same harness filled the window.",
           "correct": false,
-          "feedback": "The replay with the information placed by hand failed, which rules out placement as the cause."
+          "feedback": "The run with the information placed by hand failed as well, so the placement was not the cause."
         },
         {
           "key": "d",
-          "text": "No verdict, because two of the three runs passed and they disagree about the cause.",
+          "text": "There is no verdict, because two runs passed and point to different causes.",
           "correct": false,
-          "feedback": "The runs are read in order: the first one that passes names the cause, and here that is the fitted harness."
+          "feedback": "The runs are read in order. The first one that passes names the cause, and here that is the fitted harness."
         }
       ],
-      "explanation": "The three runs are read in order: a pass on the replay means context placement, a pass under a fitted harness means harness fit, and only if both fail and the bigger model passes is there a model problem. Here the second run passes, so the gap is closable in the harness at no per-run cost.",
+      "explanation": "Read the runs in order. A pass with the information placed by hand points to the context. A pass in a fitted harness points to the harness. Only if both fail and the bigger model passes do you have a model problem. Here the second run passes, so you can close the gap in the harness and keep the model.",
       "hints": [
-        "Which run holds the model fixed and changes only the harness?",
-        "Only if the first two fail does the third decide anything."
-      ]
-    },
-    {
-      "id": "hrn-004-q14",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "8",
-      "est_minutes": 8,
-      "tags": [
-        "three-run-test",
-        "debugging"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "`verdict(a_passes, b_passes, c_passes)` reads the three-run test for one failing task. The version below makes the mistake that leads a team to buy a bigger model for a harness gap. Fix it so the runs are read in the order the test intends.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def verdict(a_passes, b_passes, c_passes):\n    \"\"\"Read the three-run test for one failing task. Each argument is True if that run resolved it.\n\n    a: the trace replayed with the missing information placed at the top of the window (model, harness fixed)\n    b: the same task under a harness fitted to the model (model fixed)\n    c: the same task with the next model up, harness unchanged (harness fixed)\n    Return \"context\", \"harness\", \"model\", or \"unresolved\" when no run passes.\n    \"\"\"\n    if c_passes:\n        return \"model\"\n    if a_passes:\n        return \"context\"\n    if b_passes:\n        return \"harness\"\n    return \"unresolved\"\n",
-      "solution": "def verdict(a_passes, b_passes, c_passes):\n    \"\"\"Read the three-run test for one failing task. Each argument is True if that run resolved it.\n\n    a: the trace replayed with the missing information placed at the top of the window (model, harness fixed)\n    b: the same task under a harness fitted to the model (model fixed)\n    c: the same task with the next model up, harness unchanged (harness fixed)\n    Return \"context\", \"harness\", \"model\", or \"unresolved\" when no run passes.\n    \"\"\"\n    if a_passes:\n        return \"context\"\n    if b_passes:\n        return \"harness\"\n    if c_passes:\n        return \"model\"\n    return \"unresolved\"\n",
-      "tests": "# 1. a model problem only when the replay and the fitted harness both fail and the bigger model passes\nassert verdict(False, False, True) == \"model\"\n\n# 2. the bigger model passing does not decide anything while an earlier run passes too\nassert verdict(False, True, True) == \"harness\"\nassert verdict(True, False, True) == \"context\"\nassert verdict(True, True, True) == \"context\"\n\n# 3. the order between the first two runs: placement is checked before harness fit\nassert verdict(True, True, False) == \"context\"\nassert verdict(False, True, False) == \"harness\"\nassert verdict(True, False, False) == \"context\"\n\n# 4. nothing passed: no run names a cause\nassert verdict(False, False, False) == \"unresolved\"\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "The starter checks the bigger model first, so any task the bigger model can pass is called a model problem, including ones a fitted harness or a placed fact would have fixed. The runs are read in order: the replay (context), then the fitted harness (harness), and only then the bigger model.",
-      "hints": [
-        "Which run's pass should only count when both of the other runs have failed?",
-        "Check the replay first, the fitted harness second, the bigger model last."
+        "Which run keeps the model and changes only the harness?",
+        "The third run decides something only if the first two have failed."
       ]
     },
     {
@@ -624,37 +595,37 @@
         "evidence-grades"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A vendor's slide says: \"Our harness moved a leading model 25 places up a public coding leaderboard, and harnesses make any model up to 6x better.\" Critique the slide with this post's grades and its five questions, say what each claim would need before it could be quoted as a measurement, and rewrite the slide's message as one sentence the evidence supports.",
+      "updated": "2026-12-23",
+      "prompt": "A vendor's slide says: \"Our harness moved a leading model 25 places up a public coding leaderboard, and harnesses make any model up to 6x better.\" Judge the slide with the three grades and the five questions of this post. Say what each claim would need before you could quote it as a measurement. Then rewrite the message as one sentence that the evidence supports.",
       "kind": "critique",
-      "solution": "1. **The leaderboard claim is a rank, not a score.** A rank also moves with how crowded the leaderboard is, so 25 places says little on its own. Before quoting it, the slide needs the model named and held fixed, the benchmark and its version, the harness changes, and the score before and after; with those it would be firm, like LangChain's 52.8% to 66.5% on Terminal-Bench 2.0.\n2. **\"Any model\" overreaches the claim.** The claim is about a given model on a given agentic task. The scaffolding ceiling limits it, and harness gains are model-specific: per-model profiles exist because one harness does not fit every model.\n3. **\"Up to 6x\" is reported.** With no model, benchmark or base, it answers none of the five questions; its direction agrees with firm and controlled results, but the multiple cannot be quoted. To become controlled it would need a designed comparison with the model and tasks held fixed, such as Starace's three scaffolds across five models.\n4. **Benchmarks move.** Even a firm number belongs to one benchmark version (Terminal-Bench 2.1 revised 28 of the 2.0 tasks) and one task distribution, so a team should measure its own harness on its own tasks (post 22).\n5. **A supported sentence.** \"On one benchmark, with the model held fixed, our harness changes raised the score from X% to Y%; we have not measured other models or tasks.\"",
+      "solution": "1. **The claim about the leaderboard is a rank and not a score.** A rank also depends on how crowded the leaderboard is, so 25 places say little on their own. Before you quote it, the slide has to name the model and hold it fixed, name the benchmark and its version, list the changes to the harness, and give the score before and after. With those it would be firm, like LangChain's 52.8% to 66.5% on Terminal-Bench 2.0.\n2. **\"Any model\" goes too far.** The claim is about a given model on a given agentic task. The scaffolding ceiling limits it, and harness gains belong to a model: profiles for each model exist because one harness does not suit them all.\n3. **\"Up to 6x\" is reported.** Without a model, a benchmark or a base, it answers none of the five questions. Its direction agrees with the firm and controlled results, but you cannot quote the multiple. To be controlled, it would need a designed comparison with the model and the tasks held fixed, such as Starace's three scaffolds across five models.\n4. **Benchmarks move.** Even a firm number belongs to one version of a benchmark (Terminal-Bench 2.1 repaired 28 of the tasks of 2.0) and to one set of tasks. So a team should measure its own harness on its own tasks (post 22).\n5. **A sentence that the evidence would support.** \"On one benchmark, with the model held fixed, our changes to the harness raised the score from X% to Y%. We have not measured other models or tasks.\"",
       "rubric": [
         {
-          "criterion": "Identifies the 25 places as a rank and explains why a score delta with the model fixed is needed instead",
+          "criterion": "Recognises the 25 places as a rank, and explains why a difference in score with the model held fixed is needed instead",
           "points": 2
         },
         {
-          "criterion": "Identifies \"any model\" as an overreach, citing the scaffolding ceiling or the model-specific gains",
+          "criterion": "Recognises that \"any model\" goes too far, with the scaffolding ceiling or the model-specific gains as the reason",
           "points": 2
         },
         {
-          "criterion": "Grades the 6x multiple as reported and says what a controlled version would need",
+          "criterion": "Grades the 6x multiple as reported, and says what a controlled version would need",
           "points": 2
         },
         {
-          "criterion": "Applies at least three of the five questions explicitly",
+          "criterion": "Uses at least three of the five questions explicitly",
           "points": 2
         },
         {
-          "criterion": "Rewrites the message as a scoped, supportable sentence",
+          "criterion": "Rewrites the message as a sentence with a clear scope that evidence could support",
           "points": 2
         }
       ],
       "answer_length": "three paragraphs",
-      "explanation": "The post's grades and its five questions are a checklist for exactly this slide: the rank is the weaker number, the multiple is reported, and \"any model\" ignores the scaffolding ceiling and the model-specific nature of harness gains. Post 22 is where a team measures the claim for itself.",
+      "explanation": "The three grades and the five questions are a checklist for exactly this slide. The rank is the weaker number, the multiple is reported, and \"any model\" ignores the scaffolding ceiling and the fact that harness gains belong to a model. Post 22 shows how a team measures such a claim for itself.",
       "hints": [
-        "Take the slide's two claims separately, and ask the five questions of each.",
-        "For each claim, say which grade it earns now and what would raise it."
+        "Take the two claims on the slide separately, and ask the five questions of each.",
+        "For each claim, say which grade it earns now, and what would raise it."
       ],
       "connects": [
         "hrn-022",
@@ -678,22 +649,22 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A team's coding agent declares tasks complete when their tests still fail, on about a third of a fixed 60-task set. The team proposes moving to a model that costs 2.5 times as much per token. The loop has no verification gate. Using the three-run test and the order of moves, design what the team should run before deciding, say how each possible outcome changes the decision, and explain the cost argument with illustrative numbers chosen for the purpose.",
+      "updated": "2026-12-23",
+      "prompt": "A team tests its coding agent on a fixed set of 60 tasks. On about a third of them, the agent declares the task complete although the tests still fail. The loop has no verification gate. The team wants to move to a model that costs 2.5 times as much per token. Use the three-run test and the order of moves to plan what the team should run before it decides. Say how each possible outcome changes the decision, and explain the cost argument with illustrative numbers of your own.",
       "stimulus": {
         "kind": "data",
         "content": "Failure: tasks declared complete with failing tests, about 20 of 60.\nLoop: no verification gate.\nProposal: a model at 2.5 times the price per token.",
         "caption": "An illustrative failing agent."
       },
       "kind": "design",
-      "solution": "1. **Diagnose first.** Declaring a task complete while its tests fail is victory declaration (post 05), fixed by verification, so the first move is a harness fix, not a model.\n2. **Add the cheap fix.** Gate exit (1) on the tests: the run may only finish when they pass. That is hours of work.\n3. **Run the three runs on the tasks still failing.** A: replay with the missing information placed at the top of the window; a pass means context placement. B: the same tasks under a harness fitted to the model (its SDK harness or a per-model profile); a pass means harness fit. C: the bigger model with the harness unchanged; a pass counts as a model gap only if A and B failed.\n4. **Read the outcomes.** If the gate alone closes most of the 20, the upgrade was never needed. If A or B passes, fix context or port the pattern. Only if A and B fail and C passes is the upgrade justified, for those tasks.\n5. **The cost argument.** The upgrade adds 1.5C to every run, forever; the gate is paid once. If the fix is worth, say, 600 runs at today's price, the upgrade has cost more after 600 / 1.5 = 400 runs.\n6. **Re-measure** with a paired A/B on the fixed 60 tasks, reading the paired counts, not only the mean.",
+      "solution": "1. **Diagnose first.** An agent that declares a task complete while its tests fail shows victory declaration (post 05). Verification fixes it, so the first move is in the harness and not in the model.\n2. **Make the cheap fix.** Put a gate on exit (1): the run may finish only when the tests pass. That is a matter of hours.\n3. **Make the three runs on the tasks that still fail.** A: place the missing information at the top of the window. A pass points to the context. B: use a harness fitted to the model, such as its provider's own or a profile. A pass points to the fit of the harness. C: use the bigger model in the unchanged harness. A pass counts as a model gap only if A and B failed.\n4. **Read the outcomes.** If the gate alone repairs most of the 20 tasks, the upgrade was never needed. If A or B passes, repair the context or copy the pattern. Only if A and B fail and C passes is the upgrade justified, and then for those tasks.\n5. **The cost argument.** The upgrade adds 1.5C to every run, for as long as the system lives. The gate is paid for once. If the fix is worth, say, 600 runs at today's price, the upgrade has cost more after 600 / 1.5 = 400 runs.\n6. **Measure again** with a paired A/B on the same 60 tasks, and read the paired counts as well as the mean.",
       "rubric": [
         {
-          "criterion": "Names the failure as victory declaration and the verification gate as the first fix",
+          "criterion": "Names the failure as victory declaration, and the verification gate as the first fix",
           "points": 2
         },
         {
-          "criterion": "Describes runs A, B and C with what each holds fixed",
+          "criterion": "Describes the runs A, B and C, and what each holds fixed",
           "points": 2
         },
         {
@@ -701,19 +672,19 @@
           "points": 2
         },
         {
-          "criterion": "Makes the once-against-per-run cost argument with explicit, labelled arithmetic",
+          "criterion": "Compares a cost paid once with a cost per run, with explicit arithmetic labelled as illustrative",
           "points": 2
         },
         {
-          "criterion": "Ends with a paired re-measurement on the fixed task set",
+          "criterion": "Ends with a new paired measurement on the fixed set of tasks",
           "points": 1
         }
       ],
       "answer_length": "four paragraphs",
-      "explanation": "The failure is a harness failure with a known fix, so the order of moves puts the verification gate first and the upgrade last. The three runs decide whether any gap left is a model gap, and the cost argument is a constant against a rate: the extra per-run cost of the upgrade passes any one-off fix after enough runs.",
+      "explanation": "This is a harness failure with a known fix. So the order of moves puts the verification gate first and the upgrade last. The three runs decide whether what is left is a model gap. The cost argument sets a constant against a rate: after enough runs, the extra cost of the upgrade passes the cost of any one-off fix.",
       "hints": [
-        "Name the failure mode before choosing any fix.",
-        "For the cost argument, compute the upgrade's extra cost per run, not its whole cost."
+        "Name the failure mode before you choose a fix.",
+        "For the cost argument, work out what the upgrade adds to each run, and not what a run costs in total."
       ]
     },
     {
@@ -732,38 +703,38 @@
         "evidence-grades"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "HumanLayer writes that over dozens of projects and hundreds of agent sessions its team kept reaching the same conclusion: \"it's not a model problem. It's a configuration problem.\" How does the post treat that evidence?",
+      "updated": "2026-12-23",
+      "prompt": "An invented consultancy writes: \"In two years and forty projects, we have hardly ever seen an agent fail because of its model.\" It gives no scores. How should you use this sentence?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "As reported: one team's experience with no measured rate behind it, made concrete by the six failure modes.",
+          "text": "As an opinion from experience: a hint where to look first, and no measurement.",
           "correct": true,
-          "feedback": "Correct. It is a qualitative line of evidence; the failure catalogue of post 05 ties each mode to a harness component."
+          "feedback": "Correct. It resembles HumanLayer's \"skill issue\" claim. Nothing was counted or compared, so it earns none of the three grades."
         },
         {
           "key": "b",
-          "text": "As firm: hundreds of sessions with the same models amount to a before-and-after measurement of the harness.",
+          "text": "As firm evidence, because forty projects are more than one benchmark.",
           "correct": false,
-          "feedback": "Firm needs one model on one benchmark with scores before and after a harness change; no scores are given."
+          "feedback": "Firm needs one model on one benchmark, with scores before and after a harness change. Forty projects without scores do not add up to that."
         },
         {
           "key": "c",
-          "text": "As controlled: a study across dozens of projects with the model held fixed in each.",
+          "text": "As controlled evidence, because the same team judged all of the projects.",
           "correct": false,
-          "feedback": "Nothing was held fixed by design and no comparison is published, so it is not a controlled study."
+          "feedback": "A controlled study holds the model and the tasks fixed by design. One judge does not make a comparison."
         },
         {
           "key": "d",
-          "text": "As a measured share: most failures are configuration, so most fixes belong in the harness.",
+          "text": "As proof that a larger model would not have helped those projects.",
           "correct": false,
-          "feedback": "\"Most\" has no count behind it; treating it as a measured share promotes a reported claim."
+          "feedback": "The sentence does not say that anybody tried one. Only a run with the larger model could show that."
         }
       ],
-      "explanation": "The skill-issue reframe is reported evidence: a practitioner's conclusion with no measured rate. It agrees in direction with the firm and controlled results, and post 05 gives it a concrete form by tying each of the six failure modes to the harness component that fixes it.",
+      "explanation": "Practitioners' experience is worth having, because it tells you which cause to check first. But it is no measurement: no model, no benchmark and no scores. To turn it into evidence for your own agent, make the three runs of Section 8.",
       "hints": [
-        "Ask whether any number in the quotation could be checked."
+        "Is there anything in the sentence that you could measure again?"
       ],
       "connects": [
         "hrn-005"

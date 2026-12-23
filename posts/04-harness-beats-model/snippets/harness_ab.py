@@ -1,8 +1,9 @@
 """A paired A/B of two harness configurations on one fixed task set, with the model the same in both.
 
-The outcomes below are illustrative, not a measurement: 100 tasks, where configuration A resolves 50 and
-configuration B fixes 5 of A's failures and breaks 3 of A's successes. The point is what the paired counts
-show that the mean does not.
+"Paired" means that we compare the two results task by task, and not only the two totals. The outcomes below are
+illustrative and not a measurement: there are 100 tasks, A resolves 50 of them, and B fixes 5 of A's failures and
+breaks 3 of A's successes. Compare the two lines of output: the first shows a small gain, and the second shows how
+many tasks changed to produce it.
 """
 
 

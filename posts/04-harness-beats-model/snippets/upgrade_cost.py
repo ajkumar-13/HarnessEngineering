@@ -1,8 +1,9 @@
 """Buy a harness fix once, or rent a model upgrade on every run: the arithmetic behind the order of moves.
 
-Every size here is illustrative. The run is post 23's running example: twelve iterations, the first request
-sends 6,000 tokens and each turn appends 3,100 more. The upgrade triples the price per token; the harness fix
-costs one engineer-day, taken to be worth 1,000 runs at today's price; the system makes 200 runs a day.
+Every size here is illustrative. The run is the running example of post 23: it has twelve iterations, the first
+request sends 6,000 tokens, and each turn adds 3,100 more. The upgrade triples the price per token. The harness fix
+costs one day of an engineer, which we take to be worth 1,000 runs at today's price C, and the system makes 200 runs
+a day. Look at the last line: it says after how many runs the upgrade has cost as much as the fix.
 """
 ITERS, FIRST, GROWTH = 12, 6_000, 3_100      # post 23's running example (illustrative)
 PRICE_MULTIPLE = 3                            # the upgrade triples the price per token
@@ -11,7 +12,7 @@ RUNS_PER_DAY = 200
 
 
 def input_tokens(iters=ITERS, first=FIRST, growth=GROWTH):
-    """Total input of one run: every request re-reads all the history before it."""
+    """Total input of one run. Every request reads all the history before it again, so later turns cost more."""
     return sum(first + growth * (i - 1) for i in range(1, iters + 1))
 
 

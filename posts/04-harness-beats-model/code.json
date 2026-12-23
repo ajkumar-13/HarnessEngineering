@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-004",
+  "questions": [
+    {
+      "id": "hrn-004-q14",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "8",
+      "est_minutes": 8,
+      "tags": [
+        "three-run-test",
+        "debugging"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "`verdict(a_passes, b_passes, c_passes)` reads the three-run test for one failing task. The version below blames the model for gaps in the harness, so a team that trusts it buys a bigger model too early. Repair it so that it reads the runs in the right order.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def verdict(a_passes, b_passes, c_passes):\n    \"\"\"Read the three-run test for one failing task. Each argument is True if that run resolved it.\n\n    a: the trace replayed with the missing information placed at the top of the window (model, harness fixed)\n    b: the same task under a harness fitted to the model (model fixed)\n    c: the same task with the next model up, harness unchanged (harness fixed)\n    Return \"context\", \"harness\", \"model\", or \"unresolved\" when no run passes.\n    \"\"\"\n    if c_passes:\n        return \"model\"\n    if a_passes:\n        return \"context\"\n    if b_passes:\n        return \"harness\"\n    return \"unresolved\"\n",
+      "solution": "def verdict(a_passes, b_passes, c_passes):\n    \"\"\"Read the three-run test for one failing task. Each argument is True if that run resolved it.\n\n    a: the trace replayed with the missing information placed at the top of the window (model, harness fixed)\n    b: the same task under a harness fitted to the model (model fixed)\n    c: the same task with the next model up, harness unchanged (harness fixed)\n    Return \"context\", \"harness\", \"model\", or \"unresolved\" when no run passes.\n    \"\"\"\n    if a_passes:\n        return \"context\"\n    if b_passes:\n        return \"harness\"\n    if c_passes:\n        return \"model\"\n    return \"unresolved\"\n",
+      "tests": "# 1. a model problem only when the replay and the fitted harness both fail and the bigger model passes\nassert verdict(False, False, True) == \"model\"\n\n# 2. the bigger model passing does not decide anything while an earlier run passes too\nassert verdict(False, True, True) == \"harness\"\nassert verdict(True, False, True) == \"context\"\nassert verdict(True, True, True) == \"context\"\n\n# 3. the order between the first two runs: placement is checked before harness fit\nassert verdict(True, True, False) == \"context\"\nassert verdict(False, True, False) == \"harness\"\nassert verdict(True, False, False) == \"context\"\n\n# 4. nothing passed: no run names a cause\nassert verdict(False, False, False) == \"unresolved\"\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "The starter looks at the bigger model first. So it calls every task that the bigger model can pass a model problem, and that includes tasks which a missing fact or a fitted harness would have solved. Read the runs in order: first the replay with the information placed by hand (context), then the fitted harness (harness), and only then the bigger model.",
+      "hints": [
+        "Which run should count only when both of the others have failed?",
+        "Look at the replay first, at the fitted harness second, and at the bigger model last."
+      ]
+    }
+  ]
+}
