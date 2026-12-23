@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-007",
+  "questions": [
+    {
+      "id": "hrn-007-q07",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "5",
+      "est_minutes": 10,
+      "tags": [
+        "skill-registry",
+        "triggers",
+        "disclosure"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-23",
+      "prompt": "A harbour's agent has skills whose triggers can be phrases, such as \"tide table\". `disclose` returns the schemas of the skills that a task newly needs. The version below looks for a trigger anywhere in the text, so \"ferry\" fires on \"ferrying\", and it loads a skill again whenever a task mentions it. Splitting the task into a set of single words does not help, because a phrase has more than one. Fix it so that a trigger fires only as whole words that follow each other, in any case, and so that each skill is loaded once.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import re\n\n\ndef disclose(skills, loaded, task):\n    \"\"\"Schemas of the skills that this task newly needs, to append to the conversation.\n\n    skills: list of dicts {\"name\", \"triggers\", \"tools\", \"setup\"}; loaded: set of names that are already loaded.\n    A trigger is one word (\"ferry\") or a phrase (\"tide table\"). It fires when its words stand in the task as\n    whole words, directly after one another, in any case. A skill that fires is set up once, its name joins\n    `loaded`, and its tools are returned once, in the order of the catalogue.\n    \"\"\"\n    new = []\n    for skill in skills:\n        if any(t in task.lower() for t in skill[\"triggers\"]):\n            skill[\"setup\"]()\n            loaded.add(skill[\"name\"])\n            new += skill[\"tools\"]\n    return new\n",
+      "solution": "import re\n\n\ndef disclose(skills, loaded, task):\n    \"\"\"Schemas of the skills that this task newly needs, to append to the conversation.\n\n    skills: list of dicts {\"name\", \"triggers\", \"tools\", \"setup\"}; loaded: set of names that are already loaded.\n    A trigger is one word (\"ferry\") or a phrase (\"tide table\"). It fires when its words stand in the task as\n    whole words, directly after one another, in any case. A skill that fires is set up once, its name joins\n    `loaded`, and its tools are returned once, in the order of the catalogue.\n    \"\"\"\n    def words(text):\n        return re.findall(r\"[a-z0-9]+\", text.lower())\n\n    task_words = words(task)\n\n    def fires(trigger):\n        wanted = words(trigger)\n        return any(task_words[i:i + len(wanted)] == wanted\n                   for i in range(len(task_words) - len(wanted) + 1))\n\n    new = []\n    for skill in skills:\n        if skill[\"name\"] not in loaded and any(fires(t) for t in skill[\"triggers\"]):\n            skill[\"setup\"]()\n            loaded.add(skill[\"name\"])\n            new += skill[\"tools\"]\n    return new\n",
+      "tests": "calls = []\ndef mk(name, triggers, tools):\n    return {\"name\": name, \"triggers\": triggers, \"tools\": tools, \"setup\": lambda: calls.append(name)}\n\nskills = [mk(\"tides\", [\"tide table\", \"low water\"], [\"tide_at\", \"tide_chart\"]),\n          mk(\"ferry\", [\"ferry\"], [\"ferry_times\"]),\n          mk(\"berths\", [\"berth\", \"mooring\"], [\"free_berths\"])]\nloaded = set()\n\n# 1. whole words only\nassert disclose(skills, loaded, \"The crew is ferrying boxes past the birthplace museum.\") == []\n# 2. the words of a phrase must follow each other, in the right order\nassert disclose(skills, loaded, \"Put the table by the window before the tide comes in.\") == []\nassert disclose(skills, loaded, \"Is the water low? Draw a table of the tide.\") == []\nassert loaded == set() and calls == []\n# 3. a phrase fires in any case, also across a hyphen or a line break\nassert disclose(skills, loaded, \"Print the Tide-Table for May.\") == [\"tide_at\", \"tide_chart\"]\nassert disclose(skills, set(), \"When is low\\nwater?\") == [\"tide_at\", \"tide_chart\"]\ncalls.clear()\n# 4. a loaded skill is neither set up nor returned again\nassert disclose(skills, loaded, \"Read the tide table again.\") == []\nassert calls == [] and loaded == {\"tides\"}\n# 5. two skills on one task, in the order of the catalogue\nassert disclose(skills, loaded, \"Find a mooring, then the ferry, then the tide table.\") == [\"ferry_times\", \"free_berths\"]\nassert calls == [\"ferry\", \"berths\"] and loaded == {\"tides\", \"ferry\", \"berths\"}\nassert disclose(skills, set(), \"\") == []\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "The starter has two bugs. It finds a trigger inside other words, and it never asks whether a skill is already loaded. A set of single words cures the first for one-word triggers, but it forgets the order, so \"tide\" and \"table\" anywhere in the text would count as \"tide table\". The solution keeps the task's words as a list and compares each stretch of the right length with the words of the trigger.",
+      "hints": [
+        "Split the trigger into words in the same way as the task.",
+        "A set forgets the order. What keeps it?",
+        "A skill that is already in `loaded` adds nothing new."
+      ]
+    }
+  ]
+}

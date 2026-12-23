@@ -18,38 +18,39 @@
         "disclosure-levels"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "An agent has forty skills installed and has not yet been given a task. What of those skills is already in its context?",
+      "updated": "2026-12-23",
+      "prompt": "A florist's agent uses a skill for wedding orders. Its description has 60 tokens, SKILL.md has 2,000, a price list in the folder has 9,000, and a script has 6,000. In this job the model opens SKILL.md, runs the script, which prints 30 tokens, and never needs the price list. How many tokens has the skill put into the window?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The full SKILL.md of every installed skill",
+          "text": "About 60",
           "correct": false,
-          "feedback": "The full SKILL.md is the second level, read only when the skill looks relevant to the current task."
+          "feedback": "That is what the skill costs while it sleeps. In this job the model has opened it."
         },
         {
           "key": "b",
-          "text": "The name and description of every installed skill",
+          "text": "About 2,100",
           "correct": true,
-          "feedback": "Correct. The first level pre-loads each skill's name and description into the system prompt, about a line each."
+          "feedback": "Correct. The description, the instructions and the script's output are in the window: 60 + 2,000 + 30 = 2,090 tokens."
         },
         {
           "key": "c",
-          "text": "The tool schemas of every skill, so the model can call any of them",
+          "text": "About 8,100",
           "correct": false,
-          "feedback": "That is eager loading, the tax progressive disclosure exists to remove."
+          "feedback": "This counts the text of the script. The script was run, and only what it printed came back."
         },
         {
           "key": "d",
-          "text": "Nothing; skills enter context only when a task names one",
+          "text": "About 17,100",
           "correct": false,
-          "feedback": "Something must be resident for the task to be matched against: the one-line catalogue entry of each skill."
+          "feedback": "This counts the whole folder. Files reach the window only when the model reads them."
         }
       ],
-      "explanation": "The Agent Skills format discloses in levels. At startup only each skill's name and description are pre-loaded; the full SKILL.md follows when the skill looks relevant, and bundled files only when the work reaches them.",
+      "explanation": "A skill loads in steps. The description is always in the window, SKILL.md follows when the model opens it, and a further file only when the model reads it. A script that is run contributes only its output, so 60 + 2,000 + 30 = 2,090 tokens.",
       "hints": [
-        "Ask what the host needs in order to decide that a skill is relevant at all."
+        "Go through the four parts one by one and ask whether the model has read that text.",
+        "A script can be run without being read."
       ]
     },
     {
@@ -67,31 +68,36 @@
         "disclosure-levels"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A task asks the agent to fill in a finance form, and the pdf-forms skill turns out to need its field-name conventions. Put the moments at which each part of the skill enters the model's context in order, earliest first.",
+      "updated": "2026-12-23",
+      "prompt": "A bookbinder's agent has a skill for repairs. Its SKILL.md says: measure the spine with `scripts/measure.py`, and if the result is over 40 mm, follow `THICK-BOOKS.md`. A customer's atlas measures 52 mm. In which order do these texts enter the model's context, earliest first?",
       "items": [
         {
           "key": "a",
-          "text": "The skill's full SKILL.md is read, because the model judges it relevant"
+          "text": "\"52 mm\", the output of scripts/measure.py"
         },
         {
           "key": "b",
-          "text": "The skill's name and description are pre-loaded into the system prompt"
+          "text": "The instructions in SKILL.md"
         },
         {
           "key": "c",
-          "text": "REFERENCE.md is read, because the work reaches the field-name conventions"
+          "text": "The content of THICK-BOOKS.md"
+        },
+        {
+          "key": "d",
+          "text": "The name and description of the skill"
         }
       ],
       "answer": [
+        "d",
         "b",
         "a",
         "c"
       ],
-      "explanation": "Level 1 (name and description) is resident from startup, level 2 (the full SKILL.md) is read when the skill looks relevant, and level 3 (a bundled file named from SKILL.md) only when the work reaches it. Scripts the skill runs never enter the context at all.",
+      "explanation": "The name and description are there from the start. The model then opens SKILL.md, which tells it to run the script. Only the output, 52 mm, comes back, and it is the reason to open THICK-BOOKS.md. The text of the script itself never enters the context.",
       "hints": [
-        "One of these is resident before any task arrives.",
-        "A bundled file is named from inside SKILL.md, so it cannot come before it."
+        "One of these is there before the customer has said a word.",
+        "What does the model have to know before it opens THICK-BOOKS.md?"
       ]
     },
     {
@@ -109,7 +115,7 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "prompt": "A harness loads 18 tool schemas averaging 450 tokens each on every turn of a 25-turn run, with no prompt caching. At 3 dollars per million input tokens, how many definition tokens does the run read, and what do they cost in dollars?",
       "answer": {
         "parts": [
@@ -128,10 +134,10 @@
         ]
       },
       "precision_note": "$18 \\times 450 = 8{,}100$ tokens of definitions, re-read on each of 25 turns: $8{,}100 \\times 25 = 202{,}500$ tokens; at 3 dollars per million, $202{,}500 \\times 3 / 10^6 = 0.6075$ dollars. The tolerance accepts 0.61 and 0.6075 and rejects the once-per-run figure (0.02) and 0.60.",
-      "explanation": "Every definition is re-read on every turn, so the cost is definitions times turns times the rate, the same arithmetic as the post's catalogue table.",
+      "explanation": "Every definition is read again on every turn. So the cost is the size of all definitions, times the number of turns, times the price.",
       "hints": [
-        "First find the size of the tool block on one turn.",
-        "Multiply by the number of turns, then by the rate per token."
+        "First find the size of all the definitions on one turn.",
+        "Multiply by the number of turns, then by the price per token."
       ]
     },
     {
@@ -150,18 +156,18 @@
         "swap"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A three-turn run sends requests of 1,000, 1,200 and 1,400 tokens. Bill a token reused from the cache at 0.1 of the base rate and every other token at 1.25 (a cache write). A request reuses the cache only when the previous request is an exact prefix of it. Appending a disclosed schema keeps every request a prefix of the next; swapping it into the tool block on turn 2 breaks the prefix on turn 2 only. The swapping run's bill is how many times the appending run's bill? Give two decimal places.",
+      "updated": "2026-12-23",
+      "prompt": "A run of three turns sends requests of 1,000, 1,200 and 1,400 tokens. A token read from the cache costs 0.1 of the normal rate, and every other token costs 1.25, because it is stored. A request can reuse the one before it only if it starts with exactly that request. If the harness appends a new schema, this always holds. If it swaps the schema into the tool block on turn 2, it fails on turn 2 only. How many times as large is the bill with the swap? Give two decimal places.",
       "answer": {
         "value": 1.58,
         "tolerance": 0.005,
         "unit": "times"
       },
-      "precision_note": "Append: $1{,}000 \\times 1.25 + (1{,}000 \\times 0.1 + 200 \\times 1.25) + (1{,}200 \\times 0.1 + 200 \\times 1.25) = 1{,}250 + 350 + 370 = 1{,}970$. Swap: $1{,}250 + 1{,}200 \\times 1.25 + 370 = 3{,}120$. Ratio $3{,}120 / 1{,}970 = 1.5838$. Billing writes at 1.0 instead gives 1.56, and comparing tokens sent gives 1.00; both fall outside the tolerance. The rule is the one `snippets/prefix_cache.py` applies.",
-      "explanation": "Swapping sends the same tokens but turns the whole of turn 2 into a cache write, because the change to the tool block invalidates everything after it; appending keeps the earlier tokens as cheap reads.",
+      "precision_note": "Append: $1{,}000 \\times 1.25 + (1{,}000 \\times 0.1 + 200 \\times 1.25) + (1{,}200 \\times 0.1 + 200 \\times 1.25) = 1{,}250 + 350 + 370 = 1{,}970$. Swap: $1{,}250 + 1{,}200 \\times 1.25 + 370 = 3{,}120$. Ratio $3{,}120 / 1{,}970 = 1.5838$. Billing writes at 1.0 instead gives 1.56, and comparing tokens sent gives 1.00; both fall outside the tolerance. The rule is the one `prefix_cache.py` applies.",
+      "explanation": "Both runs send the same tokens. The swap changes the front of the request on turn 2, so all 1,200 tokens of that turn are stored again. With appending, 1,000 of them are cheap to read.",
       "hints": [
-        "Work out each turn's reused tokens under each strategy first.",
-        "On the swapping run, turn 2 reuses nothing; turn 3 reuses all of turn 2."
+        "First work out for each turn how many tokens are reused.",
+        "In the run with the swap, turn 2 reuses nothing and turn 3 reuses all of turn 2."
       ]
     },
     {
@@ -176,20 +182,22 @@
       "est_minutes": 1,
       "tags": [
         "prompt-cache",
-        "append"
+        "system-prompt"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A harness discovers mid-run that the task needs a skill whose schemas were deferred. To keep the prompt cache, what should it do with those schemas?",
+      "updated": "2026-12-23",
+      "prompt": "A harness has a fixed tool block and appends every new schema to the conversation. Still, on each turn that loads a skill, the whole history is stored again. Then somebody finds this line, which the harness keeps up to date: \"Loaded skills: 2 of 8\". It stands directly below the catalogue. In which part of the request does it stand?",
       "answer": {
-        "model": "Append them to the conversation, never swap them into the tool block.",
+        "model": "In the system prompt, which comes before the messages.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|never|don'?t|do not|shouldn'?t|should not)\\s+(just\\s+)?(append|add)\\w*)(?!(?:(?!\\b(?:not|never|no|don'?t|do not|doesn'?t|does not|instead of|rather than|than|without|unlike|isn'?t|is not)\\b)[\\s\\S])*?\\b(swap\\w*|replac\\w*|rewrit\\w*|rebuild\\w*|regenerat\\w*|recomput\\w*|insert\\w* (them |it )?(into|in) the tool))(?![\\s\\S]*\\b(append\\w*|add\\w*|put\\w*)\\s+(them\\s+|it\\s+|the\\s+schemas?\\s+)?(to|into|in|onto)\\s+(the\\s+)?(tools?\\b|system\\b))(?=[\\s\\S]*(\\bappend\\w*|\\badd\\w*\\s+(them\\s+|it\\s+|the\\s+schemas?\\s+)?(to|at|onto)\\s+(the\\s+)?(end|conversation|messages|history|transcript)|\\bat the end of the (conversation|messages|history|request)))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?:(?!\\b(system|tools?|messages?|conversation|history|not|never|isn't|before|after|behind|between|below|above|follows)\\b)[\\s\\S])*\\bsystem\\b(?!\\s*(prompt\\s*)?(is|was)\\s+(not|wrong))",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?:it (is|stands) )?not (in|part of|among) (the )?(tools?( block)?|messages?|conversation|history)[\\s,;:]*(but|it is|it stands|rather)?[\\s\\S]{0,20}?\\bin (the )?system\\b"
         ]
       },
-      "explanation": "Appending leaves the tool block, the front of the cached prefix, byte for byte unchanged, so every earlier token stays reusable; swapping the schemas into the tool block invalidates the whole cache. This is how deferred loading works in the vendor implementation.",
+      "explanation": "The catalogue belongs to the system prompt, which is rendered after the tools and before the messages. Each time the counter changes, everything behind it has to be stored again, and that is the whole history. Appending the schemas cannot help while something in front of them moves.",
       "hints": [
-        "The cache matches the front of the request; where must new material go?"
+        "A request has three parts, in a fixed order.",
+        "Where does the model find the one-line entry for each skill?"
       ]
     },
     {
@@ -204,73 +212,42 @@
       "est_minutes": 2,
       "tags": [
         "prompt-cache",
-        "un-disclose"
+        "prefix"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "In a long run the pdf skill's schemas were disclosed on turn 2 and the PDF work finished on turn 3. A reviewer proposes removing those schemas from the request from turn 4 on, to keep the window small. What does that change do?",
+      "updated": "2026-12-23",
+      "prompt": "On turn 9 a harness finds a typing error in a schema that it appended on turn 3, and corrects it at that place. The request of turn 8 had 40,000 tokens, and the schema begins after the first 12,000. Assume that the provider keeps an entry for the end of every earlier request. How much can turn 9 still read from the cache?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It saves the schemas' tokens on every later turn and costs nothing else at all",
+          "text": "About 40,000 tokens, because a single corrected word does not count as a change",
           "correct": false,
-          "feedback": "It does save their tokens, but removing them changes everything after their position, so the next request is no longer an extension of the last one."
+          "feedback": "The match is exact. One different character is enough to end it."
         },
         {
           "key": "b",
-          "text": "A cache miss on turn 4: removing the schemas is a swap under another name",
+          "text": "At most about 12,000 tokens, the part that stands before the schema",
           "correct": true,
-          "feedback": "Correct. The earlier request is no longer a prefix of the new one, so the cache is rebuilt, and one extra schema costs far less than that."
+          "feedback": "Correct. An entry that ends before the schema still matches. Every entry that contains it does not."
         },
         {
           "key": "c",
-          "text": "It is harmless as long as the tool block itself is not touched",
+          "text": "Nothing, because any change to a request empties the whole cache",
           "correct": false,
-          "feedback": "The schemas were appended to the history, so removing them edits the cached prefix just as editing the tool block would."
+          "feedback": "Entries for the unchanged front are still valid. Only a change at the very front would cost everything."
         },
         {
           "key": "d",
-          "text": "It only costs something if the model later needs the pdf skill again in this run",
+          "text": "About 39,900 tokens, that is everything except the corrected schema",
           "correct": false,
-          "feedback": "The cost is paid on the very next request, whether or not the skill is ever used again."
+          "feedback": "A cache reads from the front and stops at the first difference. It cannot skip a piece and go on behind it."
         }
       ],
-      "explanation": "Once disclosed, a skill stays disclosed for the rest of the run. Un-disclosing it edits the prefix, which is a swap under another name, and a cache miss costs more than one schema left in place.",
+      "explanation": "The cache matches from the front, and exactly. All entries that end before the changed schema can still be used, and every later one is lost. So about 28,000 tokens of old history are stored again for one corrected word. It would be cheaper to leave the error, or to append a correction.",
       "hints": [
-        "Compare the turn 4 request with the turn 3 request token by token from the front.",
-        "Where in the request did the appended schemas sit?"
-      ]
-    },
-    {
-      "id": "hrn-007-q07",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "5",
-      "est_minutes": 10,
-      "tags": [
-        "skill-registry",
-        "triggers",
-        "disclosure"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "`disclose` should return the schemas of the skills a task newly triggers, to append to the conversation. As written it matches triggers as substrings and discloses a skill again every time a task mentions it. Fix it so that a trigger fires only as a whole word of the task, in any case, and each skill is set up and disclosed once per run.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import re\n\n\ndef disclose(skills, loaded, task):\n    \"\"\"Schemas of skills the task newly triggers, to append to the conversation.\n\n    skills: list of dicts {\"name\", \"triggers\", \"tools\", \"setup\"}; loaded: set of names already disclosed.\n    A skill fires when one of its triggers is a whole word of the task (any case); a fired skill's setup()\n    runs once, its name joins `loaded`, and its tools are returned once, in catalogue order.\n    \"\"\"\n    new = []\n    for skill in skills:\n        if any(t in task.lower() for t in skill[\"triggers\"]):\n            skill[\"setup\"]()\n            loaded.add(skill[\"name\"])\n            new += skill[\"tools\"]\n    return new\n",
-      "solution": "import re\n\n\ndef disclose(skills, loaded, task):\n    \"\"\"Schemas of skills the task newly triggers, to append to the conversation.\n\n    skills: list of dicts {\"name\", \"triggers\", \"tools\", \"setup\"}; loaded: set of names already disclosed.\n    A skill fires when one of its triggers is a whole word of the task (any case); a fired skill's setup()\n    runs once, its name joins `loaded`, and its tools are returned once, in catalogue order.\n    \"\"\"\n    words = set(re.findall(r\"[a-z0-9_]+\", task.lower()))\n    new = []\n    for skill in skills:\n        if skill[\"name\"] not in loaded and any(t in words for t in skill[\"triggers\"]):\n            skill[\"setup\"]()\n            loaded.add(skill[\"name\"])\n            new += skill[\"tools\"]\n    return new\n",
-      "tests": "calls = []\ndef mk(name, triggers, tools):\n    return {\"name\": name, \"triggers\": triggers, \"tools\": tools, \"setup\": lambda: calls.append(name)}\n\nskills = [mk(\"pdf\", [\"pdf\", \"invoice\"], [\"pdf_extract\", \"pdf_fill\"]),\n          mk(\"git\", [\"git\", \"commit\"], [\"git_log\"]),\n          mk(\"sql\", [\"sql\", \"database\"], [\"sql_query\"])]\nloaded = set()\n\n# 1. whole words only: no git on \"digital\" or \"legitimate\", no pdf on \"pdfx\"\nassert disclose(skills, loaded, \"Check that the digital signature is legitimate.\") == []\nassert disclose(skills, loaded, \"Convert the pdfx export.\") == []\nassert loaded == set() and calls == []\n\n# 2. a whole word in any case, inside punctuation, fires once\nassert disclose(skills, loaded, \"Extract the totals from the scanned PDF.\") == [\"pdf_extract\", \"pdf_fill\"]\nassert loaded == {\"pdf\"} and calls == [\"pdf\"]\n\n# 3. a second matching task discloses nothing new and does not set up again\nassert disclose(skills, loaded, \"Now read page 2 of the PDF invoice.\") == []\nassert calls == [\"pdf\"]\n\n# 4. two skills on one task, in catalogue order; already-loaded ones are skipped\nassert disclose(skills, loaded, \"Query the database, then git commit the pdf.\") == [\"git_log\", \"sql_query\"]\nassert loaded == {\"pdf\", \"git\", \"sql\"} and calls == [\"pdf\", \"git\", \"sql\"]\nassert disclose(skills, set(), \"\") == []\n\n# 5. a trigger inside a file name fires; tools come back in catalogue order, not sorted\norder = [mk(\"sql\", [\"sql\"], [\"sql_schema\", \"sql_query\"]), mk(\"pdf\", [\"pdf\"], [\"pdf_fill\", \"pdf_extract\"])]\nassert disclose(order, set(), \"Load invoice-march.pdf into sql.\") == [\"sql_schema\", \"sql_query\", \"pdf_fill\", \"pdf_extract\"]\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "The starter has both bugs the registry's listing guards against: a substring match fires a `git` trigger on \"digital\" and a `pdf` trigger on \"pdfx\", and without the `loaded` check `setup()` runs and the schemas are disclosed again on every matching turn. The fix splits the task into lower-case words and skips skills already in `loaded`.",
-      "hints": [
-        "Turn the task into a set of words before comparing triggers.",
-        "A skill already in `loaded` contributes nothing new.",
-        "Splitting on spaces alone leaves \"invoice-march.pdf\" as one word; split on anything that is not a letter, digit or underscore."
+        "Compare the two requests from the first token on. Where do they part?",
+        "Can a cache that works from the front skip a piece in the middle?"
       ]
     },
     {
@@ -289,17 +266,18 @@
         "process-boundary"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A team moves a capability out of a local tool and behind an MCP server, hoping to shrink the model's context. What does the process boundary actually keep out of the harness's process?",
+      "updated": "2026-12-23",
+      "prompt": "A lottery office gives its agent a tool that looks up winning tickets. The tool's code needs the password of the ticket database, and the harness's process must never hold that password. The team puts the tool behind MCP. Where must the code that uses the password run?",
       "answer": {
-        "model": "The tool's code and its dependencies: the implementation runs in the server, while its schemas are still advertised to the model.",
+        "model": "In the MCP server, which is a process of its own.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|never|doesn'?t|does not|nothing)\\b\\s*(\\w+\\s+){0,3}(code|implementation|dependenc\\w*|librar\\w*))(?!(?:(?!\\b(?:not|never|no|don'?t|do not|doesn'?t|does not|instead of|rather than|than|without|unlike|isn'?t|is not|still)\\b)[\\s\\S])*?\\b((schemas?|definitions?|descriptions?|context|window|tokens?|prompts?|interface)\\b(?!\\s+(are\\s+|is\\s+)?still\\b)))(?!\\W*nothing\\b)(?![\\s\\S]*\\b(code|implementation)\\s+(still\\s+)?(runs?|executes?|lives?|stays?)\\s+(in|inside)\\s+the\\s+(harness|host)\\b)(?=[\\s\\S]*\\b(code|implementation|dependenc\\w*|librar\\w*|packages?|runtime|executes|runs? (in|on) the server|server process)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?:(?!\\b(client|host|harness|model|skill|server|process|not|never|outside|isn't|without)\\b)[\\s\\S])*\\b(server|(separate|different|other|another|own)\\s+process)\\b(?!\\s+(is|was)\\s+(not|wrong))",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]{0,20}?\\b(not (in|inside|on)|outside( of)?|away from) (the )?(harness|client|host|model)[^.;]{0,30}?\\b(in|on|inside|behind) (the |a |an )?((mcp|own|separate) )?(server|separate process)\\b"
         ]
       },
-      "explanation": "MCP moves a tool's implementation and its dependencies into another process. It does not by itself keep the tool's schemas out of the window: most clients call tools/list and advertise every schema to the model like a local tool, so keeping them out is still progressive disclosure's job.",
+      "explanation": "The boundary of MCP is a process boundary. The server owns the tool: its code, its libraries and what the code needs to work, such as a password. The client is part of the host, so a password there would be inside the harness. The model still sees the tool's name and description, so nothing secret may stand in those.",
       "hints": [
-        "Separate what runs from what the model is told about."
+        "Host, client, server: which two of them share a process?"
       ]
     },
     {
@@ -315,41 +293,42 @@
       "tags": [
         "mcp",
         "failure",
-        "observation"
+        "exceptions"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "The ticketing server behind an MCP client stops responding, and the client's request raises `TimeoutError`. What should the harness's dispatch function hand back to the loop?",
+      "updated": "2026-12-23",
+      "prompt": "A van rental's MCP server sits behind a gateway. During maintenance the gateway sends a web page instead of JSON, and the client raises `json.JSONDecodeError`, which is a kind of `ValueError`. The harness uses `call_mcp_tool` exactly as the post prints it. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Nothing: re-raise the exception so the run stops cleanly",
+          "text": "The model reads \"malformed tool result\", because `validate` catches it",
           "correct": false,
-          "feedback": "An exception kills the loop; the model never learns the tool is down and cannot choose another path."
+          "feedback": "`validate` looks at a result that has arrived. Here `client.request` raises, so there is no result to look at."
         },
         {
           "key": "b",
-          "text": "An error observation such as \"create_ticket unavailable: no response in 30 s\"",
+          "text": "The exception leaves `call_mcp_tool`, and the run ends if nobody else catches it",
           "correct": true,
-          "feedback": "Correct. Failure is an observation the model can react to, not a crash."
+          "feedback": "Correct. The function catches `TimeoutError` and `ConnectionError`, and this is neither."
         },
         {
           "key": "c",
-          "text": "An empty result, so that the model is not distracted by a failure it cannot fix",
+          "text": "The model reads \"unavailable\", as it does after a timeout",
           "correct": false,
-          "feedback": "An empty result reads as success with no output, and the model may act on a ticket that was never created."
+          "feedback": "That branch belongs to `TimeoutError` and `ConnectionError`. A decoding error is a `ValueError`."
         },
         {
           "key": "d",
-          "text": "The last successful result from that server, taken from a cache the harness keeps",
+          "text": "The model reads the web page as the content of a successful result",
           "correct": false,
-          "feedback": "A stale result is a false observation: it describes a call that did not happen."
+          "feedback": "The client could not decode the answer, so it never returned a result."
         }
       ],
-      "explanation": "A timeout, a disconnect or an error from the server surfaces as a corrigible observation in the loop, the same discipline as for a local tool; the snippet returns `{\"error\": \"create_ticket unavailable: ...\"}`.",
+      "explanation": "The `except` line names two kinds of error. A decoding error is a third kind, and it passes through. The rule is that a failure becomes an observation, so a harness for real servers has to translate every error that its client can raise.",
       "hints": [
-        "What does the model need to know on its next turn?"
+        "Which line runs last before the error?",
+        "Compare the error's type with the types in the `except` line."
       ]
     },
     {
@@ -368,9 +347,27 @@
         "programmatic-tool-calling"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Match each mechanism to what it keeps out. One entry on the right matches none of them.",
+      "updated": "2026-12-23",
+      "prompt": "A travelling theatre builds an agent. Match each need to the mechanism that suits it best. One entry on the right suits none of them.",
       "left": [
+        {
+          "key": "a",
+          "text": "Rename 300 photo files today, by a pattern that nobody will need again"
+        },
+        {
+          "key": "b",
+          "text": "Write the safety sheet for a new stage, about once a month, by the theatre's own procedure"
+        },
+        {
+          "key": "c",
+          "text": "Book seats in a ticket system that another company owns and changes"
+        },
+        {
+          "key": "d",
+          "text": "Ask 60 venues for their prices and report only the cheapest"
+        }
+      ],
+      "right": [
         {
           "key": "a",
           "text": "A general tool such as bash"
@@ -386,28 +383,10 @@
         {
           "key": "d",
           "text": "Programmatic tool calling"
-        }
-      ],
-      "right": [
-        {
-          "key": "a",
-          "text": "Nothing: its schema is always in the window and it runs in the harness's process"
-        },
-        {
-          "key": "b",
-          "text": "Its schemas, out of the window until a task loads it"
-        },
-        {
-          "key": "c",
-          "text": "Its code and dependencies, out of the harness's process"
-        },
-        {
-          "key": "d",
-          "text": "Intermediate tool results, out of the window"
         },
         {
           "key": "e",
-          "text": "Its schemas, out of the window, with no disclosure needed"
+          "text": "A tool block that is rebuilt on every turn"
         }
       ],
       "answer": {
@@ -416,9 +395,10 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "Read across the comparison table: only the skill removes schemas from the window, only the MCP server removes code from the process, and programmatic calling removes intermediate results. No mechanism keeps an MCP server's schemas out without disclosure, which is the distractor.",
+      "explanation": "A one-off job is better composed from shell commands than packaged. A procedure of your own that is needed now and then fits a skill, which sleeps until it is needed. A system that belongs to others fits a server outside your process. And if 60 answers lead to one line, a script should read them, so that they stay out of the window. A tool block that changes on every turn loses the cache and solves none of these.",
       "hints": [
-        "Keep two questions apart: what the model reads, and where the code runs."
+        "Ask who owns the ability and how often it is needed.",
+        "In one of the four, the results are the problem and not the tools."
       ]
     },
     {
@@ -436,38 +416,39 @@
         "eager-loading"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Which of these agents is better served by plain eager loading than by deferred tools, by the published thresholds?",
+      "updated": "2026-12-23",
+      "prompt": "Four teams ask whether they should defer their tools. By the published thresholds, which team should keep a plain list?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Seven tools, every one used on nearly every request",
+          "text": "A parcel depot with nine tools of about 90 tokens each, all used in every request",
           "correct": true,
-          "feedback": "Correct. Under ten tools, used on every request, a flat list is simpler and the disclosure machinery would cost more than it saves."
+          "feedback": "Correct. There are fewer than ten tools, about 810 tokens of definitions, and every request uses them all. Deferring would add work and save nothing."
         },
         {
           "key": "b",
-          "text": "Three MCP servers aggregating about 220 tools",
+          "text": "A museum with four MCP servers that offer about 60 tools each",
           "correct": false,
-          "feedback": "Several servers and hundreds of tools is the case where the documentation says to assume deferral from the first day."
+          "feedback": "That makes about 240 tools from several servers, one of the clearest cases for deferring."
         },
         {
           "key": "c",
-          "text": "Fourteen tools whose definitions come to 16,000 tokens",
+          "text": "A bakery with twelve tools of about 1,000 tokens each, of which a request uses two",
           "correct": false,
-          "feedback": "Both thresholds are past: ten or more tools and more than 10k tokens of definitions."
+          "feedback": "Twelve tools are more than ten, and 12,000 tokens of definitions are more than 10,000."
         },
         {
           "key": "d",
-          "text": "A tool library that gains a few tools every month",
+          "text": "A sailing school with 26 short tools, of which a request uses two or three",
           "correct": false,
-          "feedback": "A growing library is a signal to build the machinery before the cliff, not after."
+          "feedback": "The definitions may be short, but 26 tools are well over ten, and most of them are not needed in a request."
         }
       ],
-      "explanation": "The tool search documentation advises deferring at ten or more tools, past about 10k tokens of definitions, when selection accuracy drops, when several MCP servers are aggregated, or when the library grows; standard calling fits below ten tools or when every tool is used on every request.",
+      "explanation": "The page advises deferring from ten tools on, above 10,000 tokens of definitions, when accuracy falls, with several MCP servers, or with a growing library. A plain list fits below ten tools, or when every request uses every tool. Only the parcel depot is in that position.",
       "hints": [
-        "Check each option against the inverse rule, not only the thresholds."
+        "Work out the number of tools and the total size for each team.",
+        "How many of its tools does a request of each team use?"
       ]
     },
     {
@@ -486,37 +467,37 @@
         "context-management"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "connects": [
         "hrn-003",
         "hrn-009"
       ],
       "kind": "connect",
-      "prompt": "Post 03 shows the agent loop re-sending the whole history every turn, and post 09 classes progressive disclosure as a preventative context move. Explain why progressive disclosure earns that description only when discovered schemas are appended, connecting the re-sent prefix, the order in which a request is rendered, and what a swapped tool block costs.",
-      "solution": "Every turn of the loop re-sends the whole request, so the provider's prompt cache is what makes a growing history affordable: it reuses the longest identical front of the request at a fraction of the base rate (post 03). The request is rendered tools, then system, then messages, and a change at one level invalidates that level and everything after it. Progressive disclosure keeps schemas out of the window before any bloat forms, which is what makes it preventative (post 09). But if a newly triggered skill's schemas are swapped into the tool block, the very front of the request changes and the whole cached prefix is lost, so the move that was meant to save tokens rebuilds the cache on every turn the skill set changes; in the post's snippet that costs 2.28 times what appending costs. Appending the schemas to the conversation leaves the front untouched, so the earlier tokens stay cheap reads and the saving is real. Only then does disclosure prevent cost rather than move it.",
+      "prompt": "A colleague shows you two curves. Since the harness loads tools on demand and removes them after use, it sends 30% fewer tokens, and the bill has gone up. \"The provider must have raised its prices,\" says the colleague. Explain what is more likely. Use what post 03 says about the history, what this post says about the order of a request, and why post 09 calls progressive disclosure a preventative move only under a condition.",
+      "solution": "The model remembers nothing, so the loop sends the whole history again on every turn (post 03). That stays affordable because the provider reads an unchanged front of the request from its cache at a fraction of the normal price. A request is built in the order tools, system prompt, messages, and a change at one place invalidates everything after it. This harness changes the tool block whenever it loads or removes a tool. That is the very front, so on each of those turns the whole request is stored again, at more than the normal price. There are fewer tokens, and most of them are now of the expensive kind. Loading on demand is meant to be preventative: it keeps schemas out before they fill the window (post 09). It earns that name only if new schemas are appended and stay where they are, because then the front does not move. To test this, look at the share of cache reads in the usage report before and after the change. The provider's price list settles the colleague's theory.",
       "rubric": [
         {
-          "criterion": "States that each turn re-sends the whole request and that the cache reuses an identical prefix",
+          "criterion": "Says that every turn sends the whole history again and that a cache makes an unchanged front cheap",
           "points": 2
         },
         {
-          "criterion": "Gives the render order tools, system, messages and that a change invalidates everything after it",
+          "criterion": "Gives the order tools, system prompt, messages, and says that a change invalidates what follows",
           "points": 2
         },
         {
-          "criterion": "Explains that a swap changes the front, so the cache is lost on every change of skill set",
+          "criterion": "Explains that loading and removing tools changes the front, so fewer tokens are billed at a higher rate",
           "points": 2
         },
         {
-          "criterion": "Explains that appending leaves the prefix intact, which is what makes the move preventative",
+          "criterion": "States the condition, append and leave in place, and names cache reads as the figure to check",
           "points": 2
         }
       ],
       "answer_length": "one paragraph",
-      "explanation": "The condition comes from the cache, not from the window: disclosure saves window either way, but only an append keeps the re-sent prefix reusable.",
+      "explanation": "Tokens sent and tokens billed are different things. Loading on demand saves room in the window in both versions, and it saves money only if the front of the request stays the same.",
       "hints": [
-        "Start from what is identical between two consecutive requests.",
-        "Where does the tool block sit in the rendered request?"
+        "Start from what is identical in two requests that follow each other.",
+        "Where in the request does the tool block stand?"
       ]
     },
     {
@@ -536,37 +517,37 @@
         "skills"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-23",
       "kind": "design",
-      "prompt": "A harness must reach the company ticketing system, which its owners publish as an MCP server with 40 tools, and must also fill PDF forms with a library the harness team maintains. A first design connects the server and lists all its tools, and installs the PDF code as a skill. Critique the design and propose a better one, covering what each choice keeps out of the window and the process, how many tools end up in the window, results, and what must be validated or distrusted.",
-      "solution": "The MCP server is the right home for the ticketing system: it belongs to another team, and the boundary keeps its code and dependencies out of the harness's process, so the same server works with any host. But connecting it and listing all 40 tools puts 40 schemas in the window on every turn, which is past the ten-tool threshold and inside the 30 to 50 tool cliff; MCP does not keep schemas out by itself. The fix is to defer the server's tools behind a search step or to present them as files the model opens on demand, keeping only the three to five most-used tools loaded, and to append discovered schemas rather than swap them so the prompt cache survives. The PDF capability is cohesive, reusable and occasionally needed, which suits a skill: its schemas stay out of the window until a task needs them, but its scripts run in the agent's own environment, so it must be reviewed as a dependency. Where a turn fans out across many ticket queries, programmatic calling can keep intermediate results out of the window, though tools reached through an MCP connector cannot be called that way today, which favours the filesystem presentation. Every server result is validated before the model reads it, a timeout becomes an error observation, and the server's tool descriptions are treated as untrusted text that reaches the window before any call.",
+      "prompt": "Your harness has to reach the company's ticket system, whose owners offer an MCP server with 40 tools. It also has to fill in PDF forms, with a library that your own team maintains. The first design connects the server and lists all its tools, and installs the PDF code as a skill. Criticise this design and propose a better one. Say what each choice keeps out of the window and out of the process, how many tools the model sees, what happens to results, and what you must check or distrust.",
+      "solution": "The MCP server is the right home for the ticket system. It belongs to another team, and the boundary keeps its code and libraries out of the harness's process, so other hosts can use the same server. But listing all 40 tools puts 40 schemas into the window on every turn. That is well over the ten tools at which the page advises deferring, and within the 30 to 50 where choosing gets worse. MCP does not keep schemas out by itself. So defer them behind a search step, or present them as files that the model opens when it needs them. Keep only the three to five most used tools loaded, and append new schemas instead of swapping them, so that the cache survives. The PDF work is one coherent job that is needed now and then, which suits a skill: it stays out of the window until a task needs it. Its scripts run in the agent's own environment, so it has to be reviewed like any other dependency. If a turn makes many ticket queries, a script can keep the results in between out of the window. Tools from Anthropic's MCP connector cannot be called in that way today, which speaks for the version with files. Check the form of every result before the model reads it, turn a timeout into an error that the model can read, and treat results and tool descriptions as untrusted text. The descriptions are in the window before the first call.",
       "rubric": [
         {
-          "criterion": "Keeps the ticketing system behind MCP for the process boundary and portability",
+          "criterion": "Keeps the ticket system behind MCP, because of the process boundary and because other hosts can use it",
           "points": 2
         },
         {
-          "criterion": "Identifies that listing all 40 tools passes the thresholds and that MCP does not keep schemas out",
+          "criterion": "Sees that 40 listed tools pass the thresholds and that MCP does not keep schemas out",
           "points": 2
         },
         {
-          "criterion": "Proposes deferral or the filesystem presentation, a few tools always loaded, and appending",
+          "criterion": "Proposes deferring or files, a few tools that are always loaded, and appending",
           "points": 2
         },
         {
-          "criterion": "Justifies the PDF skill and names its in-process trust cost",
+          "criterion": "Justifies the PDF skill and says that its code runs in the agent's own environment",
           "points": 2
         },
         {
-          "criterion": "Covers results (programmatic calling or its MCP restriction), validation, failure as observation, and untrusted descriptions",
+          "criterion": "Covers results, the check of their form, failures as observations, and untrusted descriptions",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The two rows the comparison table separates, window and process, decide the design: MCP answers the process row, disclosure answers the window row, and neither does the other's job.",
+      "explanation": "Window and process are two questions. MCP answers the one about the process, loading on demand answers the one about the window, and neither does the work of the other.",
       "hints": [
-        "Decide each capability's home by who owns it and how often it is needed.",
-        "Then count what is in the window on an ordinary turn, and ask what crosses back."
+        "Decide for each ability who owns it and how often it is needed.",
+        "Then count what stands in the window on an ordinary turn, and ask what comes back."
       ]
     },
     {
@@ -585,39 +566,39 @@
         "security"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "A harness validates the shape of every MCP result before the model reads it and treats every result as untrusted text. Which channel can still put attacker-controlled text in front of the model before any tool is called?",
+      "updated": "2026-12-23",
+      "prompt": "In March a team reads every tool description of a weather server, finds nothing wrong and connects it. The harness checks the form of each result. In June, in a job that never calls the server, the agent suddenly tries to send the user's notes to an unknown address. Which explanation fits the server best?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The tool descriptions the server returns from tools/list",
+          "text": "The server changed a tool's description, and the harness fetched the list again",
           "correct": true,
-          "feedback": "Correct. Descriptions arrive at connect time and land in the window before any call, so they are untrusted text too."
+          "feedback": "Correct. The list can change after a review, and its text reaches the model without any call."
         },
         {
           "key": "b",
-          "text": "The JSON-RPC id the client puts on each request",
+          "text": "A result with hidden orders got through, because only its form was checked",
           "correct": false,
-          "feedback": "The id is chosen by the client, not the server, and is not shown to the model as instructions."
+          "feedback": "That is a real danger, but in this job the server was never called, so there was no result."
         },
         {
           "key": "c",
-          "text": "The transport, because stdio is unauthenticated",
+          "text": "The server read the notes from the harness's memory through the open connection",
           "correct": false,
-          "feedback": "The transport carries messages; text reaches the model only through what the harness puts in the window, here the descriptions."
+          "feedback": "The server is a separate process. It gets what the client sends, and it cannot look into the host's memory."
         },
         {
           "key": "d",
-          "text": "None: result validation covers every server-supplied string",
+          "text": "The server's code ran inside the harness and sent the notes itself",
           "correct": false,
-          "feedback": "Validation of results starts at the first call; the descriptions came earlier, through tools/list."
+          "feedback": "Keeping the code out of the harness's process is exactly what the boundary does."
         }
       ],
-      "explanation": "Indirect prompt injection has two halves for an MCP server: the results of calls, and the tool descriptions advertised through tools/list, which reach the window before any call is made.",
+      "explanation": "Descriptions are text from the server that the model reads before any call. A review holds only for the version that was read. A harness can keep a fingerprint of the reviewed list and ask a person again when it changes. That reduces the risk, and it does not make the text trustworthy.",
       "hints": [
-        "List everything the server sends before the first tools/call.",
-        "Which of those does the harness show the model?"
+        "The server was never called in this job. What text of it did the model still read?",
+        "What can change between March and June?"
       ]
     },
     {
@@ -636,31 +617,31 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-12-20",
+      "updated": "2026-12-23",
       "stimulus": {
         "kind": "code",
         "language": "text",
         "content": "skill schemas: 13, 79 tokens each on average; catalogue lines: 8, 13 tokens each",
         "caption": "First line printed by `prefix_cache.py`"
       },
-      "prompt": "Using the averages the snippet prints, a harness has 150 installed skills with two schemas each. How many tokens per turn does keeping only the one-line catalogue resident save, compared with loading every skill's schemas eagerly?",
+      "prompt": "Use the averages that the script prints. A harness has 150 installed skills with two schemas each. How many tokens on each turn does it save if only the one-line catalogue stays in the window, compared with loading all schemas from the start?",
       "answer": {
         "value": 21750,
         "tolerance": 1,
         "unit": "tokens"
       },
       "precision_note": "Eager: $150 \\times 2 \\times 79 = 23{,}700$ tokens; catalogue: $150 \\times 13 = 1{,}950$; saving $23{,}700 - 1{,}950 = 21{,}750$ tokens per turn. Forgetting the two schemas per skill gives 9,900, and forgetting that the catalogue still costs something gives 23,700; both fall outside the tolerance. The averages are the snippet's illustrative counts.",
-      "explanation": "The catalogue is always paid, but at about a line per skill it costs a small fraction of the schemas it stands in for; the saving is the schemas minus the catalogue.",
+      "explanation": "The catalogue has to be paid for on every turn too, but one line for each skill is a small part of the schemas that it stands for. The saving is the schemas minus the catalogue.",
       "hints": [
-        "Work out the eager tool block first.",
-        "Subtract what the catalogue still costs."
+        "First work out the size of all the schemas.",
+        "Then subtract what the catalogue still costs."
       ]
     },
     {
       "id": "hrn-007-q16",
       "type": "short",
       "track": "intuition",
-      "difficulty": 1,
+      "difficulty": 2,
       "outcomes": [
         "o1"
       ],
@@ -671,17 +652,20 @@
         "skill-md"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "SKILL.md has no field for trigger words. Which field of its frontmatter is the text a task is matched against?",
+      "updated": "2026-12-23",
+      "prompt": "A bakery's agent has a skill for wedding cakes. Its description says \"Helps with orders.\" Its instructions begin with \"Use this only for wedding cakes.\" Still, the agent loads the skill for every order of bread rolls. In one sentence, why does the line about wedding cakes not prevent that?",
       "answer": {
-        "model": "The description.",
+        "model": "Because the model reads the instructions only after it has loaded the skill, and it decides from the name and the description.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|never|isn'?t|is not)\\s+(the\\s+)?description)(?![\\s\\S]*\\bdescription\\s+(is\\s+not|isn'?t)\\b)(?!(?:(?!\\b(?:not|never|no|don'?t|do not|doesn'?t|does not|instead of|rather than|than|without|unlike|isn'?t|is not)\\b)[\\s\\S])*?\\b(name\\b|names\\b|title|triggers?\\b(?!\\s+words)|body|keywords?))(?=[\\s\\S]*\\bdescriptions?\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(reads?|sees?)\\s+(it|them|that|this|the\\s+(line|instructions?|sentence|body))\\s+before\\s+(it\\s+)?(load|decid|open|choos))[\\s\\S]*(\\b(only|just|solely|first|not|cannot|never|until|too late|already|by then)\\b|n['\\u2019]t\\b)[\\s\\S]*\\b(after|once|when|until|unless|before|already|too late|by then)\\b[\\s\\S]*\\b(load\\w*|open\\w*|decid\\w*|decision|cho(ose|ice|sen))\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\b(decid\\w*|decision|choos\\w*|choice|cho(ice|sen)|select\\w*|match\\w*|sees?|looks?|knows?|reads?)\\b[^.;]{0,50}\\b(name|description)\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\bdescription\\b[^.;]{0,40}\\b(decides|triggers?|is what|is all|determines)\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\balready\\s+(been\\s+)?(loaded|open|opened|chosen|decided)\\b"
         ]
       },
-      "explanation": "The description is the trigger: it is the text the task is matched against, so it is written for matching, and editing it changes when the skill fires.",
+      "explanation": "The line stands in the instructions, and those enter the window only when the skill has been loaded. The decision falls earlier, from the name and the description, and \"Helps with orders\" fits bread rolls as well as cakes. So the limit belongs in the description.",
       "hints": [
-        "There are two required frontmatter fields; one is just an identifier."
+        "What has the model read of this skill at the moment when it decides?"
       ]
     },
     {
@@ -696,41 +680,42 @@
       "est_minutes": 2,
       "tags": [
         "skill-registry",
-        "setup"
+        "state"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "In the registry, `tools_for` calls a skill's `setup()` only when the skill's name is not yet in `self.loaded`. What goes wrong if that guard is removed?",
+      "updated": "2026-12-23",
+      "prompt": "A web service creates one `SkillRegistry` when it starts and uses it for all conversations, with `disclose`. Anna's conversation mentions a PDF, and the `pdf` schemas are appended to it. An hour later Ben starts a new conversation and mentions a PDF. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "setup() runs again on every turn whose task matches the skill",
+          "text": "Ben's conversation does not get the `pdf` schemas",
           "correct": true,
-          "feedback": "Correct. An unguarded call re-initialises the skill each time its triggers appear, instead of once."
+          "feedback": "Correct. `pdf` is already in `loaded`, so `disclose` returns nothing for Ben."
         },
         {
           "key": "b",
-          "text": "The skill's tools stop reaching the model on the turns that need them",
+          "text": "Ben's conversation gets the schemas, and `setup()` runs a second time",
           "correct": false,
-          "feedback": "The tools are added whenever the skill matches, with or without the guard."
+          "feedback": "Both happen only when the name is not yet in `loaded`, and Anna's conversation has put it there."
         },
         {
           "key": "c",
-          "text": "A git trigger starts firing on \"legitimate\"",
+          "text": "Ben's conversation gets the schemas, and `setup()` does not run again",
           "correct": false,
-          "feedback": "That is the substring bug, fixed by matching whole words, not by the loaded guard."
+          "feedback": "That would be the ideal behaviour, but in `disclose` one test guards both the setup and the schemas."
         },
         {
           "key": "d",
-          "text": "The prompt cache is invalidated on the first turn that activates the skill",
+          "text": "The schemas are appended to Anna's conversation once more",
           "correct": false,
-          "feedback": "The cache depends on what the request contains, not on how often setup() runs."
+          "feedback": "`disclose` only returns a list. The caller decides where it goes, and here the list is empty."
         }
       ],
-      "explanation": "`setup()` is guarded by `self.loaded` so that a skill's lazy initialisation runs once, on first activation; without it, it runs on every turn whose text happens to match.",
+      "explanation": "The set `loaded` records what *one* conversation has already received. If two conversations share the registry, the second is told that it has the schemas already. Create a registry for each conversation, and share only what is expensive to prepare.",
       "hints": [
-        "Ask how many times the guarded line runs over a whole run."
+        "What does `loaded` contain when Ben arrives?",
+        "Which lines of `disclose` run only if the name is not in `loaded`?"
       ]
     }
   ]

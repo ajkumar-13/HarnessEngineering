@@ -31,16 +31,16 @@ assert set(frame["params"]["_meta"]) == {"io.modelcontextprotocol/protocolVersio
 assert ok["content"][0]["text"] == "TICKET-4417 created"
 assert "unavailable" in call_mcp_tool(DownClient(), "create_ticket", {})["error"]
 assert validate({"text": "x"}) == {"error": "malformed tool result"}
-for phrase in ("with two extra hops: through the client, and over the transport to the server",
-               "messages over a transport (stdio or Streamable HTTP",
-               "**Validation still applies.**", "**Failure is an observation, not a crash.**"):
+for phrase in ("with two extra hops: from the model's request to the client, and across the boundary to the server",
+               "over a local pipe (stdio) or the web (Streamable HTTP",
+               "**It checks the result**", "**It turns a failure into an observation**"):
     assert phrase in BODY, phrase
 
 fig = Figure(
     "03-mcp-dispatch", "An MCP call crosses a process boundary and back",
-    "One loop turn in six steps. In the host, which is the harness, the model emits a tool call (1) to the MCP "
+    "One loop turn in six steps. On the agent's side, the model emits a tool call (1) to the MCP "
     "client, which sends a JSON-RPC tools/call request for create_ticket (2) across the process boundary over stdio "
-    "or HTTP. In the server process the tool runs (3) and the result returns (4). Back in the host the result passes "
+    "or HTTP. In the server process the tool runs (3) and the result returns (4). Back in the harness the result passes "
     "a validation gate (5) and becomes the next observation for the model (6). A timeout or a result of the wrong "
     "shape becomes an error observation instead of a crash. The request frame is shown as code.",
     subtitle="Host side in full; the server only runs the tool. Frame printed by mcp_dispatch.py.",
@@ -48,7 +48,7 @@ fig = Figure(
 
 # the two processes and the boundary between them
 fig.outline(Box(40, 104, 416, 352), "rule", width=1, radius=8)
-fig.text(56, 132, "host: the harness", "head")
+fig.text(56, 132, "agent side: model and harness", "head")
 fig.outline(Box(520, 104, 400, 352), "rule", width=1, radius=8)
 fig.text(536, 132, "MCP server: another process", "head")
 with fig.data():
@@ -95,5 +95,5 @@ fig.card(72, 368, 352, 56, color="error")
 fig.text(88, 392, "timeout or wrong shape:", "label", color="error")
 fig.text(88, 412, "an error observation, not a crash", "label", color="error")
 
-fig.caption("Only the result crosses back, and the harness checks it before the model reads it.")
+fig.caption("In this call only the result crosses back. The harness checks its form before the model reads it.")
 fig.write()

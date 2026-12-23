@@ -1,7 +1,9 @@
-"""One MCP tool call inside the act step: the JSON-RPC frame the client sends, and what the loop gets back.
+"""One MCP tool call inside the act step: what the client sends, and what the loop gets back.
 
-No server and no SDK: StubClient prints the request a real client would write to the transport and returns a
-canned result in the specification's shape; DownClient times out, as an unreachable server does.
+There is no real server here. StubClient prints the message that a real client would send, and returns a prepared
+answer in the shape that the specification asks for. DownClient behaves like a server that cannot be reached.
+Look at the last two lines of the output: a timeout and a malformed answer both come back as an ordinary result
+with an "error" in it, which the model can read.
 """
 import json
 
@@ -12,7 +14,7 @@ class StubClient:
 
     def request(self, method: str, params: dict) -> dict:
         params = {**params, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28",
-                                      "io.modelcontextprotocol/clientCapabilities": {}}}  # on every request
+                                      "io.modelcontextprotocol/clientCapabilities": {}}}  # sent with every request, because no session remembers it
         frame = {"jsonrpc": "2.0", "id": self.next_id, "method": method, "params": params}
         self.next_id += 1
         print("client sends:  ", json.dumps(frame))
@@ -20,10 +22,12 @@ class StubClient:
                 "isError": False}
 
 class DownClient(StubClient):
+    """A server that never answers."""
     def request(self, method: str, params: dict) -> dict:
         raise TimeoutError("no response in 30 s")
 
 def validate(result: dict) -> dict:
+    """Check the form of a result. This says nothing about what the text in it wants."""
     if not isinstance(result, dict) or not isinstance(result.get("content"), list):
         return {"error": "malformed tool result"}
     if result.get("isError"):
@@ -34,8 +38,8 @@ def call_mcp_tool(client, name: str, arguments: dict) -> dict:
     try:
         result = client.request("tools/call", {"name": name, "arguments": arguments})
     except (TimeoutError, ConnectionError) as exc:
-        return {"error": f"{name} unavailable: {exc}"}   # a corrigible observation, not a crash
-    return validate(result)   # server output is untrusted input
+        return {"error": f"{name} unavailable: {exc}"}   # the model reads this, and the run goes on
+    return validate(result)   # check the form before the model reads it
 
 
 if __name__ == "__main__":

@@ -1,6 +1,9 @@
-"""A progressive-disclosure skill registry: a catalogue of eight skills, two of them disclosed on demand.
+"""A registry that loads a skill only when a task asks for it: eight skills, of which this run needs two.
 
-Standard library only. prefix_cache.py imports SKILLS, BASE_TOOLS, TASKS and the registry from here.
+The model always sees one line for each skill. The tool schemas, which are much longer, follow when a trigger word
+stands in the task. The output shows six tasks and two ways to send the schemas. tools_for() builds a new tool list
+for each task, so watch how often its column changes. disclose() returns only what is new, to be added at the end.
+The last line shows why a trigger has to match a whole word. prefix_cache.py uses the same skills and tasks.
 """
 import re
 from dataclasses import dataclass, field

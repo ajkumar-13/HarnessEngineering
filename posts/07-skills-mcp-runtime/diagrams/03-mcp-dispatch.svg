@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-mcp-dispatch-title" aria-describedby="hrn-03-mcp-dispatch-desc">
 <title id="hrn-03-mcp-dispatch-title">An MCP call crosses a process boundary and back</title>
-<desc id="hrn-03-mcp-dispatch-desc">One loop turn in six steps. In the host, which is the harness, the model emits a tool call (1) to the MCP client, which sends a JSON-RPC tools/call request for create_ticket (2) across the process boundary over stdio or HTTP. In the server process the tool runs (3) and the result returns (4). Back in the host the result passes a validation gate (5) and becomes the next observation for the model (6). A timeout or a result of the wrong shape becomes an error observation instead of a crash. The request frame is shown as code.</desc>
+<desc id="hrn-03-mcp-dispatch-desc">One loop turn in six steps. On the agent's side, the model emits a tool call (1) to the MCP client, which sends a JSON-RPC tools/call request for create_ticket (2) across the process boundary over stdio or HTTP. In the server process the tool runs (3) and the result returns (4). Back in the harness the result passes a validation gate (5) and becomes the next observation for the model (6). A timeout or a result of the wrong shape becomes an error observation instead of a crash. The request frame is shown as code.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -146,7 +146,7 @@
 <text x="40" y="48" class="t-title" data-w="616">An MCP call crosses a process boundary and back</text>
 <text x="40" y="76" class="t-subtitle" data-w="583">Host side in full; the server only runs the tool. Frame printed by mcp_dispatch.py.</text>
 <rect x="40" y="104" width="416" height="352" rx="8" class="w1 nofill s-rule" data-fit="skip"/>
-<text x="56" y="132" class="t-head" data-w="143">host: the harness</text>
+<text x="56" y="132" class="t-head" data-w="249">agent side: model and harness</text>
 <rect x="520" y="104" width="400" height="352" rx="8" class="w1 nofill s-rule" data-fit="skip"/>
 <text x="536" y="132" class="t-head" data-w="238">MCP server: another process</text>
 <g data-grid="skip">
@@ -184,5 +184,5 @@
 <rect x="72" y="368" width="352" height="56" rx="8" class="f-red-soft s-red-line w1"/>
 <text x="88" y="392" class="t-label f-red-ink" data-w="164">timeout or wrong shape:</text>
 <text x="88" y="412" class="t-label f-red-ink" data-w="219">an error observation, not a crash</text>
-<text x="40" y="504" class="t-note" data-w="545">Only the result crosses back, and the harness checks it before the model reads it.</text>
+<text x="40" y="504" class="t-note" data-w="631">In this call only the result crosses back. The harness checks its form before the model reads it.</text>
 </svg>

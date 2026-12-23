@@ -3,11 +3,11 @@ slug: 07-skills-mcp-runtime
 title: "07 - Skills and MCP in the runtime"
 summary: "Progressive disclosure keeps a catalogue of skills on disk and loads a skill's tools only when a task needs them; MCP moves a tool's code into another process. Appending discovered schemas, never swapping them, keeps the prompt cache."
 date: 2026-07-18
-updated: 2026-10-14
+updated: 2026-12-23
 status: complete
 part: "Part II - Core primitives"
 level: intermediate
-reading_time: 26
+reading_time: 20
 tags: [harness-engineering, primitives, skills, mcp, progressive-disclosure, prompt-caching]
 hero: diagrams/01-progressive-disclosure.svg
 prerequisites: [hrn-006]

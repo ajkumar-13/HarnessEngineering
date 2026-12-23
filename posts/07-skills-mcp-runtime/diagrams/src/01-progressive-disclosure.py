@@ -37,8 +37,8 @@ assert rows == [(405, 0), (667, 405), (693, 667), (861, 693), (885, 861), (910, 
 WORDS = ["reports", "invoice PDF", "totals.txt", "database", "compare", "summary"]
 for w, task in zip(WORDS, TASKS):
     assert all(part.lower() in task.lower() for part in w.split()), (w, task)
-for phrase in ("eight skills, dormant, one line each", "the harness loads the `pdf` skill",
-               "a task about the orders database loads `sql`", "still dormant: 6 of 8"):
+for phrase in ("Eight skills lie on disk, one line each in the system prompt", "the `pdf` skill comes in",
+               "Turn 4 asks about the orders database, and `sql` joins it", "still dormant: 6 of 8"):
     assert phrase in BODY, phrase
 
 fig = Figure(
