@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-01-three-roles-title" aria-describedby="hrn-01-three-roles-desc">
-<title id="hrn-01-three-roles-title">The grader is a separate agent that never sees the reasoning</title>
-<desc id="hrn-01-three-roles-desc">Three role cards. Top left, the planner, in blue: it reads the task and the repository, writes the plan and numbered criteria, and never sees the work, which does not exist yet. Its criteria go into a green contract card at top right: six numbered criteria agreed with the evaluator before attempt 1 and frozen, each routed to its cheapest verifier, only criterion 6 judged. Bottom left, the generator, in orange: it reads the plan, the contract and the last report, writes the artefact and nothing else, and never sees the evaluator's reasoning. Bottom right, the evaluator, in purple, inside a purple frame labelled registry: read_file only: it reads the contract and the finished work, writes PASS or NEEDS_WORK and a report, and never sees the generator's reasoning. The work crosses the frame to the evaluator; a red arrow carries NEEDS_WORK and the named failures back to the generator; PASS leads down to done. A note: in this post's run the evaluator called write_file once and was refused; files written, generator 4, evaluator 0.</desc>
+<title id="hrn-01-three-roles-title">The grader gets the contract and the work, not the reasoning</title>
+<desc id="hrn-01-three-roles-desc">Three role cards. Top left, the planner, in blue: it reads the task and the repository, writes the plan and numbered criteria, and never sees the work, which does not exist yet. Its criteria go into a green contract card at top right: six numbered criteria agreed with the evaluator before attempt 1 and frozen, each routed to its cheapest verifier, only criterion 6 judged. Bottom left, the generator, in orange: it reads the plan, the contract and the last report, writes the artefact and nothing else, and never sees the evaluator's reasoning. Bottom right, the evaluator, in purple, inside a purple frame labelled registry: read_file only: it reads the contract and the finished work, writes PASS or NEEDS_WORK and a report, and never sees the generator's reasoning. The work crosses the frame to the evaluator; a red arrow carries NEEDS_WORK and the named failures back to the generator; PASS leads down to accepted. A note: in this post's run the evaluator called write_file once and was refused; files written, generator 4, evaluator 0.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -146,7 +146,7 @@
 <marker id="hrn-01-three-roles-arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="f-red"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="737">The grader is a separate agent that never sees the reasoning</text>
+<text x="40" y="48" class="t-title" data-w="741">The grader gets the contract and the work, not the reasoning</text>
 <text x="40" y="76" class="t-subtitle" data-w="723">Each role reads, writes and never sees something different; the evaluator's registry has no write tool.</text>
 <rect x="40" y="128" width="336" height="144" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="56" y="160" class="t-head f-blue-ink" data-w="62">planner</text>
@@ -197,7 +197,7 @@
 <path d="M744,552 L744,589" class="flow" marker-end="url(#hrn-01-three-roles-arrow)"/>
 <text x="756" y="576" class="t-note" data-w="40">PASS</text>
 <rect x="576" y="592" width="344" height="48" rx="8" class="card"/>
-<text x="592" y="624" class="t-label" data-w="269">done: every criterion of the contract met</text>
+<text x="592" y="624" class="t-label" data-w="195">accepted: every criterion met</text>
 <text x="40" y="592" class="t-note" data-w="352">In this post's run the evaluator called write_file once:</text>
 <text x="40" y="616" class="t-note" data-w="313">refused. Files written: generator 4, evaluator 0.</text>
 <text x="40" y="684" class="t-note" data-w="677">The contract is fixed before the work, and the work crosses into a registry that can read but not write.</text>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-the-unchecked-edge-title" aria-describedby="hrn-03-the-unchecked-edge-desc">
-<title id="hrn-03-the-unchecked-edge-title">The evaluator checks the work; nothing checks the contract</title>
-<desc id="hrn-03-the-unchecked-edge-desc">Five cards in a row: the task, the planner, the contract, the generator and the evaluator. A purple bracket below, from the contract to the evaluator, is labelled checked: the evaluator grades the work against the contract. A red bracket above, from the task to the contract, is labelled not checked: nothing grades the contract against the task. Below the contract, a human card with a purple approval arrow up to the contract: a person reads the criteria, the one point where a missing requirement is still cheap to add. A note gives the example from this post's run: no criterion says what parse() does with a negative amount.</desc>
+<title id="hrn-03-the-unchecked-edge-title">The work is checked; the contract against the task is not</title>
+<desc id="hrn-03-the-unchecked-edge-desc">Five cards in a row: the task, the planner, the contract, the generator and the evaluator. A purple bracket below, from the contract to the evaluator, is labelled checked: the evaluator grades the work against the contract. A red bracket above, from the task to the contract, is labelled not checked: nothing grades the contract against the task. Below the contract, a card for a person with a purple approval arrow up to the contract: a person compares the contract with the task, at the point where a missing requirement is still cheap to add. A note gives the example from this post's run: no criterion says what parse() does with a negative amount.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -146,8 +146,8 @@
 <marker id="hrn-03-the-unchecked-edge-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="f-purple"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="729">The evaluator checks the work; nothing checks the contract</text>
-<text x="40" y="76" class="t-subtitle" data-w="496">A planner's missing requirement passes every gate downstream of it.</text>
+<text x="40" y="48" class="t-title" data-w="690">The work is checked; the contract against the task is not</text>
+<text x="40" y="76" class="t-subtitle" data-w="439">No later role looks for a requirement that the planner left out.</text>
 <rect x="40" y="168" width="144" height="64" rx="8" class="card"/>
 <text x="112" y="208" text-anchor="middle" class="t-head" data-w="35">task</text>
 <rect x="224" y="168" width="144" height="64" rx="8" class="f-blue-soft s-blue-line w1"/>
@@ -171,8 +171,8 @@
 <text x="664" y="276" text-anchor="middle" class="t-note f-purple-ink" data-w="259">checked: the work against the contract</text>
 </g>
 <rect x="304" y="320" width="288" height="72" rx="8" class="card"/>
-<text x="320" y="352" class="t-head" data-w="56">human</text>
-<text x="320" y="376" class="t-label" data-w="205">reads the criteria, not the work</text>
+<text x="320" y="352" class="t-head" data-w="57">person</text>
+<text x="320" y="376" class="t-label" data-w="240">compares the contract with the task</text>
 <path d="M432,320 L432,235" class="s-purple w15 nofill" marker-end="url(#hrn-03-the-unchecked-edge-arrow-purple)"/>
 <text x="444" y="280" class="t-note f-purple-ink" data-w="59">approval</text>
 <text x="40" y="432" class="t-note" data-w="600">Example from this post's run: no criterion says what parse() does with a negative amount,</text>

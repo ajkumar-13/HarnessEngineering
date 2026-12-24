@@ -49,7 +49,7 @@ for phrase in (
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "01-three-roles", "The grader is a separate agent that never sees the reasoning",
+    "01-three-roles", "The grader gets the contract and the work, not the reasoning",
     "Three role cards. Top left, the planner, in blue: it reads the task and the repository, writes the plan and "
     "numbered criteria, and never sees the work, which does not exist yet. Its criteria go into a green contract "
     "card at top right: six numbered criteria agreed with the evaluator before attempt 1 and frozen, each routed "
@@ -58,7 +58,7 @@ fig = Figure(
     "reasoning. Bottom right, the evaluator, in purple, inside a purple frame labelled registry: read_file only: "
     "it reads the contract and the finished work, writes PASS or NEEDS_WORK and a report, and never sees the "
     "generator's reasoning. The work crosses the frame to the evaluator; a red arrow carries NEEDS_WORK and the "
-    "named failures back to the generator; PASS leads down to done. A note: in this post's run the evaluator "
+    "named failures back to the generator; PASS leads down to accepted. A note: in this post's run the evaluator "
     "called write_file once and was refused; files written, generator 4, evaluator 0.",
     subtitle="Each role reads, writes and never sees something different; the evaluator's registry has no write "
              "tool.",
@@ -115,7 +115,7 @@ fig.text(468, 528, "NEEDS_WORK, report", "label", anchor="middle", color="error"
 # PASS
 fig.arrow((744, 552), (744, 592), label="PASS", side="right")
 fig.card(RX, 592, 344, 48)
-fig.text(RX + 16, 622, "done: every criterion of the contract met", "label")
+fig.text(RX + 16, 622, "accepted: every criterion met", "label")
 
 # what the snippet's run showed
 fig.text(LX, 592, "In this post's run the evaluator called write_file once:", "note")

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-02-sprint-contract-title" aria-describedby="hrn-02-sprint-contract-desc">
-<title id="hrn-02-sprint-contract-title">The bar is fixed before the work and never moves</title>
+<title id="hrn-02-sprint-contract-title">This run's criteria are fixed before the work begins</title>
 <desc id="hrn-02-sprint-contract-desc">Above, the negotiation: the planner drafts seven criteria, the evaluator refuses criterion 7, the code is clean, because it names nothing observable, and the contract is frozen with six criteria as digest 07c1ff17 before attempt 1. Below, a table of the six criteria, each with its verifier (unit test, unit test, schema check, annotation check, script, and the evaluator for the judged sixth), against three attempts. Attempt 1 leaves criteria 2, 3 and 6 unmet: NEEDS_WORK. Attempt 2 leaves only criterion 6 unmet: NEEDS_WORK, and the evaluator's write_file call is refused. Attempt 3 meets all six: PASS. The digest is 07c1ff17 on every attempt.</desc>
 <style>
   :root {
@@ -139,8 +139,8 @@
 <marker id="hrn-02-sprint-contract-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="600">The bar is fixed before the work and never moves</text>
-<text x="40" y="76" class="t-subtitle" data-w="648">This post's run: one contract, three attempts, every cell computed by the snippet's checks.</text>
+<text x="40" y="48" class="t-title" data-w="615">This run's criteria are fixed before the work begins</text>
+<text x="40" y="76" class="t-subtitle" data-w="667">One contract, three attempts. Code checks 1 to 5; a scripted rule stands in for the judge of 6.</text>
 <rect x="40" y="112" width="232" height="72" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="56" y="140" class="t-head f-blue-ink" data-w="115">planner drafts</text>
 <text x="56" y="168" class="t-label" data-w="59">7 criteria</text>

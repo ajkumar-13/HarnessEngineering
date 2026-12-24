@@ -18,38 +18,38 @@
         "positive-skew"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "An agent writes a design document and is then asked, in the same conversation, whether the design is sound. It answers yes with confidence, although a reviewer later finds the design mediocre. What best explains the answer?",
+      "updated": "2026-12-24",
+      "prompt": "An agent translates a speech and then, in the same chat, gives its translation 9 out of 10. In a new chat, the same model gives the same translation 6 out of 10, and a human translator agrees with the 6. What explains the 9 best?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It grades work it has just argued itself into, still holding the reasoning that made it look right",
+          "text": "In the first chat the translation stood there as the model's own work, and that raised the mark",
           "correct": true,
-          "feedback": "Correct. The skew is structural: the grader shares the maker's context and its justification."
+          "feedback": "Correct. The text and the model were the same. What differed was whether the text appeared as something the model had just made."
         },
         {
           "key": "b",
-          "text": "The sampling temperature was set too high, so the verdict it gave was close to random",
+          "text": "The sampling temperature was too high in the first chat, so the mark it gave was close to random",
           "correct": false,
-          "feedback": "Randomness would not push verdicts consistently in the positive direction."
+          "feedback": "Chance would push marks up as often as down. It does not explain why a model tends to be kind to its own work."
         },
         {
           "key": "c",
-          "text": "The model lacked a tool to open and reread the document it had written earlier",
+          "text": "The model could not open the translation again in the first chat, so it had to mark it from memory",
           "correct": false,
-          "feedback": "The document is in its own context; reading it is not the problem."
+          "feedback": "The translation was still in the conversation, so the model could read it."
         },
         {
           "key": "d",
-          "text": "Design documents cannot be graded by any model at all, only by experienced people",
+          "text": "Translations cannot be marked by a model at all, so neither of the two marks means anything",
           "correct": false,
-          "feedback": "A separate evaluator can grade judged criteria; the issue is who grades, not whether a model can."
+          "feedback": "The second mark agreed with a human translator. A model can judge; it matters which conversation it judges in."
         }
       ],
-      "explanation": "A model grading its own output skews positive because it has just produced the work and carries the reasoning that made it look right. Independence comes from a separate agent that never saw that reasoning.",
+      "explanation": "A model tends to go easy on work that stands in the conversation as its own. A new conversation takes that cue away. It does not make the judge right every time.",
       "hints": [
-        "Ask what the grader knows that an independent reader would not."
+        "The model and the text were the same both times. What was different?"
       ]
     },
     {
@@ -67,38 +67,38 @@
         "context"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Four ways to get a verdict on a generator's work are proposed. Which one gives a grader that is independent of the maker?",
+      "updated": "2026-12-24",
+      "prompt": "Four set-ups for an evaluator are on the table. Which one separates it from the generator both in what it has read and in the model it runs on?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Append \"now review the work\" to the generator's conversation",
+          "text": "The generator's own chat, with a lower temperature for the marking",
           "correct": false,
-          "feedback": "Same context, same reasoning: that is self-critique with extra steps."
+          "feedback": "The evaluator reads the whole conversation, and it is the same model."
         },
         {
           "key": "b",
-          "text": "Start a subagent whose history is a copy of the generator's conversation",
+          "text": "Another company's model, started with a copy of the generator's chat",
           "correct": false,
-          "feedback": "A fork carries the maker's chain of thought, which is what talks a grader into a pass."
+          "feedback": "The model is different, but it has read the generator's whole defence of its work."
         },
         {
           "key": "c",
-          "text": "Make a fresh model call given only the contract and the finished work",
+          "text": "Another company's model, given the contract and the finished work",
           "correct": true,
-          "feedback": "Correct. A separate context that never saw the generator's reasoning, judging against written criteria."
+          "feedback": "Correct. It has not read the reasoning, and it is a different model. The two can still share some mistakes."
         },
         {
           "key": "d",
-          "text": "Ask the generator to attach a confidence score to its own answer",
+          "text": "The generator's model in a new chat, given the contract and the work",
           "correct": false,
-          "feedback": "A self-reported confidence comes from the same context and inherits the same skew."
+          "feedback": "The conversation is separate, but the model is the same, so it has the same blind spots."
         }
       ],
-      "explanation": "Independence is structural: a different call with its own context, given the contract and the work, and deliberately not the generator's reasoning.",
+      "explanation": "There are two separations here: the conversation and the model. A new chat gives the first, another model the second. Even both together do not make the errors independent, because different models share some mistakes.",
       "hints": [
-        "Look for the option in which the grader has never seen how the work was made."
+        "Check each set-up twice: what has the evaluator read, and which model is it?"
       ]
     },
     {
@@ -116,9 +116,23 @@
         "boundaries"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Match each role of the pattern to what it is designed never to see.",
+      "updated": "2026-12-24",
+      "prompt": "Three lines from the files of a sprint that produces a tour brochure. Match each line to the role that should have written it. One name on the right is left over.",
       "left": [
+        {
+          "key": "a",
+          "text": "\"3. The brochure names the price of each tour.\""
+        },
+        {
+          "key": "b",
+          "text": "\"Page 2 changed: a price added to each tour.\""
+        },
+        {
+          "key": "c",
+          "text": "\"Criterion 3 unmet: the harbour tour has no price.\""
+        }
+      ],
+      "right": [
         {
           "key": "a",
           "text": "Planner"
@@ -130,24 +144,10 @@
         {
           "key": "c",
           "text": "Evaluator"
-        }
-      ],
-      "right": [
-        {
-          "key": "a",
-          "text": "The work, which does not exist yet"
-        },
-        {
-          "key": "b",
-          "text": "The evaluator's reasoning, beyond its report"
-        },
-        {
-          "key": "c",
-          "text": "The generator's plan of attack and chain of thought"
         },
         {
           "key": "d",
-          "text": "The contract it is graded against"
+          "text": "The person who ordered the brochure"
         }
       ],
       "answer": {
@@ -155,10 +155,10 @@
         "b": "b",
         "c": "c"
       },
-      "explanation": "The planner works before any artefact exists; the generator gets only the report of a failed verdict; the evaluator gets the contract and the work but never the maker's reasoning. Every role sees the contract, so the fourth option matches nothing.",
+      "explanation": "The first line says what must be true at the end, so it is a criterion and belongs to the planner. The second reports a change to the work, and only the generator changes the work. The third compares the work with a criterion, names the place and leaves the repair to somebody else: that is the evaluator's report.",
       "hints": [
-        "Which role runs before anything is built?",
-        "The contract is shared by all three."
+        "Which line could have been written before any brochure existed?",
+        "Which line describes a change, and which a finding?"
       ]
     },
     {
@@ -176,38 +176,38 @@
         "negotiation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A planner drafts these criteria for a small parsing feature. Which should the evaluator refuse before the contract is frozen? Select every one it should refuse.",
+      "updated": "2026-12-24",
+      "prompt": "A planner drafts four criteria for a club's email newsletter. Which should be refused before the contract is frozen? Select every one.",
       "select": "multiple",
       "options": [
         {
           "key": "a",
-          "text": "The code is clean",
+          "text": "The newsletter is pleasant to read",
           "correct": true,
-          "feedback": "Refuse: nothing observable settles it, so any verdict on it is an opinion."
+          "feedback": "Refuse it. Nobody has said what would show that it is met or not met."
         },
         {
           "key": "b",
-          "text": "parse([]) returns []",
+          "text": "Every link in the newsletter opens a page",
           "correct": false,
-          "feedback": "Keep: a unit test settles it."
+          "feedback": "Keep it. A script can open each link."
         },
         {
           "key": "c",
-          "text": "The parser handles any format the vendor might ever ship",
+          "text": "It answers every question that a member could have",
           "correct": true,
-          "feedback": "Refuse: unbounded and unmeasurable as written; no check can settle it."
+          "feedback": "Refuse it. The list of possible questions has no end, so nobody can check it."
         },
         {
           "key": "d",
-          "text": "CHANGELOG.md gains exactly one line",
+          "text": "The subject line has at most 60 characters",
           "correct": false,
-          "feedback": "Keep: a short script settles it."
+          "feedback": "Keep it. One line of code counts them."
         }
       ],
-      "explanation": "Negotiation pushes back on the unmeasurable, the impossible as written, and the ones that assume unscheduled work. A criterion survives when something observable can settle it.",
+      "explanation": "A criterion earns its place when something observable can settle it. The two that go would leave the evaluator with a feeling to report, or with a check that never ends.",
       "hints": [
-        "For each line, ask what would decide whether it was met."
+        "For each line, ask what you would look at to decide whether it was met."
       ]
     },
     {
@@ -225,46 +225,46 @@
         "verifier-ladder"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Route each criterion of a contract to the cheapest verifier that can settle it. Each verifier is used at most once.",
+      "updated": "2026-12-24",
+      "prompt": "A contract for a recipe page has four criteria. Send each one to the cheapest check that can settle it. Each check is used at most once.",
       "left": [
         {
           "key": "a",
-          "text": "parse([]) returns []"
+          "text": "Scaling from two people to four doubles every amount"
         },
         {
           "key": "b",
-          "text": "Every row returned has a string name and an integer amount"
+          "text": "Each ingredient has a name (text) and an amount (number)"
         },
         {
           "key": "c",
-          "text": "Every public function carries a type annotation"
+          "text": "The finished page is smaller than 200 kilobytes"
         },
         {
           "key": "d",
-          "text": "The error a user sees is understandable without reading the source"
+          "text": "A beginner can tell from the text when the dough is ready"
         }
       ],
       "right": [
         {
           "key": "a",
-          "text": "A unit test"
+          "text": "A unit test of one function"
         },
         {
           "key": "b",
-          "text": "A schema check on the output"
+          "text": "A schema check on the recipe data"
         },
         {
           "key": "c",
-          "text": "A type or annotation checker"
+          "text": "A short script that measures the file"
         },
         {
           "key": "d",
-          "text": "The evaluator, as a judged criterion"
+          "text": "The evaluator, as a matter of judgement"
         },
         {
           "key": "e",
-          "text": "A human reviewer reading every attempt"
+          "text": "A person who reads every attempt"
         }
       ],
       "answer": {
@@ -273,9 +273,10 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "Objective criteria go to code that costs no model call and cannot hallucinate a pass; only the criterion that needs an opinion reaches the evaluator. A person reads the contract, not every attempt.",
+      "explanation": "The first three can be settled by code: one is about what a function returns, one about the shape of data, and one about a file. Whether a text helps a beginner is a judgement, so it goes to the evaluator. A person on every attempt would be the dearest check of all, and is better placed at the contract.",
       "hints": [
-        "Only one of the four needs judgement."
+        "Only one of the four needs an opinion.",
+        "A schema describes the shape of data, and not whether a sum is right."
       ]
     },
     {
@@ -293,32 +294,32 @@
         "handoffs"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Put one sprint of the three-role loop in order, from the first draft to the second attempt.",
+      "updated": "2026-12-24",
+      "prompt": "A sprint builds a web form. This time, generator and evaluator agree the contract with each other. Put the events in order.",
       "items": [
         {
           "key": "a",
-          "text": "The generator writes a second version, guided by the named failures"
+          "text": "The generator adds the missing label and hands the form in again"
         },
         {
           "key": "b",
-          "text": "The planner drafts numbered criteria"
+          "text": "The planner's specification names the web form as the next feature"
         },
         {
           "key": "c",
-          "text": "The contract is frozen and its digest recorded"
+          "text": "The contract file is locked, without the words \"easy to use\""
         },
         {
           "key": "d",
-          "text": "The evaluator returns NEEDS_WORK naming the unmet criteria"
+          "text": "The evaluator clicks through the form and reports a field without a label"
         },
         {
           "key": "e",
-          "text": "The evaluator refuses a criterion that names nothing observable"
+          "text": "The evaluator objects to the proposed criterion \"easy to use\""
         },
         {
           "key": "f",
-          "text": "The generator writes its first version"
+          "text": "The generator builds the form for the first time"
         }
       ],
       "answer": [
@@ -330,10 +331,10 @@
         "a"
       ],
       "partial_credit": true,
-      "explanation": "The contract is agreed and frozen before any code; then each attempt is generated and graded against the same contract, and a failed verdict's report guides the next attempt.",
+      "explanation": "First comes the feature, then the argument about the criteria, then the lock. Only after that is anything built. The evaluator's report then starts the second attempt, under the same contract.",
       "hints": [
-        "Nothing is generated until done has been agreed.",
-        "The report of one verdict feeds the next attempt."
+        "Nothing is built until the contract is locked.",
+        "An objection to a criterion comes before the lock, a finding about the work after it."
       ]
     },
     {
@@ -351,18 +352,18 @@
         "cap"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A sprint loop plans once, then makes one generate call and one evaluate call per attempt, and allows max_revisions = 3 revisions after the first attempt. At most how many model calls can one sprint make, if every role answers in a single call?",
+      "updated": "2026-12-24",
+      "prompt": "A sprint loop plans once. The evaluator then agrees the contract in one call. After that, each attempt takes one generator call and one evaluator call, and max_revisions = 5 revisions may follow the first attempt. How many model calls can one sprint make at most?",
       "answer": {
-        "value": 9,
+        "value": 14,
         "tolerance": 0,
         "unit": "calls"
       },
-      "precision_note": "Attempts are max_revisions + 1 = 4; calls are 1 + 4 + 4 = 9. Counting three attempts (7) or forgetting the planner (8) is wrong.",
-      "explanation": "The cap admits the first attempt plus three revisions, four in all, each a generate and an evaluate call, plus the one planning call.",
+      "precision_note": "Attempts: 5 + 1 = 6. Calls: 1 + 1 + 6 + 6 = 14. Counting only five attempts gives 12, and leaving out the call that agrees the contract gives 13.",
+      "explanation": "Five revisions follow a first attempt, so there are six attempts with two calls each. The plan and the agreement add one call each.",
       "hints": [
-        "How many attempts does a cap of three revisions allow?",
-        "Each attempt costs two calls; add the plan."
+        "How many attempts do five revisions allow?",
+        "Two calls happen before the first attempt."
       ]
     },
     {
@@ -380,18 +381,18 @@
         "tokens"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A run of three roles reads 967 input tokens and writes 347 output tokens in all; a single agent writing the same file reads 42 and writes 109. At 3 dollars per million input tokens and 15 dollars per million output tokens, how many times the single agent's cost is the three-role run? Give one decimal place.",
+      "updated": "2026-12-24",
+      "prompt": "Three roles together read 40,000 input tokens and write 12,000 output tokens. A single agent doing the same job reads 10,000 and writes 6,000. Input costs 3 dollars per million tokens and output 15 dollars. How many times the single agent's cost is the cost of the three roles? Give one decimal place.",
       "answer": {
-        "value": 4.6,
+        "value": 2.5,
         "tolerance": 0.05,
         "unit": "times"
       },
-      "precision_note": "(967 x 3 + 347 x 15) / (42 x 3 + 109 x 15) = 8,106 / 1,761 = 4.60, the snippet's last line. Input only gives 23.0; total tokens give 8.7.",
-      "explanation": "Price each side at both rates and divide. Output tokens cost five times input tokens here, so a ratio of token counts alone gives the wrong multiple.",
+      "precision_note": "(40,000 x 3 + 12,000 x 15) / (10,000 x 3 + 6,000 x 15) = 300,000 / 120,000 = 2.5. Input tokens alone give 4.0, and a ratio of all tokens gives 3.25.",
+      "explanation": "Price both sides at both rates, and then divide. Output costs five times as much as input here, so a ratio of token counts misleads.",
       "hints": [
-        "Compute each run's cost in millionths of a dollar first.",
-        "Output tokens are priced at 15, not 3."
+        "Work out the cost of each side first.",
+        "Output tokens cost 15, not 3."
       ]
     },
     {
@@ -409,17 +410,18 @@
         "published-comparison"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In one published comparison on the same brief, a single agent cost 9 dollars and the full planner, generator, evaluator harness cost 200 dollars. How many times the single agent's cost was the harness? Give one decimal place.",
+      "updated": "2026-12-24",
+      "prompt": "The bill of a run with three roles, in dollars: planner 1, first build 60, first evaluation 3, second build 24, second evaluation 2. What share of the whole bill came after the first build was finished? Give a percentage with one decimal place.",
       "answer": {
-        "value": 22.2,
+        "value": 32.2,
         "tolerance": 0.1,
-        "unit": "times"
+        "unit": "%"
       },
-      "precision_note": "200 / 9 = 22.22. The wall-clock ratio, 360 / 20 = 18, is a different quantity.",
-      "explanation": "The multiple is the harness's cost over the single agent's. It comes from one result per design on one brief, so it is a cost observation, not a benchmark result.",
+      "precision_note": "(3 + 24 + 2) / 90 = 29 / 90 = 32.2%. The two evaluations alone are 5 / 90 = 5.6%, and that leaves out the repair that followed from the first one.",
+      "explanation": "The evaluations are the small part. The second build is the large part, and it happened because the first evaluation found something. To price an evaluator, count the repairs too.",
       "hints": [
-        "Divide the larger cost by the smaller."
+        "Add up the whole bill first.",
+        "Three of the five items came after the first build."
       ]
     },
     {
@@ -437,17 +439,18 @@
         "contract"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In the planner, generator, evaluator pattern, the evaluator grades the work. What is never checked in the pattern itself, and against what should it be checked?",
+      "updated": "2026-12-24",
+      "prompt": "A shop's brief says: \"Refunds above 50 euros need a manager's signature.\" Criterion 4 of the frozen contract says: \"Refunds above 500 euros need a manager's signature.\" The generator builds the refund form, and the evaluator returns PASS. Which file has to be corrected first, and what must it say? Answer in one short sentence.",
       "answer": {
-        "model": "The contract: nothing checks the criteria against the task they were written for.",
+        "model": "The contract: criterion 4 must say 50 euros.",
         "accept": [
-          "^(?![\\s\\S]*\\b(not sure|maybe|perhaps|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(task|request|requirements?|brief)\\b[^.;\\n]{0,30}?\\bagainst\\s+(the\\s+)?(contract|criteria)\\b)(?![\\s\\S]*\\b(contract|criteria)\\s+(is|are)\\s+(fine|correct|complete|always|already|checked)\\b)(?![\\s\\S]*\\b(contract|criteria)\\b[^.;\\n]{0,20}?\\b(does not|doesn'?t|do not|don'?t|need not|needn'?t)\\s+need)(?![\\s\\S]*\\b(evaluator|generator)\\s+(checks|grades|compares|verifies)\\s+(the\\s+)?(contract|criteria)\\b)(?=[\\s\\S]*\\b(contract|criteria|criterion|definition of done)\\b[\\s\\S]{0,80}?\\b(against|with|to)\\s+(the\\s+|what\\s+)?(original\\s+|user'?s?\\s+)?(task|request|requirements?|brief|ask|what was asked|was asked)\\b|\\s*against\\s+(the\\s+)?(task|request|requirements?|brief)\\b[\\s\\S]*\\b(contract|criteria)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(not sure|maybe|perhaps|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(no|neither) (file|one|correction|change)\\b)(?![\\s\\S]*\\b(not|never|no)\\b[^.;:,\\n]{0,25}\\b(contract|criterion|criteria|chang\\w*|correct\\w*|fix\\w*|wrong|50)\\b)(?![\\s\\S]*\\b(chang\\w*|correct\\w*|fix\\w*|edit\\w*|updat\\w*|rewrit\\w*)\\s+(the\\s+)?(brief|form|code|evaluator|generator|work|report)\\b)(?![\\s\\S]*\\b(brief|form|code|report)\\b\\s+(must|should|has to|needs to)\\b)(?![\\s\\S]*\\b(to|say|says|read|reads|be)\\s+(€\\s*)?500\\b)(?=[\\s\\S]*\\b(contract|criterion|criteria)\\b)(?=[\\s\\S]*(\\b50\\b|\\bfifty\\b))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "The evaluator checks the work against the contract; nothing checks the contract against the task. An incomplete contract passes every gate downstream, which is why a person reads the criteria.",
+      "explanation": "The evaluator compared the form with the contract, and there it was right. The slip lies between the brief and the contract. If only the form is changed, the next evaluation will fail it.",
       "hints": [
-        "The evaluator's yardstick is itself an artefact. Who measures it?"
+        "The evaluator did its job. What was the form measured against?",
+        "Compare the two sentences, and ask which file the brief was turned into."
       ]
     },
     {
@@ -465,47 +468,18 @@
         "enforcement"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "An evaluator's prompt says it must never edit files, yet in one run it rewrites the file it was grading. What change makes the rule hold whatever the model decides?",
+      "updated": "2026-12-24",
+      "prompt": "An evaluator has three tools: `read_file`, `run_tests` and `save_screenshot(path, image)`. Its prompt forbids it to change the work. After a sprint, one of the generator's source files holds the data of a picture. Which tool is the hole, and what should the harness change? Answer in one sentence.",
       "answer": {
-        "model": "Take the write tools out of the evaluator's tool registry, so a write call is refused before it runs.",
+        "model": "`save_screenshot` writes to any path, so the harness should remove it or let it write only into a separate folder.",
         "accept": [
-          "^(?![\\s\\S]*\\b(not sure|maybe|perhaps|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(prompt|instruction|tell|remind|ask)\\w*\\b[\\s\\S]{0,40}\\b(again|stronger|harder|louder|more|clearer|firmly)\\b)(?![\\s\\S]*\\bwithout\\s+(chang|touch|edit|modify)\\w*\\s+(the\\s+|its\\s+)?(registry|tools?|permissions?))(?=[\\s\\S]*\\b(registry|tool ?set|tools?|permissions?|allow-?list|capabilit\\w*)\\b)(?=[\\s\\S]*(\\b(no|without|remove\\w*|withh[oe]ld\\w*|strip\\w*|exclud\\w*|lacks?|omit\\w*|tak\\w* (away|out))\\b[\\s\\S]{0,40}\\b(write|edit|writing|editing)\\w*|\\bonly\\b[\\s\\S]{0,20}\\bread\\w*|\\bread\\w*\\s+(tools?\\s+)?only\\b|read[- ]only|cannot write|can'?t write|no write|\\b(write|edit)\\w*[\\s\\S]{0,30}\\b(out of|away from|removed|withheld|stripped|taken out)\\b))(?![\\s\\S]*\\b(give|add|grant)\\w*\\s+(it\\s+)?(the\\s+)?write)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(not sure|maybe|perhaps|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(not|never)\\s+(the\\s+)?`?(save_?screen|the hole|a hole|remove|restrict|limit|confine|block|fix|change)\\w*)(?![\\s\\S]*screen ?-?_?shot\\w*`?( tool)?\\s+(is|looks|seems)\\s+(fine|harmless|safe|ok|okay|not))(?![\\s\\S]*\\b(tell|remind|ask|warn|instruct)\\b)(?![\\s\\S]*\\b(in|to|into)\\s+(the|its)\\s+(\\w+\\s+)?(prompt|instructions)\\b)(?![\\s\\S]*\\b(restrict|limit|block|remov\\w*|drop|delet\\w*|tak(e|ing)( out| away)?)\\s+(the\\s+)?`?(run_tests|read_file|generator|evaluator|picture|image|data|source))(?![\\s\\S]*\\b(allow|let)\\b[^.;\\n]{0,25}\\b(any|every|all)\\s+(path|folder|director\\w+|place)s?\\b)(?=[\\s\\S]*screen ?-?_?shot)(?=[\\s\\S]*(\\b(remov\\w*|drop\\w*|delet\\w*|withdraw\\w*|disallow\\w*|forbid\\w*)\\s+(it|this|that|the (screenshot )?tool|`?save_?screenshot)\\b|screen ?-?_?shot\\w*`?[^.\\n]{0,40}\\b(removed|dropped|withdrawn|out of the registry)\\b|\\btake\\s+(it|`?save_?screenshot`?|the tool)\\s+(out|away)\\b|\\b(restrict\\w*|limit\\w*|confin\\w*|fix\\w*|hard-?cod\\w*|validat\\w*|check\\w*|choos\\w*|set|pick|reject\\w*|refus\\w*|not let|not be allowed)\\b[^.\\n]{0,60}\\b(path|folder|director\\w+|location|destination|outside)s?\\b|\\b(only|just|separate|dedicated|own|scratch|fixed|temporary)\\b[^.\\n]{0,40}\\b(folder|director\\w+|path|location)\\b|\\b(throwaway|disposable|separate|scratch)\\s+copy\\b))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "An instruction is something a model can talk itself around; a registry that holds no write tool cannot be argued with. The snippet's evaluator registry holds read_file only, and its one write call is refused.",
+      "explanation": "A tool that writes to a path of the caller's choice is a writing tool, whatever its name says. Take it out, or let the harness fix the folder. A stronger sentence in the prompt would again be only a request.",
       "hints": [
-        "Instructions are read by the model. What is enforced without the model's cooperation?",
-        "Think about which tools the evaluator is given at all."
-      ]
-    },
-    {
-      "id": "hrn-012-q12",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3"
-      ],
-      "section": "7",
-      "est_minutes": 10,
-      "tags": [
-        "registry",
-        "permissions"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In this `Tools` class a role's registry is checked only after the tool has run, so the evaluator's refused write still changes the repository. Fix `call` so that a tool outside the role's registry raises `PermissionError` naming the tool and the role before anything runs, and an allowed tool behaves as before.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "class Tools:\n    \"\"\"One role's tools: a call outside the registry must be refused before it runs.\"\"\"\n\n    def __init__(self, role, repo, allowed):\n        self.role, self.repo, self.allowed = role, repo, frozenset(allowed)\n\n    def call(self, name, *args):\n        result = getattr(self, \"_\" + name)(*args)\n        if name not in self.allowed:\n            raise PermissionError(f\"{name} is not in the {self.role}'s registry\")\n        return result\n\n    def _read_file(self, path):\n        return self.repo[path]\n\n    def _write_file(self, path, text):\n        self.repo[path] = text\n\n    def _delete_file(self, path):\n        del self.repo[path]\n",
-      "solution": "class Tools:\n    \"\"\"One role's tools: a call outside the registry must be refused before it runs.\"\"\"\n\n    def __init__(self, role, repo, allowed):\n        self.role, self.repo, self.allowed = role, repo, frozenset(allowed)\n\n    def call(self, name, *args):\n        if name not in self.allowed:\n            raise PermissionError(f\"{name} is not in the {self.role}'s registry\")\n        return getattr(self, \"_\" + name)(*args)\n\n    def _read_file(self, path):\n        return self.repo[path]\n\n    def _write_file(self, path, text):\n        self.repo[path] = text\n\n    def _delete_file(self, path):\n        del self.repo[path]\n",
-      "tests": "repo = {\"parse.py\": \"v1\"}\ngen = Tools(\"generator\", repo, {\"read_file\", \"write_file\"})\nev = Tools(\"evaluator\", repo, {\"read_file\"})\n\n# 1. the generator may write, and both roles may read\ngen.call(\"write_file\", \"parse.py\", \"v2\")\nassert ev.call(\"read_file\", \"parse.py\") == \"v2\"\n\n# 2. the evaluator's write is refused, and nothing was written\ntry:\n    ev.call(\"write_file\", \"parse.py\", \"evaluator's fix\")\n    raise AssertionError(\"the evaluator wrote\")\nexcept PermissionError as exc:\n    assert \"write_file\" in str(exc) and \"evaluator\" in str(exc)\nassert repo == {\"parse.py\": \"v2\"}\n\n# 3. any other tool outside the registry is refused too, before it runs\ntry:\n    ev.call(\"delete_file\", \"parse.py\")\n    raise AssertionError(\"the evaluator deleted\")\nexcept PermissionError:\n    pass\nassert \"parse.py\" in repo\n\n# 4. the generator cannot delete either: deletion is in nobody's registry here\ntry:\n    gen.call(\"delete_file\", \"parse.py\")\n    raise AssertionError(\"the generator deleted\")\nexcept PermissionError:\n    pass\nassert repo == {\"parse.py\": \"v2\"}\n\n# 5. a refused tool never runs at all, even if its effect could be undone afterwards\nran = []\n\n\nclass Spy(Tools):\n    def _delete_file(self, path):\n        ran.append(path)\n        super()._delete_file(path)\n\n\ntry:\n    Spy(\"evaluator\", {\"x\": \"1\"}, {\"read_file\"}).call(\"delete_file\", \"x\")\n    raise AssertionError(\"the evaluator deleted\")\nexcept PermissionError:\n    pass\nassert ran == [], \"the refused tool ran before the refusal\"\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "The check has to come before the dispatch: a refusal after execution only reports damage already done. Checking membership in the role's own registry, rather than refusing one known tool name, also refuses tools nobody thought to list.",
-      "hints": [
-        "Look at which line runs the tool and which line checks the registry.",
-        "Refuse anything not in the role's allowed set, not just the tool named write_file."
+        "Which of the three can put data into a file?",
+        "The change belongs in the harness, and not in the evaluator's instructions."
       ]
     },
     {
@@ -524,13 +498,13 @@
         "proportion"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Two tasks arrive. Task A: add a function that converts temperatures between Celsius and Fahrenheit, with a test suite already specified. Task B: rewrite a product's onboarding emails so that a new customer understands the first three steps. For each, write a short contract (three or four criteria), say which verifier settles each criterion, and decide between post 11's verification loop with tests and the full three roles, with the reason and what each choice leaves uncaught.",
+      "updated": "2026-12-24",
+      "prompt": "Two tasks arrive. Task A: add a function that converts temperatures between Celsius and Fahrenheit. Its test suite is already specified. Task B: rewrite a product's welcome emails so that a new customer understands the first three steps. For each task, write a short contract of three or four criteria and say which check settles each criterion. Then decide between one agent with tests (the loop of post 11) and all three roles. Give your reason, and say what your choice fails to catch.",
       "connects": [
         "hrn-011"
       ],
       "kind": "design",
-      "solution": "1. **Task A contract.** Conversion of 0 C gives 32 F; 100 C gives 212 F; the round trip returns the input within 1e-9; the function is annotated. Every criterion is settled by a unit test or a type checker.\n2. **Task A choice.** All of the contract is code-checkable, so one agent inside the verification loop of post 11 is enough: one call per attempt, and no judge to pay for. It leaves uncaught anything the tests do not assert (a correct function nobody wanted).\n3. **Task B contract.** Each email names one of the three steps; every link resolves; each email is under a stated length; a new customer could follow the steps without help. The first three are settled by scripts; the last is judged.\n4. **Task B choice.** Little of what matters is code-checkable and a confusing onboarding is expensive, so a separate evaluator for the judged criterion is warranted, with scripts for the rest; whether the planner step earns its cost depends on how large the rewrite is. It leaves uncaught a requirement the contract never wrote down, so a person reads the contract.\n5. **The rule.** Ask whether each check can be written as code; write it if it can, and give a separate agent a contract only for the residue.",
+      "solution": "1. **Contract for task A.** 0 C gives 32 F. 100 C gives 212 F. Converting there and back returns the input to within 1e-9. The function is annotated. Unit tests settle the first three, a type checker the last.\n2. **Choice for task A.** Code can check the whole contract, so one agent in the loop of post 11 is enough: one call per attempt, and no judge to pay. It fails to catch what the tests do not ask, for example that nobody needed this function.\n3. **Contract for task B.** Each email covers one of the three steps. Every link opens. Each email stays under a stated length. A new customer can follow the steps without help. Scripts settle the links and the length. The step that an email covers can be checked by a script if each email carries a label for it. The last criterion is a judgement.\n4. **Choice for task B.** What matters most cannot be checked by code, and confused customers are expensive. So a separate evaluator judges the last criterion, and scripts do the rest. Whether a planner is worth its price depends on the size of the rewrite. This fails to catch a requirement that nobody wrote down, and the mistakes of the judge. A person should read the contract, and a real customer should try the emails.\n5. **The rule.** Ask of each criterion whether the check can be written as code. If so, write it. Give the rest to a separate evaluator, if a mistake would cost more than the calls.",
       "rubric": [
         {
           "criterion": "Writes observable criteria for both tasks and routes each to a verifier",
@@ -550,10 +524,10 @@
         }
       ],
       "answer_length": "half a page",
-      "explanation": "What decides between one agent and three is how much of the contract code can settle. Every option leaves something uncaught, so the choice is which residual risk is affordable.",
+      "explanation": "What decides between one agent and three is how much of the contract code can settle, and what a mistake costs. Each choice lets something through, so say what.",
       "hints": [
-        "Sort each contract's criteria into those code can settle and those that need judgement.",
-        "Then read the last column: what does each design fail to catch?"
+        "Sort the criteria of each contract: which can code settle, and which need judgement?",
+        "Then ask of each design what it would miss."
       ]
     },
     {
@@ -572,34 +546,34 @@
         "rubber-stamp"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A team runs planner, generator and evaluator on every feature. Over a month, 97 of 100 sprints pass on the first attempt, and users keep reporting behaviour that nobody asked to be handled, such as negative amounts in an export. Diagnose what is going wrong, say which parts of the pattern are working as designed, and propose changes that would have caught the problem earlier, with what each costs.",
+      "updated": "2026-12-24",
+      "prompt": "A team that builds booking software runs planner, generator and evaluator on every feature. In one month, 97 of 100 sprints pass at the first attempt. Users keep reporting cases that nobody had thought of, such as one hall booked twice for the same evening. Say what is going wrong and which parts of the pattern work as designed. Then propose changes that would have caught this earlier, and say what each one costs.",
       "kind": "critique",
-      "solution": "1. **Diagnosis.** A first-attempt pass rate that high says the contracts are too easy or the evaluator has become a rubber stamp, and the user reports say the contracts are incomplete: the planner never wrote a criterion for negative amounts, so no attempt was checked for it.\n2. **Working as designed.** The evaluator checks the work against the contract and the generator meets every stated criterion; PASS is honest about the contract. The hole is the edge nothing checks: the contract against the task.\n3. **Change one: a person reads the contract.** Reviewing criteria is short and is the one point where a missing requirement is cheap to add; it costs a reviewer a short read per sprint.\n4. **Change two: criteria quote the task.** A contract that quotes the request can be checked against it; one that paraphrases it has already lost information. It costs longer contracts.\n5. **Change three: test the grader.** Feed the evaluator known-bad work from a fixture set and confirm it says NEEDS_WORK; it costs a few judged calls per release and tells a rubber stamp from an excellent generator.",
+      "solution": "1. **Diagnosis.** The reports point to incomplete contracts: no criterion spoke of double bookings, so no attempt was checked for them. The high pass rate fits this picture. It would also fit an evaluator that waves things through, or easy tasks, so it is a reason to look and not a proof.\n2. **What works as designed.** The generator meets the criteria it was given, and the evaluator compares the work with the contract. PASS says no more than that. The missing step is the comparison of the contract with the task.\n3. **First change: a person reads the contract against the task.** It costs some minutes for each sprint, at the moment when a missing criterion is still cheap to add.\n4. **Second change: the criteria quote the task.** Then the comparison is easier. It costs longer contracts, and it does not help where the task itself says nothing about double bookings. For those, add each reported case to a standing list of criteria.\n5. **Third change: test the evaluator.** Give it work that is known to be bad and see whether it says NEEDS_WORK. It costs some judged calls, and it separates an evaluator that has stopped looking from a generator that is good.",
       "rubric": [
         {
-          "criterion": "Identifies the incomplete contract as the cause, not the generator or evaluator",
+          "criterion": "Names the incomplete contract as the main cause, and not the generator",
           "points": 3
         },
         {
-          "criterion": "Treats the high first-pass rate as a warning sign, not a success",
+          "criterion": "Treats the high rate of first passes as a warning sign that needs a look, and not as a success",
           "points": 2
         },
         {
-          "criterion": "Proposes a human review of the contract and criteria that quote the task",
+          "criterion": "Proposes that a person compares the contract with the task, or that the criteria quote the task",
           "points": 3
         },
         {
-          "criterion": "Proposes testing the evaluator with known-bad work, with its cost",
+          "criterion": "Proposes to test the evaluator with work known to be bad, and names the cost",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The evaluator only ever compares work to criteria, so a missing criterion passes every gate. The fix is a check on the contract itself, and a test of the grader so a rubber stamp is noticed.",
+      "explanation": "The evaluator compares work with criteria, so a missing criterion passes unseen. The contract itself needs a check, and the evaluator needs a test of its own.",
       "hints": [
-        "What does PASS actually certify?",
-        "Which artefact in the sprint does nobody grade?",
-        "Is 97 first-time passes good news?"
+        "What exactly does PASS say?",
+        "Which file in the sprint does nobody grade?",
+        "Are 97 passes at the first attempt good news?"
       ]
     },
     {
@@ -617,39 +591,39 @@
         "self-preference"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Which statement about self-preference in model judges matches the evidence the post cites?",
+      "updated": "2026-12-24",
+      "prompt": "An evaluator runs in a new conversation, on the same model as the generator. A colleague says: \"New conversation, so it cannot favour its own style any more.\" Which reply fits the evidence?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Zheng et al. (2023) proved that every model judge favours its own answers by about 25%",
+          "text": "Right: the preference comes from the shared conversation, and that is gone",
           "correct": false,
-          "feedback": "The 25% figure is Claude-v1's alone, and the authors did not claim to have established the bias."
+          "feedback": "One kind of leniency does depend on the conversation. A preference for one's own text has been measured without any shared conversation."
         },
         {
           "key": "b",
-          "text": "Zheng et al. saw it but could not establish it; Panickssery, Bowman and Feng (2024) measured it directly",
+          "text": "Not so: models have been seen to prefer their own texts without a shared conversation",
           "correct": true,
-          "feedback": "Correct. The first paper named and observed it with a caveat; the second measured it."
+          "feedback": "Correct. In a study of summaries, models scored their own texts higher although people rated them as equally good."
         },
         {
           "key": "c",
-          "text": "A separate context removes self-preference, so the same model can safely judge its own work",
+          "text": "Not so: it has been proven that every model marks up its own work in every setting",
           "correct": false,
-          "feedback": "A separate context is not a separate model; self-preference is about the model, not the context."
+          "feedback": "Too strong. The studies cover some models and some tasks, and one of the first could not establish the effect with its data."
         },
         {
           "key": "d",
-          "text": "Self-preference appears only when the judge compares two answers side by side in one prompt",
+          "text": "Right, as long as the two answers to be compared are shown in random order",
           "correct": false,
-          "feedback": "That describes position bias; self-preference concerns whose output is being graded."
+          "feedback": "Random order helps against position bias. It does nothing about whose text it is."
         }
       ],
-      "explanation": "Self-preference concerns the judge's model, not its context, so a different model removes that correlation. The evidence comes in two steps: an observation with a caveat, then a direct measurement.",
+      "explanation": "There are two effects. One appears when the work stands in the conversation as the model's own, and a new conversation removes that cue. The other is a preference for text in the model's own style, and that goes with the model.",
       "hints": [
-        "Separate what the first paper saw from what it concluded.",
-        "Which bias is about order rather than authorship?"
+        "A new conversation changes what the model has read. What stays the same?",
+        "Which reply claims more than a study of some models can show?"
       ]
     },
     {
@@ -667,8 +641,8 @@
         "cost-drivers"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Why does splitting one agent into planner, generator and evaluator weaken the discount that prompt caching gives a long run?",
+      "updated": "2026-12-24",
+      "prompt": "A single agent read 85% of its input tokens from the prompt cache. The team then splits it into planner, generator and evaluator, each with a system prompt of its own, on the same model. The share falls to 60%. What is the most likely reason?",
       "connects": [
         "hrn-023"
       ],
@@ -676,33 +650,33 @@
       "options": [
         {
           "key": "a",
-          "text": "Each role has its own stable prefix, so the cached prefix is split three ways",
+          "text": "The prompts of the three roles begin differently, so no role can use what another has cached",
           "correct": true,
-          "feedback": "Correct. Caching works within a role, not across roles."
+          "feedback": "Correct. A cache serves requests that begin with the same text. Each role now has to fill its own."
         },
         {
           "key": "b",
-          "text": "Cache reads are billed at the full input rate once more than one role is active",
+          "text": "The provider charges the full input price for cache reads as soon as several roles are at work",
           "correct": false,
-          "feedback": "The rate does not change with the number of roles; what changes is how much prefix each call shares."
+          "feedback": "The price of a cache read does not depend on roles. It is the share of cached tokens that fell."
         },
         {
           "key": "c",
-          "text": "The evaluator's browser and test tools switch caching off for the whole run",
+          "text": "The tools that the evaluator uses switch the prompt cache off for the whole run",
           "correct": false,
-          "feedback": "Tools change what is in a prefix, but they do not switch caching off."
+          "feedback": "Different tools make for a different beginning of the prompt. They do not switch the cache off for others."
         },
         {
           "key": "d",
-          "text": "The planner's output is too short to reach the provider's minimum cacheable length",
+          "text": "The planner writes so little that its prompt falls below the minimum length for caching",
           "correct": false,
-          "feedback": "The planner's single call is not where the cost is; the repeated generate and evaluate calls are."
+          "feedback": "That may be so, but the planner makes one call. A fall this large must come from the calls that repeat."
         }
       ],
-      "explanation": "A cache reuses an exact shared prefix. Three roles mean three different prefixes, so the discount that flattens one agent's re-reads applies to each role's own calls only.",
+      "explanation": "A cache works on an identical beginning. One agent has one long history that keeps growing. Three roles have three beginnings, so text that two of them share is paid for in full more than once.",
       "hints": [
-        "A cache hit needs an identical prefix. How many distinct prefixes does the run have?",
-        "Think about what the generator's and the evaluator's prompts share."
+        "What must two requests have in common for a cache hit?",
+        "How many different beginnings does the run have now?"
       ]
     },
     {
@@ -721,39 +695,39 @@
         "model-capability"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In the later, simpler version of the published three-role harness, the evaluator was moved from grading every sprint to a single pass at the end of the run. Which reading of that change is right?",
+      "updated": "2026-12-24",
+      "prompt": "A team has an evaluator look at every feature. Since it moved to a newer model, 40 verdicts have brought three real findings, all of them in the payment part. What should it do next?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A newer model did more of the build reliably alone, so per-sprint grading bought less",
+          "text": "Keep the evaluator for payments, leave it out elsewhere as a trial, and compare the results",
           "correct": true,
-          "feedback": "Correct. The evaluator is worth its cost where the task sits beyond what the model does reliably solo."
+          "feedback": "Correct. The evaluator pays where the work is at the edge of what the model does reliably alone. A trial shows whether that edge has moved."
         },
         {
           "key": "b",
-          "text": "Grading per sprint was shown to make the finished application worse",
+          "text": "Remove the evaluator everywhere, because 37 of the 40 verdicts have brought nothing at all",
           "correct": false,
-          "feedback": "Nothing reported says per-sprint grading harmed quality; the trade was cost against detection."
+          "feedback": "The three findings were real, and they were in the part where a mistake is expensive."
         },
         {
           "key": "c",
-          "text": "Evaluating at the end is always cheaper overall, whatever the model",
+          "text": "Keep the evaluator everywhere, because it was worth its price with the model used before",
           "correct": false,
-          "feedback": "Fewer evaluate calls, but every mistake found late costs rework on what was built on top of it."
+          "feedback": "What was worth its price with an older model may have become overhead. That is worth testing."
         },
         {
           "key": "d",
-          "text": "The sprint contract had made the evaluator unnecessary by the later version",
+          "text": "Tighten the criteria everywhere, until the evaluator finds something in most of the features",
           "correct": false,
-          "feedback": "A contract says what done means; something still has to check the work against it."
+          "feedback": "The aim is work that is right, and not a certain number of findings."
         }
       ],
-      "explanation": "Granularity trades earlier detection, paid in evaluate calls, against rework on everything built on a late-found mistake; a more capable model moves that balance.",
+      "explanation": "Whether an evaluator is worth its price depends on the task and on the model, so the answer can differ between parts of one product, and it can change with a new model. Take out one thing at a time, and look at the result.",
       "hints": [
-        "What changed between the two versions of the harness besides the evaluator?",
-        "Who pays when a mistake is found late?"
+        "Where did the findings come from?",
+        "What has changed since the team decided to grade every feature?"
       ]
     }
   ]

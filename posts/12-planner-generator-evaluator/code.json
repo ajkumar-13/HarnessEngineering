@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-012",
+  "questions": [
+    {
+      "id": "hrn-012-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "7",
+      "est_minutes": 10,
+      "tags": [
+        "registry",
+        "permissions",
+        "paths"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "The evaluator may now use `write_file` for its report, but only inside its own folder. This `Tools` class checks the name of the tool and not the path. Fix `call`: a write that would land outside `folder` must raise `PermissionError` before anything is written, and that includes a path such as `reports/../parse.py`. Reading works as before.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import posixpath\n\n\nclass Tools:\n    \"\"\"One role's tools. Writing is allowed only inside the role's own folder.\"\"\"\n\n    def __init__(self, role, repo, allowed, folder):\n        self.role, self.repo, self.allowed, self.folder = role, repo, frozenset(allowed), folder\n\n    def call(self, name, path, *args):\n        if name not in self.allowed:\n            raise PermissionError(f\"{name} is not in the {self.role}'s registry\")\n        return getattr(self, \"_\" + name)(path, *args)\n\n    def _read_file(self, path):\n        return self.repo[path]\n\n    def _write_file(self, path, text):\n        self.repo[posixpath.normpath(path)] = text\n",
+      "solution": "import posixpath\n\n\nclass Tools:\n    \"\"\"One role's tools. Writing is allowed only inside the role's own folder.\"\"\"\n\n    def __init__(self, role, repo, allowed, folder):\n        self.role, self.repo, self.allowed, self.folder = role, repo, frozenset(allowed), folder\n\n    def call(self, name, path, *args):\n        if name not in self.allowed:\n            raise PermissionError(f\"{name} is not in the {self.role}'s registry\")\n        if name == \"write_file\":\n            clean = posixpath.normpath(path)\n            if not clean.startswith(self.folder + \"/\"):\n                raise PermissionError(f\"the {self.role} may not write to {clean}\")\n        return getattr(self, \"_\" + name)(path, *args)\n\n    def _read_file(self, path):\n        return self.repo[path]\n\n    def _write_file(self, path, text):\n        self.repo[posixpath.normpath(path)] = text\n",
+      "tests": "repo = {\"parse.py\": \"v1\"}\nev = Tools(\"evaluator\", repo, {\"read_file\", \"write_file\"}, \"reports\")\n\nev.call(\"write_file\", \"reports/sprint1.md\", \"NEEDS_WORK\")\nassert repo[\"reports/sprint1.md\"] == \"NEEDS_WORK\"\nassert ev.call(\"read_file\", \"parse.py\") == \"v1\"\n\nfor path in (\"parse.py\", \"reports/../parse.py\", \"reports_old/x.md\", \"../reports/x.md\", \"/reports/x.md\"):\n    before = dict(repo)\n    try:\n        ev.call(\"write_file\", path, \"changed\")\n        raise AssertionError(f\"the evaluator wrote to {path}\")\n    except PermissionError:\n        pass\n    assert repo == before, path\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "A path has to be cleaned before it is compared, because `reports/../parse.py` begins like a report and ends somewhere else. The slash after the folder's name keeps `reports_old` out. The check runs before the tool, so a refused write leaves no trace. On a real disk, links can lead out of a folder too, and this check does not see them.",
+      "hints": [
+        "What does `posixpath.normpath` make of `reports/../parse.py`?",
+        "`reports_old/x.md` also begins with the word `reports`."
+      ]
+    }
+  ]
+}

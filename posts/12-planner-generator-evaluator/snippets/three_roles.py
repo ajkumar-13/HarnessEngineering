@@ -1,16 +1,21 @@
 """Post 12: three roles, one sprint contract, and an evaluator that has no write tools.
 
-A planner, a generator and an evaluator build one small feature, a `parse()` for a two-column export. Each
-role is a deterministic stand-in where a real harness calls a model: the planner drafts a fixed list of
-criteria, the generator replays three scripted versions of the file, one per attempt, and the judge applies a
-fixed rule to the one criterion that needs judgement. The contract is agreed and frozen before the first
-attempt; every criterion that code can settle is routed to code (a unit test, a schema check, an annotation
-check, a short script), and only the judged one reaches the evaluator. The evaluator's tools come from a
-registry that holds no write tool, so its attempt to write the fix is refused by the registry, not by an
-instruction. Tokens are counted with tiktoken's o200k_base encoding over the stand-in prompts (Claude's
-tokenizer is not public) and priced at $3 and $15 per million input and output tokens, the Claude Sonnet 4.6
-rates (Anthropic pricing page, consulted October 2026): the counts and the multiple are illustrative.
-Apart from tiktoken fetching its encoding file once and caching it, nothing touches the network or the disk.
+Three roles build one small feature, a `parse()` for a two-column export. No model is called. Where a real
+harness would call one, a scripted stand-in answers: the planner drafts a fixed list of criteria, the generator
+replays three versions of the file, one per attempt, and the judge applies a fixed rule to criterion 6.
+
+Look for three things in the output:
+  1. Before attempt 1, one criterion is refused, because nobody could tell whether it was met.
+  2. Attempt 2 passes every check that is code, and still fails on the one criterion that needs a judgement.
+  3. The evaluator tries to write the repair itself. Its list of tools has no write tool, so the call is refused.
+
+Two limits. The digest is a fingerprint of the criteria's wording and not of the checks behind them. And the
+checks run the generated code inside this same process. That is fine for three scripted versions, and it is not
+a safe way to run code that a model wrote: that belongs in a sandbox.
+
+The table at the end counts tokens with tiktoken (an approximation, because it is not Claude's tokenizer) and
+prices them at the Claude Sonnet 4.6 rates, checked on 24 December 2026. The prompts are toys, so the multiple
+is illustrative.
 """
 import hashlib
 import inspect
@@ -64,7 +69,7 @@ class Contract:
     criteria: list
 
     def digest(self):
-        """A fingerprint of the agreed text: the same digest on every attempt means nobody moved the bar."""
+        """A fingerprint of the numbered criteria. It changes with their wording, and not when a check changes."""
         text = "\n".join(f"{c.number}. {c.text}" for c in self.criteria)
         return hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
 
@@ -73,7 +78,7 @@ class Contract:
 
 
 def load(work):
-    """Import the generated parse.py into a fresh namespace."""
+    """Run the generated parse.py in a fresh namespace. A namespace is not a sandbox."""
     ns = {"__name__": "work"}
     exec(work["parse.py"], ns)
     return ns
@@ -271,7 +276,7 @@ def main():
         gen_tools.call("write_file", "parse.py", source)
         if gen_tools.call("read_file", "CHANGELOG.md") == CHANGELOG:
             gen_tools.call("write_file", "CHANGELOG.md", CHANGELOG + "- 0.2.0: parse() change for the export\n")
-        return MappingProxyType(dict(repo))       # the work as the evaluator will see it: read-only
+        return MappingProxyType(dict(repo))       # a read-only copy of the files, for the evaluator
 
     def judge(criterion, work):
         prompt = "\n\n".join([criterion.text, eval_tools.call("read_file", "parse.py"), repr(error_message(work))])

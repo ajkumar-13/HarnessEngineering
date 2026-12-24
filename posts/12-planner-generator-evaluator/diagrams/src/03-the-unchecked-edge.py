@@ -22,19 +22,19 @@ BODY = (POST / "index.md").read_text(encoding="utf-8")
 kept, _ = tr.review(tr.plan(tr.TASK))
 assert not any("negative" in c.text for c in kept)
 for phrase in ("nothing in it says what `parse()` should do with a negative amount",
-               "**A human reads the contract, not the work.**",
-               "nothing checks the contract against the task"):
+               "**A person reads the contract against the task.**",
+               "What compares the contract with the task?"):
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "03-the-unchecked-edge", "The evaluator checks the work; nothing checks the contract",
+    "03-the-unchecked-edge", "The work is checked; the contract against the task is not",
     "Five cards in a row: the task, the planner, the contract, the generator and the evaluator. A purple bracket "
     "below, from the contract to the evaluator, is labelled checked: the evaluator grades the work against the "
     "contract. A red bracket above, from the task to the contract, is labelled not checked: nothing grades the "
-    "contract against the task. Below the contract, a human card with a purple approval arrow up to the contract: "
-    "a person reads the criteria, the one point where a missing requirement is still cheap to add. A note gives "
+    "contract against the task. Below the contract, a card for a person with a purple approval arrow up to the contract: "
+    "a person compares the contract with the task, at the point where a missing requirement is still cheap to add. A note gives "
     "the example from this post's run: no criterion says what parse() does with a negative amount.",
-    subtitle="A planner's missing requirement passes every gate downstream of it.",
+    subtitle="No later role looks for a requirement that the planner left out.",
     data_w=True)
 
 W, GAP, Y, H = 144, 40, 168, 64
@@ -61,8 +61,8 @@ fig.brace(centre(2), centre(4), Y + H + 16, label="checked: the work against the
 # the missing check: a person reads the contract
 HX, HY, HW = 304, 320, 288
 fig.card(HX, HY, HW, 72)
-fig.text(HX + 16, HY + 30, "human", "head")
-fig.text(HX + 16, HY + 56, "reads the criteria, not the work", "label")
+fig.text(HX + 16, HY + 30, "person", "head")
+fig.text(HX + 16, HY + 56, "compares the contract with the task", "label")
 fig.arrow((432, HY), (432, Y + H), label="approval", side="right", color="gate")
 fig.text(40, 432, "Example from this post's run: no criterion says what parse() does with a negative amount,",
          "note")

@@ -50,7 +50,7 @@ VERIFIER = {"unit test": "unit test", "schema check": "schema check", "annotatio
             "script": "script", "evaluator": "evaluator: judged"}
 
 fig = Figure(
-    "02-sprint-contract", "The bar is fixed before the work and never moves",
+    "02-sprint-contract", "This run's criteria are fixed before the work begins",
     "Above, the negotiation: the planner drafts seven criteria, the evaluator refuses criterion 7, the code is "
     f"clean, because it names nothing observable, and the contract is frozen with six criteria as digest {DIGEST} "
     "before attempt 1. Below, a table of the six criteria, each with its verifier (unit test, unit test, schema "
@@ -58,7 +58,7 @@ fig = Figure(
     "leaves criteria 2, 3 and 6 unmet: NEEDS_WORK. Attempt 2 leaves only criterion 6 unmet: NEEDS_WORK, and the "
     "evaluator's write_file call is refused. Attempt 3 meets all six: PASS. The digest is "
     f"{DIGEST} on every attempt.",
-    subtitle="This post's run: one contract, three attempts, every cell computed by the snippet's checks.",
+    subtitle="One contract, three attempts. Code checks 1 to 5; a scripted rule stands in for the judge of 6.",
     height=720, data_w=True)
 
 # the negotiation, left to right

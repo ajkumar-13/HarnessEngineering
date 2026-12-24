@@ -1,13 +1,13 @@
 id: hrn-012
 slug: 12-planner-generator-evaluator
 title: "12 - Planner, generator, evaluator: separating the roles"
-summary: "A model grading its own work skews positive, so a separate evaluator grades it against a contract agreed before the work; the split costs many times one agent, so it is kept for checks code cannot do."
+summary: "A model tends to go easy on its own work, so a separate evaluator grades it against a contract agreed before the work. The split is expensive, and it is worth its price where a check needs judgement."
 date: 2026-08-01
-updated: 2026-10-15
+updated: 2026-12-24
 status: complete
 part: "Part III - Control and reliability"
 level: intermediate
-reading_time: 25
+reading_time: 22
 tags: [harness-engineering, control, verification, roles, sprint-contract, llm-as-judge]
 hero: diagrams/01-three-roles.svg
 prerequisites: [hrn-011]
