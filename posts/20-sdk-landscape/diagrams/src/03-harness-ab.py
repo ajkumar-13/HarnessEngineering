@@ -4,7 +4,8 @@ Run from the series root:  uv run python posts/20-sdk-landscape/diagrams/src/03-
 Writes posts/20-sdk-landscape/diagrams/03-harness-ab.svg.
 Every plotted value is computed here by importing harness_ab.py and running it (its printed output is
 discarded): the per-task resolved counts of both arms, the lift, its paired 95% interval, the stand-in's true lift and
-the task count for 80% power. The values are asserted against the snippet output the body quotes. Marked "computed,
+the
+task count that this run suggests. The 124 tasks come from the output of ab_power.py, which the body quotes. The values are asserted against the snippet output the body quotes. Marked "computed,
 illustrative" on the figure: a model of an experiment, not a measurement. Roles: the two harnesses are neutral, so
 the marks are ink; the measured lift is ink and the true lift ink-muted, named in words beside each.
 """
@@ -44,8 +45,8 @@ fig = Figure(
     f"difference: {', '.join(f't{i:02d} {sign(d)}' for i, d in enumerate(diffs))}; five rows favour B, five favour A "
     f"and ten tie. Right, the measured lift of {sign(lift)} points with its 95 percent interval from {sign(low)} to "
     f"{sign(high)} points, crossing zero, and the true lift of {sign(truth)} points the stand-in was built with. "
-    f"Below: A resolved {solved['A']} of 100 runs and B {solved['B']}; about {r['needed']} tasks would detect the "
-    "true lift four times in five.",
+    f"Below: A resolved {solved['A']} of 100 runs and B {solved['B']}; this run suggests {r['needed']} tasks for "
+    "80 percent power; in repeated experiments it takes about 124.",
     subtitle="Twenty tasks, five seeds each, one model held fixed; computed by harness_ab.py, illustrative.",
     height=720, data_w=True)
 
@@ -71,14 +72,15 @@ rows = [["", "A", "B"],
         ["resolved, of 100 runs", str(solved["A"]), str(solved["B"])],
         ["cost per resolved task", "$0.00260", "$0.00286"],
         ["simulated seconds per run", "4.1", "4.5"]]
+assert "  124              80%" in BODY and "you need about 124" in BODY
 for cell in ("$0.00260", "$0.00286", "4.1", "4.5"):
     assert cell in BODY, cell
 fig.table(body.x, body.y + 248, rows, [232, 96, 96], col_align=["start", "end", "end"])
 fig.text(body.x, body.y + 408, f"Measured {sign(lift)}, 95% interval {sign(low)} to {sign(high)};", "note")
 fig.text(body.x, body.y + 428, "the true lift is set by the stand-in's definition.", "note")
 fig.text(body.x, body.y + 456, "Sign test on the ten discordant tasks: p = 1.00.", "note")
-fig.text(body.x, body.y + 484, f"About {r['needed']} tasks would detect the true lift", "note")
-fig.text(body.x, body.y + 504, "four times in five.", "note")
+fig.text(body.x, body.y + 484, f"This run suggests {r['needed']} tasks for 80% power.", "note")
+fig.text(body.x, body.y + 504, "In repeated experiments, it takes about 124.", "note")
 
-fig.caption("Every A-only win on the left is noise: the stand-in makes B at least as good on every task.")
+fig.caption("Every win of A on the left is chance: the stand-in makes B at least as good on every task.")
 fig.write()

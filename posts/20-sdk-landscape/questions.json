@@ -18,38 +18,38 @@
         "custom-layer"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team adopts a batteries-included agent SDK for a new coding agent. Which part of the work does the SDK leave to the team?",
+      "updated": "2026-12-24",
+      "prompt": "A bus company builds an assistant for its lost-property office on a batteries-included agent SDK. Which of these does the team still have to bring?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The agent loop and its tool dispatch",
+          "text": "The loop that hands each tool result back to the model",
           "correct": false,
-          "feedback": "The loop and tool dispatch are exactly the plumbing a prebuilt harness ships."
+          "feedback": "Not this one. The loop is the first thing that such a kit ships."
         },
         {
           "key": "b",
-          "text": "Its tools, its memory file, its enforcement hooks and its evaluations",
+          "text": "The rule that a passport is handed only to its owner",
           "correct": true,
-          "feedback": "Correct. That is the custom layer: what is specific to the team's problem, which no SDK can ship."
+          "feedback": "Correct. Only the company knows this rule, so it belongs to the custom layer."
         },
         {
           "key": "c",
-          "text": "Context compaction when the window fills",
+          "text": "The code that shortens a conversation when the window fills up",
           "correct": false,
-          "feedback": "Compaction is part of the prebuilt harness; the Claude Agent SDK, for one, compacts automatically."
+          "feedback": "Not this one. Context management is part of a batteries-included kit."
         },
         {
           "key": "d",
-          "text": "Nothing: an SDK removes harness engineering",
+          "text": "The code that runs a tool when the model asks for it",
           "correct": false,
-          "feedback": "An SDK removes the plumbing of harness engineering, not the discipline; the custom layer is still designed."
+          "feedback": "Not this one. This is tool dispatch. The team writes the tool, and the kit runs it."
         }
       ],
-      "explanation": "An agent SDK is a prebuilt harness: it ships the loop, tool dispatch, context management, hooks and a permission model. The team still supplies the custom layer, its tools, rules, enforcement hooks, evaluations and the task, which is why harness engineering survives an SDK.",
+      "explanation": "A kit ships the mechanism that every agent needs. What is special to one company, such as its rules, its own tools, its hooks and its evaluations, is the custom layer, and nobody else can write that.",
       "hints": [
-        "Separate what every agent needs from what only this team's agent needs."
+        "Ask of each line: would a completely different company need the same thing?"
       ]
     },
     {
@@ -66,46 +66,46 @@
         "four-shapes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Match each product to the shape it represents, as its documentation described it in October 2026. One shape on the right fits none of them.",
+      "updated": "2026-12-24",
+      "prompt": "Here is how four invented kits describe themselves. Match each one to its shape. One shape on the right fits none of them.",
       "left": [
         {
           "key": "a",
-          "text": "Claude Agent SDK"
+          "text": "\"Hand over a goal. File tools, a shell, compaction and permission modes are already inside.\""
         },
         {
           "key": "b",
-          "text": "OpenAI Agents SDK"
+          "text": "\"Five Python classes. Our runner takes the turns, and you combine the agents in your own program.\""
         },
         {
           "key": "c",
-          "text": "LangGraph"
+          "text": "\"Register your steps, say which one follows which, and pass a store for the snapshots.\""
         },
         {
           "key": "d",
-          "text": "The Codex harness in openai/codex"
+          "text": "\"The agent behind our own editor, as public source code. Start it as a local process inside your product.\""
         }
       ],
       "right": [
         {
           "key": "a",
-          "text": "A batteries-included SDK: tools, options and a goal go in, the loop is inside"
+          "text": "A batteries-included SDK"
         },
         {
           "key": "b",
-          "text": "A code-first framework: a very small set of primitives composed in ordinary Python"
+          "text": "A code-first framework"
         },
         {
           "key": "c",
-          "text": "A graph framework: the team draws the loop as nodes and edges over a persistence layer"
+          "text": "A graph framework"
         },
         {
           "key": "d",
-          "text": "An open harness engine: Apache-2.0 source embedded through exec, an SDK or app-server"
+          "text": "An open harness engine"
         },
         {
           "key": "e",
-          "text": "A model provider's raw completion API with no loop at all"
+          "text": "A harness that the vendor hosts"
         }
       ],
       "answer": {
@@ -114,10 +114,10 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "The Claude Agent SDK ships the loop that powers Claude Code; the OpenAI Agents SDK is a small set of primitives (agents, handoffs, guardrails); LangGraph is a low-level orchestration runtime that does not abstract the architecture; the Codex harness is open source and embedded in three layers. A raw completion API is what all four are built over, not one of them.",
+      "explanation": "The first kit brings the loop and most of the parts around it. The second runs the loop too, but it is a small set of building blocks for your own program. In the third you draw the loop yourself and get saved state for it. The fourth is a vendor's own harness that you can read, copy and embed. None of the four offers to run the agent on the vendor's servers.",
       "hints": [
-        "Ask of each product who writes the loop.",
-        "Only one of the four is the open-source harness behind its vendor's own app, CLI and editor extension."
+        "First ask who decides which step comes next.",
+        "Then ask how much is already inside: many finished parts, or a few building blocks?"
       ]
     },
     {
@@ -134,38 +134,38 @@
         "two-axes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "On the two axes, how much of the loop the product owns and whether it is tied to one provider's models, where does the OpenAI Agents SDK sit according to its own documentation?",
+      "updated": "2026-12-24",
+      "prompt": "A new, invented kit called Larkspur writes on its first page: \"Give us your tools and a goal. We take turns until the job is done. Choose a model from any of nine providers.\" Where does it stand on the two axes?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It ships the loop and runs only OpenAI models",
+          "text": "The product owns the loop, and it is tied to one provider",
           "correct": false,
-          "feedback": "Its models page documents non-OpenAI providers through built-in integration points, so it is not tied to one provider."
+          "feedback": "The first half is right. Nine providers to choose from is the opposite of one."
         },
         {
           "key": "b",
-          "text": "It ships the loop and can run other providers' models",
+          "text": "The product owns the loop, and it runs any provider's models",
           "correct": true,
-          "feedback": "Correct. It has a built-in loop that runs until the task is complete, and documents integration points for non-OpenAI providers."
+          "feedback": "Correct. \"We take turns\" answers the first question, and \"nine providers\" the second."
         },
         {
           "key": "c",
-          "text": "The team draws the loop, over any provider",
+          "text": "You draw the loop, and it runs any provider's models",
           "correct": false,
-          "feedback": "That is the graph framework's cell; the Agents SDK runs its own loop."
+          "feedback": "The second half is right. But you hand over a goal and draw nothing."
         },
         {
           "key": "d",
-          "text": "The team draws the loop, over one provider",
+          "text": "You draw the loop, and it is tied to one provider",
           "correct": false,
-          "feedback": "That cell holds a hand-written loop over one client SDK, such as this series' builds."
+          "feedback": "Neither half fits. This is where a loop of your own over one client SDK stands."
         }
       ],
-      "explanation": "The OpenAI Agents SDK describes a built-in loop that continues until the task is complete, so the product owns the loop, and its models page documents non-OpenAI providers, so it is not tied to one provider. The Claude Agent SDK and the Codex harness sit in the one-provider-by-default row.",
+      "explanation": "The two questions are independent. Who takes the turns? The product does. Whose models does it run? Those of nine providers. The number of tools or features plays no part in it.",
       "hints": [
-        "Check each axis separately: who runs the turns, and which models can be plugged in."
+        "Answer the two questions one at a time."
       ]
     },
     {
@@ -183,38 +183,38 @@
         "checkpointer"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "In the graph-framework shape, a team compiles its graph and invokes it on a task. Which two pieces of that code make the run resumable after it stops?",
+      "updated": "2026-12-24",
+      "prompt": "A graph saves its snapshots in a database. For every call, the program makes up a new random `thread_id`. After a crash, the snapshots are all in the database, and still the job starts again from the first step. Why?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The checkpointer passed at compile time and the thread identifier passed at invoke time",
+          "text": "The new identifier belongs to an empty thread, so there is nothing to go on from",
           "correct": true,
-          "feedback": "Correct. The checkpointer saves state as the run goes, and the thread identifier says which saved state to resume."
+          "feedback": "Correct. The snapshots exist, but under the old identifier, and nobody asked for that one."
         },
         {
           "key": "b",
-          "text": "The conditional edge from the reasoning node and the END constant",
+          "text": "The run never reached `END`, and only finished runs can be picked up again",
           "correct": false,
-          "feedback": "Those decide where the loop goes next and when it ends; they keep nothing across a stop."
+          "feedback": "It is the other way round: a run that stopped halfway is what snapshots are for."
         },
         {
           "key": "c",
-          "text": "The two add_node calls that register the reasoning and acting nodes",
+          "text": "The graph was compiled again after the crash, which makes old snapshots unreadable",
           "correct": false,
-          "feedback": "Nodes define the work; without a checkpointer nothing they produced survives a stop."
+          "feedback": "In the post's example, a freshly compiled graph finishes the run from the saved state."
         },
         {
           "key": "d",
-          "text": "The tool list and the system prompt passed to the model",
+          "text": "The model forgets everything in a crash, so each job has to start at the beginning",
           "correct": false,
-          "feedback": "Those shape each model call, not whether the run can be picked up again."
+          "feedback": "The model keeps nothing between calls anyway. What counts is the state that the harness saved."
         }
       ],
-      "explanation": "State persisted by a checkpointer, keyed by a thread identifier, is what lets a stopped run resume, be inspected or be forked. Those few lines are what a graph framework's extra wiring buys; a plain reason-act-observe loop without them is just a while loop drawn as a graph.",
+      "explanation": "Two pieces make a run resumable. The checkpointer stores the state, and the thread identifier says which state you want. Lose the identifier, and the state is still there but nobody finds it. So store the identifier together with the job.",
       "hints": [
-        "What has to be stored, and how does the runtime find it again?"
+        "The snapshots are there. How does the program find the right one?"
       ]
     },
     {
@@ -232,17 +232,18 @@
         "durability"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A graph built with LangGraph's `InMemorySaver` resumes perfectly from an interrupt in testing. In production the process is restarted while several runs are paused at their interrupts. What happens to those runs, and why?",
+      "updated": "2026-12-24",
+      "prompt": "A LangGraph service runs in a container. Its checkpointer writes to a database file on the container's own disk. When the process restarts, paused runs go on as they should. After every deployment of a new version, which replaces the container, all paused runs are gone, although the `thread_id` is the same and no error appears. Why, and what do you change? Answer in one or two sentences.",
       "answer": {
-        "model": "They are lost: InMemorySaver keeps its checkpoints in the process's memory, so a restart erases them and the paused runs cannot resume; surviving a restart needs a durable checkpointer.",
+        "model": "The database file lies on the container's own disk, so a deployment throws it away together with the old container. Keep the checkpoints outside the container, on a persistent volume or in a separate database server.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(not\\s+because\\s+of\\s+(the\\s+)?memory|nothing\\s+to\\s+do\\s+with\\s+(the\\s+)?memory)\\b)(?![\\s\\S]*\\b(not|never|n't)\\s+(be\\s+)?(lost|gone|erased|wiped|deleted)\\b)(?![\\s\\S]*\\b(they|runs?|checkpoints?|state|threads?)\\s+(will\\s+|would\\s+|can\\s+|do\\s+)?(survive|resume|persist|continue)s?\\b(?!\\s+(only|nothing)))(?![\\s\\S]*(?<!\\bnot\\s)(?<!\\bnever\\s)\\b(writes|written|saved|stored|persisted|kept)\\s+(it\\s+|them\\s+)?(to|on)\\s+(disk|a database|postgres|sqlite)\\b)(?=[\\s\\S]*\\b(memory|ram|in-memory|in-process|in process)\\b)(?=[\\s\\S]*\\b(lost|lose|loses|gone|erased?|wiped|disappears?|vanish(es)?|cannot resume|can't resume|can not resume|start over|from scratch|do not survive|don't survive|does not survive|doesn't survive|not persisted|not durable)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(don'?t|do not|never|should not|shouldn'?t|must not|no need to)\\s+(\\w+\\s+){0,2}?(mount|move|use|put|keep|store)\\w*\\s+(\\w+\\s+){0,5}?(outside|volumes?|persistent|external|separate|shared)\\b)(?![\\s\\S]*\\b(in[- ]?memory|inmemorysaver|memorysaver|ram)\\b(?! (is|was) not))(?![\\s\\S]*\\b(new|different|changed|wrong|random|stable|same) (thread_id|thread id|identifiers?)\\b)(?=[\\s\\S]*\\b(files?|disk|database|db|data|checkpoints?|checkpointer|snapshots?|state|storage|sqlite|store|runs)\\b)(?=[\\s\\S]*\\b(containers?|deploy\\w*|image|version|disk|redeploy\\w*)\\b)(?=[\\s\\S]*\\b(outside|external|externally|separate|mounted|mount|volumes?|persistent|network|shared|managed|hosted|remote|elsewhere|another (server|machine|host|place|disk)|own (server|machine|host)|(database|postgres\\w*) (server|service)|postgres\\w*|mysql|redis|cloud|survives?|outlives?|not (on|in|inside) the container|s3|backup|back(ed)? up|cop(y|ied) .{0,30}(out|over)|out of the container|off the container|host('s)?( machine| disk)?)\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "LangGraph's persistence page says plainly that the in-memory savers store checkpoints in RAM and that when the process restarts all checkpoints are lost. Resumability across restarts is a property of a durable checkpointer, such as a database-backed one, not of the graph shape itself.",
+      "explanation": "A database is durable only as long as the disk under it. A restart keeps the container and its disk, and a deployment replaces both. So the state has to live in a place that outlives the program, and the test is to do what will happen in production: deploy, and see whether a paused run goes on.",
       "hints": [
-        "Where does an in-memory saver keep what it saves?"
+        "What does a restart leave alone that a deployment replaces?",
+        "Where exactly is the file with the checkpoints?"
       ]
     },
     {
@@ -260,32 +261,32 @@
         "agent-sdk"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Put the Claude Agent SDK's permission steps in the order a tool call meets them, as its \"Configure permissions\" page documents.",
+      "updated": "2026-12-24",
+      "prompt": "Six calls to the Claude Agent SDK, each with settings of its own. Each one is decided at a different step of the permission check. Put them in order, the one that is decided at the earliest step first.",
       "items": [
         {
           "key": "a",
-          "text": "The permission mode"
+          "text": "In `bypassPermissions` mode, the agent fetches a web page. No rule mentions it, and it runs."
         },
         {
           "key": "b",
-          "text": "Deny rules"
+          "text": "`disallowed_tools` contains `Bash(rm *)`. The agent calls `rm notes.txt` and is refused."
         },
         {
           "key": "c",
-          "text": "The `canUseTool` callback"
+          "text": "In `default` mode, no rule matches a deploy, and your own function is called to decide."
         },
         {
           "key": "d",
-          "text": "Hooks"
+          "text": "Your `PreToolUse` code sees a write to `.env` and refuses it."
         },
         {
           "key": "e",
-          "text": "Allow rules"
+          "text": "In `default` mode, `Edit` is in `allowed_tools`. The agent edits a file, and nobody is asked."
         },
         {
           "key": "f",
-          "text": "Ask rules"
+          "text": "The settings say `ask` for `git push`. The agent pushes, and the call is held for a person."
         }
       ],
       "answer": [
@@ -297,10 +298,10 @@
         "c"
       ],
       "partial_credit": true,
-      "explanation": "Hooks run first, then deny rules, ask rules, the permission mode and allow rules, and only a call none of them resolved reaches the `canUseTool` callback. Deny sitting ahead of the mode is why a scoped deny rule still blocks under `bypassPermissions`.",
+      "explanation": "The code in your hook comes first. Then come the deny rule, the ask rule, the mode, the allow rule, and last the `canUseTool` callback, which sees only what nothing before it has settled. (A matching ask rule hands the call to that same callback, but the ask rule is what decided it.)",
       "hints": [
-        "Code the team registers runs before any rule.",
-        "The callback is the last resort, for calls nothing earlier settled."
+        "For each call, first name what decided it: a hook, a rule, the mode or your callback.",
+        "The three kinds of rules do not stand side by side. The mode comes between two of them."
       ]
     },
     {
@@ -318,39 +319,39 @@
         "allow-rules"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team on the Claude Agent SDK writes its argument checks inside `canUseTool`, refusing any `Bash` command that deletes outside the build directory. To cut prompts it also sets `allowed_tools=[\"Bash\"]` in `default` mode. The agent then runs `rm -rf ../shared`. What happens?",
+      "updated": "2026-12-24",
+      "prompt": "An agent on the Claude Agent SDK runs in `bypassPermissions` mode. There are no hooks and no ask rules. `disallowed_tools` contains `Bash(git push *)`, and the `canUseTool` callback refuses every call to the team's own tool `send_mail`. The agent calls `send_mail`. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The callback refuses it, because the callback sees every Bash call",
+          "text": "It is refused, because the callback says no to this tool",
           "correct": false,
-          "feedback": "Auto-approved calls never reach the callback; a bare allow entry approves the whole tool first."
+          "feedback": "The callback would say no if it were asked. In this mode, the call is approved two steps earlier."
         },
         {
           "key": "b",
-          "text": "It runs: the bare allow rule approves the call before the callback is consulted",
+          "text": "The mail goes out, because the mode approves the call before the callback is reached",
           "correct": true,
-          "feedback": "Correct. The allow step resolves the call, so the check in the callback is silently bypassed."
+          "feedback": "Correct. The mode is step four and the callback is step six."
         },
         {
           "key": "c",
-          "text": "It is blocked, because `default` mode denies destructive commands",
+          "text": "It is refused, because a deny list is set and `send_mail` was not explicitly allowed",
           "correct": false,
-          "feedback": "Default mode makes no mode-based approvals or denials of its own; it only lets calls fall through."
+          "feedback": "A deny rule stops only what it matches, and this one matches a `git push`."
         },
         {
           "key": "d",
-          "text": "The SDK raises an error because the allow rule and the callback conflict",
+          "text": "The run ends with an error, because the mode and the callback contradict each other",
           "correct": false,
-          "feedback": "There is no conflict error; the documented order simply resolves the call at the earlier step."
+          "feedback": "Nothing checks them against each other. The first step that decides wins."
         }
       ],
-      "explanation": "The SDK resolves a call at the first step that decides it. A bare `Bash` allow entry approves Bash calls at the allow step, apart from the few actions no mode auto-approves (removing a critical path, for one, which `../shared` is not), and the documentation warns that auto-approved tools never reach `canUseTool`, so checks placed only there are silently bypassed. A check that must run on every call belongs in a deny rule or a `PreToolUse` hook.",
+      "explanation": "Walk through the steps: no hook, no matching deny rule, no ask rule, and then the mode, which approves. The callback is never reached. To stop `send_mail` in every mode, use a deny rule or a `PreToolUse` hook.",
       "hints": [
-        "Walk the call through the six steps and stop at the first one that decides it.",
-        "Which step does a bare tool name in `allowed_tools` correspond to?"
+        "Go through the six steps, and stop at the first one that decides.",
+        "Does the deny rule match this call?"
       ]
     },
     {
@@ -368,39 +369,39 @@
         "stop-conditions"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A Claude Agent SDK run sets `max_budget_usd=5.00`. Spend so far is 4.90 dollars when the model's next response, which costs 0.40 dollars, comes back. What does the run do?",
+      "updated": "2026-12-24",
+      "prompt": "A run on the Claude Agent SDK must never cost more than 5.00 dollars. A single response costs at most 0.40 dollars, and there are no sub-agents. What is the highest `max_budget_usd` that keeps the promise?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It refuses to send the request, because the budget is reserved before each call",
+          "text": "5.00 dollars",
           "correct": false,
-          "feedback": "That is the reserve-before-spend design of post 19; this SDK compares spend with the cap after a response arrives."
+          "feedback": "With 4.90 spent the run goes on, and the next response can bring it to 5.30."
         },
         {
           "key": "b",
-          "text": "The response completes, spend reaches 5.30 dollars, and the run ends with `error_max_budget_usd`",
+          "text": "4.60 dollars",
           "correct": true,
-          "feedback": "Correct. The response that crosses the cap still completes and counts, then the loop stops on the budget."
+          "feedback": "Correct. The last response starts below 4.60 and adds at most 0.40, so the total stays within 5.00."
         },
         {
           "key": "c",
-          "text": "The response is cut off at exactly 5.00 dollars of spend",
+          "text": "4.20 dollars",
           "correct": false,
-          "feedback": "Cost comes from the usage returned with a whole response, so the check happens after it, not mid-response."
+          "feedback": "This is safe too, but it is not the highest. Only one response can go past the cap, and not two."
         },
         {
           "key": "d",
-          "text": "Nothing happens, because the budget cap is off by default",
+          "text": "5.40 dollars",
           "correct": false,
-          "feedback": "It defaults to no limit only when unset; here it is set to 5.00."
+          "feedback": "The headroom belongs below the limit. With this cap, the run may spend up to 5.80."
         }
       ],
-      "explanation": "The SDK's loop page says spend is compared with `max_budget_usd` after each model response arrives, so spend can pass the cap by up to the cost of that one response, plus whatever still-running sub-agents spend. A team that needs a hard ceiling sets the cap below it, or reserves budget before each call as post 19's controller does.",
+      "explanation": "The SDK compares the money with the cap after each response, because the cost is known only then. So the spending can pass the cap by the cost of one response. Subtract that from your real limit. Running sub-agents would need further headroom.",
       "hints": [
-        "When can the harness know what a response cost?",
-        "Is the check made before the request is sent, or after the response is counted?"
+        "When does the SDK learn what a response has cost?",
+        "How far can the spending go past the cap in the worst case?"
       ]
     },
     {
@@ -417,18 +418,18 @@
         "budget"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "An SDK compares spend with its budget cap only after each response arrives. A run is capped at 2.00 dollars, has spent 1.85 dollars, and its next response costs 0.32 dollars. No sub-agents are running. By how many dollars does the run overshoot the cap?",
+      "updated": "2026-12-24",
+      "prompt": "A kit adds up the cost after each response, and stops the run as soon as the total has reached the cap. The cap is 2.00 dollars, and every response costs 0.32 dollars. How many dollars has the run cost when it stops?",
       "answer": {
-        "value": 0.17,
+        "value": 2.24,
         "tolerance": 0.005,
         "unit": "dollars"
       },
-      "precision_note": "$1.85 + 0.32 = 2.17$ dollars spent when the run stops; $2.17 - 2.00 = 0.17$ over the cap. The cost of the response alone (0.32) or the remaining headroom (0.15) fall outside the tolerance.",
-      "explanation": "The response that crosses the cap still completes and counts toward the total, so the run stops at 2.17 dollars, 17 cents past the cap. The overshoot is bounded by the cost of one response, which is why the cap is set below the true ceiling.",
+      "precision_note": "After six responses the total is $6 \\times 0.32 = 1.92$, still below the cap. The seventh brings it to $7 \\times 0.32 = 2.24$. The cap itself (2.00) and the last total below it (1.92) lie outside the tolerance.",
+      "explanation": "At 1.92 dollars the run may go on, because the cap has not been reached. The seventh response is paid in full, and only then does the kit compare. So the run ends at 2.24 dollars, 12% over the cap.",
       "hints": [
-        "Add the last response to the spend before comparing.",
-        "Then subtract the cap."
+        "Count the responses until the total reaches 2.00.",
+        "The response that crosses the line is paid too."
       ]
     },
     {
@@ -445,17 +446,17 @@
         "build-cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Build #1 is 520 implementation lines, including a 75-line verifier, a loop and a tool registry. Build #2 is 728 implementation lines with its own loop and tool registry but no verifier. How many implementation lines does the union of their feature sets come to, counted the way the post counts it?",
+      "updated": "2026-12-24",
+      "prompt": "A team has two old harnesses. The first has 640 lines, among them a loop of 90, a tool registry of 60 and a trace of 110. The rest is setup that the second one has as well. The second has 910 lines, with a loop, a registry and compaction, but no trace. How many lines does a harness with all these features have, counted as in the post?",
       "answer": {
-        "value": 803,
+        "value": 1020,
         "tolerance": 0,
         "unit": "lines"
       },
-      "precision_note": "Build #2 plus the one feature it lacks: $728 + 75 = 803$, as snippets/build_cost.py prints. Adding the two builds whole (1,248) double-counts the loop and the registry.",
-      "explanation": "The two builds overlap: each carries a loop and a tool registry, so adding them double-counts. Build #2 already has everything but the verification gate, so the union is Build #2 plus Build #1's verifier, 803 lines, and still has no compaction, retries, MCP client or permission resolution order.",
+      "precision_note": "The second harness plus the one feature that it lacks: $910 + 110 = 1020$. Adding both harnesses (1,550) counts the loop, the registry and the setup twice.",
+      "explanation": "Both have a loop and a registry, and you need each only once. Start from the harness that has more, and add what is missing. The sum is a lower limit for the work, because the parts still have to be joined and tested.",
       "hints": [
-        "Which feature does one build have that the other lacks?"
+        "Which feature does one harness have and the other lack?"
       ]
     },
     {
@@ -472,8 +473,8 @@
         "cost-per-resolved-task"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "An illustrative A/B runs 80 runs per arm. Harness A resolves 48 of its runs at an average of 0.30 dollars per run; harness B resolves 56 at an average of 0.42 dollars per run. Give each harness's cost per resolved task in dollars.",
+      "updated": "2026-12-24",
+      "prompt": "In an illustrative test, two harnesses run 80 times each. Harness A solves its task in 48 runs, at 0.30 dollars per run on average. Harness B solves it in 56 runs, at 0.42 dollars per run. What does each harness cost per resolved task, in dollars?",
       "answer": {
         "parts": [
           {
@@ -491,10 +492,10 @@
         ]
       },
       "precision_note": "A: $80 \\times 0.30 = 24$ dollars over 48 resolved, $0.50$; B: $80 \\times 0.42 = 33.60$ dollars over 56 resolved, $0.60$. Dividing the per-run cost by the rate per run gives the same; dividing by 80 gives the per-run cost, outside the tolerance.",
-      "explanation": "Cost per resolved task is total spend divided by tasks resolved, so failed runs count against it. B resolves more and costs 20% more for each thing it resolves, a trade the resolved-rate alone would hide.",
+      "explanation": "Divide all the money by the number of successes, so that the failed runs are paid for too. B solves more, and each success costs 20% more. The resolved rate alone would not show you that.",
       "hints": [
-        "Total spend for each arm first.",
-        "Divide by what each arm resolved, not by the runs."
+        "First work out what all 80 runs of a harness cost.",
+        "Then divide by the runs that solved the task, and not by 80."
       ]
     },
     {
@@ -512,47 +513,18 @@
         "pairing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "An illustrative A/B gives harness A 50 resolved of 80 runs and harness B 60 of 80. Treating all 160 runs as independent, the standard error of the difference is $\\sqrt{p_A(1-p_A)/80 + p_B(1-p_B)/80}$. How many of these standard errors is B's gap over A?",
+      "updated": "2026-12-24",
+      "prompt": "In an illustrative test, harness A solves 50 of 80 runs and harness B solves 60 of 80. If you treat all 160 runs as independent, the standard error of the difference is $\\sqrt{p_A(1-p_A)/80 + p_B(1-p_B)/80}$. How many of these standard errors does B lie ahead of A?",
       "answer": {
         "value": 1.72,
         "tolerance": 0.02,
         "unit": "standard errors"
       },
       "precision_note": "$p_A = 0.625$, $p_B = 0.75$; $\\sqrt{(0.234375 + 0.1875)/80} = 0.0726$; the gap $0.125 / 0.0726 = 1.72$. Using 160 in both denominators gives 2.43, outside the tolerance.",
-      "explanation": "The gap is 12.5 points and the naive standard error about 7.3, so the gap is about 1.7 standard errors: short of a call even before the real problem, which is that runs sharing a task are not independent. Pairing by task, as post 22 does, is the comparison to trust.",
+      "explanation": "B is 12.5 points ahead, and the standard error is about 7.3 points, so the gap is about 1.7 standard errors. That is short of the usual 1.96. The runs are not really independent either, because several of them share a task. A comparison per task deals with that.",
       "hints": [
-        "Compute the two rates, then the standard error.",
-        "Divide the difference in rates by the standard error."
-      ]
-    },
-    {
-      "id": "hrn-020-q13",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "7",
-      "est_minutes": 12,
-      "tags": [
-        "paired-comparison",
-        "harness-ab"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "`paired_lift` takes each harness's resolved count per task, out of `seeds` runs, and should return B's mean lift over A with a 95% interval paired by task: the mean of the per-task differences (each as a fraction of `seeds`), plus and minus `t` times their sample standard deviation over the square root of the number of tasks. As written it pools every run as if independent. Fix it.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import math\n\n\ndef paired_lift(a, b, seeds, t=2.093):\n    \"\"\"a and b: resolved counts per task, out of `seeds` runs each, for harness A and harness B.\n    Return (lift, low, high): B's mean lift over A as a fraction, and its 95% interval paired by task.\"\"\"\n    n = len(a)\n    pa, pb = sum(a) / (n * seeds), sum(b) / (n * seeds)\n    lift = pb - pa\n    se = math.sqrt(pa * (1 - pa) / (n * seeds) + pb * (1 - pb) / (n * seeds))\n    return lift, lift - t * se, lift + t * se\n",
-      "solution": "import math\nimport statistics\n\n\ndef paired_lift(a, b, seeds, t=2.093):\n    \"\"\"a and b: resolved counts per task, out of `seeds` runs each, for harness A and harness B.\n    Return (lift, low, high): B's mean lift over A as a fraction, and its 95% interval paired by task.\"\"\"\n    diffs = [(y - x) / seeds for x, y in zip(a, b)]\n    lift = statistics.mean(diffs)\n    se = statistics.stdev(diffs) / math.sqrt(len(diffs))\n    return lift, lift - t * se, lift + t * se\n",
-      "tests": "A = [5, 5, 5, 5, 5, 5, 4, 4, 3, 3, 4, 3, 3, 2, 3, 3, 3, 0, 1, 0]\nB = [5, 5, 5, 4, 5, 3, 4, 4, 3, 4, 5, 3, 5, 1, 3, 3, 2, 2, 0, 1]\n\n\ndef close(x, y, eps=1e-3):\n    return abs(x - y) < eps\n\n\nlift, low, high = paired_lift(A, B, 5)\nassert close(lift, 0.010), lift\nassert close(low, -0.0834) and close(high, 0.1034), (low, high)\n\nlift, low, high = paired_lift([2, 2, 2, 2], [3, 4, 3, 4], 5, t=3.182)\nassert close(lift, 0.30), lift\nassert close(low, 0.1163) and close(high, 0.4837), (low, high)\n\nlift, low, high = paired_lift([1, 4, 2], [3, 5, 2], 10, t=4.303)\nassert close(lift, 0.10), lift\nassert close(low, -0.1484) and close(high, 0.3484), (low, high)\n\nlift, low, high = paired_lift([3, 1, 4], [3, 1, 4], 5)\nassert (lift, low, high) == (0, 0, 0), (lift, low, high)\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "Runs that share a task share its difficulty, so they are not independent draws. Differencing per task removes the task-difficulty variance, and the interval comes from the spread of those differences across tasks: sample standard deviation over the square root of the number of tasks, not of runs. On the post's twenty tasks the interval is about minus 8.3 to plus 10.3 points.",
-      "hints": [
-        "Turn the two lists into one list of per-task differences first.",
-        "Use the sample standard deviation of the differences and divide by the square root of the number of tasks."
+        "Work out the two rates, then the standard error.",
+        "Divide the difference between the rates by the standard error."
       ]
     },
     {
@@ -572,37 +544,37 @@
         "audit"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team runs a home-grown harness much like this series' Build #1: a loop with four layered exits, a schema-validated tool registry and a verification gate. It is weighing a move to a batteries-included SDK. Write the plan: what to audit in the SDK before any run, how to compare the two on the team's own work so that the result means something, and what result would justify migrating.",
+      "updated": "2026-12-24",
+      "prompt": "A team runs a harness of its own: a loop with four exits, a tool registry that checks arguments, and a verification gate. Now it considers moving to a batteries-included SDK. Write the plan. What do you look up in the SDK before the first run? How do you compare the two so that the result means something? Which result would justify the move?",
       "kind": "design",
-      "solution": "1. **Audit before running.** Read the SDK's stop conditions (which exits exist, whether the budget is checked before or after a call, what a guard exit returns and whether it can resume), its compaction policy and whether dropped content is visible, its retry semantics and whether retries count against the budget, its hook events and which can block, its trace format, and above all its documented permission resolution order, noting where argument-level checks would be skipped.\n2. **Port the custom layer thinly.** Keep tools as plain functions with schemas and hooks as plain predicates, so each needs only an adapter; port the verification gate as the SDK's stop or output check.\n3. **A/B on the team's tasks.** Freeze a task set from the team's own backlog, hold the model fixed, run each task several times on both harnesses, and compare resolved-rate and cost per resolved task, plus wall-clock and interventions.\n4. **Pair by task and size it.** Difference per task, report the lift with an interval or a sign test on discordant tasks, and size the set from the lift that matters: twenty tasks rarely settle a few points.\n5. **Decision rule.** Migrate when the paired interval excludes a loss on the tasks the team cares about at an acceptable cost per resolved task, or when the A/B is a tie and the SDK removes maintenance the team would otherwise carry; re-run any per-task regression before believing it.",
+      "solution": "1. **Read the defaults first.** Which exits exist, and are their limits switched on? Is the budget checked before or after a call, and can a stopped run go on? When is the history compacted? What happens when a tool fails, and do retries count? Which hooks can block a call? Where is the trace sent? In which documented order are permissions checked, and which checks would an early approval skip?\n2. **Move the custom layer with thin adapters.** Tools stay plain functions with schemas, and hooks stay plain rules. The verification gate has to come along, because the SDK will not bring one.\n3. **Compare on the team's own tasks.** Fix the set of tasks and the model, change only the harness, and run each task several times. Compare the resolved rate, the cost per resolved task, the time, and how often a person had to step in.\n4. **Pair by task, and choose the size beforehand.** Decide which difference matters, estimate the spread, and work out the number of tasks. Report the difference with its interval. Twenty tasks usually miss a gain of a few points.\n5. **Write the decision rule before the first run.** For example: move if the interval excludes a loss that the team would care about, at an acceptable cost per resolved task, and if the SDK takes over upkeep. An interval that includes both a clear loss and a clear gain decides nothing. Run surprising losses on single tasks again before you believe them.",
       "rubric": [
         {
-          "criterion": "Lists the defaults to audit, including stop conditions and the permission resolution order",
+          "criterion": "Lists the defaults to look up, among them the limits and the order of the permission checks",
           "points": 2
         },
         {
-          "criterion": "Keeps the custom layer portable through thin adapters",
+          "criterion": "Keeps the custom layer portable with thin adapters, and brings the verification gate along",
           "points": 1
         },
         {
-          "criterion": "Holds the model and a fixed task set from the team's own work, with several seeds per task",
+          "criterion": "Holds the model and a fixed set of the team's own tasks, with several runs per task",
           "points": 2
         },
         {
-          "criterion": "Pairs the comparison by task and sizes the set or states the interval",
+          "criterion": "Pairs the comparison by task, and chooses the number of tasks beforehand or reports the interval",
           "points": 2
         },
         {
-          "criterion": "States a decision rule that weighs lift, cost per resolved task and maintenance",
+          "criterion": "States a decision rule that weighs the difference, the cost per resolved task and the upkeep",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The audit catches the defaults an SDK has already chosen, and the paired A/B of post 22 turns the remaining question into a measurement. A plan that skips either step either inherits a silent default or decides on noise.",
+      "explanation": "Reading the defaults finds the decisions that the SDK has already made. The paired test turns the rest into a measurement. Leave out the first, and you inherit surprises. Leave out the second, and you may decide on luck.",
       "hints": [
-        "Start from the seven things an SDK takes away.",
-        "What makes two arms comparable, and how many tasks make the comparison callable?"
+        "Which decisions has the SDK already made for you?",
+        "What must stay the same in both arms, and how many tasks do you need to see the difference that you care about?"
       ],
       "connects": [
         "hrn-019",
@@ -626,33 +598,33 @@
         "mcp"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team is adopting an agent SDK but wants a later migration to stay cheap. Design its tools, hooks and memory layer for portability, say what putting capabilities behind MCP servers does and does not save, and name the dependency that remains even if the harness engine is open source.",
+      "updated": "2026-12-24",
+      "prompt": "A tram company's agent has twelve tools, and each of them takes the SDK's own context object. Its safety rules are written against the SDK's hook input. The maker of the SDK has just announced higher prices, and the company would like to be able to leave. Plan the work. What do you change first, while the old SDK is still running? What does it save to put tools behind MCP servers, and what does it not save? Which dependency stays, even with an open-source engine?",
       "kind": "design",
-      "solution": "1. **Tools.** Write each tool as a plain function plus a schema, and register it through a short adapter; the adapter's length is the switching cost, so keep it to a few lines and in one place.\n2. **Hooks.** Write policy as plain predicates over a tool name and its arguments, called from a thin SDK-specific hook wrapper, never against the SDK's hook input object.\n3. **Memory and evaluations.** Keep the memory file, task definitions and the eval set as files the team owns, outside the SDK's types.\n4. **MCP.** A capability behind an MCP server ports at no cost to the server: any host that speaks MCP calls it unchanged. What it does not save is the host side (the SDK must support MCP), and the tools' behaviour inside a new loop still has to be re-measured.\n5. **What remains.** Model access and the vendor's hosted services: an open engine can be forked, but the tokens are still rented, and an A/B across vendors measures model and harness as a pair.",
+      "solution": "1. **Tools first, on the old SDK.** Split each tool into a plain function with a schema and a short adapter that unpacks the context object. Nothing else changes, so the old agent shows at once whether a tool still works. The length of the adapters is then the price of leaving.\n2. **Then the safety rules.** Turn each into a plain function of the tool's name and arguments, called by a thin wrapper. Test the rules without any SDK. In the new kit, check at which step the wrapper is called, so that no early approval skips it.\n3. **Keep the rest outside.** The memory file, the task descriptions and the evaluation set are files that belong to the company.\n4. **MCP servers.** The server does not change when the host changes, which pays off for tools that several agents share. It does not save the setup in the new host, the permissions there, or the test whether the tools work as well in the new loop. For a tool that only one agent uses, a function with an adapter is less work.\n5. **What stays.** Access to the model, and any hosted services. You can copy an open engine, and you still rent the tokens. With another model, the tasks have to be run again, because harness and model work as a pair.",
       "rubric": [
         {
-          "criterion": "Tools as function plus schema behind a short adapter, with the adapter named as the switching cost",
+          "criterion": "Splits each tool into function, schema and short adapter, and names the adapter as the switching cost",
           "points": 2
         },
         {
-          "criterion": "Hooks and memory kept outside the SDK's types",
+          "criterion": "Moves the safety rules and the memory file out of the SDK's types",
           "points": 2
         },
         {
-          "criterion": "States what MCP saves (the server) and what it does not (the host side, re-measurement)",
+          "criterion": "Says what MCP saves (the server) and what it does not (setup in the host, permissions, new tests)",
           "points": 2
         },
         {
-          "criterion": "Names model access and hosted services as the dependency an open engine does not remove",
+          "criterion": "Names access to the model and hosted services as the dependency that an open engine does not remove",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Lock-in is priced by how far the custom layer reached into the SDK's types; designing for small adapters keeps that price low, MCP moves the server out of the question, and the model itself is the dependency no licence removes.",
+      "explanation": "The price of leaving depends on how deeply the custom layer has grown into the SDK's types. You can lower it while the old SDK is still running, and each step can be tested alone. What no licence removes is the dependency on the model.",
       "hints": [
-        "What part of a tool belongs to the team and what part to the harness?",
-        "Which side of an MCP connection does a migration touch?"
+        "Which part of a tool belongs to the company, and which to the SDK?",
+        "What does a new host still have to set up and test when the server stays the same?"
       ]
     },
     {
@@ -670,38 +642,38 @@
         "mcp"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "How does the Agent2Agent (A2A) protocol relate to the Model Context Protocol (MCP)?",
+      "updated": "2026-12-24",
+      "prompt": "An airline's agent looks up passengers in the airline's own booking database. Then it asks the agent of a hotel chain, whose inner workings it cannot see, to find rooms for forty stranded people. Which protocol fits which job?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A2A replaces MCP for connecting an agent to its tools",
+          "text": "A2A for the database, MCP for the hotel's agent",
           "correct": false,
-          "feedback": "A2A does not replace MCP; its own specification has an A2A server agent using MCP for its tools."
+          "feedback": "This is the wrong way round. The database is a tool, and the hotel's agent is a peer."
         },
         {
           "key": "b",
-          "text": "MCP connects an agent down to its tools and data; A2A connects agents sideways to each other",
+          "text": "MCP for the database, A2A for the hotel's agent",
           "correct": true,
-          "feedback": "Correct. One is vertical, agent to capability; the other horizontal, agent to agent, through published agent cards."
+          "feedback": "Correct. One connection goes down to data, and the other goes sideways to another agent."
         },
         {
           "key": "c",
-          "text": "A2A is a newer version of MCP with multi-agent support added",
+          "text": "MCP for both, because A2A works only inside one company",
           "correct": false,
-          "feedback": "They are separate specifications from different origins, governed side by side."
+          "feedback": "A2A is meant for independent agents, also across the borders of a company."
         },
         {
           "key": "d",
-          "text": "A2A is a vendor's hosted runtime that executes the agent loop",
+          "text": "A2A for both, because it is the newer protocol and contains MCP",
           "correct": false,
-          "feedback": "That describes Harness-as-a-Service; A2A is a protocol for agents to discover each other and delegate."
+          "feedback": "Neither contains the other. The A2A specification describes the two as complementary."
         }
       ],
-      "explanation": "MCP standardises how an agent reaches tools, data and resources; A2A standardises how independent, often opaque agents discover each other through agent cards and delegate tasks. The two compose: an agent called over A2A may use MCP for the tools behind its task.",
+      "explanation": "MCP connects an agent to tools and data. A2A lets independent agents find each other through cards and hand over tasks. The hotel's agent may well use MCP for its own room database, and the airline does not have to know.",
       "hints": [
-        "One protocol is about capabilities, the other about peers."
+        "Which of the two partners is a tool, and which one makes decisions of its own?"
       ]
     },
     {
@@ -719,17 +691,17 @@
         "adapter"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A tool written as a plain function with a schema moves from a harness that takes a tool list to a graph framework. What has to be rewritten, and so what measures the tool's switching cost?",
+      "updated": "2026-12-24",
+      "prompt": "An agent has two tools. `book_room(date, guests)` is a plain function with a schema. `cancel_room(ctx)` takes its arguments out of the kit's context object and writes its result back into it. The team moves to another kit. Which of the two is more work to move, and why?",
       "answer": {
-        "model": "Only the adapter that hands the function and its schema to the harness; the function and schema stay as they are, so the adapter's length is the switching cost.",
+        "model": "cancel_room, because it is written against the kit's own context object and has to be rewritten. book_room only needs a new adapter.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(adapter|wrapper|glue)\\s+(stays|is reused|can be reused|is unchanged|does not change|doesn't change|remains|is free|are free|is fine|is irrelevant|are irrelevant|(does|do)\\s+not\\s+matter|(doesn't|don't)\\s+matter)\\b)(?![\\s\\S]*\\bnot\\s+the\\s+(adapter|wrapper|glue)\\b)(?![\\s\\S]*(?<!not\\s)(?<!never\\s)(?<!n't\\s)(?<!no need to\\s)\\b(rewrite|change|modify|replace)\\s+(the\\s+|its\\s+)?(function|schema)s?\\b)(?![\\s\\S]*\\b(function|schema)s?\\s+(itself\\s+)?(and\\s+(the\\s+|its\\s+)?(function|schema)s?\\s+)?(has|have|must|need|needs|should)\\s+(to\\s+)?(be\\s+)?(rewrit|chang|modif|replac|redo|redone))(?![\\s\\S]*\\b(everything|the whole tool|nothing changes)\\b)(?=[\\s\\S]*\\b(adapter|wrapper|glue|registration|binding)s?\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(both|neither|equally|the same (work|effort|amount)|no difference|context window)\\b)(?![\\s\\S]*\\bbook[_ ]?room\\b\\s*(\\(.*?\\)\\s*)?(is|costs?|takes?|needs?|will be|would be|requires?|has|must|should)\\s+(to )?(be )?(the\\s+)?(more|harder|dearer|most|bigger|rewritten|a rewrite))(?![\\s\\S]*\\bcancel[_ ]?room\\b\\s*(\\(.*?\\)\\s*)?(is|costs?|takes?|needs?|will be|would be|requires?|will take|will need)\\s+(the\\s+)?(easier|easy|cheaper|less|nothing|only|no|simpler|simple|fine|unchanged)\\b)(?![\\s\\S]*\\bcancel[_ ]?room\\b\\s*(\\(.*?\\)\\s*)?(can (stay|keep|move|be (moved|kept))|moves?|stays?|keeps?|never needs?|works? (as|without)|(does|do|will|would)( not|n't) (need|have|change|require)|(doesn't|needn't|won't|need not|is not (more|harder|the)|isn't (more|harder|the)))\\b)(?![\\s\\S]*\\b(rewrite|change|move|moving|not)\\s+book[_ ]?room\\b[^.;]{0,6}\\bnot\\b)(?![\\s\\S]*\\b(the )?first( one| tool)?\\s+(is|costs?|takes?|needs?)\\s+(the\\s+)?(more|harder|bigger|a rewrite))(?![\\s\\S]*\\bnot\\s+cancel[_ ]?room\\b)(?![\\s\\S]*\\b(more|harder)\\b(?![^.;,]{0,20}\\bthan\\b)[^.;,]{0,20}\\bbook[_ ]?room\\b)(?!\\W*(it'?s |it is )?(the )?(first|book[_ ]?room)\\b(?!\\s*(\\(.*?\\)\\s*)?(is|needs?|only)\\b)[^.;]{0,25}\\b(because|as|since|for)\\b)(?=[\\s\\S]*(\\bcancel\\w*|\\bsecond\\b))(?=[\\s\\S]*\\b(ctx|contexts?[- ](object|type)|(own|old|kit'?s|sdk'?s|framework'?s) (\\w+ )?context|(its|the) context (comes|belongs)|types?|tied|coupled|depends?|depending|kit'?s|sdk'?s|framework'?s|kit[- ]specific|sdk[- ]specific|plain function)\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "The function and the schema are the portable half and belong to the team; only the harness-specific adapter, a registry entry in one shape and a node in the other, is rewritten. That makes switching cost a quantity to design down: keep the adapters short.",
+      "explanation": "For `book_room` you write a new adapter, and the function and its schema stay as they are. `cancel_room` contains the old kit: where its arguments come from and where its result goes. So its body has to be rewritten and tested again. Splitting it into a plain function and an adapter would cost little today, and it makes the next move cheap.",
       "hints": [
-        "Split the tool into the part the team owns and the part the harness owns."
+        "Imagine the old kit is gone. Which function could you still call from a test?"
       ]
     }
   ]

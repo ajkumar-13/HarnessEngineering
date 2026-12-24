@@ -1,16 +1,22 @@
-"""Post 20: a small harness A/B over twenty fixed tasks, five seeds each, and why it does not settle the choice.
+"""A small A/B test of two harnesses, and why it does not settle the choice.
 
-The two arms are the two shapes of two_shapes.py with one model held fixed. Harness A is the loop of post 24's companion, which
-accepts the model's first final answer. Harness B is the hand-wired graph with one more node: a cheap check that
-the answer appears in the file the agent read, and one retry when it does not. The model is a stand-in that reads
-the file and then answers; on each answer it errs with a per-task probability, and an error is either a made-up
-value (which B's check catches) or a value misread from the wrong line (which it does not). Every draw is seeded,
-so the run is reproducible. Because the stand-in is defined, the true lift of B over A is known in closed form,
-and the script prints it beside what twenty tasks measure. The grader compares the answer with the expected
-value: an outcome check, separate from B's check. Tokens are counted with tiktoken's o200k_base encoding (Claude's
-tokenizer is not public) and priced at $3 and $15 per million input and output tokens, the Claude Sonnet 4.6
-rates (Anthropic pricing page, consulted October 2026); wall-clock is simulated at 2.0 s per model call and 0.1 s
-per tool call, not measured. Every number is computed and illustrative. The real A/B runner is post 22's.
+Twenty fixed tasks, five seeds each, one model. Harness A is a loop that accepts the model's first final answer.
+Harness B is a graph with one more node: a cheap check that the answer appears in the file that the agent has read,
+and one retry if it does not.
+
+The model is a stand-in. It reads the file and then answers, and each answer is wrong with a probability that belongs
+to the task. A wrong answer is either made up, which B's check catches, or read from the wrong line, which it does
+not catch. All draws are seeded. Because we have defined the stand-in ourselves, we can calculate how much better B
+really is, and the script prints this true lift beside the measured one.
+
+What to look for:
+- The measured lift, its interval and the true lift. Does the interval exclude zero?
+- The last line. Its number of tasks is worked out from the spread of these twenty tasks, so it is an estimate too,
+  and here it is too low. `ab_power.py` repeats the experiment a thousand times and shows this.
+
+The grader compares the answer with the expected value. It is separate from B's own check. The tokens are counted with
+the tokenizer o200k_base, because Claude's is not public, and priced at 3 and 15 dollars per million input and output
+tokens. The seconds are assumed (2.0 per model call and 0.1 per tool call), not measured.
 """
 import importlib.util
 import math
@@ -86,7 +92,7 @@ def run_arm(arm, task, seed):
 
 
 def sign_test(wins_a, wins_b):
-    """Two-sided p-value on the discordant pairs (post 22's test)."""
+    """Two-sided p-value on the discordant pairs (post 22 explains this test)."""
     n, k = wins_a + wins_b, min(wins_a, wins_b)
     return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n) if n else 1.0
 

@@ -1,8 +1,8 @@
-"""Post 20, hero: six harness components against four shapes, as the vendors documented them in October 2026.
+"""Post 20, hero: six harness components against four shapes, as the vendors documented them in December 2026.
 
 Run from the series root:  uv run python posts/20-sdk-landscape/diagrams/src/01-sdk-feature-matrix.py
 Writes posts/20-sdk-landscape/diagrams/01-sdk-feature-matrix.svg.
-Every mark is a reading of a named vendor page, consulted 16 October 2026 (the SOURCES table below), and the body's
+Every mark is a reading of a named vendor page, consulted 24 December 2026 (the SOURCES table below), and the body's
 third section states the qualifications of the partial cells; the phrases the marks rest on are asserted against the
 body. The matrix is illustrative and dated, and says so on the figure. Roles (hrn_fig_design.md section 0): the
 products are neutral cards and the marks are ink, because a product is a neutral thing; the mark's shape and its
@@ -22,45 +22,45 @@ SHAPES = [("Claude Agent SDK", "batteries-included"), ("OpenAI Agents SDK", "cod
           ("LangGraph", "graph framework"), ("Codex harness", "open engine")]
 # component -> one (mark, words) per shape; mark is built, partial or team
 CELLS = [
-    ("01", "loop", [("built", "agent loop"), ("built", "built-in loop"), ("team", "the team draws it"),
+    ("01", "loop", [("built", "agent loop"), ("built", "built-in loop"), ("team", "you draw it"),
                     ("built", "agent loop")]),
     ("03", "state", [("built", "sessions, forks"), ("built", "sessions"), ("built", "checkpointers"),
                      ("built", "threads, forks")]),
     ("04", "context management", [("built", "auto compaction"), ("partial", "opt-in compaction"),
-                                  ("team", "the team builds it"), ("built", "thread compaction")]),
-    ("07", "hooks", [("built", "lifecycle hooks"), ("built", "tool guardrails"), ("team", "a node of its own"),
+                                  ("team", "you build it"), ("built", "thread compaction")]),
+    ("07", "hooks", [("built", "lifecycle hooks"), ("built", "tool guardrails"), ("team", "a node you add"),
                      ("built", "lifecycle hooks")]),
     ("08", "permissions", [("built", "rules and modes"), ("partial", "approval per tool"),
                            ("partial", "interrupt()"), ("built", "sandbox, approvals")]),
-    ("09", "orchestration", [("built", "subagents"), ("built", "handoffs"), ("partial", "topology by hand"),
+    ("09", "orchestration", [("built", "subagents"), ("built", "handoffs"), ("partial", "you draw the team"),
                              ("built", "subagents")]),
 ]
 SOURCES = {  # the page behind each column, and the body phrase that carries it
     "Claude Agent SDK": ('"Agent SDK overview", "How the agent loop works", hooks, "Configure permissions"',
-                         "its capabilities table lists built-in tools, hooks, subagents"),
+                         "subagents; sessions that you can resume or fork; automatic compaction"),
     "OpenAI Agents SDK": ('Agents SDK documentation: index, "Sessions", guardrails, "Human-in-the-loop"',
-                          "compaction is an opt-in session wrapper"),
-    "LangGraph": ('overview, "Persistence", "Interrupts"', "the team draws any multi-agent topology itself"),
+                          "An ordinary agent compacts long histories only if you ask for it"),
+    "LangGraph": ('overview, "Persistence", "Interrupts"', "you draw a team of agents yourself"),
     "Codex harness": ('"Codex as a platform", app-server, hooks and subagents pages',
-                      "app-server threads that start, resume and fork, with compaction and approval requests"),
+                      "threads that you can start, resume and fork; compaction; hooks; sandbox and approval policy; subagents"),
 }
 for page, phrase in SOURCES.values():
     assert phrase in BODY, phrase
-for phrase in ('"partial" means this section qualifies it', "`interrupt()` pauses the graph for a human",
-               "approval is set per tool", "automatic compaction", "subagents"):
+for phrase in ('the cells marked "partial" in the first figure', "`interrupt()` holds a call for a person",
+               "approval is set [tool by tool]"):
     assert phrase in BODY, phrase
 assert len(CELLS) == 6 and all(len(c[2]) == 4 for c in CELLS)
 
-WORDS = {"built": "built in", "partial": "partial", "team": "the team builds it"}
+WORDS = {"built": "built in", "partial": "partial", "team": "left to you"}
 desc_rows = "; ".join(
     f"{name}: " + ", ".join(f"{s[0]} {WORDS[m]} ({w})" for s, (m, w) in zip(SHAPES, cells))
     for _, name, cells in CELLS)
 fig = Figure(
     "01-sdk-feature-matrix", "What each shape ships, as documented",
-    "A matrix, illustrative and dated October 2026. Columns: the Claude Agent SDK, batteries-included; the OpenAI "
+    "A matrix, illustrative and dated December 2026. Columns: the Claude Agent SDK, batteries-included; the OpenAI "
     "Agents SDK, code-first; LangGraph, a graph framework; the Codex harness, an open engine. Rows, with each cell "
-    "marked built in (a solid dot), partial (a hollow dot) or the team builds it (a dash): " + desc_rows + ".",
-    subtitle="Six components against four shapes, read from vendor documentation in October 2026; illustrative.",
+    "marked built in (a solid dot), partial (a hollow dot) or left to you (a dash): " + desc_rows + ".",
+    subtitle="Six components against four shapes, read from the vendors' documentation on 24 December 2026.",
     data_w=True)
 
 X0, COMP_W, COL_W = 40, 176, 176
@@ -89,8 +89,8 @@ for i, (number, name, cells) in enumerate(CELLS):
 fig.edge((X0, TOP + 6 * ROW_H), (920, TOP + 6 * ROW_H), color="ink-muted", width=1)
 
 fig.legend(X0, 468, [dict(color="ink", label="built in", mark="circle"),
-                     dict(color="ink", label="partial, qualified in the text", mark="circle", hollow=True),
-                     dict(color="ink-muted", label="the team builds it", mark="line")],
+                     dict(color="ink", label="partial, explained in Section 3", mark="circle", hollow=True),
+                     dict(color="ink-muted", label="left to you", mark="line")],
            direction="row", gap=40)
-fig.caption("The marks record documentation on one date; the defaults behind them still have to be read.")
+fig.caption("A mark says that a part exists. How it behaves by default is a separate question.")
 fig.write()

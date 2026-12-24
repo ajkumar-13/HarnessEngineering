@@ -1,13 +1,13 @@
 id: hrn-020
 slug: 20-sdk-landscape
 title: "20 - The SDK and framework landscape: Agent SDK, LangGraph, and peers"
-summary: "An agent SDK is a prebuilt harness: four shapes sorted by who owns the loop and whose models it runs, the defaults each takes away, and a paired A/B on the team's own tasks to settle the choice."
+summary: "An agent SDK is a prebuilt harness. We sort the kits by who owns the loop and whose models they run, look for the decisions they have already made for you, and see what a paired A/B on your own tasks can settle."
 date: 2026-09-02
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part IV - Scale and orchestration"
 level: intermediate
-reading_time: 24
+reading_time: 20
 tags: [harness-engineering, scale, sdk, frameworks, build-versus-buy, lock-in, harness-ab]
 hero: diagrams/01-sdk-feature-matrix.svg
 prerequisites: [hrn-002]

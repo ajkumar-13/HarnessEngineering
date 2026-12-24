@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-01-sdk-feature-matrix-title" aria-describedby="hrn-01-sdk-feature-matrix-desc">
 <title id="hrn-01-sdk-feature-matrix-title">What each shape ships, as documented</title>
-<desc id="hrn-01-sdk-feature-matrix-desc">A matrix, illustrative and dated October 2026. Columns: the Claude Agent SDK, batteries-included; the OpenAI Agents SDK, code-first; LangGraph, a graph framework; the Codex harness, an open engine. Rows, with each cell marked built in (a solid dot), partial (a hollow dot) or the team builds it (a dash): loop: Claude Agent SDK built in (agent loop), OpenAI Agents SDK built in (built-in loop), LangGraph the team builds it (the team draws it), Codex harness built in (agent loop); state: Claude Agent SDK built in (sessions, forks), OpenAI Agents SDK built in (sessions), LangGraph built in (checkpointers), Codex harness built in (threads, forks); context management: Claude Agent SDK built in (auto compaction), OpenAI Agents SDK partial (opt-in compaction), LangGraph the team builds it (the team builds it), Codex harness built in (thread compaction); hooks: Claude Agent SDK built in (lifecycle hooks), OpenAI Agents SDK built in (tool guardrails), LangGraph the team builds it (a node of its own), Codex harness built in (lifecycle hooks); permissions: Claude Agent SDK built in (rules and modes), OpenAI Agents SDK partial (approval per tool), LangGraph partial (interrupt()), Codex harness built in (sandbox, approvals); orchestration: Claude Agent SDK built in (subagents), OpenAI Agents SDK built in (handoffs), LangGraph partial (topology by hand), Codex harness built in (subagents).</desc>
+<desc id="hrn-01-sdk-feature-matrix-desc">A matrix, illustrative and dated December 2026. Columns: the Claude Agent SDK, batteries-included; the OpenAI Agents SDK, code-first; LangGraph, a graph framework; the Codex harness, an open engine. Rows, with each cell marked built in (a solid dot), partial (a hollow dot) or left to you (a dash): loop: Claude Agent SDK built in (agent loop), OpenAI Agents SDK built in (built-in loop), LangGraph left to you (you draw it), Codex harness built in (agent loop); state: Claude Agent SDK built in (sessions, forks), OpenAI Agents SDK built in (sessions), LangGraph built in (checkpointers), Codex harness built in (threads, forks); context management: Claude Agent SDK built in (auto compaction), OpenAI Agents SDK partial (opt-in compaction), LangGraph left to you (you build it), Codex harness built in (thread compaction); hooks: Claude Agent SDK built in (lifecycle hooks), OpenAI Agents SDK built in (tool guardrails), LangGraph left to you (a node you add), Codex harness built in (lifecycle hooks); permissions: Claude Agent SDK built in (rules and modes), OpenAI Agents SDK partial (approval per tool), LangGraph partial (interrupt()), Codex harness built in (sandbox, approvals); orchestration: Claude Agent SDK built in (subagents), OpenAI Agents SDK built in (handoffs), LangGraph partial (you draw the team), Codex harness built in (subagents).</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -136,7 +136,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="484">What each shape ships, as documented</text>
-<text x="40" y="76" class="t-subtitle" data-w="713">Six components against four shapes, read from vendor documentation in October 2026; illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="712">Six components against four shapes, read from the vendors' documentation on 24 December 2026.</text>
 <text x="228" y="124" class="t-head" data-w="150">Claude Agent SDK</text>
 <text x="228" y="144" class="t-note" data-w="122">batteries-included</text>
 <text x="404" y="124" class="t-head" data-w="164">OpenAI Agents SDK</text>
@@ -154,7 +154,7 @@
 <circle cx="408" cy="180" r="5" class="f-ink s-surface w1"/>
 <text x="424" y="184" class="t-label" data-w="81">built-in loop</text>
 <path d="M580,180 L592,180" class="s-ink-muted w15 nofill"/>
-<text x="600" y="184" class="t-note" data-w="117">the team draws it</text>
+<text x="600" y="184" class="t-note" data-w="74">you draw it</text>
 <circle cx="760" cy="180" r="5" class="f-ink s-surface w1"/>
 <text x="776" y="184" class="t-label" data-w="72">agent loop</text>
 <path d="M40,204 L920,204" class="s-border w075 nofill"/>
@@ -176,7 +176,7 @@
 <circle cx="408" cy="276" r="5" class="nofill s-ink w15"/>
 <text x="424" y="280" class="t-label" data-w="123">opt-in compaction</text>
 <path d="M580,276 L592,276" class="s-ink-muted w15 nofill"/>
-<text x="600" y="280" class="t-note" data-w="117">the team builds it</text>
+<text x="600" y="280" class="t-note" data-w="74">you build it</text>
 <circle cx="760" cy="276" r="5" class="f-ink s-surface w1"/>
 <text x="776" y="280" class="t-label" data-w="126">thread compaction</text>
 <path d="M40,300 L920,300" class="s-border w075 nofill"/>
@@ -187,7 +187,7 @@
 <circle cx="408" cy="324" r="5" class="f-ink s-surface w1"/>
 <text x="424" y="328" class="t-label" data-w="97">tool guardrails</text>
 <path d="M580,324 L592,324" class="s-ink-muted w15 nofill"/>
-<text x="600" y="328" class="t-note" data-w="115">a node of its own</text>
+<text x="600" y="328" class="t-note" data-w="104">a node you add</text>
 <circle cx="760" cy="324" r="5" class="f-ink s-surface w1"/>
 <text x="776" y="328" class="t-label" data-w="99">lifecycle hooks</text>
 <path d="M40,348 L920,348" class="s-border w075 nofill"/>
@@ -209,15 +209,15 @@
 <circle cx="408" cy="420" r="5" class="f-ink s-surface w1"/>
 <text x="424" y="424" class="t-label" data-w="59">handoffs</text>
 <circle cx="584" cy="420" r="5" class="nofill s-ink w15"/>
-<text x="600" y="424" class="t-label" data-w="117">topology by hand</text>
+<text x="600" y="424" class="t-label" data-w="125">you draw the team</text>
 <circle cx="760" cy="420" r="5" class="f-ink s-surface w1"/>
 <text x="776" y="424" class="t-label" data-w="70">subagents</text>
 <path d="M40,444 L920,444" class="s-ink-muted w1 nofill"/>
 <circle cx="48" cy="464" r="5" class="f-ink s-surface w1"/>
 <text x="72" y="468" class="t-label" data-w="46">built in</text>
 <circle cx="168" cy="464" r="5" class="nofill s-ink w15"/>
-<text x="192" y="468" class="t-label" data-w="179">partial, qualified in the text</text>
-<path d="M416,464 H440" class="s-ink-muted w15 nofill"/>
-<text x="448" y="468" class="t-label" data-w="117">the team builds it</text>
-<text x="40" y="504" class="t-note" data-w="623">The marks record documentation on one date; the defaults behind them still have to be read.</text>
+<text x="192" y="468" class="t-label" data-w="199">partial, explained in Section 3</text>
+<path d="M440,464 H464" class="s-ink-muted w15 nofill"/>
+<text x="472" y="468" class="t-label" data-w="68">left to you</text>
+<text x="40" y="504" class="t-note" data-w="536">A mark says that a part exists. How it behaves by default is a separate question.</text>
 </svg>

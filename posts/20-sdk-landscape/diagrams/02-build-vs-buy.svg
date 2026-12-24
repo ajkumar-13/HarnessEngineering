@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-build-vs-buy-title" aria-describedby="hrn-02-build-vs-buy-desc">
 <title id="hrn-02-build-vs-buy-title">Who owns the loop, and whose models it runs</title>
-<desc id="hrn-02-build-vs-buy-desc">Two axes and four cells. Across: the team draws the loop, or the product ships the loop. Down: one provider's models by default, or any provider's models. The product ships the loop and runs one provider's models: the Claude Agent SDK, Claude models through several clouds, and the Codex harness, OpenAI by default with other providers configured. The product ships the loop and runs any provider's models: the OpenAI Agents SDK, other providers through integration points. The team draws the loop over any provider's models: LangGraph, any model a node calls, and a harness of one's own, any model behind a seam. The team draws the loop over one provider: a loop over one client SDK, as this series' builds are, behind a model seam.</desc>
+<desc id="hrn-02-build-vs-buy-desc">Two axes and four cells. Across: you draw the loop, or the product ships the loop. Down: built for one provider's models, or built for any provider's models. The product ships the loop and runs one provider's models: the Claude Agent SDK, Claude models through several clouds, and the Codex harness, OpenAI by default with other providers configured. The product ships the loop and runs any provider's models: the OpenAI Agents SDK, other providers through integration points, and Deep Agents, a provider and a model by name. You draw the loop over any provider's models: LangGraph, any model a node calls, and a harness of your own, any model behind a seam. You draw the loop over one provider: a loop over one client SDK, as in this series' projects, behind a model seam.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -130,13 +130,13 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="562">Who owns the loop, and whose models it runs</text>
-<text x="40" y="76" class="t-subtitle" data-w="722">Each option placed by what its documentation said in October 2026; cells are categories, not scores.</text>
-<text x="232" y="120" class="t-head" data-w="197">the team draws the loop</text>
+<text x="40" y="76" class="t-subtitle" data-w="738">Each option placed by what its documentation said in December 2026; cells are categories, not scores.</text>
+<text x="232" y="120" class="t-head" data-w="146">you draw the loop</text>
 <text x="592" y="120" class="t-head" data-w="215">the product ships the loop</text>
-<text x="40" y="168" class="t-head" data-w="117">one provider's</text>
-<text x="40" y="188" class="t-label" data-w="124">models, by default</text>
-<text x="40" y="328" class="t-head" data-w="116">any provider's</text>
-<text x="40" y="348" class="t-label" data-w="50">models</text>
+<text x="40" y="168" class="t-head" data-w="100">built for one</text>
+<text x="40" y="188" class="t-label" data-w="120">provider's models</text>
+<text x="40" y="328" class="t-head" data-w="99">built for any</text>
+<text x="40" y="348" class="t-label" data-w="120">provider's models</text>
 <path d="M216,452 L917,452" class="flow" marker-end="url(#hrn-02-build-vs-buy-arrow)"/>
 <text x="568" y="476" text-anchor="middle" class="t-note" data-w="169">more of the loop shipped</text>
 <rect x="576" y="136" width="344" height="144" rx="8" class="card"/>
@@ -147,13 +147,15 @@
 <rect x="576" y="296" width="344" height="144" rx="8" class="card"/>
 <text x="592" y="332" class="t-head" data-w="164">OpenAI Agents SDK</text>
 <text x="592" y="356" class="t-note" data-w="281">other providers through integration points</text>
+<text x="592" y="396" class="t-head" data-w="105">Deep Agents</text>
+<text x="592" y="420" class="t-note" data-w="221">a provider and a model, by name</text>
 <rect x="216" y="296" width="344" height="144" rx="8" class="card"/>
 <text x="232" y="332" class="t-head" data-w="91">LangGraph</text>
 <text x="232" y="356" class="t-note" data-w="154">any model a node calls</text>
-<text x="232" y="396" class="t-head" data-w="188">a harness of one's own</text>
+<text x="232" y="396" class="t-head" data-w="180">a harness of your own</text>
 <text x="232" y="420" class="t-note" data-w="173">any model behind a seam</text>
 <rect x="216" y="136" width="344" height="144" rx="8" class="card"/>
 <text x="232" y="172" class="t-head" data-w="215">a loop over one client SDK</text>
-<text x="232" y="196" class="t-note" data-w="268">this series' builds, behind a model seam</text>
-<text x="40" y="504" class="t-note" data-w="552">A model seam is what lets a hand-written loop move down a row without a rewrite.</text>
+<text x="232" y="196" class="t-note" data-w="282">this series' projects, behind a model seam</text>
+<text x="40" y="504" class="t-note" data-w="729">A model seam is a small interface around the model call. With one, a loop of your own can move down a row.</text>
 </svg>

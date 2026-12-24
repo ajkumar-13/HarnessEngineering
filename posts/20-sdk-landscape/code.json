@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-020",
+  "questions": [
+    {
+      "id": "hrn-020-q13",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "7",
+      "est_minutes": 12,
+      "tags": [
+        "paired-comparison",
+        "harness-ab"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`paired_lift` compares two harnesses. It gets the number of solved runs per task for each of them, out of `seeds` runs. As it stands, it treats all runs as independent. Repair it, so that it compares task by task.\n\n- Take the difference B minus A for each task, as a fraction of `seeds`.\n- The lift is the mean of these differences.\n- The interval is the lift plus and minus `t` times the standard error. The standard error is the sample standard deviation of the differences, divided by the square root of the number of tasks.\n\nReturn `(lift, low, high)`.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import math\n\n\ndef paired_lift(a, b, seeds, t=2.093):\n    \"\"\"a and b: resolved counts per task, out of `seeds` runs each, for harness A and harness B.\n    Return (lift, low, high): B's mean lift over A as a fraction, and its 95% interval paired by task.\"\"\"\n    n = len(a)\n    pa, pb = sum(a) / (n * seeds), sum(b) / (n * seeds)\n    lift = pb - pa\n    se = math.sqrt(pa * (1 - pa) / (n * seeds) + pb * (1 - pb) / (n * seeds))\n    return lift, lift - t * se, lift + t * se\n",
+      "solution": "import math\nimport statistics\n\n\ndef paired_lift(a, b, seeds, t=2.093):\n    \"\"\"a and b: resolved counts per task, out of `seeds` runs each, for harness A and harness B.\n    Return (lift, low, high): B's mean lift over A as a fraction, and its 95% interval paired by task.\"\"\"\n    diffs = [(y - x) / seeds for x, y in zip(a, b)]\n    lift = statistics.mean(diffs)\n    se = statistics.stdev(diffs) / math.sqrt(len(diffs))\n    return lift, lift - t * se, lift + t * se\n",
+      "tests": "A = [5, 5, 5, 5, 5, 5, 4, 4, 3, 3, 4, 3, 3, 2, 3, 3, 3, 0, 1, 0]\nB = [5, 5, 5, 4, 5, 3, 4, 4, 3, 4, 5, 3, 5, 1, 3, 3, 2, 2, 0, 1]\n\n\ndef close(x, y, eps=1e-3):\n    return abs(x - y) < eps\n\n\nlift, low, high = paired_lift(A, B, 5)\nassert close(lift, 0.010), lift\nassert close(low, -0.0834) and close(high, 0.1034), (low, high)\n\nlift, low, high = paired_lift([2, 2, 2, 2], [3, 4, 3, 4], 5, t=3.182)\nassert close(lift, 0.30), lift\nassert close(low, 0.1163) and close(high, 0.4837), (low, high)\n\nlift, low, high = paired_lift([1, 4, 2], [3, 5, 2], 10, t=4.303)\nassert close(lift, 0.10), lift\nassert close(low, -0.1484) and close(high, 0.3484), (low, high)\n\nlift, low, high = paired_lift([3, 1, 4], [3, 1, 4], 5)\nassert (lift, low, high) == (0, 0, 0), (lift, low, high)\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "An easy task is easy for both harnesses, so runs of the same task resemble each other. The difference per task takes that out. What is left is the spread between tasks, and so you divide by the square root of the number of tasks, and not of runs. The first test uses the twenty tasks of the post.",
+      "hints": [
+        "First turn the two lists into one list of differences.",
+        "`statistics.stdev` gives the sample standard deviation. Divide it by the square root of the number of tasks."
+      ]
+    }
+  ]
+}

@@ -1,9 +1,10 @@
-"""Post 20: the price of rolling a harness of one's own, read off this series' two builds.
+"""How many lines of code is a harness of your own?
 
-Counts the lines (as `wc -l` counts them: newline characters, comments and blank lines included) of the Python
-files under post 24's snippets/project/minimal-harness and post 25's snippets/project/harness-plus, split into implementation (`src/`) and tests
-(`tests/`), and counts the test functions. Build #2 carries its own loop and tool registry but no verifier, so the
-union of the two feature sets is Build #2 plus Build #1's `verify.py`. Reads files only.
+This script reads the two harnesses that this series builds and counts their lines: the implementation, the tests,
+and the number of test functions. Blank lines and comments count too. It only reads files.
+
+The second harness brings its own loop and its own tool registry, but no verifier. So a harness with the features of
+both is the second one plus the verifier of the first, and not the sum of the two. Look at the last line of the output.
 """
 import re
 from pathlib import Path

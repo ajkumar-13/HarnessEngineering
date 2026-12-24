@@ -1,16 +1,19 @@
-"""Post 20: one tiny task in two shapes, with one shared tool function.
+"""One small task in two shapes, with the same tool function in both.
 
-Shape A is a loop that owns the control flow and takes tools and a goal: the `run()` of
-post 24's snippets/project/minimal-harness, imported unchanged, standing in for a batteries-included SDK. Shape B is a graph wired
-by hand: a small standard-library stand-in for a graph framework, with named nodes, explicit edges, a
-checkpointer that is a plain dictionary, and an interrupt before the node that acts. Neither is a vendor's code;
-the post's fences show the vendors' documented shapes. Both shapes run the same task with the same scripted
-model and one shared tool function, `read_file`, reached through a different adapter in each. Shape B is stopped
-at its interrupt and resumed by a second, freshly compiled graph that shares only the checkpointer, which is the
-resumability a checkpointer buys. Tokens are counted with tiktoken's o200k_base encoding over the JSON each
-shape sends to the model (Claude's tokenizer is not public), so the counts are illustrative. Apart from tiktoken
-fetching its encoding file once and caching it, nothing touches the network; the one file read lives in a
-temporary directory.
+Shape A takes a goal and a list of tools, and it owns the loop. It stands in for a batteries-included SDK, and it is
+the loop of the minimal harness that this series builds. Shape B is a graph that is wired by hand, a small stand-in for a graph
+framework: named nodes, explicit edges, a dictionary as the checkpointer, and an interrupt before the node that acts.
+Neither of them is a vendor's code.
+
+What to look for:
+- Both shapes send the model exactly the same tokens. The shape changes who owns the loop, not what the model reads.
+- The function `read_file` is the same in both. Only the adapter around it differs.
+- Shape B stops at its interrupt. A second graph, compiled afresh, finishes the run, and it shares only the
+  checkpointer with the first.
+
+The model is scripted, so nothing is random. The tokens are counted with the tokenizer o200k_base over the JSON that
+each shape sends. Claude's tokenizer is not public, so take the counts as an illustration. The tokenizer fetches its
+word list once. Apart from that, nothing uses the network, and the file that is read lies in a temporary folder.
 """
 import atexit
 import copy
@@ -60,7 +63,7 @@ def act(state: dict) -> dict:
 
 
 def tool_result(call, observation: str) -> dict:
-    """The observation message, in the same shape the loop of post 24's companion appends."""
+    """The observation message, in the same form in which the loop of shape A appends it."""
     return {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call.id, "content": observation}]}
 
 
