@@ -1,13 +1,15 @@
-"""A file-based task board: agents claim tasks atomically, with no central server.
+"""A task board made of files: agents claim tasks without a central server.
 
-Companion to Harness Engineering Post 17. Tasks are files in a directory, moving
-open -> claimed -> done. Claiming is an atomic exclusive create: if two agents
-race for the same task, exactly one ``O_CREAT | O_EXCL`` create succeeds and the
-other gets ``FileExistsError`` and moves on. The rename that follows only moves
-the file into ``claimed/``; it is not what makes the claim exclusive. See
-``TaskBoard.claim`` for why the rename alone was not enough. Offline by design:
-a local directory stands in for the shared repo, so there is no git and no
-network. Swarms on many machines push a lock file to the repo instead.
+The project of post 17 in Harness Engineering. Each task is a file that moves
+from ``open`` to ``claimed`` to ``done``. A claim is an exclusive create: if two
+agents reach for the same task, one ``O_CREAT | O_EXCL`` create succeeds, and the
+other gets a ``FileExistsError`` and tries the next task. The rename that follows
+only makes the owner readable. ``TaskBoard.claim`` says why the rename alone was
+not enough. An ordinary folder stands in for the shared repository, so there is
+no git and no network. A swarm on many computers pushes a lock file instead.
+
+Not handled here: an agent that dies while it holds a task, or between two steps
+of ``claim`` or ``complete``. Section 4 of the post is about that.
 """
 from __future__ import annotations
 
@@ -41,7 +43,7 @@ class TaskBoard:
         return sorted(p.name for p in (self.root / "open").iterdir())
 
     def claim(self, agent: str) -> Optional[str]:
-        """Atomically claim one open task, or return ``None`` if none are left.
+        """Claim one open task, or return ``None`` if others hold all that we saw.
 
         Exclusivity comes from an ``O_CREAT | O_EXCL`` create, not from the
         rename. Only one caller can create a given path with those flags: the
@@ -52,9 +54,8 @@ class TaskBoard:
         agents renaming the same source to *different* destinations do not
         collide the way two agents renaming to the same destination would, and
         on some platforms (Windows among them) both calls can return without
-        raising while only one file lands. It is rare, so a suite that runs the
-        board single-threaded, or threaded a handful of times, will not see it:
-        this board was shipped with exactly that bug. ``test_board.py`` drains a
+        raising while only one file lands. A test with a single thread cannot see
+        that, and this board once had exactly that bug. ``test_board.py`` drains a
         400-task board with 8 threads behind a barrier, which reproduces it.
 
         The visible shape is unchanged: a claim is still ``claimed/<task>.<agent>``,

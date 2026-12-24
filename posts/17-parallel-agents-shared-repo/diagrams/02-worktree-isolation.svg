@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-worktree-isolation-title" aria-describedby="hrn-02-worktree-isolation-desc">
 <title id="hrn-02-worktree-isolation-title">One working copy per agent, one way back to main</title>
-<desc id="hrn-02-worktree-isolation-desc">At the top, the main repository with one object database and one history. Below it, inside a frame labelled files only, three worktrees made by git worktree add, each a separate working copy on its own branch: ../wt-ada on agent/ada, ../wt-linus on agent/linus and ../wt-grace on agent/grace, each edited by its agent alone. Every branch goes down into one merge gate, which lands it on main only if the candidate merge builds and its tests pass. A note says what the worktrees still share: processes, network, environment variables and credentials.</desc>
+<desc id="hrn-02-worktree-isolation-desc">At the top, the main repository with one object database and one history. Below it, inside a frame labelled separate files, three worktrees made by git worktree add, each a separate working copy on its own branch: ../wt-ada on agent/ada, ../wt-linus on agent/linus and ../wt-grace on agent/grace, each edited by its agent alone. Every branch goes down into one merge gate, which lands it on main only if the candidate merge builds and its tests pass. A note says what the worktrees still share: the stash, branches, settings and hooks of the repository, and the processes, network and credentials of the computer.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -137,13 +137,13 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="620">One working copy per agent, one way back to main</text>
-<text x="40" y="76" class="t-subtitle" data-w="640">Worktrees share the repository's history; each branch lands only through the merge gate.</text>
+<text x="40" y="76" class="t-subtitle" data-w="659">Worktrees separate files. That everything passes the gate is a rule that you have to enforce.</text>
 <rect x="336" y="112" width="288" height="64" rx="8" class="f-green-soft s-green-line w1"/>
 <text x="352" y="136" class="t-label b" data-w="113">main repository</text>
 <text x="352" y="160" class="t-note" data-w="220">one object database, one history</text>
 <text x="648" y="168" class="t-note" data-w="211">git worktree add, one per agent</text>
 <rect x="40" y="216" width="856" height="160" rx="8" class="w15 nofill s-purple" data-fit="skip"/>
-<text x="56" y="240" class="t-label f-purple-ink" data-w="182">worktrees: isolate files only</text>
+<text x="56" y="240" class="t-label f-purple-ink" data-w="164">worktrees: separate files</text>
 <rect x="64" y="256" width="248" height="104" rx="8" class="f-green-soft s-green-line w1"/>
 <text x="80" y="280" class="t-code" data-w="77">../wt-ada</text>
 <text x="80" y="304" class="t-code" data-w="137">branch agent/ada</text>
@@ -168,7 +168,7 @@
 <path d="M624,440 L912,440 L912,128 L627,128" class="flow" marker-end="url(#hrn-02-worktree-isolation-arrow)"/>
 <text x="904" y="116" text-anchor="end" class="t-label f-purple-ink" data-w="94">lands on main</text>
 <text x="56" y="412" class="t-note" data-w="200">still shared by every worktree:</text>
-<text x="56" y="436" class="t-note" data-w="134">processes, network,</text>
-<text x="56" y="460" class="t-note" data-w="230">environment variables, credentials</text>
-<text x="40" y="504" class="t-note" data-w="601">A worktree isolates files and nothing else; tasks that run untrusted code need a container.</text>
+<text x="56" y="436" class="t-note" data-w="220">stash, branches, settings, hooks,</text>
+<text x="56" y="460" class="t-note" data-w="212">processes, network, credentials</text>
+<text x="40" y="504" class="t-note" data-w="649">A worktree is no wall. Tasks that run untrusted code need a container or a computer of their own.</text>
 </svg>

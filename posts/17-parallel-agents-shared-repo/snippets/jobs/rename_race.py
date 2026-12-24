@@ -1,14 +1,14 @@
-"""Post 17, section 2: the two rename-only boards the companion replaced, raced the way its test races it.
+"""Two boards that look right and are not: claiming a task by moving its file.
 
-Two claim functions that use the rename as the whole claim, each on a fresh 400-task board drained by eight
-threads behind a barrier, as in claim_race.py:
+Do not copy these two functions. They are the first two versions of the board in post 17, and they are here to
+be raced. Eight threads empty a board of 400 tasks, all starting together, as in claim_race.py:
 
-  rename and trust   return the task whenever os.rename did not raise
-  rename and check   also confirm afterwards that the destination exists and the source is gone
+  rename and trust   the task is mine if os.rename raised no error
+  rename and check   the same, and afterwards look whether the file has arrived and the old one is gone
 
-A run counts when at least one task was claimed by two agents. Whether a rename alone excludes depends on the
-platform and the filesystem, so the counts printed here are a measurement of this machine, and they change from
-run to run. Standard library only.
+A run counts if at least one task went to two agents. What to look for: whether the check brings the count to
+zero, and the last column, where the folder looks perfect all the same. The counts measure the computer, its
+system and its filesystem, and they change from run to run. It takes about a minute.
 """
 import os
 import platform
@@ -38,13 +38,13 @@ def rename_and_check(root, agent):
             os.rename(src, dst)
         except OSError:
             continue
-        if dst.exists() and not src.exists():   # confirm the effect instead of inferring it
+        if dst.exists() and not src.exists():   # too late: another rename can still change this
             return name
     return None
 
 
 def one_run(claim):
-    """One drained board: (tasks claimed twice, claims reported, files in claimed/)."""
+    """Empty one board. Returns (claims beyond the first for a task, claims reported, files in claimed/)."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         for state in ("open", "claimed"):

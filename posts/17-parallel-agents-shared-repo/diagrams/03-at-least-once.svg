@@ -143,7 +143,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="631">Every claim was exclusive, and task-7 still ran twice</text>
-<text x="40" y="76" class="t-subtitle" data-w="640">Computed: leases.py on the companion's board; simulated seconds, a 900-second lease.</text>
+<text x="40" y="76" class="t-subtitle" data-w="610">Computed: leases.py on the project's board; simulated seconds, a 900-second lease.</text>
 <text x="40" y="172" class="t-head" data-w="63">agent A</text>
 <path d="M216,168 L864,168" class="s-grid w075 nofill"/>
 <text x="40" y="284" class="t-head" data-w="48">board</text>
@@ -194,5 +194,5 @@
 <path d="M864,440 L864,444" class="s-ink-muted w1 nofill"/>
 <text x="864" y="464" text-anchor="middle" class="t-tick" data-w="35">1,800</text>
 <text x="200" y="464" text-anchor="end" class="t-tick" data-w="7">s</text>
-<text x="40" y="504" class="t-note" data-w="669">Idempotent work made the second run change nothing; the ownership check refused its completion.</text>
+<text x="40" y="504" class="t-note" data-w="677">The second run changed nothing, because the work is idempotent. The board refused its completion.</text>
 </svg>

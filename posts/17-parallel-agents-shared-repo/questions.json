@@ -18,38 +18,38 @@
         "exclusive-create"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "On the companion's task board, which step is what guarantees that two agents never claim the same task?",
+      "updated": "2026-12-24",
+      "prompt": "A colleague copies the board of this post and changes one thing. The token now carries the agent's name as well: `.claims/task-6.ada` instead of `.claims/task-6`. `ada` and `linus` reach for task-6 at the same instant. What happens at the exclusive create?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The rename that moves `open/<task>` to `claimed/<task>.<agent>`.",
+          "text": "One of them gets a `FileExistsError`, as before.",
           "correct": false,
-          "feedback": "The rename only moves the file so the owner is readable. On Windows two renames of one task both returned without an error, so a rename-only board double-claimed."
+          "feedback": "The error comes only if the name exists already, and the two agents now create two different names."
         },
         {
           "key": "b",
-          "text": "Checking after the rename that the destination exists and the source is gone.",
+          "text": "Both get a `FileExistsError`, because there are two tokens for one task.",
           "correct": false,
-          "feedback": "That was the board's first repair. It narrowed the window without closing it: another rename could still change the state each check read."
+          "feedback": "The filesystem does not know that the two names mean the same task. Each name is new, so each create works."
         },
         {
           "key": "c",
-          "text": "Creating `.claims/<task>` with `O_CREAT | O_EXCL` before the rename.",
+          "text": "Both creates succeed, so the token no longer shuts anybody out.",
           "correct": true,
-          "feedback": "The exclusive create succeeds for exactly one caller and raises FileExistsError for every other; POSIX specifies the check and the creation as atomic."
+          "feedback": "Each agent creates a name of its own. Nobody meets anybody, and everything hangs on the rename again."
         },
         {
           "key": "d",
-          "text": "Walking `open_tasks()` in sorted order.",
+          "text": "The one that asks first succeeds, and the other waits.",
           "correct": false,
-          "feedback": "The order only decides which task every agent reaches for first; it makes all of them contend for the head task rather than preventing a double claim."
+          "feedback": "An exclusive create never waits. It succeeds or fails at once, and here both succeed."
         }
       ],
-      "explanation": "Exclusivity comes from the token: one path per task that only one caller can create. The rename that follows is a move, not the exclusion, which is why the companion takes the token first.",
+      "explanation": "An exclusive create has one winner for each *name*. It protects a task only if everybody who wants the task has to create the same name. With the agent's name in it, there is one token for each agent, and no contest.",
       "hints": [
-        "Which operation is specified to fail for every caller but one?"
+        "Which two file names do the agents create?"
       ]
     },
     {
@@ -65,42 +65,42 @@
       "tags": [
         "platforms",
         "testing",
-        "rename"
+        "exclusive-create"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team's task board claims by rename alone. Its threaded test drains a 400-task board with eight threads 200 times on Linux and never sees a double claim, so the team ships it to developers on every platform. Which assessment is right?",
+      "updated": "2026-12-24",
+      "prompt": "A board on a network drive claims with an exclusive create. Agents on three computers use it. The team let all three computers race for 10,000 tasks, and no task was claimed twice. Then somebody reads the drive's manual: \"Exclusive create is not guaranteed.\" Which assessment is right?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Safe: POSIX makes rename atomic, so the 200 passing runs only confirm what the specification already guarantees everywhere.",
+          "text": "Safe: POSIX demands that an exclusive create is atomic, wherever the file lies.",
           "correct": false,
-          "feedback": "Atomic visibility of a name is not exclusion of a second claimer, and the board will also run on Windows, where the same race reproduced in 8 of 8 runs."
+          "feedback": "The standard says what a system should do. The manual says that this drive does not promise it."
         },
         {
           "key": "b",
-          "text": "Unsafe: 200 runs is too few, and more Linux runs would eventually show the race.",
+          "text": "Safe: 10,000 claims from three computers prove that the drive can do it.",
           "correct": false,
-          "feedback": "The Linux runs in the post found none at all (0 of 8 and 0 of 20); the problem is the platform the board was not tested on, not the run count."
+          "feedback": "They show that it worked under this load and with these timings. A rare case can come next week."
         },
         {
           "key": "c",
-          "text": "Unsafe on any platform: a rename can never decide which of two claimers wins.",
+          "text": "Unsafe: an exclusive create cannot work on any network drive.",
           "correct": false,
-          "feedback": "On Linux, ext4, the loser's rename found its source gone and raised, so rename alone did exclude there. The trouble is that this is a property of the platform."
+          "feedback": "It can. The Linux manual promises it for NFS from version 3 on, for example. This drive makes no such promise."
         },
         {
           "key": "d",
-          "text": "Unsafe beyond Linux: rename exclusivity varies by platform, so claim by an exclusive create, which is specified on both.",
+          "text": "Unsafe: a clean test does not replace the promise that is missing.",
           "correct": true,
-          "feedback": "On Windows the same rename-only board handed one task to two agents in 8 of 8 runs; an exclusive create is specified to exclude on POSIX and on Windows."
+          "feedback": "A race test can find a fault, and it cannot show that there is none. Move the board to a drive that gives the promise, or claim in another way."
         }
       ],
-      "explanation": "The post's race ran 0 of 8 and 0 of 20 on Linux and 8 of 8 on Windows. A passing test measures the platform it ran on; the claim should rest on a primitive whose exclusivity is specified everywhere it will run.",
+      "explanation": "A test and a promise answer different questions. The test says that nothing went wrong this time. The manual says what the drive will always do. For a claim you need both: the promise, and then a race among the real contestants to see whether you use it rightly.",
       "hints": [
-        "Did the same rename-only board behave the same way on every platform the post measured?",
-        "What does a test on one platform say about another?"
+        "What can a test that finds nothing prove?",
+        "Which of the two would you quote after the first double claim?"
       ]
     },
     {
@@ -118,47 +118,17 @@
         "concurrency"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Every test that first shipped with the rename-only board passed. Why could none of them have caught the double claim?",
+      "updated": "2026-12-24",
+      "prompt": "To test the board that claims by rename alone, a colleague writes a test with eight threads. In a loop, the test starts a thread, waits with `join()` until that thread has claimed its task, and only then starts the next one. It passes a thousand times, on Windows too. Why could this test never find the double claim?",
       "answer": {
-        "model": "Because every test was single-threaded: a race needs two claims to interleave, and a schedule that never interleaves cannot produce one, so only a concurrent test with threads and a barrier can see it.",
+        "model": "Because the threads never run at the same time. Each claim is finished before the next one begins, so no two claims can overlap, and without an overlap there is no race.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*\\b(were|was|are|is)\\s+(all\\s+)?(multi-?threaded|concurrent|parallel|threaded)\\b)(?![\\s\\S]*\\bnot\\s+single[- ]threaded\\b)(?![\\s\\S]*\\bsingle[- ]?thread\\w*\\s+(tests?|suites?)\\s+((is|are|was|were)\\s+(enough|sufficient|fine|adequate)|(can|could|do|does|would|will)\\s+(catch|see|find|detect|reveal|show))\\b)(?=(?:\\S+\\s+){3})(?=[\\s\\S]*\\b(single[- ]?thread\\w*|one thread|sequential\\w*|serial\\w*|no (threads|concurrency|parallelism)|not (concurrent|threaded|parallel)|never\\b[\\s\\S]{0,30}\\b(concurrent\\w*|in parallel|at once|simultaneous\\w*)|without (threads|concurrency)|(never|didn't|did not|don't|do not) interleav\\w*|no interleaving)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*(^|[.,;:]\\s*|\\b(because|so|and|but|since|as|that|where|while)\\s+)((all|the|both|these|eight|8|its|of)\\s+)*(threads|they|agents|claims)\\s+(do\\s+|all\\s+|really\\s+|are\\s+)*(run|runs|running|start|started|claim|claiming|overlap|race|compete|execute|active)\\b(?!\\s+(one|after|in turn))[^.;,]{0,20}(\\b(at the same (time|moment|instant)|at once|together|in parallel|concurrently|simultaneously)\\b|(?<=overlap)|(?<=race)|(?<=compete)))(?![\\s\\S]*\\b(not|never|isn't|aren't|don't|doesn't|no longer)\\s+(run |running |claim |start |work |execute )?(sequential|serial|one after|one at a time|one by one|in turn|in sequence|take turns)\\w*)(?![\\s\\S]*\\b(no|not any|none of the) threads? (ever )?waits?\\b)(?![\\s\\S]*\\b(it should|too (few|many|slow|fast|short|small|rare)|not enough|more (runs|tasks|tests)|atomic|safe|python has a gil|windows (does|has|is|never|cannot|can.t|handles|prevents))\\b)(?=[\\s\\S]*(\\b(never|not|no|nobody|none|nothing|without|cannot|can't|don't|doesn't|aren't|isn't|won't)\\b[^.;]{0,50}\\b(overlap\\w*|interleav\\w*|concurren\\w*|parallel|simultaneous\\w*|at once|same (time|moment|instant)|together|race|racing|compet\\w*|contend\\w*|contention|in flight|meet|meets)\\b|\\b(sequential\\w*|in sequence|serial(ly|is\\w*|iz\\w*)?|single[- ]?threaded|one after (the other|another)|one at a time|one by one|in turn|tak(e|es|ing) turns)\\b|\\b(like|as) (one|a single) thread\\b|\\b(only|just|never more than|no more than|at most) (ever )?(one|a single) (thread|claim|agent)\\b(?! (can |will |ever )?(wins?|gets?|succeeds?))|\\bstart\\w*( only)? (after|when|once)\\b[^.;]{0,45}\\b(done|finish\\w*|end(s|ed)?|complete\\w*|claimed|over|exit\\w*)\\b|\\bwaits? (for|until) (each|the|every|one)\\b|\\b(finish\\w*|complete\\w*|done|ends?|ended)\\b[^.;]{0,30}\\bbefore\\b[^.;]{0,30}\\b(next|other|another)\\b))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "A race exists only in a schedule where two claims overlap. Single-threaded tests run one claim at a time, so they assert exclusivity in the one setting where it cannot fail; the companion's barrier-synchronised threaded test is the only one of its nine that could see the bug.",
+      "explanation": "Eight threads are no race if they take turns. `join()` waits for each thread to end, so the test does the same as a single thread would do. The threads have to start together, for example behind a barrier, and there have to be enough tasks for them to meet.",
       "hints": [
-        "How many claims were ever in flight at once in those tests?"
-      ]
-    },
-    {
-      "id": "hrn-017-q04",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o1"
-      ],
-      "section": "2",
-      "est_minutes": 15,
-      "tags": [
-        "task-claiming",
-        "exclusive-create",
-        "threads"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "`claim(root, agent)` claims by rename alone and can hand one task to two agents. Fix it so that exclusivity comes from creating a token `root/.claims/<task>` with `O_CREAT | O_EXCL` before the move: skip a task whose token exists, and if the move fails after the token was taken, release the token and try the next task. Keep the return value and the board layout.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import os\n\n\ndef claim(root, agent):\n    \"\"\"Claim one open task for `agent` and return its name, or None. Two agents must never get the same task.\n    The board: root/open/<task>, root/claimed/<task>.<agent>, and root/.claims/ for claim tokens.\"\"\"\n    for name in sorted(p.name for p in (root / \"open\").iterdir()):\n        try:\n            os.rename(root / \"open\" / name, root / \"claimed\" / f\"{name}.{agent}\")\n        except OSError:\n            continue\n        return name\n    return None\n",
-      "solution": "import os\n\n\ndef claim(root, agent):\n    \"\"\"Claim one open task for `agent` and return its name, or None. Two agents must never get the same task.\n    The board: root/open/<task>, root/claimed/<task>.<agent>, and root/.claims/ for claim tokens.\"\"\"\n    for name in sorted(p.name for p in (root / \"open\").iterdir()):\n        token = root / \".claims\" / name                # keyed on the task, so claimers contend for one name\n        try:\n            fd = os.open(token, os.O_CREAT | os.O_EXCL | os.O_WRONLY)\n        except FileExistsError:\n            continue                                   # another agent holds this task\n        os.close(fd)\n        try:\n            os.rename(root / \"open\" / name, root / \"claimed\" / f\"{name}.{agent}\")\n        except OSError:\n            token.unlink(missing_ok=True)              # nobody else holds the token: release it\n            continue\n        return name\n    return None\n",
-      "tests": "import tempfile\nimport threading\nfrom pathlib import Path\n\n\ndef board(tasks):\n    root = Path(tempfile.mkdtemp())\n    for d in (\"open\", \"claimed\", \".claims\"):\n        (root / d).mkdir()\n    for t in tasks:\n        (root / \"open\" / t).write_text(\"\", encoding=\"utf-8\")\n    return root\n\n\n# 1. a claim takes the first task, moves it, and leaves a token keyed on the task\nroot = board([\"task-0\", \"task-1\"])\nassert claim(root, \"ada\") == \"task-0\"\nassert (root / \"claimed\" / \"task-0.ada\").exists() and not (root / \"open\" / \"task-0\").exists()\nassert sorted(p.name for p in (root / \".claims\").iterdir()) == [\"task-0\"], \"the token is .claims/<task>\"\n\n# 2. a task whose token another agent already created is skipped, and stays in open/\nroot = board([\"task-1\", \"task-2\"])\n(root / \".claims\" / \"task-1\").write_text(\"\", encoding=\"utf-8\")\nassert claim(root, \"ada\") == \"task-2\", \"a held token must exclude the task\"\nassert (root / \"open\" / \"task-1\").exists()\nassert claim(root, \"linus\") is None\n\n# 3. when the move fails after the token was taken, the token is released and the next task is tried\nroot = board([\"task-3\", \"task-4\"])\n(root / \"claimed\" / \"task-3.ada\").mkdir()\n(root / \"claimed\" / \"task-3.ada\" / \"keep\").write_text(\"\", encoding=\"utf-8\")   # the rename cannot land here\nassert claim(root, \"ada\") == \"task-4\"\nassert not (root / \".claims\" / \"task-3\").exists(), \"release the token when the move fails\"\n\n# 4. eight threads behind a barrier drain 200 tasks with no task claimed twice\nroot = board([f\"task-{i:03d}\" for i in range(200)])\ngot, lock, gate = [], threading.Lock(), threading.Barrier(8)\n\n\ndef agent(name):\n    gate.wait()\n    while (t := claim(root, name)) is not None:\n        with lock:\n            got.append(t)\n\n\nthreads = [threading.Thread(target=agent, args=(f\"a{i}\",)) for i in range(8)]\nfor t in threads:\n    t.start()\nfor t in threads:\n    t.join()\nassert len(got) == 200 and len(set(got)) == 200, (len(got), len(set(got)))\nassert len(list((root / \"claimed\").iterdir())) == 200\nprint(\"all tests passed\")\n",
-      "explanation": "The token is keyed on the task, so every claimer of one task contends for one name and the exclusive create picks one winner; the rename only makes the owner readable. Releasing the token when the move fails keeps a task claimable that nobody actually took.",
-      "hints": [
-        "Which `os.open` flags make a create fail when the path already exists?",
-        "Key the token on the task name, not on the agent, and catch only `FileExistsError` around the create.",
-        "Wrap the rename in its own try, and unlink the token in its except clause before continuing."
+        "How many claims are under way at any moment of this test?"
       ]
     },
     {
@@ -176,18 +146,18 @@
         "merge-gate"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Illustrative numbers: six agents each produce a verified branch every 40 minutes, and one serialised merge gate takes 10 minutes per candidate. How many branches land per hour once the swarm is running?",
+      "updated": "2026-12-24",
+      "prompt": "Invented numbers: six agents each finish a checked branch every 40 minutes. One merge gate takes 10 minutes for each branch, one branch at a time. How many branches land in an hour once the swarm is running?",
       "answer": {
         "value": 6,
         "tolerance": 0.05,
         "unit": "landings per hour"
       },
       "precision_note": "$\\min(60 \\times 6 / 40,\\ 60 / 10) = \\min(9, 6) = 6$, the closed form `landings_per_hour` of snippets/gate_ceiling.py. The production rate alone (9) ignores the gate.",
-      "explanation": "The agents produce $6 \\times 60 / 40 = 9$ branches an hour, but the gate clears only $60 / 10 = 6$; past $N^* = T/G = 4$ agents the gate sets the rate, and the extra branches queue.",
+      "explanation": "The agents produce $6 \\times 60 / 40 = 9$ branches an hour, and the gate can take $60 / 10 = 6$. The gate is full at $N^* = T/G = 4$ agents, so the work of the other two waits in the queue.",
       "hints": [
-        "Compute what the agents produce per hour and what the gate can clear per hour.",
-        "Sustained landings are the smaller of the two."
+        "Work out how many branches the agents produce in an hour, and how many the gate can take.",
+        "The smaller of the two numbers decides."
       ]
     },
     {
@@ -206,18 +176,18 @@
         "arithmetic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team lands 2,016 merges a week through one serialised merge gate, spread evenly over all 168 hours. At most how many minutes can the gate spend on each candidate?",
+      "updated": "2026-12-24",
+      "prompt": "A team lands 2,016 merges a week through one merge gate that handles one branch at a time. They are spread evenly over all 168 hours. How many minutes may the gate take for each branch at most?",
       "answer": {
         "value": 5,
         "tolerance": 0.05,
         "unit": "minutes"
       },
       "precision_note": "$2{,}016 / 168 = 12$ landings an hour, so $60 / 12 = 5$ minutes each; the same arithmetic snippets/gate_ceiling.py applies to the reported Stripe figure ($1{,}300 / 168 = 7.74$ an hour, 7.75 minutes). Spreading over a 40-hour working week instead gives 1.19 minutes.",
-      "explanation": "Around the clock the gate must clear 12 candidates an hour, one every five minutes. Any slower and the queue grows without bound, whatever the number of agents.",
+      "explanation": "Around the clock, the gate has to take 12 branches an hour, one every five minutes. If it is any slower, the queue grows without end, however many agents there are.",
       "hints": [
-        "Find the landings per hour first.",
-        "Divide the minutes in an hour by that rate."
+        "First work out how many merges land in an hour.",
+        "Then divide the minutes of an hour by that number."
       ]
     },
     {
@@ -235,18 +205,18 @@
         "probability"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Illustrative numbers: each agent fails a task independently with probability 0.02. A round runs 20 tasks in parallel. What is the probability, in percent, that the round contains at least one failure? Give one decimal.",
+      "updated": "2026-12-24",
+      "prompt": "Invented numbers: each agent fails at a task with a probability of 0.02, independently of the others. A round has 20 tasks in parallel. What is the probability, in percent, that at least one of them fails? Give one decimal.",
       "answer": {
         "value": 33.2,
         "tolerance": 0.15,
         "unit": "%"
       },
       "precision_note": "$1 - 0.98^{20} = 1 - 0.6676 = 0.3324$, the closed form of snippets/gate_ceiling.py. Adding the probabilities ($20 \\times 0.02 = 40\\%$) or using one task (2%) falls outside the tolerance.",
-      "explanation": "The chance of no failure in the round is $0.98^{20} = 0.668$, so a third of rounds contain a casualty even though each agent fails only one task in fifty; at swarm scale reclaim is the ordinary path, not a contingency.",
+      "explanation": "The probability that nothing fails is $0.98^{20} = 0.668$. So in one round out of three, something fails, although each agent fails at only one task in fifty.",
       "hints": [
-        "Compute the probability that no task fails first.",
-        "Subtract it from one."
+        "First work out the probability that *no* task fails.",
+        "Then subtract it from one."
       ]
     },
     {
@@ -265,41 +235,46 @@
         "leases"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Put the life of one claim on a board with leases in order, from the moment an agent reaches for a task to the moment a dead holder's task is claimed again.",
+      "updated": "2026-12-24",
+      "prompt": "A lease lasts 600 seconds, and the sweeper runs every 500 seconds, first at t = 500. Mira claims a task at t = 100, renews at t = 450 and then dies. Jon looks for work every 400 seconds, first at t = 400, and takes this task as soon as it is free. It is the only one on the board. Put the events in order.",
       "items": [
         {
           "key": "a",
-          "text": "Create `.claims/<task>` with `O_CREAT | O_EXCL`."
+          "text": "Mira's lease has run out, and Jon looks for work and still finds nothing."
         },
         {
           "key": "b",
-          "text": "Rename `open/<task>` to `claimed/<task>.<agent>`."
+          "text": "The sweeper puts the task back into `open/`."
         },
         {
           "key": "c",
-          "text": "Stamp the claim file's modification time with `os.utime`."
+          "text": "Mira's lease runs out."
         },
         {
           "key": "d",
-          "text": "The sweeper finds the lease expired, moves the claim back to `open/<task>`, and only then deletes `.claims/<task>`."
+          "text": "Jon claims the task."
         },
         {
           "key": "e",
-          "text": "Another agent's exclusive create of `.claims/<task>` succeeds, and the task is claimed again."
+          "text": "The sweeper looks at Mira's claim and leaves it alone for the last time."
+        },
+        {
+          "key": "f",
+          "text": "Mira renews the lease."
         }
       ],
       "answer": [
+        "f",
+        "e",
+        "c",
         "a",
         "b",
-        "c",
-        "d",
-        "e"
+        "d"
       ],
-      "explanation": "The token comes first because it is the exclusion; the rename makes the owner readable; the stamp starts the lease, which the rename alone would not, because a rename keeps the old modification time. The sweeper moves the claim back and releases the token last; until the token is gone, every agent's exclusive create on it fails, so the next claim comes only after both steps.",
+      "explanation": "The renewal at 450 moves the end of the lease from 700 to 1,050. The sweep at 1,000 therefore still leaves the claim alone. At 1,200 Jon finds nothing, because an expired claim stays where it is until somebody sweeps. The sweep at 1,500 reopens the task, and Jon gets it at 1,600. Between Mira's last sign of life and the next claim lie 1,150 seconds, almost twice the lease.",
       "hints": [
-        "Which step decides who owns the task, and which only records it?",
-        "Can the lease be stamped on a file before it exists at its claimed path?"
+        "When does the lease end after the renewal?",
+        "Does an expired claim leave `claimed/` by itself?"
       ]
     },
     {
@@ -317,38 +292,38 @@
         "worktrees"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Match each deployment to the isolation and claim primitive that fits it.",
+      "updated": "2026-12-24",
+      "prompt": "Three teams plan their swarms. Match each plan to the isolation and the way of claiming that fit it.",
       "left": [
         {
           "key": "1",
-          "text": "One machine, one filesystem, tasks the team trusts"
+          "text": "Five agents fix spelling mistakes in the manuals of their own team, all on one workstation."
         },
         {
           "key": "2",
-          "text": "Agents on many machines"
+          "text": "Twelve agents run on twelve rented computers in two cities."
         },
         {
           "key": "3",
-          "text": "One machine, but tasks that run code the agents wrote and may be destructive"
+          "text": "Three agents on one laptop try out programs that strangers have attached to bug reports."
         }
       ],
       "right": [
         {
           "key": "a",
-          "text": "A git worktree per agent; claim by exclusive create in the board directory"
+          "text": "A git worktree for each agent, and a claim by exclusive create in the board's folder"
         },
         {
           "key": "b",
-          "text": "A clone of a bare upstream per agent; claim by pushing a lock file"
+          "text": "A clone for each agent from a central repository, and a claim by pushing a lock file"
         },
         {
           "key": "c",
-          "text": "A container per task with a clone inside it"
+          "text": "A container for each task, with a clone inside it"
         },
         {
           "key": "d",
-          "text": "One shared checkout for every agent, with a lock server for claims"
+          "text": "One folder for all agents, and a lock server for the claims"
         }
       ],
       "answer": {
@@ -356,9 +331,9 @@
         "2": "b",
         "3": "c"
       },
-      "explanation": "Worktrees and a local exclusive create need one filesystem; across machines git's rejected push is the compare-and-set; destructive tasks need process and network isolation, which a worktree does not give. A shared checkout lets agents clobber each other's edits whatever the claim.",
+      "explanation": "On one computer and with harmless work, worktrees and an exclusive create are enough. Twelve computers have no common folder, so the push decides who wins. A stranger's program needs walls around processes and network, and a worktree has none. With one folder for all, the agents overwrite each other's files, however good the claims are.",
       "hints": [
-        "Ask first whether the agents share a filesystem, then whether file isolation is enough."
+        "Ask first whether the agents share a disk. Then ask what the worst program in the task could do."
       ]
     },
     {
@@ -375,38 +350,38 @@
         "worktrees"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "What does a fresh `git worktree add` give the agent that will work in it?",
+      "updated": "2026-12-24",
+      "prompt": "An agent gets a new worktree and starts with `npm test`. Every test fails with \"module not found\". In the main folder, the same commit passes all its tests. What is the most likely reason?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A full copy of the repository's history, so it is independent of the main checkout.",
+          "text": "The worktree was created without the repository's history.",
           "correct": false,
-          "feedback": "Worktrees share one object database; a worktree costs a working copy, not a copy of the history."
+          "feedback": "A worktree shares the history with the main folder, and tests do not need the history."
         },
         {
           "key": "b",
-          "text": "Tracked files on its own branch, and nothing else: no installed dependencies, no `.env`.",
+          "text": "The packages are installed in the main folder, and git ignores them, so they are not in the worktree.",
           "correct": true,
-          "feedback": "A worktree is a fresh checkout; each one needs its own dependency install and gitignored configuration."
+          "feedback": "A worktree contains the files that git tracks. What is installed or ignored has to be set up again."
         },
         {
           "key": "c",
-          "text": "A copy of the main checkout's working directory, including its virtual environment and `.env`.",
+          "text": "The other agents have deleted the modules from the shared folder.",
           "correct": false,
-          "feedback": "Untracked and gitignored files are not carried over; Claude Code adds `.worktreeinclude` to copy chosen ones."
+          "feedback": "The worktree has files of its own. Nobody else has worked in it yet."
         },
         {
           "key": "d",
-          "text": "A sandbox that isolates the agent's processes and network from the other agents.",
+          "text": "A worktree has no access to the network, so it cannot load the modules.",
           "correct": false,
-          "feedback": "A worktree isolates files and nothing else: processes, network and credentials stay shared."
+          "feedback": "A worktree does not restrict the network. It separates files."
         }
       ],
-      "explanation": "A worktree is a separate working copy of tracked files on its own branch, sharing the repository's history. The setup it lacks, not disk space, is the marginal cost of another agent.",
+      "explanation": "A worktree is a fresh checkout. Each one needs its own installation of the packages, and that is the real cost of one more agent.",
       "hints": [
-        "Is a gitignored file tracked?"
+        "Which folder of a typical JavaScript project stands in `.gitignore`?"
       ]
     },
     {
@@ -421,42 +396,42 @@
       "est_minutes": 3,
       "tags": [
         "worktrees",
-        "force"
+        "hooks"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A harness creates each agent's worktree with `git worktree add <path> <branch>`, and when that fails it retries the same command with `--force` appended. What does the retry risk?",
+      "updated": "2026-12-24",
+      "prompt": "Six agents work in six worktrees of one repository. One of them wants to be careful and writes a hook into the repository's `hooks` folder. It rejects every commit without a task number. Whose commits are checked from now on?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Nothing: the exclusive claim already keeps agents on different tasks, so branches cannot collide.",
+          "text": "Only its own, because each worktree has a `hooks` folder of its own.",
           "correct": false,
-          "feedback": "The claim keeps tasks apart, not branches; a retry that reuses a branch name puts two agents on it."
+          "feedback": "Git looks for hooks in the common folder of the repository, unless a setting names another place."
         },
         {
           "key": "b",
-          "text": "It deletes the existing worktree and the uncommitted work in it, then creates the new worktree in its place.",
+          "text": "Those of worktrees that are created after the hook.",
           "correct": false,
-          "feedback": "`add --force` does not remove another worktree; it overrides the checks that would have refused the add."
+          "feedback": "The hook is not copied into worktrees. Git looks it up in the same place at every commit, for old and new ones alike."
         },
         {
           "key": "c",
-          "text": "Nothing, because git refuses a branch checked out elsewhere even with `--force`.",
+          "text": "Nobody's, until the hook has been merged into `main`.",
           "correct": false,
-          "feedback": "That refusal is exactly what `--force` overrides, in the manual's words, \"these safeguards\"."
+          "feedback": "Hooks in this folder are not part of any commit, so there is nothing to merge. They work at once."
         },
         {
           "key": "d",
-          "text": "Two agents checked out on one branch, because `--force` overrides the refusal that would have stopped it.",
+          "text": "Everybody's, in all six worktrees and in the main folder.",
           "correct": true,
-          "feedback": "By default `add` refuses a branch already checked out in another worktree; `--force` turns that guarantee off. Retry with a new branch name instead."
+          "feedback": "All worktrees use the repository's one `hooks` folder. One careful agent has set a rule for all of them."
         }
       ],
-      "explanation": "The refusal to check out one branch twice is a free correctness guarantee, and an automated retry with `--force` turns it off for every agent at once.",
+      "explanation": "Worktrees share what belongs to the repository: branches, the stash, settings and hooks. Only the files and the current branch are separate. So one agent can change the rules for all the others, with the best intentions.",
       "hints": [
-        "What does the manual say `--force` overrides?",
-        "Which refusal was the first attempt likely to hit?"
+        "What belongs to the worktree, and what belongs to the repository?",
+        "Where does git look for a hook when somebody commits?"
       ]
     },
     {
@@ -474,38 +449,38 @@
         "semantic-conflict"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Branch A renames `parse_expr` and updates its seven callers; branch B adds an eighth call to `parse_expr`. Both suites pass and git merges them with no textual conflict. What catches the break before it reaches the mainline?",
+      "updated": "2026-12-24",
+      "prompt": "Branch A changes the function `distance()` from kilometres to metres and adapts all its callers. Branch B adds a new page that calls `distance()`. No test opens that page. The merge gate builds the candidate merge and runs all tests. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Running each branch's suite again before landing it.",
+          "text": "The gate rejects the branch, because it tests the merged result.",
           "correct": false,
-          "feedback": "Each branch is green on its own; the broken state exists in neither branch, only in their combination."
+          "feedback": "It does test the merged result. But no test looks at the new page, so nothing fails."
         },
         {
           "key": "b",
-          "text": "Building the candidate merge and running the suite on it, landing only if green.",
+          "text": "The branch lands, and the new page shows numbers that are a thousand times too big.",
           "correct": true,
-          "feedback": "The semantic conflict exists only in the merged result, so the gate must test that result."
+          "feedback": "The gate sees a semantic conflict only if some test touches it. This one is on `main` now."
         },
         {
           "key": "c",
-          "text": "Git's merge, which refuses two hunks that touch the same function name in one file.",
+          "text": "Git reports a conflict, because both branches use the same function.",
           "correct": false,
-          "feedback": "Git sees two disjoint hunks and merges them without a murmur; it does not read the code's meaning."
+          "feedback": "Git compares lines of text. The two edits are in different places, so there is nothing to report."
         },
         {
           "key": "d",
-          "text": "Smaller branches, which make conflicts of this kind impossible.",
+          "text": "The branch lands and is correct, because each branch passed its own tests.",
           "correct": false,
-          "feedback": "Conflicts scale with overlap in the decomposition, not with branch size; two tiny branches can still clash this way."
+          "feedback": "Each branch is right alone. The new page still expects kilometres and now gets metres."
         }
       ],
-      "explanation": "A semantic conflict is a merge git accepts and the mainline rejects; only a gate on the merged result sees it, which is why the merge, not the work, is serialised.",
+      "explanation": "Testing the candidate merge is necessary, and it is as good as the tests. A gate that never opens the new page cannot know that it is wrong. So a new page should bring a test with it.",
       "hints": [
-        "In which tree does the broken call exist?"
+        "Which test would have to fail here?"
       ]
     },
     {
@@ -523,18 +498,18 @@
         "mtime"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A lease sweeper reads each claim file's modification time. Why must the agent stamp the claim file with `os.utime` when it claims, rather than rely on the rename?",
+      "updated": "2026-12-24",
+      "prompt": "A team's sweeper works with a lease of 15 minutes, read from the modification time of the claim file. Its log is odd. Tasks that were added a minute ago work well. Tasks that were added yesterday are taken back moments after an agent has claimed them. Which step does the team's `claim` leave out?",
       "answer": {
-        "model": "Because a rename keeps the file's old modification time, so a task that waited in open/ longer than the lease would look expired the moment it was claimed and the sweeper would reclaim it at once.",
+        "model": "It does not set the claim file's modification time (with `os.utime`) when it claims. The rename keeps the old time, so a task from yesterday looks as if its lease had run out long ago.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*\\brename\\w*\\s+(updates|sets|refreshes|resets|changes|bumps)\\b)(?![\\s\\S]*\\b(to|for)\\s+(security|permissions|locking|exclusivity)\\b)(?=(?:\\S+\\s+){4})(?=[\\s\\S]*(\\b(keeps?|keeping|preserves?|preserving|retains?|retaining|carr(y|ies)|does ?n[o']t (change|update|reset|refresh|touch)|leaves?)\\b[\\s\\S]{0,40}\\b(mtime|modification time|timestamp|time|age)\\b|\\b(mtime|modification time|timestamp)\\b[\\s\\S]{0,40}\\b(unchanged|kept|preserved|stays|is not (updated|changed|reset)|isn't (updated|changed|reset)|of the (task|original|old)|from (when|the)|old)\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*\\b(rename|move)\\w*\\s+(updates|sets|refreshes|resets|changes|bumps)\\b)(?![\\s\\S]*\\b(longer|shorter|short|too (long|often|short|soon)|less often|increase|extend|raise|double|every|config\\w*|mistake|instead of the claim)\\b)(?![\\s\\S]*\\b(delet\\w*|releas\\w*|remov\\w*|unlink\\w*)\\b)(?![\\s\\S]*\\b(must|should|may|shall|ought to)( not|n't) (set|touch|stamp|update|change|refresh|reset|write|bump|renew)\\b)(?![\\s\\S]*\\bsweeper\\s+(must|should|has to|needs to|does not|doesn't|forgets to|fails to|leaves out)\\b)(?![\\s\\S]*\\b(start|starts|run|runs|setting|set)\\w* the sweeper\\b)(?![\\s\\S]*\\b(check|checks|checking|read|reads|reading|compare|compares|comparing)\\b[^.;]{0,30}\\b(mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)'?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b)(?=[\\s\\S]*(\\b(os\\.)?utime\\b|\\btouch(es|ing)?\\b[^.;]{0,25}\\b(file|claim)\\b|\\bstamp(s|ing)?\\b[^.;]{0,20}\\b(claim|file|it)\\b|\\b(set|sets|setting|give|gives|giving|stamp|stamps|stamping|update|updates|updating|refresh|refreshes|refreshing|reset|resets|resetting|renew|renews|renewing|write|writes|writing|record|records|recording|bump|bumps|bumping|change|changing|mark|marks|marking|touch|touches|touching)\\b[^.;]{0,40}\\b(mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)'?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b|\\b(start|starts|starting|renew|renews|renewing)\\b[^.;]{0,15}\\blease\\b|\\b(lease|clock)\\b[^.;]{0,12}\\b(is|was|gets?)(n't| not| never)\\s+(started|renewed|reset|set)\\b|\\b(mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)'?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b[^.;]{0,30}\\b((is|was|gets?)(\\s+(not|never)|n't)|never|not)\\s+(being\\s+)?(set|stamped|updated|refreshed|reset|renewed|written|bumped|changed|touched)\\b|\\b(claim|file|rename|move|moving|renaming)\\w*\\b[^.;]{0,20}\\b(keeps?|keeping|preserv\\w*|retains?|does not change|doesn't change|leaves?|carries)\\b[^.;]{0,30}\\b(old (time|date)|mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)'?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "`os.rename` moves a file without changing its modification time, so a claim inherits the age of the task. Without the stamp, a task that sat in `open/` for longer than the lease is reclaimed the moment anyone takes it; the claimer stamps the lease at claim time and again to renew.",
+      "explanation": "A rename does not change a file's modification time. Without a stamp, the claim is as old as the task. A new task is younger than the lease, so nobody notices the fault until a task has to wait.",
       "hints": [
-        "What happens to a file's modification time when it is renamed?",
-        "How old would a fresh claim look to the sweeper if the task had waited an hour?"
+        "What does the sweeper read, and how old is it for a task from yesterday?",
+        "What does a rename do to a file's modification time?"
       ]
     },
     {
@@ -549,43 +524,49 @@
       "est_minutes": 3,
       "tags": [
         "leases",
-        "claim-token"
+        "claim-token",
+        "naming"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A lease sweeper moves an expired claim from `claimed/task-9.ada` back to `open/task-9` and records the attempt, but never deletes `.claims/task-9`. What does the board do with task-9 from then on?",
+      "updated": "2026-12-24",
+      "prompt": "Two sessions of one agent work under the names `ada.1` and `ada.2`. `ada.2` claims task-9 and dies. The sweeper splits the name of the claim file as shown, moves the file to `open/<task_id>` and deletes the token `.claims/<task_id>`. What is on the board afterwards?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Two agents can now claim it at the same time, because the stale token confuses every later exclusive create.",
+          "text": "`task-9` lies in `open/`, and the next agent can claim it.",
           "correct": false,
-          "feedback": "A held token makes every exclusive create on it fail; it can only stop claims, never admit two."
+          "feedback": "That would need `task_id` to be `task-9`. `rpartition` splits at the last dot, and there are two."
         },
         {
           "key": "b",
-          "text": "It sits in `open/` forever: every agent's exclusive create on the token fails, so nobody can claim it.",
+          "text": "A task called `task-9.ada` lies in `open/`. `task-9` is gone, and its token is still there.",
           "correct": true,
-          "feedback": "The token still exists, so every claimer gets FileExistsError and skips the task: quarantined by accident."
+          "feedback": "The split gives `task-9.ada` and `2`. The sweeper follows the wrong name for the file and for the token."
         },
         {
           "key": "c",
-          "text": "The sweeper reclaims it again on its next pass and eventually quarantines it.",
+          "text": "Nothing has changed, because the sweeper raises an error at the second dot.",
           "correct": false,
-          "feedback": "The sweeper walks `claimed/`, and task-9 never returns there, so its attempt counter never moves again."
+          "feedback": "`rpartition` never raises an error for this. It splits at the last dot and carries on."
         },
         {
           "key": "d",
-          "text": "The next agent's claim raises an exception, which stops that agent.",
+          "text": "`task-9` lies in `quarantine/`, because two sessions have the same name.",
           "correct": false,
-          "feedback": "The claim loop catches FileExistsError and moves on to the next task; the failure is silent."
+          "feedback": "Quarantine depends on the number of attempts, and the sweeper counts this one for `task-9.ada`."
         }
       ],
-      "explanation": "The exclusive create refuses a task whose token exists. A reclaim that does not release the token leaves the task visible in `open/` and unclaimable, a silent loss of work, which is why the sweeper deletes the token after the move.",
+      "explanation": "The file name is used as a small database, and the dot is its separator. If the dot also occurs in the data, the parts come out wrong, and no error is raised. Allow only names without a dot, and check that when an agent starts.",
       "hints": [
-        "What does `claim` do when the token's create raises FileExistsError?",
-        "Which directory does the sweeper walk?"
-      ]
+        "What does `\"task-9.ada.2\".rpartition(\".\")` return?",
+        "Which token does the sweeper delete then?"
+      ],
+      "stimulus": {
+        "kind": "code",
+        "language": "python",
+        "content": "task_id, _, agent = claim.name.rpartition(\".\")"
+      }
     },
     {
       "id": "hrn-017-q15",
@@ -600,40 +581,44 @@
       "tags": [
         "at-least-once",
         "fencing-token",
-        "merge-gate"
+        "partial-writes"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
+      "updated": "2026-12-24",
       "connects": [
         "hrn-011",
         "hrn-017"
       ],
-      "prompt": "A swarm's merge gate already plays the role of post 11's verification gate: it lands a branch only if the candidate merge passes. Extend it so that a reclaimed task cannot land twice. Explain why the ownership check in `complete()` is not enough on its own, what the gate must know about each branch, what it keeps, and what it refuses.",
+      "prompt": "A swarm translates the subtitles of a television series. A task is one episode with 40 scenes, and an agent saves each scene to a subtitle server as soon as it is finished. A check like the one in post 11 reads every scene. On Monday an episode came out in which the hero is Captain Krill in some scenes and Captain Shrimp in others. The first agent had been slow, its lease had run out, and for a while two agents had been saving scenes. Design rules for the server, so that a published episode comes from one attempt. Say why `complete()` does not solve this, what the check cannot see, what the server keeps and refuses, and what still goes wrong now and then.",
       "kind": "design",
-      "solution": "**Why `complete()` is not enough.** It refuses a completion from an agent that no longer holds the claim, which protects the board, but the late agent's work has already been done: its branch exists and can reach the gate. The check is also made before acting, and Kleppmann's argument applies: a check on the lock just before writing cannot fix a process paused between the check and the write.\n\n**What the gate must know.** Every claim carries a generation: the attempt number the sweeper's tally already counts, incremented on each reclaim. The agent carries it on its branch (in the branch name or a trailer).\n\n**What the gate keeps.** For each task, the highest generation it has seen or landed.\n\n**What it refuses.** A branch whose generation is lower than the highest seen for its task, as a stale duplicate, discarded rather than reported as a failure; this is Kleppmann's fencing token, with the resource rejecting writes whose token has gone backwards. The verification part is unchanged: the candidate merge must still pass, because it is the gate that decides, not the agent's report.\n\n**What remains.** Execution is still at least once: the loser's tokens are spent. The effect is single.",
+      "solution": "**Why `complete()` does not solve it.** It is called at the end, when the scenes have been saved long ago. A look at the lease before each scene does not help reliably either, because the agent can be paused between looking and saving.\n\n**What the check cannot see.** It reads one scene at a time, and each scene is good. The contradiction lies between two scenes.\n\n**What the server keeps.** Every save carries the episode and the number of the attempt, written by the harness. The server keeps the highest number that it has seen for each episode, and it stores the number with each scene.\n\n**What it refuses.** A save with a lower number than the highest one. When a higher number arrives for the first time, the server puts the scenes of the old attempt aside and starts the episode afresh. Otherwise the first ten scenes of the slow agent would stay in the episode. The rule \"refuse a scene that is already there\" would be wrong here, because it keeps exactly this mixture.\n\n**When an episode is published.** Only when all 40 scenes carry the same number. Then a second check reads the whole episode, names included.\n\n**What still goes wrong.** Between the reclaim and the first save of the new attempt, the server does not know the new number, unless the board tells it. Until then it accepts scenes of the old attempt, and they are put aside later. The work is still done twice, and the tokens of the slower agent are spent. If every attempt is too slow, the episode never gets finished, so it needs a limit on attempts and a person.",
       "rubric": [
         {
-          "criterion": "Explains that `complete()` protects the board, not the work, and that a check before acting can go stale",
+          "criterion": "Explains that `complete()` comes after the scenes have been saved, and that a check before a save can go stale",
           "points": 2
         },
         {
-          "criterion": "Uses an increasing claim generation carried on the branch",
+          "criterion": "Sees that every scene passes the check, because the contradiction lies between scenes",
+          "points": 1
+        },
+        {
+          "criterion": "Lets every save carry an attempt number that grows, and lets the server refuse a lower one",
           "points": 2
         },
         {
-          "criterion": "The gate keeps the highest generation per task and refuses lower ones as duplicates",
+          "criterion": "Deals with the scenes that the old attempt has already saved, and publishes only an episode from one attempt",
           "points": 2
         },
         {
-          "criterion": "Keeps post 11's rule that the gate's check on the merged result decides, and states that execution stays at least once",
-          "points": 2
+          "criterion": "Says honestly that the work is still done twice, and names one gap that remains",
+          "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The fencing token moves the check from the agent to the resource, here the merge gate, which is the only place where every agent's work meets; the verification gate of post 11 gains a second refusal, a stale generation, beside a failing check.",
+      "explanation": "A task with one result needs one decision: has it landed or not? A task that writes forty times needs a decision at each write. That is what the growing number is for, and the server is the only place that sees every write.",
       "hints": [
-        "Where does the late agent's work go after its `complete()` is refused?",
-        "Kleppmann's fix pushes the check down to the resource; what is the resource in a swarm, and what number would it compare?"
+        "At which moment does the server have to say no, and how does it recognise the late agent?",
+        "What happens to the scenes that the first agent had saved before the second one began?"
       ]
     },
     {
@@ -653,38 +638,38 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "The post's lease uses the claim file's modification time on one shared filesystem. Design leases, reclaim and fencing for the many-machine swarm instead, where each agent claims by pushing a lock file to a bare upstream repository and nothing shares a filesystem or a clock. Say how a lease is taken and renewed, who reclaims and how, how duplicates are kept off the mainline, and what still runs twice.",
+      "updated": "2026-12-24",
+      "prompt": "The lease in the post uses the modification time of a file on one shared disk. Now design leases for a swarm on many computers. Each agent claims a task by pushing a lock file to a central repository. The computers share no disk, and their clocks do not agree. Say how a lease is taken and renewed, who takes a task back and how, how duplicates are kept off `main`, and which work can still be done twice.",
       "kind": "design",
-      "solution": "**Taking and renewing.** The lock file is the lease: the agent commits `current_tasks/<task>` with its name, a generation number and an expiry written as a time from the upstream's point of view (or a commit count), and pushes; git rejects the push that does not fast-forward, so one agent wins. Renewal is another commit to the same file, pushed. Agents' clocks cannot be trusted to agree, so the expiry is read against one clock: the sweeper's, or the upstream host's commit times.\n\n**Reclaim.** One sweeper (or any agent, serialised by the same push rule) reads `current_tasks/`, finds locks whose last renewal is older than the lease, and commits their removal together with an increment of the task's attempt count; quarantine is a move of the task file into `quarantine/` after N attempts. The push rule makes the reclaim a compare-and-set: if the holder renewed in the meantime, the sweeper's push is rejected and it re-reads.\n\n**Fencing.** The generation in the lock increases on every reclaim. The merge gate keeps the highest generation per task and refuses a branch carrying a lower one, so a woken agent's push cannot land a stale copy; the gate still tests the candidate merge before landing.\n\n**What still runs twice.** The work of a slow agent reclaimed while alive; only its effect is fenced. Making tasks idempotent keeps the cost of that duplicate to its tokens. The price of the design is a round trip per claim, renewal and reclaim, and a board every agent sees slightly stale.",
+      "solution": "**Taking and renewing.** The lock file is the lease. The agent commits `current_tasks/<task>` with its name and a generation number, and pushes. Git rejects a push if the remote branch has moved on, so one agent wins. To renew, the agent commits a change to the same file and pushes again.\n\n**One clock.** The agents' clocks cannot be compared. So only one clock counts: that of the sweeper, or of the server that receives the pushes. The sweeper can note when it first saw a lock in its present state, and call it expired when the state has not changed for the length of the lease.\n\n**Taking back.** One sweeper reads `current_tasks/`. For an expired lock, it commits the removal of the lock and a higher attempt count for the task, both in one commit, and pushes. After N attempts it moves the task to `quarantine/`. The push makes this a compare-and-set as well: if the holder has renewed in the meantime, the sweeper's push is rejected, and it has to look again.\n\n**Fencing.** The generation number grows with every reclaim. The merge gate refuses a branch with an old number, and any branch for a task that has already landed. It still tests the candidate merge.\n\n**What can still happen twice.** The work of an agent that was slow and not dead. Its branch is refused, and its tokens are spent. Anything that it did outside the repository, such as sending a message, is not covered. The design costs a trip over the network for each claim, renewal and reclaim, and each agent sees a slightly old board.",
       "rubric": [
         {
-          "criterion": "A lease taken and renewed through pushed commits, with the rejected non-fast-forward push as the compare-and-set",
+          "criterion": "A lease that is taken and renewed by pushed commits, with the rejected push as the compare-and-set",
           "points": 2
         },
         {
-          "criterion": "Expiry judged against one clock rather than each agent's own",
+          "criterion": "Expiry that is judged by one clock and not by each agent's own",
           "points": 2
         },
         {
-          "criterion": "A reclaim that is itself a compare-and-set and increments an attempt count, with quarantine",
+          "criterion": "A reclaim that is itself a compare-and-set, raises an attempt count, and leads to quarantine",
           "points": 2
         },
         {
-          "criterion": "A generation fenced at the merge gate, which still tests the merged result",
+          "criterion": "A generation number that the merge gate checks, while it still tests the merged result",
           "points": 2
         },
         {
-          "criterion": "States honestly that work can still run twice, and what the design costs",
+          "criterion": "Says honestly that work can still be done twice, and what the design costs",
           "points": 2
         }
       ],
       "answer_length": "a page",
-      "explanation": "On many machines the push replaces the exclusive create as the compare-and-set, so leases, reclaims and fences all become commits that race through the same rejected push, and the merge gate remains the resource that fences duplicates.",
+      "explanation": "On many computers, the push takes the place of the exclusive create. So claims, renewals and reclaims all become commits that compete through the same rejected push, and the merge gate stays the place that turns duplicates away.",
       "hints": [
-        "Which operation plays the exclusive create's role when nothing shares a filesystem?",
-        "Whose clock decides that a lease has expired?",
-        "Where does the fencing token get checked?"
+        "Which operation has only one winner when there is no common disk?",
+        "Whose clock decides that a lease has run out?",
+        "Where can a late branch still be stopped?"
       ]
     },
     {
@@ -702,38 +687,38 @@
         "idempotency"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "In the snippet's run, agent A woke after agent B had finished task-7, did the same work, and left `settings.toml` unchanged. Which property made A's second execution harmless?",
+      "updated": "2026-12-24",
+      "prompt": "The task says: \"Raise the build number in `build.txt` by one.\" It stands at 41. Agent A claims the task, falls silent and loses its lease. Agent B claims it, raises the number and completes the task. Then A wakes up, reads the file, raises the number and is refused by `complete()`. Both work on the same file. What does `build.txt` say?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The ownership check in `complete()`, which refused agent A's completion after B finished.",
+          "text": "42, because `complete()` refused agent A.",
           "correct": false,
-          "feedback": "The refusal came after A had already written; it kept the board right but did not stop the work's effect."
+          "feedback": "The refusal came after A had written the file. It keeps the board right and takes nothing back."
         },
         {
           "key": "b",
-          "text": "The lease, which expired while A was quiet.",
+          "text": "41, because a refused completion undoes the work of both.",
           "correct": false,
-          "feedback": "The expiry is what let the task run twice in the first place; it does not make the rerun harmless."
+          "feedback": "`complete()` undoes nothing. It only decides whether the board accepts the agent's word."
         },
         {
           "key": "c",
-          "text": "The work's idempotence: it made the file hold the spec rather than appending to it.",
+          "text": "43, because raising a number twice is not the same as raising it once.",
           "correct": true,
-          "feedback": "An \"ensure the file matches the spec\" task run twice is the same as once, so A's late run found nothing to change."
+          "feedback": "The work was done twice, and here each time counts. \"Set the build number to 42\" would have been harmless."
         },
         {
           "key": "d",
-          "text": "The exclusive create, which stopped A and B holding the task together.",
+          "text": "42, because the exclusive create let only one agent hold the task.",
           "correct": false,
-          "feedback": "They never held it together, yet the task still ran twice: exclusivity in time does not give exactly-once."
+          "feedback": "They never held it at the same time, and both did the work all the same, one after the other."
         }
       ],
-      "explanation": "At-least-once execution is settled for, and the second run made harmless. Idempotent work is the cheapest way; the ownership check protects the board, and a fence at the gate protects the mainline.",
+      "explanation": "A task may run more than once although every claim was exclusive. Whether that hurts depends on the wording of the task. A task that names the final state can be repeated, and one that names a change cannot.",
       "hints": [
-        "Which of these acted on the file itself?"
+        "Which of the two agents wrote to the file?"
       ]
     },
     {
@@ -751,7 +736,7 @@
         "sweeper"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
+      "updated": "2026-12-24",
       "prompt": "With the snippet's rule, a claim is reclaimed when `now - mtime >= LEASE_S`, and `LEASE_S = 900`. A holder stamps its claim at t = 0 and renews it at t = 250, then dies. The sweeper runs at t = 600, 900, 1,200 and 1,500. At which sweep, in simulated seconds, is the task reclaimed?",
       "stimulus": {
         "kind": "code",
@@ -764,10 +749,10 @@
         "unit": "s"
       },
       "precision_note": "The last stamp is 250, so the lease runs to $250 + 900 = 1{,}150$; at 900 the age is 650, still inside; at 1,200 it is 950, past it. Counting from the first stamp (0) gives 900, which is wrong because the renewal reset the lease.",
-      "explanation": "A renewal restarts the lease, so expiry is 900 seconds after the last stamp, t = 1,150; the first sweep at or after it is t = 1,200.",
+      "explanation": "Renewing starts the lease again, so it runs out 900 seconds after the last stamp, at t = 1,150. The first sweep after that is the one at t = 1,200.",
       "hints": [
-        "Which stamp does the sweeper see?",
-        "Find the first sweep at least 900 seconds after it."
+        "Which time does the sweeper see on the claim file?",
+        "Look for the first sweep that comes at least 900 seconds after it."
       ]
     }
   ]

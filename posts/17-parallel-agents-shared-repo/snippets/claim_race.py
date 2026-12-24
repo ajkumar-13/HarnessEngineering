@@ -1,11 +1,12 @@
-"""Post 17, Make it run: the companion's task board drained by eight threads, with no double claim.
+"""Eight threads empty one task board. Does any task go to two of them?
 
-The board is `TaskBoard` from snippets/project/parallel-agents/src, imported unchanged. Each trial adds 400 tasks to a
-fresh board in a temporary directory, releases eight agent threads together through a `threading.Barrier`, and
-lets every agent call `claim` until it returns None. A double claim is a task that two agents were both told
-they own. The trials are repeated because a race that is rare in one trial is still a race. Which agent wins
-which task changes from run to run, so the per-agent split is printed last and is not part of the result.
-Standard library only.
+The board is `TaskBoard` from the project that belongs to post 17. In each trial, 400 tasks lie on a fresh board
+in a temporary folder. Eight threads, one for each agent, wait at a barrier and start together. Each one calls
+`claim` until it returns None. A double claim is a task that two agents were both told they own.
+
+What to look for: the row of zeros. We repeat the trial eight times, because a race that shows up rarely is still
+a race. The last line shows how many tasks each agent got in the first trial. It changes from run to run, and it
+says nothing about whether the board is right.
 """
 import sys
 import tempfile
@@ -27,7 +28,7 @@ def drain(board, n_threads=THREADS):
     barrier = threading.Barrier(n_threads)
 
     def agent(name):
-        barrier.wait()                       # every agent reaches for the head task at the same instant
+        barrier.wait()                       # all agents reach for the first task at the same instant
         while (task := board.claim(name)) is not None:
             with lock:
                 claims.append((name, task))

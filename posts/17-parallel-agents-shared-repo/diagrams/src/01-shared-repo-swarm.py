@@ -1,10 +1,10 @@
-"""Post 17, the hero: the companion's task board mid-flight, three agents and no coordinator.
+"""Post 17, the hero: the project's task board mid-flight, three agents and no coordinator.
 
 Run from the series root:  uv run python posts/17-parallel-agents-shared-repo/diagrams/src/01-shared-repo-swarm.py
 Writes posts/17-parallel-agents-shared-repo/diagrams/01-shared-repo-swarm.svg.
 A state form (hrn_fig_design.md section 4): the board's three directories are state cards, green; the .claims
 token directory is a gate, purple, because its job is to exclude; the agents are act cards, orange. The board
-drawn is computed: the script drives the companion's TaskBoard (snippets/project/parallel-agents/src, unchanged) through
+drawn is computed: the script drives the project's TaskBoard (snippets/project/parallel-agents/src, unchanged) through
 the sequence the figure shows, asserts every directory listing it draws, and asserts that a second exclusive
 create of grace's token raises FileExistsError.
 """
@@ -48,20 +48,20 @@ assert LOSER == "FileExistsError"
 
 fig = Figure(
     "01-shared-repo-swarm", "No coordinator: an exclusive create decides each claim",
-    "The companion's task board mid-flight. On the left, three directories in the repository drawn as state: "
+    "The project's task board in the middle of its work. On the left, three directories in one shared folder drawn as state: "
     "open holds task-7; claimed holds task-4.ada, task-5.linus and task-6.grace; done holds task-1, task-2 and "
     "task-3. Below them the .claims directory holds one token per task taken, task-1 to task-6. On the right, "
     "three agents with no coordinator: ada holds task-4 and finished task-1, linus holds task-5 and finished "
     "task-2, and grace, who finished task-3, has just claimed task-6 in "
     "two steps, an exclusive create of the token .claims/task-6 and then the rename of open/task-6 to "
     "claimed/task-6.grace. A second agent creating the same token gets FileExistsError and moves on.",
-    subtitle="Computed from the companion's board: three tasks done, three held, one open, one token per claim.",
+    subtitle="Computed from the project's board: three tasks done, three held, one open, one token per claim.",
     data_w=True)
 
-# the board: state, in the repository
+# the board: state, one folder outside the worktrees
 board_box = Box(40, 112, 472, 360)
 fig.outline(board_box, "state", width=1.5, radius=8)
-fig.text(56, 140, "task board: files in the repository", "head", color="state")
+fig.text(56, 140, "task board: one folder for all agents", "head", color="state")
 COLS = [("open/", LIST["open"]), ("claimed/", LIST["claimed"]), ("done/", LIST["done"])]
 for k, (name, files) in enumerate(COLS):
     x = 56 + k * 152

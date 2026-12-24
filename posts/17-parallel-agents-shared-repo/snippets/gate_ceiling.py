@@ -1,17 +1,17 @@
-"""Post 17, sections 8 and 10: the merge-gate ceiling and the chance of a failure somewhere in a round.
+"""Three small sums for sections 8 and 10 of post 17: how many agents a merge gate can feed, how fast a gate
+must be, and how often something fails.
 
-Closed forms, with illustrative inputs:
+  throughput   N agents each finish a checked branch every T minutes. One merge gate takes G minutes for each
+               branch, one at a time. Landings per hour = min(60 N / T, 60 / G). The gate is full at N* = T / G.
+  Stripe       Over 1,300 merged pull requests a week are written by agents (Stripe's own report, 19 February
+               2026). We ask how many minutes each would have if they were spread evenly over the 168 hours of a
+               week and all went through one gate. Stripe does not say that they do.
+  failures     Each agent fails at a task with probability p, independently of the others. In a round of N tasks,
+               at least one fails with probability 1 - (1 - p)^N.
 
-  throughput   N agents each produce a verified branch every T minutes; one serialised merge gate takes G
-               minutes per candidate. Landings per hour = min(60 N / T, 60 / G); the gate saturates at N* = T / G.
-  Stripe       1,300 AI pull requests a week (reported by MindStudio, 9 April 2026), spread evenly over the 168
-               hours of a week and landed through one serialised gate, leave the gate this many minutes each.
-  failures     each agent fails a task independently with probability p; a round of N parallel tasks contains at
-               least one failure with probability 1 - (1 - p)^N.
-
-Standard library only.
+What to look for: the column "gain", which falls to zero. T, G and p are invented.
 """
-T, G = 30, 8                       # illustrative: a 30-minute task, an 8-minute gate
+T, G = 30, 8                       # invented: a 30-minute task, an 8-minute gate
 AGENTS = (1, 2, 3, 4, 8, 16)
 
 

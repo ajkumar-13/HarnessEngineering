@@ -1,13 +1,13 @@
 id: hrn-017
 slug: 17-parallel-agents-shared-repo
 title: "17 - Parallel agents on a shared repo: worktrees and task-claiming"
-summary: "Many agents can share one repository with no orchestrator: each claims a task by an exclusive file create and edits in its own git worktree, while a merge gate, leases and idempotent work absorb conflicts and tasks that run twice."
+summary: "How many agents share one repository without a leader. Each claims a task by creating a file that only one can create, and edits in its own worktree. Leases, a merge gate and repeatable work handle silent agents and conflicts."
 date: 2026-08-21
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part IV - Scale and orchestration"
 level: advanced
-reading_time: 29
+reading_time: 24
 tags: [harness-engineering, scale-and-orchestration, parallel-agents, task-claiming, worktrees, leases, at-least-once]
 hero: diagrams/01-shared-repo-swarm.svg
 prerequisites: [hrn-016]

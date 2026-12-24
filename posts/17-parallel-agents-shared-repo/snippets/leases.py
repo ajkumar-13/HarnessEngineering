@@ -1,19 +1,19 @@
-"""Post 17, sections 4 and 9: a lease sweeper and a fourth state on top of the companion's board.
+"""Claims that run out: a lease, a sweeper that takes expired tasks back, and a folder for hopeless ones.
 
-The board is `TaskBoard` from snippets/project/parallel-agents/src, imported unchanged; the lease, the sweeper and the
-`quarantine/` state are this snippet's, because the companion ships none of them. A lease is the claim file's
-modification time: the claimer stamps it when it takes the task and again to renew it. The stamp is needed
-because `os.rename` keeps a file's modification time, so a claim would otherwise look as old as the task.
+The board is `TaskBoard` from the project that belongs to post 17. The lease, the sweeper and the folder
+`quarantine/` exist only in this script. The lease is the modification time of the claim file. The agent sets it
+when it takes the task, and again to renew. It has to, because `os.rename` keeps a file's modification time, and
+the claim would otherwise look as old as the task.
 
-The clock is simulated (seconds from 0), so the run is deterministic and takes no time. Two scenes:
+The clock is simulated, in seconds from 0, so nothing here really waits. Two scenes:
 
-  at-least-once   agent-a claims task-7 and goes quiet; the lease expires and the sweeper reopens the task;
-                  agent-b claims it and finishes; agent-a wakes and finishes too. The task ran twice. Its work is
-                  idempotent, so the second run changes nothing, and the companion's ownership check refuses
-                  the second completion.
-  quarantine      every holder of task-9 dies; after three reclaims the task leaves the rotation.
+  at-least-once   agent-a claims task-7 and goes quiet. The lease expires, agent-b does the task, and then
+                  agent-a wakes up and does it too. Look at the two lines at t = 1800: the second run changes
+                  nothing, because the work is idempotent, and the board refuses the second completion.
+  quarantine      Every holder of task-9 dies. After three attempts the task leaves the rotation.
 
-Standard library only.
+What this sweeper does not handle: an agent that dies between creating its token and moving the task, names of
+agents with a dot in them, and a second sweeper running at the same time.
 """
 import os
 import sys
@@ -25,12 +25,12 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "posts" / "17-parallel-agents-shared-repo" / "snippets" / "project" / "parallel-agents" / "src"))
 from parallel_agents import TaskBoard  # noqa: E402
 
-EPOCH = 1_800_000_000          # the simulated clock's zero, as a file time
+EPOCH = 1_800_000_000          # zero on the simulated clock, as a file time
 LEASE_S, MAX_ATTEMPTS = 900, 3
 
 
 def stamp(claim, now):
-    """Take or renew the lease: the claim file's modification time is the moment it was last renewed."""
+    """Take or renew the lease: set the claim file's modification time to `now`."""
     os.utime(claim, (EPOCH + now, EPOCH + now))
 
 
@@ -57,7 +57,7 @@ def reclaim_stale(root, now):
 
 
 def ensure(path, content):
-    """Idempotent work: make the file hold `content`. Running it twice is the same as running it once."""
+    """Idempotent work: make the file hold `content`. Doing it twice leaves the same file as doing it once."""
     if path.exists() and path.read_text(encoding="utf-8") == content:
         return "unchanged"
     path.write_text(content, encoding="utf-8")
