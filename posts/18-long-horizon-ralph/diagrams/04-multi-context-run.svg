@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-04-multi-context-run-title" aria-describedby="hrn-04-multi-context-run-desc">
-<title id="hrn-04-multi-context-run-title">The window resets; the work only climbs</title>
+<title id="hrn-04-multi-context-run-title">The windows start again; the commits add up</title>
 <desc id="hrn-04-multi-context-run-desc">Two computed charts of the snippet's honest run over four iterations. Top, tokens in the window: each iteration rises from its re-entry context, 236, 315, 338 and 345 tokens, to its end, 307, 401, 423 and 449, and the window is discarded at the reset; a dotted line marks the 208-token frozen prefix every re-entry starts from; a dashed muted line shows one context carrying every iteration, growing to 956. Bottom, two staircases: commits rise by one every iteration from 1 to 5, while criteria passing the gate go 0, 1, 1, 2, 3, flat at iteration 2 where the agent's claim failed the gate.</desc>
 <style>
   :root {
@@ -140,7 +140,7 @@
 <clipPath id="hrn-04-multi-context-run-clip-2"><rect x="90" y="498" width="660" height="108"/></clipPath>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="497">The window resets; the work only climbs</text>
+<text x="40" y="48" class="t-title" data-w="556">The windows start again; the commits add up</text>
 <text x="40" y="76" class="t-subtitle" data-w="618">Computed by ralph_driver.py, a toy build of three criteria; token counts are illustrative.</text>
 <text x="40" y="144" class="t-head" data-w="434">Tokens in the window, one fresh window per iteration</text>
 <g data-grid="skip">

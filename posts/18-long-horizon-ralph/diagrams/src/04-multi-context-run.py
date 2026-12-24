@@ -45,7 +45,7 @@ def steps(vals):
 
 
 fig = Figure(
-    "04-multi-context-run", "The window resets; the work only climbs",
+    "04-multi-context-run", "The windows start again; the commits add up",
     "Two computed charts of the snippet's honest run over four iterations. Top, tokens in the window: each iteration "
     f"rises from its re-entry context, {starts[0]}, {starts[1]}, {starts[2]} and {starts[3]} tokens, to its end, "
     f"{ends[0]}, {ends[1]}, {ends[2]} and {ends[3]}, and the window is discarded at the reset; a dotted line marks "

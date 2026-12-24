@@ -31,8 +31,8 @@ fig = Figure(
     "Top, a green band of four files on disk that survive every reset: the spec, saying what done means, written by "
     "a human; handoff.md, where the work stands, rewritten each iteration; status.json, one pass bit per check, "
     "written by the gate; and the git history, one commit per iteration. Below, one iteration as four cards left to right: "
-    "a fresh process with an empty window reads the files; it does one task and commits it; the driver's gate runs "
-    "every check and writes the pass bits; the process exits and the window is discarded; an arrow runs back to the "
+    "a fresh process with an empty window reads the files; it does one task and commits it; the process exits and the "
+    "window is discarded; the driver's gate runs every check and writes the pass bits; an arrow runs back to the "
     "start. Bottom, four purple diamonds: the driver stops on every check passing, exit (1); 50 iterations, exit (2); "
     "3 rounds with no new commit, exit (4); or spec bytes that moved, spec_moved.",
     subtitle="One task per fresh process against files on disk; after each one the driver checks, then decides.",
@@ -54,8 +54,8 @@ LY, LW, LH = 368, 196, 108
 COLS = [40, 268, 496, 724]
 STEPS = [("fresh context", ["a new process,", "an empty window"], "model"),
          ("one task", ["build it, commit it,", "rewrite the handoff"], "act"),
-         ("the gate", ["the driver runs every", "check, writes the bits"], "gate"),
-         ("reset", ["the process exits;", "the window is discarded"], None)]
+         ("reset", ["the process exits;", "the window is discarded"], None),
+         ("the gate", ["the driver runs every", "check, writes the bits"], "gate")]
 cards = []
 for x, (head, lines, role) in zip(COLS, STEPS):
     fig.card(x, LY, LW, LH, heading=head, lines=lines, color=role)
@@ -71,8 +71,8 @@ fig.arrow((COLS[3] + LW // 2, LY + LH), (COLS[0] + LW // 2, LY + LH), via=((COLS
 BB = BY + BH
 fig.arrow((COLS[0] + 72, BB), (COLS[0] + 72, LY), label="reads all four", side="right", color="state")
 fig.arrow((COLS[1] + 98, LY), (COLS[1] + 98, BB), label="handoff, commit", side="right", color="state")
-fig.arrow((COLS[2] + 98, LY), (COLS[2] + 98, BB), label="pass bits", side="right", color="state")
-fig.text(COLS[3] + 16, BB + 44, "nothing goes up", "note")
+fig.arrow((COLS[3] + 98, LY), (COLS[3] + 98, BB), label="pass bits", side="right", color="state")
+fig.text(COLS[2] + 16, BB + 44, "nothing goes up", "note")
 
 # the driver's stops
 GY = 600

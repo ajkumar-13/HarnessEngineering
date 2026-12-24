@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-01-ralph-loop-title" aria-describedby="hrn-01-ralph-loop-desc">
 <title id="hrn-01-ralph-loop-title">The window is thrown away; the disk keeps the work</title>
-<desc id="hrn-01-ralph-loop-desc">Top, a green band of four files on disk that survive every reset: the spec, saying what done means, written by a human; handoff.md, where the work stands, rewritten each iteration; status.json, one pass bit per check, written by the gate; and the git history, one commit per iteration. Below, one iteration as four cards left to right: a fresh process with an empty window reads the files; it does one task and commits it; the driver's gate runs every check and writes the pass bits; the process exits and the window is discarded; an arrow runs back to the start. Bottom, four purple diamonds: the driver stops on every check passing, exit (1); 50 iterations, exit (2); 3 rounds with no new commit, exit (4); or spec bytes that moved, spec_moved.</desc>
+<desc id="hrn-01-ralph-loop-desc">Top, a green band of four files on disk that survive every reset: the spec, saying what done means, written by a human; handoff.md, where the work stands, rewritten each iteration; status.json, one pass bit per check, written by the gate; and the git history, one commit per iteration. Below, one iteration as four cards left to right: a fresh process with an empty window reads the files; it does one task and commits it; the process exits and the window is discarded; the driver's gate runs every check and writes the pass bits; an arrow runs back to the start. Bottom, four purple diamonds: the driver stops on every check passing, exit (1); 50 iterations, exit (2); 3 rounds with no new commit, exit (4); or spec bytes that moved, spec_moved.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -172,14 +172,14 @@
 <text x="284" y="400" class="t-head" data-w="70">one task</text>
 <text x="284" y="432" class="t-label" data-w="121">build it, commit it,</text>
 <text x="284" y="456" class="t-label" data-w="127">rewrite the handoff</text>
-<rect x="496" y="368" width="196" height="108" rx="8" class="f-purple-soft s-purple-line w1"/>
-<text x="512" y="400" class="t-head" data-w="67">the gate</text>
-<text x="512" y="432" class="t-label" data-w="137">the driver runs every</text>
-<text x="512" y="456" class="t-label" data-w="141">check, writes the bits</text>
-<rect x="724" y="368" width="196" height="108" rx="8" class="card"/>
-<text x="740" y="400" class="t-head" data-w="42">reset</text>
-<text x="740" y="432" class="t-label" data-w="118">the process exits;</text>
-<text x="740" y="456" class="t-label" data-w="161">the window is discarded</text>
+<rect x="496" y="368" width="196" height="108" rx="8" class="card"/>
+<text x="512" y="400" class="t-head" data-w="42">reset</text>
+<text x="512" y="432" class="t-label" data-w="118">the process exits;</text>
+<text x="512" y="456" class="t-label" data-w="161">the window is discarded</text>
+<rect x="724" y="368" width="196" height="108" rx="8" class="f-purple-soft s-purple-line w1"/>
+<text x="740" y="400" class="t-head" data-w="67">the gate</text>
+<text x="740" y="432" class="t-label" data-w="137">the driver runs every</text>
+<text x="740" y="456" class="t-label" data-w="141">check, writes the bits</text>
 <path d="M236,424 L265,424" class="flow" marker-end="url(#hrn-01-ralph-loop-arrow)"/>
 <path d="M464,424 L493,424" class="flow" marker-end="url(#hrn-01-ralph-loop-arrow)"/>
 <path d="M692,424 L721,424" class="flow" marker-end="url(#hrn-01-ralph-loop-arrow)"/>
@@ -189,9 +189,9 @@
 <text x="124" y="336" class="t-note f-green-ink" data-w="88">reads all four</text>
 <path d="M368,368 L368,295" class="s-green w15 nofill" marker-end="url(#hrn-01-ralph-loop-arrow-green)"/>
 <text x="380" y="336" class="t-note f-green-ink" data-w="110">handoff, commit</text>
-<path d="M592,368 L592,295" class="s-green w15 nofill" marker-end="url(#hrn-01-ralph-loop-arrow-green)"/>
-<text x="604" y="336" class="t-note f-green-ink" data-w="61">pass bits</text>
-<text x="740" y="336" class="t-note" data-w="109">nothing goes up</text>
+<path d="M824,368 L824,295" class="s-green w15 nofill" marker-end="url(#hrn-01-ralph-loop-arrow-green)"/>
+<text x="836" y="336" class="t-note f-green-ink" data-w="61">pass bits</text>
+<text x="512" y="336" class="t-note" data-w="109">nothing goes up</text>
 <text x="40" y="576" class="t-head" data-w="158">The driver stops on</text>
 <path d="M52,598.4 L61.6,608 L52,617.6 L42.4,608 Z" class="f-purple s-surface w1"/>
 <text x="72" y="612" class="t-label" data-w="130">every check passes</text>

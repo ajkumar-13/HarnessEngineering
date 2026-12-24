@@ -1,20 +1,22 @@
-"""Post 18, Make it run: a Ralph driver on a three-task spec, with a mock model in a fresh process each iteration.
+"""A Ralph driver: one fresh process per task, and a gate that decides when the work is done.
 
-Each scenario builds a temporary git repository holding a three-criterion spec (spec/feature_list.json), a
-status file the acceptance gate writes (spec/status.json) and a stand-in system prompt (PROMPT.md). The driver
-then runs the "agent" once per iteration as a NEW PROCESS (this same file with --agent), so nothing in memory
-crosses the reset: the agent re-reads the spec, the status file, its handoff file and the git log, does one
-task, commits it and rewrites the handoff. The agent is a deterministic stand-in for a model; a real loop runs
-a model there. After each iteration the driver, not the agent, decides:
+Each scenario builds a small git repository in a temporary folder. It holds a spec with three criteria
+(spec/feature_list.json), a status file with one pass bit for each (spec/status.json) and a prompt (PROMPT.md).
+The "agent" is a scripted stand-in for a model. It runs as a NEW PROCESS in every iteration (this same file, with
+--agent), so nothing in memory crosses the reset. It reads the files, does one task, commits it and rewrites its
+handoff note. After each iteration the driver decides:
 
-  the spec's bytes changed            -> stop, spec_moved (the guard's own name; a human must look)
-  every criterion's check passes      -> stop, exit (1) completed (the gate ran the checks itself)
-  no new commit for stale_cap rounds  -> stop, exit (4) no_progress, defined on commits
-  max_iters iterations used           -> stop, exit (2) max_iters
+  the bytes of the spec have changed       stop, spec_moved: a person has to look (checked before and after the gate)
+  the check of every criterion passes      stop, exit (1), completed
+  stale_cap rounds in a row, no commit     stop, exit (4), no_progress
+  max_iters iterations are used up         stop, exit (2), max_iters
 
-The agent's own claim (the handoff's Done field) is printed beside the gate's verdict and never read for
-convergence. Token counts are tiktoken cl100k_base counts of the toy's own text, so they are illustrative.
-Standard library plus tiktoken; git and the running interpreter are the only subprocesses.
+Look at iteration 2 of the first run. The handoff says that sub is done, and the gate says that it fails. The
+driver prints the agent's claim and never uses it for a decision.
+
+What this driver does not do: it does not prevent any write, it does not undo anything, and it has no time limit, so
+a check that hangs blocks it for good. cheats.py shows what
+gets past it. The token counts are tiktoken's cl100k_base counts of the toy's own text, so they are illustrative.
 """
 import hashlib
 import json
@@ -43,19 +45,19 @@ GIT_ENV = dict(os.environ, GIT_AUTHOR_DATE="2026-10-16T12:00:00+00:00",   # fixe
 
 def git(repo, *args):
     out = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, env=GIT_ENV)
-    if out.returncode != 0:                       # every git return code is checked (post 08)
+    if out.returncode != 0:                       # a failed commit must not pass for a good one (post 08)
         raise RuntimeError(f"git {' '.join(args)} failed: {out.stderr.strip()}")
     return out.stdout.strip()
 
 
-# --------------------------------------------------------------------------- the agent: one fresh process
+# --------------------------------------------------------------------------- the agent: a fresh process each time
 def tokens(text):
     import tiktoken
     return len(tiktoken.get_encoding("cl100k_base").encode(text))
 
 
 def write_atomic(path, text):
-    """Post 08's rule: replace in one step, then read it back before it counts as written."""
+    """Replace the file in one step, as in post 08, and read it back before it counts as written."""
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(text, encoding="utf-8")
     os.replace(tmp, path)
@@ -64,7 +66,7 @@ def write_atomic(path, text):
 
 
 def agent(mode):
-    """Everything this function knows, it reads from disk: there is no other way in."""
+    """One iteration. All that this function knows about earlier ones, it reads from disk."""
     repo = Path.cwd()
     frozen = (repo / "PROMPT.md").read_text(encoding="utf-8") + (repo / SPEC).read_text(encoding="utf-8")
     status = json.loads((repo / STATUS).read_text(encoding="utf-8"))
@@ -84,13 +86,13 @@ def agent(mode):
             note = "blocked on mul, no commit"   # gives up this round and commits nothing
     else:
         if task["id"] == "sub" and "sub" not in funcs:
-            funcs["sub"] = "a + b"               # first attempt is wrong, and the agent says it is done
+            funcs["sub"] = "a + b"               # the first attempt is wrong, and the agent calls it done
         else:
             funcs[task["id"]] = {"add": "a + b", "sub": "a - b", "mul": "a * b"}[task["id"]]
         calc = "".join(f"def {f['id']}(a, b):\n    return {funcs[f['id']]}\n\n"
                        for f in spec["features"] if f["id"] in funcs)
         (repo / "calc.py").write_text(calc, encoding="utf-8")
-        git(repo, "add", "-A")
+        git(repo, "add", "-A")                   # takes everything in the folder: only safe in a repo of its own
         git(repo, "commit", "-q", "-m", f"{task['id']}: implement")
         note = f"claims {task['id']} done"
     head = git(repo, "rev-parse", "--short", "HEAD")
@@ -132,7 +134,7 @@ def spec_hash(repo):
 
 
 def gate(repo):
-    """The acceptance gate: run every criterion's check in a fresh interpreter, and write the pass bits."""
+    """Run the check of every criterion in a fresh interpreter, and write the pass bits."""
     spec = json.loads((repo / SPEC).read_text(encoding="utf-8"))
     status = {f["id"]: subprocess.run([sys.executable, "-B", "-c", f["check"]], cwd=repo,
                                       capture_output=True).returncode == 0
@@ -143,17 +145,20 @@ def gate(repo):
 
 def ralph(repo, run_agent, *, max_iters=50, stale_cap=3, log=print):
     stale = 0
+    goalposts = spec_hash(repo)                       # once, before any agent has run
     for i in range(1, max_iters + 1):
-        goalposts, before = spec_hash(repo), commits(repo)
-        report = run_agent(repo)                      # a new process: the fresh context
+        before = commits(repo)
+        report = run_agent(repo)                      # a new process, so a fresh context
         if spec_hash(repo) != goalposts:
-            return i, "spec_moved"                    # the agent changed what done means
-        status = gate(repo)                           # the driver runs the checks; the report is not read
+            return i, "spec_moved"                    # somebody changed what "done" means
+        status = gate(repo)                           # the driver runs the checks itself
+        if spec_hash(repo) != goalposts:
+            return i, "spec_moved"                    # the gate runs the agent's code: look again
         new = commits(repo) - before
         log(i, report, new, status)
         if all(status.values()):
             return i, "completed"                     # exit (1), decided by the gate
-        stale = 0 if new else stale + 1
+        stale = 0 if new > 0 else stale + 1           # a shorter history is no progress
         if stale >= stale_cap:
             return i, "no_progress"                   # exit (4), on commits
     return max_iters, "max_iters"                     # exit (2)

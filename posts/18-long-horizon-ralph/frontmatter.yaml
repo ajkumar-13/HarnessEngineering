@@ -1,13 +1,13 @@
 id: hrn-018
 slug: 18-long-horizon-ralph
 title: "18 - Long-horizon and multi-context execution: Ralph loops and context bridging"
-summary: "Work bigger than one window runs as a Ralph loop: a fresh context per task against a spec on disk, a cached frozen prefix, and a driver whose gate and guards decide when to stop."
+summary: "Work bigger than one window runs as a Ralph loop: a fresh context for each task, a spec on disk, and a driver that decides when to stop. What the resets cost, and what gets past the driver's guards."
 date: 2026-08-25
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part IV - Scale and orchestration"
 level: advanced
-reading_time: 24
+reading_time: 20
 tags: [harness-engineering, scale, long-horizon, ralph-loop, context-bridging, prompt-caching]
 hero: diagrams/01-ralph-loop.svg
 prerequisites: [hrn-009]

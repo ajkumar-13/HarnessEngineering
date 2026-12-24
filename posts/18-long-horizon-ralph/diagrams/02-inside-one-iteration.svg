@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-inside-one-iteration-title" aria-describedby="hrn-02-inside-one-iteration-desc">
 <title id="hrn-02-inside-one-iteration-title">Stable first: the frozen prefix, then what moved</title>
-<desc id="hrn-02-inside-one-iteration-desc">Left, one iteration's context as a stack read top to bottom. PROMPT.md, the system prompt, and the spec are bracketed as the frozen prefix, 208 tokens in the snippet's toy build and byte-identical in every iteration, so a prompt cache can serve them. Below them status.json, handoff.md, the git log and the source file are bracketed as volatile, 28 to 137 tokens at re-entry, rebuilt every time; last comes the iteration's own work. Right, a table of who may write each file: the spec, a human between runs; status.json, only the gate; handoff.md, the loop, rewritten whole; the source, the loop, one commit per iteration.</desc>
+<desc id="hrn-02-inside-one-iteration-desc">Left, one iteration's context as a stack read top to bottom. PROMPT.md, the system prompt, and the spec are bracketed as the frozen prefix, 208 tokens in the snippet's toy build and byte-identical in every iteration, so a prompt cache can serve them. Below them status.json, handoff.md, the git log and the source file are bracketed as volatile, 28 to 137 tokens at re-entry, rebuilt every time; last comes the iteration's own work. Right, a table of who should write each file: the prompt and the spec, a human between runs; status.json, only the gate; handoff.md, the agent, rewritten whole; the source, the agent, one commit per iteration. A note says that this is a rule and not a lock.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -171,7 +171,7 @@
 <text x="376" y="208" class="t-note" data-w="138">208 tokens, identical</text>
 <text x="376" y="304" class="t-value f-green-ink" data-w="52">volatile</text>
 <text x="376" y="352" class="t-note" data-w="112">28 to 137 tokens</text>
-<text x="536" y="120" class="t-head" data-w="138">Who may write it</text>
+<text x="536" y="120" class="t-head" data-w="159">Who should write it</text>
 <rect x="536" y="136" width="120" height="40" class="nofill"/>
 <rect x="656" y="136" width="232" height="40" class="nofill"/>
 <rect x="536" y="176" width="120" height="40" class="nofill"/>
@@ -182,19 +182,23 @@
 <rect x="656" y="256" width="232" height="40" class="nofill"/>
 <rect x="536" y="296" width="120" height="40" class="nofill"/>
 <rect x="656" y="296" width="232" height="40" class="nofill"/>
-<path d="M536,136H888M536,336H888" class="axis"/>
+<rect x="536" y="336" width="120" height="40" class="nofill"/>
+<rect x="656" y="336" width="232" height="40" class="nofill"/>
+<path d="M536,136H888M536,376H888" class="axis"/>
 <path d="M536,176H888" class="rule1"/>
 <text x="544" y="160" class="t-head" data-w="30">File</text>
 <text x="664" y="160" class="t-head" data-w="51">Writer</text>
-<text x="544" y="200" class="t-label" data-w="58">the spec</text>
+<text x="544" y="200" class="t-label" data-w="90">PROMPT.md</text>
 <text x="664" y="200" class="t-label" data-w="157">a human, between runs</text>
-<text x="544" y="240" class="t-label" data-w="74">status.json</text>
-<text x="664" y="240" class="t-label" data-w="92">the gate, only</text>
-<text x="544" y="280" class="t-label" data-w="77">handoff.md</text>
-<text x="664" y="280" class="t-label" data-w="123">the loop, rewritten</text>
-<text x="544" y="320" class="t-label" data-w="71">the source</text>
-<text x="664" y="320" class="t-label" data-w="143">the loop, one commit</text>
-<text x="536" y="364" class="t-note" data-w="188">The agent may write neither</text>
-<text x="536" y="384" class="t-note" data-w="108">file under spec/.</text>
+<text x="544" y="240" class="t-label" data-w="58">the spec</text>
+<text x="664" y="240" class="t-label" data-w="157">a human, between runs</text>
+<text x="544" y="280" class="t-label" data-w="74">status.json</text>
+<text x="664" y="280" class="t-label" data-w="92">the gate, only</text>
+<text x="544" y="320" class="t-label" data-w="77">handoff.md</text>
+<text x="664" y="320" class="t-label" data-w="132">the agent, rewritten</text>
+<text x="544" y="360" class="t-label" data-w="71">the source</text>
+<text x="664" y="360" class="t-label" data-w="152">the agent, one commit</text>
+<text x="536" y="404" class="t-note" data-w="243">This is a rule and not a lock: nothing</text>
+<text x="536" y="424" class="t-note" data-w="202">in the toy stops a wrong write.</text>
 <text x="40" y="504" class="t-note" data-w="373">What never changes sits first, where a cache can find it.</text>
 </svg>

@@ -1,15 +1,14 @@
-"""Post 18, section 4: what the frozen prefix costs over fifty resets, by cache tier and by the gap between reads.
+"""What a frozen prefix costs over fifty resets, depending on the cache lifetime and the gap between two reads.
 
-Rates are Claude Sonnet 4.6's on Anthropic's pricing and prompt-caching pages (consulted October 2026): base input
-$3 per million tokens, a five-minute cache write 1.25x base, a one-hour write 2x, a cache read (hit or refresh)
-0.1x. A cache entry lives five minutes (or an hour) from the START of the last request that wrote or read it,
-and every read refreshes it. The prefix size, the iteration count and the calls per iteration are illustrative.
+The prices are those of Claude Sonnet 4.6 on Anthropic's pricing page (checked on 24 December 2026): 3 dollars per
+million input tokens, 1.25 times that for a five-minute cache write, 2 times for a one-hour write, and 0.1 times for
+a cache read. Newer models read more cheaply. An entry lives for five minutes, or for an hour, counted from the START
+of the last request that wrote or read it, and every read renews it. The sizes are illustrative.
 
-Two models of one loop. "Re-entry only" prices the first call of each iteration, the one that rebuilds the
-context after a reset, and nothing else. "With calls inside" adds the calls an iteration makes after it; those
-follow each other within seconds, so in every cached row they read the prefix warm. "Cold" means the re-entry
-call starts more than the cache lifetime after the last read, for example because the driver's end-to-end gate
-ran for about eight minutes between iterations.
+The table prices the same loop twice. "Re-entry only" counts the first call of each iteration. "With calls inside"
+also counts the calls that follow it within seconds, and those find the prefix in the cache. In the row "about 8
+minutes" of the five-minute tier, something slow runs between two iterations, for example an end-to-end gate, and
+the entry has expired. Compare that row with the one that uses no cache at all.
 """
 PREFIX, ITERS, CALLS = 12_000, 50, 20          # tokens; iterations; model calls per iteration (illustrative)
 BASE = 3.00 / 1e6                              # dollars per input token, Claude Sonnet 4.6
@@ -26,7 +25,7 @@ def cost(write, cold, calls):
     one = PREFIX * BASE
     if write is None:
         return ITERS * calls * one, None, None
-    writes = ITERS if cold else 1              # cold: every re-entry writes the prefix again
+    writes = ITERS if cold else 1              # cold: each re-entry has to store the prefix again
     reads = ITERS * calls - writes
     return writes * write * one + reads * READ * one, writes, reads
 

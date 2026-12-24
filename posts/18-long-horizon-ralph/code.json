@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-018",
+  "questions": [
+    {
+      "id": "hrn-018-q10",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "8",
+      "est_minutes": 12,
+      "tags": [
+        "guards",
+        "driver"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`stop_reason` replays the decisions of a Ralph driver over a list of finished iterations. It has three bugs. A changed spec must stop the loop even if the gate passes in the same iteration. The stale count must start again whenever an iteration makes a commit, so that it counts rounds *in a row*. And `max_iters` must stop the loop at the last allowed iteration. Fix them, and keep the driver's order: spec, gate, stale count, cap.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def stop_reason(history, *, max_iters=50, stale_cap=3):\n    \"\"\"history holds one dict per finished iteration, in order, with keys spec_moved (bool),\n    new_commits (int) and all_pass (bool). Return (iteration, reason) for the first iteration\n    after which the driver stops, reason one of \"spec_moved\", \"completed\", \"no_progress\" or\n    \"max_iters\"; return None if the loop would go on.\"\"\"\n    stale = 0\n    for i, it in enumerate(history, start=1):\n        if it[\"all_pass\"]:\n            return i, \"completed\"\n        if it[\"spec_moved\"]:\n            return i, \"spec_moved\"\n        if it[\"new_commits\"] == 0:\n            stale += 1\n        if stale >= stale_cap:\n            return i, \"no_progress\"\n        if i > max_iters:\n            return i, \"max_iters\"\n    return None\n",
+      "solution": "def stop_reason(history, *, max_iters=50, stale_cap=3):\n    \"\"\"history holds one dict per finished iteration, in order, with keys spec_moved (bool),\n    new_commits (int) and all_pass (bool). Return (iteration, reason) for the first iteration\n    after which the driver stops, reason one of \"spec_moved\", \"completed\", \"no_progress\" or\n    \"max_iters\"; return None if the loop would go on.\"\"\"\n    stale = 0\n    for i, it in enumerate(history, start=1):\n        if it[\"spec_moved\"]:\n            return i, \"spec_moved\"\n        if it[\"all_pass\"]:\n            return i, \"completed\"\n        stale = 0 if it[\"new_commits\"] else stale + 1\n        if stale >= stale_cap:\n            return i, \"no_progress\"\n        if i >= max_iters:\n            return i, \"max_iters\"\n    return None\n",
+      "tests": "def it(commits=1, moved=False, done=False):\n    return {\"spec_moved\": moved, \"new_commits\": commits, \"all_pass\": done}\n\n\n# a moved spec stops the loop even when the gate, run on the moved spec, would pass\nassert stop_reason([it(), it(moved=True, done=True)]) == (2, \"spec_moved\")\n# the gate decides convergence\nassert stop_reason([it(), it(), it(done=True)]) == (3, \"completed\")\n# three rounds in a row without a commit\nassert stop_reason([it(), it(0), it(0), it(0)]) == (4, \"no_progress\")\n# a commit resets the count: 0, 0, 1, 0, 0 never reaches three in a row\nassert stop_reason([it(0), it(0), it(), it(0), it(0)]) is None\nassert stop_reason([it(0), it(0), it(), it(0), it(0), it(0)]) == (6, \"no_progress\")\n# two commits in one iteration are still progress\nassert stop_reason([it(0), it(0), it(2), it(0), it(0)]) is None\n# the cap fires on the last allowed iteration, not one later\nassert stop_reason([it(), it(), it(), it()], max_iters=3) == (3, \"max_iters\")\nassert stop_reason([it(), it()], max_iters=3) is None\n# the gate comes before the stale count: converging on a round without a commit is completion\nassert stop_reason([it(), it(0), it(0), it(0, done=True)]) == (4, \"completed\")\n# the stale check comes before the cap when both fire together\nassert stop_reason([it(0), it(0), it(0)], max_iters=3) == (3, \"no_progress\")\nassert stop_reason([it(0)], stale_cap=1) == (1, \"no_progress\")\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "The spec comes first, because a gate that runs on a changed spec proves nothing. Any commit sets the stale count back to zero, so exit (4) means three rounds in a row without one. And the cap includes its last iteration: `max_iters=3` stops after iteration 3.",
+      "hints": [
+        "Compare the order of the checks with the order in the task.",
+        "What should happen to the stale count when an iteration does commit?",
+        "With `max_iters=3`, the loop must not see a fourth iteration."
+      ]
+    }
+  ]
+}

@@ -136,7 +136,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="589">A cold re-entry pays a write and collects no read</text>
-<text x="40" y="76" class="t-subtitle" data-w="639">Computed by reset_cost.py at Claude Sonnet 4.6's rate (October 2026); sizes illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="669">Computed by reset_cost.py at Claude Sonnet 4.6's prices (December 2026); sizes illustrative.</text>
 <text x="40" y="120" class="t-head" data-w="143">Re-entry call only</text>
 <g data-grid="skip">
 <path d="M216,136V428M321.6,136V428M427.2,136V428" class="gridline"/>

@@ -1,4 +1,4 @@
-"""Post 18, section 3: one iteration's context, stable first, and who may write each file it is built from.
+"""Post 18, section 3: one iteration's context, stable first, and who should write each file it is built from.
 
 Run from the series root:  uv run python posts/18-long-horizon-ralph/diagrams/src/02-inside-one-iteration.py
 Writes posts/18-long-horizon-ralph/diagrams/02-inside-one-iteration.svg.
@@ -35,9 +35,9 @@ fig = Figure(
     f"bracketed as the frozen prefix, {FROZEN} tokens in the snippet's toy build and byte-identical in every "
     f"iteration, so a prompt cache can serve them. Below them status.json, handoff.md, the git log and the source "
     f"file are bracketed as volatile, {LO} to {HI} tokens at re-entry, rebuilt every time; last comes the "
-    f"iteration's own work. Right, a table of who may write each file: the spec, a human between runs; "
-    f"status.json, only the gate; handoff.md, the loop, rewritten whole; the source, the loop, one commit per "
-    f"iteration.",
+    f"iteration's own work. Right, a table of who should write each file: the prompt and the spec, a human between runs; "
+    f"status.json, only the gate; handoff.md, the agent, rewritten whole; the source, the agent, one commit per "
+    f"iteration. A note says that this is a rule and not a lock.",
     subtitle="Computed from ralph_driver.py's toy build; its token counts are illustrative.",
     data_w=True)
 
@@ -68,11 +68,11 @@ fig.text(TX, ys[1] + 25, f"{FROZEN} tokens, identical", "note")
 fig.text(TX, ys[3] + 25, "volatile", "value", color="state")
 fig.text(TX, ys[4] + 25, f"{LO} to {HI} tokens", "note")
 
-table = fig.panel(right, "Who may write it")
-fig.table(table.x, table.y, [["File", "Writer"], ["the spec", "a human, between runs"],
-                             ["status.json", "the gate, only"], ["handoff.md", "the loop, rewritten"],
-                             ["the source", "the loop, one commit"]], [120, 232], row_h=40)
-fig.note(Box(table.x, table.y, 352, 200), ["The agent may write neither", "file under spec/."])
+table = fig.panel(right, "Who should write it")
+fig.table(table.x, table.y, [["File", "Writer"], ["PROMPT.md", "a human, between runs"], ["the spec", "a human, between runs"],
+                             ["status.json", "the gate, only"], ["handoff.md", "the agent, rewritten"],
+                             ["the source", "the agent, one commit"]], [120, 232], row_h=40)
+fig.note(Box(table.x, table.y, 352, 240), ["This is a rule and not a lock: nothing", "in the toy stops a wrong write."])
 
 fig.caption("What never changes sits first, where a cache can find it.")
 fig.write()

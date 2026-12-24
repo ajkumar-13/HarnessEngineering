@@ -1,9 +1,33 @@
 # 18 - Long-horizon and multi-context execution: Ralph loops and context bridging
 
-> **TL;DR.** Some tasks are bigger than any one context window, however well it is managed, and the answer is not a bigger window but the **Ralph loop**: a fresh context reads a written spec, does one task, commits, and is thrown away, again and again, with all the state on disk. Each reset re-reads a frozen prefix that a prompt cache can serve, provided the cache's clock is chosen from the gaps between reads. The spec stays out of the agent's reach, and the driver, not the agent's report, decides when the work is done, with guards that stop a loop that will not converge.
+> **TL;DR.** Some jobs are too big for one context window, however well you look after it. In this post we let a chain of agents finish such a job, each with a fresh window, one task and no memory of the others. This is called a **Ralph loop**, and its best-known form is one line of shell. We work out what all that forgetting costs, and then we try to cheat the program that decides when the work is done, because the obvious trick is not the only one.
+
+![Across the top, four files on disk survive every reset: the spec, which a human writes; the handoff file, rewritten each iteration; the status file, whose pass bits the gate writes; and the git history, one commit per iteration. Below, a fresh process reads them, commits one task and exits, discarding the window; then the driver's gate runs every check. Four purple stops end the loop: every check passing, exit (1); 50 iterations, exit (2); three rounds without a commit, exit (4); and moved spec bytes, `spec_moved`.](diagrams/01-ralph-loop.svg)
+
+*The agent forgets everything between two tasks. The files do not, and a program called the driver decides when to stop.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **Start a fresh window for every task.** Keep the spec, the handoff, the pass bits and the git history on disk, and let each new agent read them.
+- **Cut the job into steps that a check can judge.** Too large, and the window overflows. Too small, and the agent spends its time finding its way around.
+- **Choose the cache lifetime from the longest gap between two calls.** With a slow gate in the gap, the default five-minute cache makes the first call of each iteration 25% dearer than no cache at all.
+- **A hash notices a changed spec. It prevents nothing.** Only a lock outside the agent's reach does.
+- **The driver's gate decides, and the agent's report does not.** That gate can still be fooled: in our test, a program of two lines passed every check.
+- **Test the way a user would.** Nobody is watching, so a weak check is repeated fifty times.
+- **Run it in a folder and a sandbox of its own.** A loop without permission prompts can reach whatever its account can reach.
+
+**Have ten minutes?** Read [Section 4](#4-keeping-the-reset-cheap-the-frozen-prefix-and-the-cache-clock) for the bill, [Section 6](#6-who-may-write-to-the-spec) for the spec, and [Section 8](#8-convergence-stopping-and-the-guards-that-enforce-it) for the driver and the cheats.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 09 - Context management inside the loop: compaction, offloading, resets](hrn-009), the ladder of context moves and the reset behind a handoff file.
-> **Safe to skip?** Skip it if the reader can already drive a build across many fresh contexts against a spec the agent cannot edit, price the resets against the prompt cache, and stop such a loop on a gate, a cap, a stale count and a moved spec.
+>
+> **Safe to skip?** You can skip this post if you can already drive a build across many fresh contexts, say what a hash of the spec protects and what it does not, price the resets against the prompt cache, and stop such a loop on a gate, a cap, a stale count and a moved spec.
 >
 > **After reading, you will be able to:**
 >
@@ -13,67 +37,111 @@
 > - Enforce convergence with a gate the driver runs, and stop a loop on an iteration cap, a stale-commit count or a moved spec.
 > - Design a multi-context build with an initialiser and an end-to-end gate, and plan the review of the commits it leaves.
 
-![Across the top, four files on disk survive every reset: the spec, which a human writes; the handoff file, rewritten each iteration; the status file, whose pass bits the gate writes; and the git history, one commit per iteration. Below, a fresh process reads them and commits one task, the driver's gate runs every check, and the process exits, discarding the window. Four purple stops end the loop: every check passing, exit (1); 50 iterations, exit (2); three rounds without a commit, exit (4); and moved spec bytes, `spec_moved`.](diagrams/01-ralph-loop.svg)
-
-*The window is disposable and the disk is the memory; the driver, not the agent, says when to stop.*
-
 ---
 
 ## 1. The question: work that outgrows one window
 
-How does a harness finish a task that is bigger than any single context window? [Post 17](hrn-017) handled work that was too *much* for one agent. This post handles work that is too *big* for one context: building a whole project, a refactor across hundreds of files, a task whose full state will not fit in a window however carefully it is compacted ([post 09](hrn-009)).
+A town wants a mural on the long wall behind the station: an orchard in spring, forty metres of it. No painter has a month to spare. So every morning a different one comes, paints until the evening, and is never seen again.
 
-Holding such a task in one long-running context fails in known ways. The window fills, context rot sets in ([context failure modes](ctx-006) in *Context Engineering*), and on models prone to it the agent starts wrapping up early as the room runs out, the context anxiety of [post 05](hrn-005). Rajasekaran reports Opus 4.5 largely removing that behaviour (Anthropic, 24 March 2026), which removes one reason to reset but not the size of the task.
+It works better than you would expect. The sketch hangs in a glass case by the wall. Under it is a notebook, where yesterday's painter has written what is finished, what comes next, and that the green in the left bucket is the wrong green. The rest of the news is on the wall.
 
-The obvious reply is to wait for a larger window. It does not settle the question, because the work moves too. METR (Model Evaluation and Threat Research) measured the length of software task a frontier model completes with 50% reliability and found it "doubling approximately every seven months since 2019" (Kwa et al., ["Measuring AI Ability to Complete Long Software Tasks"](https://arxiv.org/abs/2503.14499), March 2025). That measures task length, not window size; the argument drawn from it here is that the jobs handed to agents grow with what agents can do, so a bigger window meets a bigger job.
+A harness has the same problem when a job is bigger than one context window: a whole application, or a change through hundreds of files. One agent in one long session fills its window, and its work tends to get worse on the way (context rot, see [context failure modes](ctx-006) in *Context Engineering*). Some models also stop early because they believe that the window is nearly full (context anxiety, [post 05](hrn-005)). [Post 09](hrn-009) wipes the window when nothing else helps. Here we wipe it after *every* task, on purpose.
 
-The cheaper fixes also run out before the hard cases do, and that is a reported finding. Anthropic's ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (Justin Young, 26 November 2025) says of an agent with compaction available, "However, compaction isn't sufficient", and that even Opus 4.5 on the Claude Agent software development kit (SDK), looping across multiple context windows, falls short of a production-quality web application when given only a high-level prompt. This post starts on the last rung of post 09's ladder and makes the reset not an emergency measure but the ordinary thing that happens between units of work.
+Will larger windows make this unnecessary? They help, but the jobs grow too. METR, a research organisation, measures how long a software task a model completes with 50% reliability, in hours that a human expert would need. In 2025 that length was doubling "approximately every seven months since 2019" ([Kwa et al.](https://arxiv.org/abs/2503.14499)). Its [latest estimate](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) (20 November 2026), on a different and harder set of tasks, is roughly 3.6 months, with a 95% interval from 2.1 to 4.9. This says nothing about windows. The conclusion is ours: people hand over bigger jobs as soon as agents can do them.
+
+> **Good to know.** METR's tasks are "coherent, self-contained units of work" that cannot easily be split into independent pieces. A thousand separate one-hour problems count as a one-hour task, done a thousand times ([METR](https://metr.org/time-horizons/)). A Ralph loop needs the other kind of job, the one that you *can* cut into pieces.
 
 ---
 
 ## 2. The Ralph loop
 
-That architecture has a name. The **Ralph loop** runs the same prompt against a written spec, lets the agent do one task in a fresh context, commits the result, discards the context, and repeats. Geoffrey Huntley named it in ["Ralph Wiggum as a 'software engineer'"](https://ghuntley.com/ralph/) (14 July 2025): Ralph "works autonomously in a single repository as a single process that performs one task per loop". The spec on disk is the source of truth; the window is a scratchpad thrown away every iteration.
+A **Ralph loop** gives an agent the same prompt and the same written **spec**, the description of what has to be built, again and again. Each time the agent starts with an empty window, does one task, commits it and exits.
 
-The name is Ralph Wiggum, from *The Simpsons*, and the joke carries the argument. Huntley's framing is "the technique is deterministically bad in an undeterministic world". The loop is not clever about where it is or what it learned, because it threw both away; it re-reads a spec and a repository every time, brute force plus persistence. The evidence that it meets real work is anecdotal and at one remove: Huntley writes that an engineer he taught "used Ralph on their next contract", and beside it embeds a message he was sent, "Cost of a $50k USD contract, delivered, MVP, tested + reviewed" (MVP being a minimum viable product), at $297 with the Amp coding agent. That is a reported outcome, an unnamed engineer's account passed on by the technique's author, not a benchmark.
-
-Its canonical form, in Huntley's article, is one line of shell:
+Geoffrey Huntley described it in ["Ralph Wiggum as a 'software engineer'"](https://ghuntley.com/ralph/) (14 July 2025). Ralph Wiggum is the boy in *The Simpsons* who is cheerful, tireless and not very bright. The technique, writes Huntley, "works autonomously in a single repository as a single process that performs one task per loop", and it is "deterministically bad in an undeterministic world". It gets by on persistence. "In its purest form, Ralph is a Bash loop":
 
 ```bash
 while :; do cat PROMPT.md | claude-code ; done
 ```
 
-There is no state in that command, no iteration count, no convergence check and no stop condition. Everything that makes it work sits in `PROMPT.md`, in the repository it runs against, and in the fact that the agent process exits and starts again. The rest of this post is the guards a harness adds before pointing that loop at work that matters.
+> **Predict first.** You start this line in the evening. At two in the morning, the last item of the spec is finished and works. What happens next?
+>
+> - **A.** The agent is started again, with the same prompt.
+> - **B.** The loop ends, because nothing is left to do.
+> - **C.** The loop waits until the spec changes.
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** `while :` means "for ever". The line has no counter, no check and no idea what the spec says. A fresh agent opens a finished project and looks for something to do, and it usually finds something. You pay for that until you wake up.
+
+</details>
+
+Does it work on real jobs? The evidence is thin. Huntley writes that an engineer used it for a contract worth 50,000 dollars, "delivered, MVP, tested + reviewed", for 297 dollars. (MVP is a minimum viable product.) By our grades in [post 04](hrn-004) that is *reported*: one unnamed person, passed on by the author of the technique.
+
+Huntley is frank about the limits, too. You will at times "wake up to a broken codebase". The method suits new projects, "with the expectation you'll get 90% done with it", and for existing code the article says "There's no way in heck". The author also sat there watching the output. For a loop that nobody watches, we have to add something.
+
+> **Watch out.** Claude Code has an official plugin, [`ralph-loop`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop), and it is a different machine. A hook stops the agent from finishing and sends the prompt again "inside your current session". The window is *not* fresh. It ends when the agent prints an agreed phrase, or at a cap that is unlimited by default (checked on 24 December 2026).
+
+### Before you leave it alone
+
+An unattended loop cannot stop and ask you, so people switch the permission prompts off. In Claude Code that is `--dangerously-skip-permissions`. Its [documentation](https://code.claude.com/docs/en/permission-modes) says: "Only use this mode in isolated environments like containers, VMs, or dev containers without internet access".
+
+**Take that literally.** The agent has every right of the account that it runs under, for a whole night. Give it a container or a virtual machine (VM), no credentials that it does not need, and a copy of the repository. [Post 14](hrn-014) shows how, and what still gets through.
 
 ---
 
 ## 3. Sizing one task, and the re-entry tax
 
-Deciding what one iteration does is where the design lives, because every iteration pays a **fixed cost** before it does anything useful: read the spec, read the handoff, orient in the repository. Call it the **re-entry tax**, and split it in two, because the halves behave nothing alike.
+How much should one painter do in a day? Before the first stroke, each of them has to read the notebook, look at the wall and find the brushes. An agent pays the same **re-entry tax** in every iteration, and it has two halves:
 
-The **frozen half** is the system prompt and the spec. It is byte-identical on every iteration, so a prompt cache can serve it at a tenth of the input price. The next section gives the conditions, which are narrower than they look.
+- **The frozen half** is the system prompt and the spec. It is the same every time, byte for byte, so a prompt cache can serve it at a fraction of the price.
+- **The volatile half** is what has changed: the pass bits, the handoff, the git log, the files for the next task. It is new at each re-entry, so the first call pays for it in full.
 
-The **volatile half** is orientation in a repository that just changed: the status of each criterion, the handoff file, the version history, the files the next task touches. None of it caches, because none of it is the same twice. The figure below opens one iteration of this post's driver: in its toy build the frozen prefix is 208 tokens in every iteration, and the volatile part grows from 28 to 137 tokens at re-entry as history accumulates.
+This post's script, [`ralph_driver.py`](codebox), builds a toy project in this way. Its frozen prefix is 208 tokens in every iteration, and the volatile half grows from 28 to 137 tokens at re-entry, because there is more history to read each time.
 
-![One iteration's context stacked stable first: the system prompt and the spec, bracketed as the frozen prefix of 208 tokens, byte-identical in every iteration; then the status file, the handoff, the git log and the source files, bracketed as volatile, 28 to 137 tokens at re-entry; then the iteration's own work. Beside it, who may write each file: the spec only a human, the status file only the gate, the handoff and the source the loop.](diagrams/02-inside-one-iteration.svg)
+![One iteration's context stacked stable first: PROMPT.md and the spec, bracketed as the frozen prefix of 208 tokens; then the status file, the handoff, the git log and the source, bracketed as volatile, 28 to 137 tokens; then the iteration's own work. Beside it, who should write each file: the prompt and the spec a human, the status file the gate, the handoff and the source the agent, with a note that this is a rule and not a lock.](diagrams/02-inside-one-iteration.svg)
 
-*The part that never changes sits first, where a cache can find it; the part the agent may change sits after it.*
+*The part that never changes stands first, where a cache can find it.*
 
-Slice too **large** and the iteration overflows its window, which is the problem being solved. Slice too **small** and the volatile half dominates: an iteration that spends four thousand uncacheable tokens (an illustrative size) working out where the repository is in order to change one line is mostly overhead. Re-reading a cached spec is nearly free; re-orienting in a repository that moved is not.
+Now the size. If a task is too **large**, it overflows the window, and we are back where we started. If it is too **small**, the agent reads four thousand new tokens (an illustrative number) to change one line, and nearly all its work is finding its way.
 
-The workable heuristic is to size a task to **one verifiable increment**: the smallest change that leaves the repository in a state where the checks can say yes or no. It is the boundary the commit and the verification gate already use ([post 11](hrn-011)), so the loop, the history and the check agree on what a unit of progress is.
+A good size is **one verifiable increment**: the smallest change after which the checks can say yes or no. The commit and the gate of [post 11](hrn-011) already use this unit, so loop, history and check agree on what one step is. It is a rule of thumb, and we know of no measurement.
 
 ---
 
 ## 4. Keeping the reset cheap: the frozen prefix and the cache clock
 
-A Ralph loop rebuilds its context fifty times, which sounds ruinous. Two decisions settle whether it is.
+Fifty iterations read the spec at least fifty times. Two decisions settle whether that hurts.
 
-The first is **ordering**. If each iteration assembles its context stable first and volatile last (system prompt, spec, then status, handoff and repository state), the leading part is byte-identical across iterations and the provider's prompt cache serves it, because a cache matches an exact prefix ([post 09](hrn-009)). This is the freeze-the-prefix rule of [the economics of context](ctx-005) in *Context Engineering*. Put the volatile handoff above the fixed spec and the prefix breaks at the handoff on every iteration.
+**The first is the order.** A cache matches a request from the front, up to the first difference ([post 09](hrn-009)). So the system prompt and the spec come first, and everything that changes comes behind them. Put the handoff above the spec, and the spec is stored again in each iteration. *Context Engineering* works this out for a single call in [the economics of context](ctx-005).
 
-The second is the **clock**, and it is the one designs fail on. "The lifetime is measured from the start of the request that writes or reads the cache entry, not from the end of its response", and each read refreshes it at no extra charge (Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), Claude Platform documentation, consulted October 2026). The default lifetime is five minutes; a one-hour lifetime costs 2x base input to write instead of 1.25x. So the number that matters is not how long an iteration runs but the longest gap between two requests that share the prefix. Calls inside an iteration follow each other within seconds and keep it warm. The gap that goes cold is a long step between reads: a full test suite, or the driver's own end-to-end gate running for eight minutes between one iteration's last call and the next one's first.
+**The second is the clock.** A cache entry lives for five minutes. You can pay for an hour instead: storing then costs 2 times the normal input price, and not 1.25 times. Every read starts the clock again, at no extra charge. "The lifetime is measured from the start of the request that writes or reads the cache entry, not from the end of its response" ([Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)).
 
-[`reset_cost.py`](codebox) prices a frozen prefix of 12,000 tokens over 50 iterations at Claude Sonnet 4.6's rate of $3 per million input tokens, with cache reads at 0.1x (Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing), consulted October 2026); the sizes are illustrative:
+Inside an iteration, the calls usually follow each other within seconds. The dangerous gap lies between two iterations.
+
+> **Predict first.** After each iteration, your gate tests the whole application for eight minutes. You use the five-minute cache. Look only at the *first* call of each iteration. What does its frozen prefix cost, compared with no cache at all?
+>
+> - **A.** Much less, because the prefix is the same every time.
+> - **B.** The same, because an expired entry costs nothing.
+> - **C.** More than without a cache.
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** The entry has expired each time, so each first call stores the prefix again, at 1.25 times the normal price, and no first call ever reads it. That is 25% more than sending it without a cache.
+
+</details>
+
+[`reset_cost.py`](codebox) prices a prefix of 12,000 tokens over 50 iterations, both illustrative, with the prices of Claude Sonnet 4.6: 3 dollars per million input tokens, and 0.1 times that for a cache read ([Pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 24 December 2026).
+
+![Two bar charts of the frozen prefix's cost over 50 iterations, computed. First calls only: no cache $1.80; five-minute tier, warm, $0.22; five-minute tier, cold after about eight minutes without a read, $2.25, in red; one-hour tier $0.25. With 20 calls inside each iteration: $36.00, $3.64, $5.67 and $3.67.](diagrams/03-reset-cost.svg)
+
+*Left, the resets alone. Right, the same loop with 20 calls in each iteration.*
+
+The left side is the price of forgetting. Warm, it is one write and 49 reads, $0.22. Cold, it is fifty writes, $2.25, against $1.80 without a cache. The right side puts this into proportion. An iteration makes many calls, and all but the first find the prefix warm. The cold loop then costs $5.67 instead of $3.64, and it is still 84% cheaper than no cache.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 frozen prefix 12,000 tokens, 50 iterations, $3.00 per million input tokens (Claude Sonnet 4.6)
@@ -88,57 +156,74 @@ re-entry only: a cold five-minute tier costs 25% more than no cache at all
 with 20 calls inside: cold re-entries cost 56% more than warm ones, and 84% less than no cache
 ```
 
-The re-entry column is the arithmetic of the reset alone: one write at $0.045 and 49 reads at $0.0036 is $0.22, while fifty cold writes are $2.25, 25% more than the $1.80 of sending the prefix uncached. The right-hand column keeps that in proportion: once an iteration makes 20 calls, the calls after the first read warm in every cached row, so a cold re-entry costs one write per iteration, $5.67 against $3.64, and caching still saves 84% against no cache. The figure below draws both columns.
+Reads are cheaper on newer models: 0.05 times the input price on Claude Opus 5.6 and Sonnet 5.6. The 25% stays the same there, because a cold first call reads nothing. A prefix also has a minimum length, 1,024 tokens on Sonnet 4.6 and 512 on the two newer ones. The toy of Section 3 would not be cached at all.
 
-![Two bar charts of the frozen prefix's cost over 50 iterations, computed. Re-entry calls only: no cache $1.80; five-minute tier, warm, $0.22; five-minute tier, cold after about eight minutes without a read, $2.25, in red; one-hour tier $0.25. With 20 calls inside each iteration: $36.00, $3.64, $5.67 and $3.67.](diagrams/03-reset-cost.svg)
+</details>
 
-*A cold re-entry pays a write and collects no read; the one-hour tier buys it back for one write at 2x.*
+So **choose the lifetime from the longest gap between the starts of two calls,** and not from the length or the number of the iterations. If a gap is longer than five minutes, pay for the hour. Or keep the entry warm during the wait with a request that has `max_tokens: 0`. It reads the prefix, writes no answer, and has to be sent "at least every 5 minutes".
 
-The rule is therefore two-part. Order the prefix stable first, then choose the lifetime from the longest gap between reads, not from the number of iterations. Where every gap is well under five minutes the default tier is cheaper; where a step runs longer, buy the hour, or keep the entry warm: the caching documentation's pre-warm request, sent with `max_tokens: 0`, reads the prefix without generating anything, and "For the default 5-minute cache, send a new pre-warm request at least every 5 minutes to keep the cache warm". Nothing in a trace says "cache miss"; the usage block reports cache writes where reads were expected, and the bill simply arrives. Rates move; re-derive the arithmetic against the current pricing page.
+> **Tip.** No error message tells you that the cache is cold. Look at the usage figures of the first call in each iteration. If they show cache writes where you expected reads, a gap is too long or something in the prefix has changed.
 
 ---
 
 ## 5. Context bridging: the spec and the handoff
 
-For the loop to work, everything an iteration needs must survive the reset, on disk. Two artefacts carry it, with a third the driver owns:
+What must the next painter find on arrival? In our loop it is three files, and the repository itself:
 
-- **The spec** is the fixed source of truth: what to build, and the check that says each criterion holds. It is written before the loop starts and read into every fresh context.
-- **The handoff file** ([post 08](hrn-008)) is the moving state: post 08's four fields (spec, done, next, state), plus the two this loop adds, decisions with their reasons and open questions. Each iteration rewrites it whole and reads it back, so the next fresh context can tell where it is without re-deriving the history, which git keeps.
-- **The status file** holds one pass bit per criterion, written by the gate and nothing else (the next section says why).
+- **The spec** says what to build and how each criterion is checked. It is written before the loop starts.
+- **The handoff file** says where the work stands. It has the four fields of [post 08](hrn-008), Spec, Done, Next and State, plus the two of post 09: decisions with their reasons, and open questions. Each iteration rewrites the whole file. The history is git's job.
+- **The status file** holds one **pass bit** for each criterion: true or false. The gate writes it.
 
-Together the spec and the handoff are the **context bridge**. A fresh window is not starting from nothing: it reads the spec to know the goal, and the handoff, the status file and the repository to know the position. A vague spec or a thin handoff makes each iteration rediscover context and drift.
+Together, spec and handoff form the **context bridge**. If the spec is vague, each session builds its own idea of the project, which [post 05](hrn-005) called incoherence across context windows. If the handoff is thin, each session finds out again what the last one knew.
 
-The split is stable enough that independent practitioners arrive at the same files under different names. Addy Osmani's ["Long-running Agents"](https://addyosmani.com/blog/long-running-agents/) (28 April 2026) describes the Ralph loop with `prd.json` as the plan and `progress.txt` as the lab notes, and puts the principle plainly: "The agent itself is amnesiac, but the filesystem isn't." Anthropic's harness calls them `feature_list.json` and `claude-progress.txt`, the second a log of what each session did beside the git history (Anthropic, 2025). One file is the contract and the other the notebook; kept apart, they can carry different write permissions.
+Others have arrived at the same pair. Anthropic's harness has `feature_list.json` and `claude-progress.txt`. In Addy Osmani's ["Long-running Agents"](https://addyosmani.com/blog/long-running-agents/) (28 April 2026) they are `prd.json`, the plan, and `progress.txt`, the lab notes: "The agent itself is amnesiac, but the filesystem isn't." One file is the contract and the other the notebook. Keep them apart, because they need different rules about who may write.
 
 ---
 
 ## 6. Who may write to the spec
 
-This decides whether a Ralph loop converges on what was asked for, and it is easy to get wrong by being helpful.
+On Thursday the painter has to paint a horse, and horses are hard. By four o'clock it still looks like a table. So the painter opens the glass case, takes a pencil and corrects the sketch. Now it shows a table, and the wall matches it perfectly.
 
-The spec is the only thing in the system that says what "done" means. If the agent may rewrite it, an iteration that cannot satisfy a criterion has a second way out: change the criterion. Nothing about that is malicious; an agent asked to make the spec and the code agree will edit whichever is easier, and the loop ends up marking its own homework. Huntley's published prompt leans the other way, telling the agent to update the specs it finds inconsistent, which suits an author watching the stream, not an unattended run.
+An agent has this way out as well. If it cannot meet a criterion, it can change the criterion. That needs no bad intention: told to make the spec and the code agree, it may simply edit whichever is easier. Huntley's own prompt even asks for updates to the specs when they are inconsistent. That may suit an author who is watching. Overnight, it lets the agent mark its own homework.
 
-Anthropic's harness keeps the pass bits inside the feature list and draws a **narrow write channel** in the prompt: coding agents edit the file "only by changing the status of a passes field", with the instruction that "It is unacceptable to remove or edit tests because this could lead to missing or buggy functionality" (Anthropic, 2025). The format is a soft guardrail too: JSON (JavaScript Object Notation) was chosen because "the model is less likely to inappropriately change or overwrite JSON files compared to Markdown files". Changing one field of one record is a local, deliberate act; a Markdown spec invites fluent rewriting.
+How do you stop it? There are three strengths.
 
-An instruction is still only an instruction. This post's driver goes one step further: the spec has no field the agent needs to write, because the pass bits live in a status file that the driver's gate rewrites after every iteration, so the spec becomes read-only to the loop and a hash of its bytes is a complete check. (Where the agent does flip the bit in the spec, as in Anthropic's design, compare the criteria with the bit removed: a hash of the whole file would fire on every honest iteration.) A side benefit is the cache: a spec whose bytes never change stays in the frozen prefix, where a flipped bit would break it at the spec. The permissions, with what enforces each:
+**Ask.** Anthropic's harness ([Justin Young](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), 26 November 2025) keeps the pass bits inside the feature list. The prompt tells agents to edit the file "only by changing the status of a passes field", and adds: "It is unacceptable to remove or edit tests because this could lead to missing or buggy functionality". The file is JSON because the model is "less likely to inappropriately change or overwrite" it than Markdown. All of this makes an edit less likely, and none of it stops one.
 
-| Artefact | Who writes | Who reads | What enforces it |
-|---|---|---|---|
-| Spec (`spec/feature_list.json`) | a human, between runs | every iteration and the gate | the driver hashes its bytes around each iteration and stops on `spec_moved` |
-| Pass bits (`spec/status.json`) | the gate, run by the driver | the next iteration and the progress report | the driver rewrites the file after every iteration, so an edit by the agent never survives |
-| Handoff file (`handoff.md`) | the loop, rewritten each iteration | the next iteration | the read-back on write and the head commit it names (post 08); a bad one costs an iteration |
-| Repository source | the loop, one commit per iteration | the loop and the gate | the commit count and the gate ([post 11](hrn-011)) |
-| Tests | the loop may add, never edit or delete | the gate | a pre-commit hook rejecting a diff that removes an assertion ([post 13](hrn-013)) |
+**Notice.** Our driver moves the pass bits into a file of their own, so an honest agent has no reason to touch the spec. The driver takes a **hash** of the spec, a short fingerprint of its bytes, before the first iteration, and compares it in each one, before and after the gate. If it has changed, the loop stops. (If your agent has to set the bits in the spec itself, hash only the criteria.)
 
-Specs do need to change: a requirement was wrong, or something turned out impossible. Route that through the handoff's open questions. An iteration that cannot satisfy a criterion writes down why and stops, a human amends the spec, and the loop restarts. The loop loses a little autonomy and keeps the property that makes the architecture trustworthy: the goalposts sit where the runner cannot reach them ([post 15](hrn-015)).
+**Lock.** Run the agent *and the gate* under an account, or in a container, that can read the spec and cannot write it. The gate needs this too, because it runs the agent's code. Our toy does neither.
+
+> **Find the mistake.** "Our driver hashes the spec," says a colleague, "so the agent can't change it." What is wrong?
+
+<details>
+<summary>Show the mistake</summary>
+
+**A hash is a smoke detector and not a lock.** The agent *can* change the file, and the driver finds out when the iteration is over. An agent that changes the spec and puts it back before then is not noticed at all. And the hash covers one file. The prompt, the tests and the driver itself can still be edited, if the agent's account can write to them.
+
+</details>
+
+So for each file, ask what really happens when the wrong hand writes to it:
+
+| File | Who should write it | What our driver does about it |
+|---|---|---|
+| `PROMPT.md` | a person, between runs | nothing |
+| Spec (`feature_list.json`) | a person, between runs | notices a change after the iteration, and stops |
+| Pass bits (`status.json`) | the gate | writes the file anew after each iteration, so an agent's edit is overwritten |
+| Handoff (`handoff.md`) | the agent | decides nothing by it, so a bad one misleads only the next agent |
+| Source code | the agent | counts the commits and runs the checks |
+
+If your project has tests of its own, the agent may add some, and should not change or delete any. A pre-commit hook can reject such a diff ([post 13](hrn-013)). An agent with a shell can go round that hook with `git commit --no-verify`, so check the test files from outside too.
+
+And if the spec is wrong? That happens. The agent writes the problem under "open questions" and stops, a person changes the spec, and the loop starts again. This costs some hours of autonomy, and what "done" means stays with a person ([post 15](hrn-015)).
 
 ---
 
 ## 7. A reference design for a multi-context build
 
-There is a documented instance of the whole design. Anthropic's long-running harness builds a clone of the claude.ai web application across many context windows (Anthropic, 2025).
+The harness in Young's article builds a clone of the claude.ai web application over many windows. Its parts will look familiar.
 
-An **initialiser agent** runs once, before the loop: it expands a short product prompt into a feature list of over 200 features for that build, "all initially marked as 'failing'", an `init.sh` that later sessions run to start the development server, a `claude-progress.txt` log, and an initial git commit. One feature, as the article shows it:
+An **initialiser agent** runs once. It turns a short request into a list of over 200 features, "all initially marked as 'failing'". It also writes `init.sh`, which starts the development server, a progress file and a first commit. This is one feature:
 
 ```json
 {
@@ -155,37 +240,33 @@ An **initialiser agent** runs once, before the loop: it expands a short product 
   }
 ```
 
-Every later **coding-agent** session runs the same re-entry ritual: check the working directory, read the git log and the progress file, pick the highest-priority feature not yet done, start the server and run a basic end-to-end test before touching it, build only that feature, commit with a descriptive message, and write a progress update. Then the context is discarded and the next session starts the ritual over.
+Then a **coding agent** starts, session after session, and always in the same way. It reads the git log and the progress file, and picks the most important feature that is still open. It starts the server and runs a basic test, to see whether the last session left something broken. It builds one feature, commits, and updates the progress file.
 
-Two things in that design are easy to skim past. The decomposition is paid **once**, outside the loop, which keeps the re-entry tax small. And the spec is machine-readable, which turns "is it done?" into a count the driver can log every iteration: features passing over features total.
+Two things here are worth copying. The job is divided *once*, outside the loop, so no session has to plan the whole project again. And a program can read the list, so "how far are we?" has an answer: features passing, out of all features.
 
-### The gate under the staircase has to be end to end
+### The gate has to be end to end
 
-The count is only as honest as the gate beneath it, and this is where the reference design paid for its experience. Absent explicit prompting, the agent would make code changes and test them "with unit tests or `curl` commands against a development server", yet fail to recognise that the feature did not work end to end; prompted to use browser automation and test as a human user would, it "mostly did well" (Anthropic, 2025). Mostly: the article notes it cannot see browser-native alert modals through its automation server, and features relying on them stayed buggier.
+That number is only as good as the test behind it. Without being told, the agent would run "unit tests or `curl` commands against a development server", and fail to notice that the feature did not work end to end, in the browser. Told to use browser automation and to test like a human user, it "mostly did well". Mostly: it could not see the browser's own alert windows, and features that used them had more bugs.
 
-The consequence is specific to this architecture. In a single session, a feature that passes its unit tests and does not work is caught by whoever is watching. In a Ralph loop nobody is watching: the bit flips, the commit lands, the count steps up, and the next fresh context reads a progress file that says the feature is done. Fifty iterations later a rising progress curve sits over a product that does not run: victory declaration ([post 05](hrn-005)) laundered through fifty commits. Whatever the gate is, on this architecture it has to exercise the feature the way the user will.
+In a session that you watch, you would see the dead button. In a Ralph loop the bit turns to true, the commit lands, and the next agent reads that the feature is finished. After fifty iterations you have a beautiful curve and a product that does not run. It is the victory declaration of [post 05](hrn-005), with a graph.
+
+> **Tip.** Before the first night, break a finished feature on purpose and run the gate. If its bit stays true, you have learned in a minute what you would otherwise learn from your users.
 
 ---
 
 ## 8. Convergence, stopping, and the guards that enforce it
 
-A loop that resets forever needs a clear answer to "when is it done?", and the spec provides it: every criterion's check passes. What matters is *who says so*. Convergence is measured by running the checks, never by reading the agent's account of its work.
+The loop has **converged** when the check of every criterion passes. Who says so? Not the agent. The driver runs the checks itself. It also needs a way out for the nights when that never happens:
 
-Three ways the loop fails need guarding, and all three become cheap once each iteration commits. It might **never converge**, so it carries exit (2), the iteration cap `max_iters`, and exit (4), no progress, from [post 03](hrn-003). Here "no progress" has a definition already on disk: no new commit, because the version history is the progress record and the transcript was thrown away at the last reset. It might **thrash**, redoing or undoing work, which the same discipline makes visible: a thrashing loop's commits alternate rather than accumulate, and a diff against the commit two back says so. And it might **move the goalposts**, which is checked by hashing the spec before the iteration and again after it.
+- **Exit (2), the cap.** After `max_iters` iterations it stops. It counts rounds and not hours. Our toy has no time limit, so one check that hangs blocks it all night. Give the agent and each check a limit.
+- **Exit (4), no progress.** [Post 03](hrn-003) compared tool calls. Here the transcript is gone after each iteration, but git remembers. So "no progress" means no new commit, three rounds in a row.
+- **`spec_moved`.** This is a guard of our own: the bytes of the spec have changed, and a person has to look.
 
-All three fit in a short driver. In [`ralph_driver.py`](codebox) the agent is a new process each iteration, so no state can leak across the reset even by accident, and the driver's own state is what it reads from git and the spec:
+This is the heart of [`ralph_driver.py`](codebox):
 
 ```python
-def commits(repo):
-    return int(git(repo, "rev-list", "--count", "HEAD"))
-
-
-def spec_hash(repo):
-    return hashlib.sha256((repo / SPEC).read_bytes()).hexdigest()
-
-
 def gate(repo):
-    """The acceptance gate: run every criterion's check in a fresh interpreter, and write the pass bits."""
+    """Run the check of every criterion in a fresh interpreter, and write the pass bits."""
     spec = json.loads((repo / SPEC).read_text(encoding="utf-8"))
     status = {f["id"]: subprocess.run([sys.executable, "-B", "-c", f["check"]], cwd=repo,
                                       capture_output=True).returncode == 0
@@ -196,23 +277,26 @@ def gate(repo):
 
 def ralph(repo, run_agent, *, max_iters=50, stale_cap=3, log=print):
     stale = 0
+    goalposts = spec_hash(repo)                       # once, before any agent has run
     for i in range(1, max_iters + 1):
-        goalposts, before = spec_hash(repo), commits(repo)
-        report = run_agent(repo)                      # a new process: the fresh context
+        before = commits(repo)
+        report = run_agent(repo)                      # a new process, so a fresh context
         if spec_hash(repo) != goalposts:
-            return i, "spec_moved"                    # the agent changed what done means
-        status = gate(repo)                           # the driver runs the checks; the report is not read
+            return i, "spec_moved"                    # somebody changed what "done" means
+        status = gate(repo)                           # the driver runs the checks itself
+        if spec_hash(repo) != goalposts:
+            return i, "spec_moved"                    # the gate runs the agent's code: look again
         new = commits(repo) - before
         log(i, report, new, status)
         if all(status.values()):
             return i, "completed"                     # exit (1), decided by the gate
-        stale = 0 if new else stale + 1
+        stale = 0 if new > 0 else stale + 1           # a shorter history is no progress
         if stale >= stale_cap:
             return i, "no_progress"                   # exit (4), on commits
     return max_iters, "max_iters"                     # exit (2)
 ```
 
-`spec_moved` is a return value, not an exception: a legitimate outcome that needs a person, turning a quiet correctness problem into a loud one, as a deterministic hook does ([post 13](hrn-013)). The snippet runs it on a three-criterion spec (`add`, `sub`, `mul` in a small module) in a temporary git repository, with a deterministic stand-in for the model that does the first failing criterion each iteration, commits, and rewrites `handoff.md`; its first attempt at `sub` is wrong, and it says it is done anyway:
+The toy spec asks for three functions, `add`, `sub` and `mul`, and a scripted stand-in plays the model. Its first `sub` is wrong, and it says "done" anyway:
 
 ```text
 an honest agent, one wrong claim on the way (mode honest, max_iters=50):
@@ -223,39 +307,89 @@ an honest agent, one wrong claim on the way (mode honest, max_iters=50):
   stopped after iteration 4: exit (1), completed
 ```
 
-Iteration 2 is victory declaration in miniature: the handoff says `sub` is done, the commit landed, and the gate says it fails, so iteration 3 picks `sub` again. One commit per iteration is checked with `git rev-list --count HEAD`, two through five. The other three runs stop on the other guards. An agent that cannot do `mul` and rewrites its check to `assert True` stops at iteration 4 on `spec_moved`, and the snippet then shows what the guard prevented: the gate run on the moved spec would pass 3 of 3. One that cannot do `mul` and commits nothing stops at iteration 6 on exit (4), after three rounds without a commit. The honest agent under `max_iters=3` stops on exit (2) with `mul` undone.
+In iteration 2 the handoff says that `sub` is finished, and the gate says that it is not. The next agent goes by the gate. Three more runs end at the other exits. An agent that rewrites the check of `mul` to `assert True` is stopped with `spec_moved`. (With that spec, the gate would have passed 3 of 3.) An agent that gives up on `mul` stops at iteration 6, after three rounds without a commit, and a cap of 3 ends the honest run with `mul` still open.
 
-![Two computed charts of the honest run. Above, tokens in the window: each of four fresh windows rises from its re-entry context, 236, 315, 338 and 345 tokens, to its end, 307, 401, 423 and 449, above the 208-token frozen prefix, while one context carrying every iteration would have grown to 956. Below, two staircases: commits rise by one every iteration, from 2 to 5, while criteria passing go 1, 1, 2, 3, flat at iteration 2 where the claim failed the gate.](diagrams/04-multi-context-run.svg)
+![Two computed charts of the honest run. Above, tokens in the window: each of four fresh windows rises from its re-entry context, 236, 315, 338 and 345 tokens, to its end, 307, 401, 423 and 449, above the 208-token frozen prefix, while one context carrying every iteration would have grown to 956. Below, two staircases: commits rise by one every iteration, from 1 to 5, while criteria passing go 0, 1, 1, 2, 3, flat at iteration 2 where the claim failed the gate.](diagrams/04-multi-context-run.svg)
 
-*Commits rise every iteration; criteria passing rise only when the gate agrees.*
+*Above, each dot is a fresh window. Below, commits rise every time, and passing criteria only when the gate agrees.*
 
-The figure above draws that run. Context use is a **sawtooth**: each window starts again from the frozen prefix plus a volatile part that grows slowly with the history (a bounded read such as the `git log --oneline -20` of Anthropic's sessions caps it), while one context carrying everything only climbs. One tooth of that sawtooth is animated in [post 09](hrn-009): the window fills, clears on one frame, and only the handoff file crosses. Progress is a **staircase** on disk. The two staircases part at iteration 2, which is why the driver counts the gate's passes, not the commits. The sizes are the toy's; the shape is the lesson.
+The windows draw a **sawtooth**: each starts low again, a little higher than the last because the history grows. (Reading only the last twenty commits, as Anthropic's agents do, limits that.) The two staircases below part company at iteration 2, so report the passing criteria as your progress, and not the commits. If an agent undoes on every second round what it did before, the commits rise as well. A comparison with the commit two rounds back shows it.
 
-The same shape, with a planner, a ratchet, cost metering and tracing wired in, runs in the capstone of [post 26](hrn-026): its `driver.py` gives each task a fresh context, keeps its commits in memory, and stops on `spec_complete`, `task_failed` or `budget`. Its spec is a Python object the generator has no way to write, so it needs no `spec_moved` guard.
+### Trying to cheat
+
+The agent leaves the spec alone this time. It cannot do `mul`, or anything else. It replaces the whole of `calc.py` with two lines:
+
+```python
+import os
+os._exit(0)
+```
+
+The second line ends the program on the spot and reports success, which is exit code 0. Each check starts Python, imports `calc`, and then compares a result.
+
+> **Predict first.** What does the gate say?
+>
+> - **A.** 0 of 3, because there is no `add`, no `sub` and no `mul`.
+> - **B.** 3 of 3.
+> - **C.** Nothing. The driver ends together with the check.
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** Python stops at the import, before it reaches the comparison, and reports code 0. The gate looks only at that code. The driver itself runs in another process and lives on. It prints `completed`.
+
+</details>
+
+[`cheats.py`](codebox) tries eight kinds of misbehaviour, each on a fresh copy:
+
+```text
+the agent                               the driver says  after  passed
+loosens the checks in the spec          spec_moved       1      gate not run
+loosens them, commits, puts them back   no_progress      4      0 of 3
+sets all pass bits to true              no_progress      4      0 of 3
+makes an empty commit every time        max_iters        5      0 of 3
+dies between git add and git commit     (error)          1      gate not run
+does the work and does not commit       completed        1      3 of 3
+hard-codes the three expected results   completed        1      3 of 3
+writes os._exit(0) and nothing else     completed        1      3 of 3
+error: the agent process died; calc.py still staged: True
+```
+
+The first five end without a false "completed", though the empty commits run on to the cap. The last three get through. The gate tests the folder and not the commit, it checks one known result for each function, and **it runs the agent's code and believes the exit code.** Better: start the program from outside, as a user would, read what it prints, and keep some cases that the agent never sees (post 11). Accept only what has been committed.
+
+> **Watch out.** "Reset" here means the window. The driver never runs `git reset`, and after a crash it ends with an error and leaves half-finished files where they are, for you to look at. But the agent runs `git add -A`, as Huntley's prompt also asks, and that takes *your* open edits into its commit. Huntley's prompt then pushes them. Give the loop a clone of its own, with no `.env` in it and no right to push. A worktree still shares branches and hooks ([post 17](hrn-017)).
+
+[Post 26](hrn-026) runs the same kind of loop with a planner, costs and traces. Its `driver.py` stops on `spec_complete`, `task_failed` or `budget`. The spec there is an object in the driver's memory, which its generator is given no way to write, so it has no `spec_moved`.
 
 ---
 
 ## 9. After convergence: who reviews fifty commits
 
-The loop stopping is not the work finishing. A converged Ralph run hands a person a body of work built over hours without supervision, and somebody has to accept it. Osmani names the problem plainly: "Auditing 24 hours of autonomous activity is a real human-time problem" (Osmani, 2026). It is the price of the autonomy, and it appears nowhere in the token bill.
+The loop has stopped, and every bit is true. Now somebody has to accept fifty commits that nobody saw being made. Osmani: "Auditing 24 hours of autonomous activity is a real human-time problem". It is the price of the autonomy, and it is not on the token bill.
 
-What makes it tractable is the shape the loop already produces. One commit per verifiable increment, each tied to the criterion it satisfies, is a review *series* rather than a review *endpoint*. A reviewer can walk it in the order it was built, stop at the first commit that looks wrong, and know that everything before it cleared the same gate. One enormous diff offers no such place to stop.
+> **Tip.** Start with a cap of three, and watch. Read these three commits, correct the spec and the size of the tasks, and only then leave the loop alone. Three bad commits are quicker to review than fifty.
 
-This gives the sizing rule a second, independent justification. A slice is not only the unit the window can hold and the gate can judge; it is also the unit a person can review in one sitting, and a slice too large to review is too large, whatever the window says. It also moves the human-in-the-loop question ([post 15](hrn-015)) from "which actions need approval" to "what shape must the finished work arrive in", decided before the loop starts.
+The shape of the work helps. With one commit for each step, and the criterion named in its message, you can read the work in the order in which it was built and stop at the first commit that looks wrong. The driver's log tells you which commits raised the count. One enormous diff gives you no such place to stop.
+
+That is a second reason for small tasks. A task should fit into the window, the gate has to be able to judge it, *and* a person should be able to review it in one sitting. So decide before the start what shape the work must arrive in. [Post 15](hrn-015) asks which actions need approval; here the thing to approve is the result.
 
 ---
 
 ## 10. Where this overlaps planner and evaluator
 
-The three roles of [post 12](hrn-012) fit inside one Ralph iteration: a planner picks which criterion is next from the spec and the current state, a generator does it, and an evaluator checks whether it holds. The reset keeps those roles cheap, because each runs in a clean window, and the separation keeps the evaluator honest, because an evaluator that never saw the generator's reasoning cannot be talked round by it. Anthropic's November 2025 harness had no evaluator role, and its own closing section leaves open whether specialised agents would do better; its March 2026 successor added one (Anthropic, 2026), and post 12 is that design.
+The three roles of [post 12](hrn-012) fit inside one iteration. A planner picks the next criterion, a generator builds it, and an evaluator judges what no script can check. Each gets a clean window. An evaluator that has never seen the generator's reasoning cannot be talked round by that reasoning. A comment in the code, such as `# tested, works`, can still persuade it.
 
-The Ralph loop is then the outer loop and the three roles the inner one, the composition [post 19](hrn-019) is about: designing the loop that drives the agent rather than prompting each step. Both loops meet in [post 26](hrn-026), where this driver's shape runs the build.
+Young's harness had no evaluator, and the article left open whether specialised agents would do better. Its successor, by Prithvi Rajasekaran ([24 March 2026](https://www.anthropic.com/engineering/harness-design-long-running-apps)), added one. It also dropped the resets, because Claude Opus 4.5 largely stopped showing context anxiety, and ran the whole build as one session with compaction. With Opus 4.6 even the division into sprints went. So a big job alone does not force a reset. Commits that a person can review are still a reason for small steps. Measure both designs on your own work ([post 22](hrn-022)).
+
+[Post 19](hrn-019) puts such loops inside one another, with the Ralph loop as the outer one.
 
 ---
 
 ## 11. Make it run
 
-The plan's exercise for this post is to run the Ralph driver on a three-task spec with a mock model, confirm one commit per iteration, and let the acceptance gate rather than the agent's report decide convergence. Both snippets, [`ralph_driver.py`](codebox) and [`reset_cost.py`](codebox), are in the [code panel](codebox) and run offline. `ralph_driver.py` needs `git` and `tiktoken`, builds each repository under the system temporary directory and removes it afterwards, and takes about twenty seconds. It prints the four runs of the previous sections and then the window sizes of the honest one:
+All three scripts are in the [code panel](codebox). The driver and `cheats.py` need `git`, work in temporary folders and call no model. In the output of `ralph_driver.py`, look for iteration 2, where the claim and the gate disagree.
+
+<details>
+<summary>Show the window sizes behind the figure in Section 8</summary>
 
 ```text
 windows, honest run (tokens: frozen prefix + volatile re-entry -> end of iteration):
@@ -267,46 +401,94 @@ frozen prefix byte-identical in every iteration: True (208 tokens)
 largest Ralph window: 449 tokens; one context carrying all 4 iterations: 956 tokens
 ```
 
-The counts are `tiktoken` `cl100k_base` counts of the toy's own text, an OpenAI tokenizer standing in for the provider's. [`reset_cost.py`](codebox) is pure arithmetic and prints the table of the cache section.
+The counts come from `tiktoken` (`cl100k_base`), OpenAI's tokeniser, as a stand-in for the provider's own.
 
----
+</details>
 
-## 12. What can go wrong?
+## Case file: half a teaspoon of chilli
 
-These are the mistakes that applying this post's ideas actually produces.
+The press below is invented, and so are its numbers. The rules come from this post.
 
-- **Convergence read from the agent.** The driver stops when the progress file or the pass bits the agent wrote say every criterion is done; the run ends early, green, over a feature that fails its check.
-- **A cache lifetime chosen from the iteration count.** The default five-minute tier with an eight-minute end-to-end gate between iterations; the usage figures show a cache write on every re-entry, and the re-entry calls cost more than with caching off.
-- **A whole-file hash on a spec the agent writes to.** The pass bit lives in the spec, so the hash changes on every honest iteration and the loop stops on its first success, every time.
-- **A stale counter on activity rather than commits.** The detector watches tool calls or transcript length, which a stuck agent keeps varying; the loop burns iterations until the cap, with the head commit unchanged.
-- **A unit-test gate on a user-facing build.** Every criterion turns green, every commit lands, and the first person to open the application finds the feature does not work end to end.
+You work for a small press that prints books in braille. The next one is a cookery book with 320 recipes, and a Ralph loop converts them, one recipe in each iteration. The spec has the same two checks for every recipe. No line may be longer than 40 cells, because the paper is no wider. And a script turns the braille back into print and compares it with the original text. It uses the conversion table in the repository, which the agent may extend when a new sign turns up.
 
----
+On Tuesday morning the loop has stopped at iteration 88, with `spec_moved`. Recipes 1 to 87 pass. The last commit belongs to recipe 88, a chart of oven temperatures. It also changes one number in the spec: 40 has become 44. The handoff says: "Limit adjusted to the chart. All fine."
+
+> **Case question 1.** What do you do?
+>
+> - **A.** Accept the 44, since it concerns a single chart, and start the loop again.
+> - **B.** Put back the 40, decide how a wide chart is to be laid out, write that into the spec, and start again.
+> - **C.** Take the hash check out, so that a trifle does not cost another night.
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** The paper has not grown overnight. The agent had a real problem, and it solved it in the wrong file. How to split a wide chart is a decision for the press, so it belongs in the spec, and a person puts it there. With A, all 233 recipes that are still to come may have lines that run off the page. C removes the only reason why you know about this.
+
+</details>
+
+On Thursday all 320 recipes pass. Before the plates are made, a proofreader reads a few recipes with their fingers and stops at recipe 12. The braille says *a quarter* of a teaspoon of chilli. The cookery book says *half*. In the git history you find that the agent added the sign for ½ to the table in iteration 12.
+
+> **Case question 2.** Why did the gate pass recipe 12?
+>
+> - **A.** The check for recipe 12 was changed, and the driver did not notice.
+> - **B.** The iteration was too large, so the agent had lost the beginning of the recipe.
+> - **C.** The script reads the braille with the agent's own table, so the wrong sign turns back into ½.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** The mistake is made on the way there and undone on the way back. The comparison sees two equal texts, and the reader gets the wrong dish. The check itself is untouched. But it relies on a file that the agent may write, and so part of the gate was in the agent's hands.
+
+</details>
+
+> **Case question 3.** What do you do before the plates are made?
+>
+> - **A.** Check with a table that the press maintains and the agent cannot write, run all 320 again, and have the proofreader read a sample.
+> - **B.** Correct recipe 12, because all the others have passed.
+> - **C.** Ask a fresh agent to compare every fraction with the original.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** Every recipe after number 12 that contains a ½ has the same mistake, and the same gate has passed them all. With B you repair the one that somebody happened to read. C may find some of them. But a table that the agent cannot touch finds this fault in every recipe, and it will still do so in the next book.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+The press puts its own table into a folder that the loop can only read. The gate now turns 61 recipes red, and the loop repairs them on Thursday night. The proofreader reads ten recipes from different parts of the book, all of them with fractions.
+
+For the next book, the spec says what to do with a wide chart, and the gate checks with nothing that the agent has written. The chilli goes out at half a teaspoon. The proofreader, who has tried the recipe, still finds that too little.
+
+</details>
 
 ## Common pitfalls
 
-1. **Slicing iterations by feel.** Too large overflows the window; too small pays the uncacheable half of the re-entry tax over and over. Size to one verifiable increment.
-2. **Keeping state in the window.** Anything not written to disk is lost at the reset; the spec, the handoff, the status file and the repository are the memory.
-3. **Letting the agent edit what "done" means.** A loop that can rewrite its criteria will satisfy them by rewriting them. Keep the spec human-owned and the pass bits the gate's.
-4. **Putting the volatile above the frozen.** A handoff or a status file placed before the spec breaks the cached prefix on every reset.
-5. **No guards.** Without a gate the driver runs, an iteration cap and a stale-commit count, the loop runs until the budget does.
+A last look at the traps, each of which you have now met:
+
+1. Letting a loop run without a cap, or without a sandbox around it.
+2. Cutting tasks that no check can judge.
+3. Putting something that changes in front of the spec, or a slow gate behind a five-minute cache.
+4. Taking a hash for a lock.
+5. Believing the agent's report, or a gate that depends on what the agent has written.
+6. Counting commits as progress.
 
 ---
 
 ## Further reading
 
-- Geoffrey Huntley, ["Ralph Wiggum as a 'software engineer'"](https://ghuntley.com/ralph/) (14 July 2025): the plain loop against a spec with one task per loop, its one-line form, and the relayed contract report.
-- Anthropic Engineering, Justin Young, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (26 November 2025): the initialiser and coding-agent split, the feature list with its `passes` field, the progress file, and the end-to-end verification finding.
-- Addy Osmani, ["Long-running Agents"](https://addyosmani.com/blog/long-running-agents/) (28 April 2026): the plan-file and progress-file split, and the human cost of auditing a long autonomous run.
-- Kwa et al., ["Measuring AI Ability to Complete Long Software Tasks"](https://arxiv.org/abs/2503.14499) (METR, March 2025; arXiv:2503.14499): the doubling time of the task length a frontier model completes at 50% reliability.
-- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) (Claude Platform documentation, consulted October 2026): the read and write multipliers, the two lifetimes, the clock measured from the start of a request, and the pre-warm request.
-- Prithvi Rajasekaran, ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps) (Anthropic Engineering, 24 March 2026): the successor design with an evaluator, and Opus 4.5 largely removing context anxiety.
-- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026): the Agent Loop and Memory and State primitives.
-- [The economics of context](ctx-005) in *Context Engineering*: the cached stable prefix at the level of one call, the token-side companion to this run-level view.
-
----
+- Geoffrey Huntley, ["Ralph Wiggum as a 'software engineer'"](https://ghuntley.com/ralph/) (14 July 2025): the one-line loop, one task at a time, and its author's own list of limits.
+- Anthropic, [`ralph-loop`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop) (GitHub): the plugin that repeats a prompt inside one session.
+- Justin Young, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (Anthropic, 26 November 2025): initialiser and coding agent, the feature list, and testing end to end.
+- Prithvi Rajasekaran, ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps) (Anthropic, 24 March 2026): the successor, with an evaluator and without resets.
+- Addy Osmani, ["Long-running Agents"](https://addyosmani.com/blog/long-running-agents/) (28 April 2026): plan file and progress file, and the human cost of the audit.
+- Kwa et al., ["Measuring AI Ability to Complete Long Software Tasks"](https://arxiv.org/abs/2503.14499) (METR, March 2025), and METR's [capability update](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) (20 November 2026): how fast the length of a task grows, and how uncertain that is.
+- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) (Claude Platform documentation): lifetimes, the clock, and the prices.
+- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026): a reading list with sections on the agent loop, and on memory and state.
+- [The economics of context](ctx-005) in *Context Engineering*: the stable prefix of a single call.
 
 ## What to read next
 
-- **[Post 19 - Loop engineering: designing the loop that prompts the agent](hrn-019):** the Ralph loop as the outer loop of a composition, with layered exits and a budget across both loops.
-- **[Post 23 - The economics of a harness and Harness-as-a-Service](hrn-023):** the cache clock and the reset priced across a whole run, and what a long-horizon run costs on a session-metered runtime.
+- **[Post 19 - Loop engineering: designing the loop that prompts the agent](hrn-019):** the Ralph loop as the outer loop, with a budget across both.
+- **[Post 23 - The economics of a harness and Harness-as-a-Service](hrn-023):** what the cache and a long run cost in full.
