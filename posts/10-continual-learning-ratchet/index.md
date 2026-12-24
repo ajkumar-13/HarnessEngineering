@@ -141,9 +141,9 @@ The first two lines were advice, and one of them came back as a rule that can be
 
 ## 4. The ratchet: one failure, three constraints
 
-A ratchet is a wheel that turns one way and does not slip back. Osmani uses the word for a habit: when the agent fails, repair the damage, and then change the harness so that the same mistake becomes less likely. His section is called "The ratchet: every mistake becomes a rule".
+A ratchet is a wheel that turns one way and does not slip back. Osmani uses the word for a habit: when the agent fails, repair the damage, and then change the harness so that the same mistake becomes less likely. The section is called "The ratchet: every mistake becomes a rule".
 
-In his example the agent ships a pull request (PR) with a commented-out test, and he merges it by accident. Three things follow: "The next version of my `AGENTS.md` says 'never comment out tests; delete them or fix them.' The next version of my pre-commit hook greps for `.skip(` and `xit(` in the diff. The next version of my reviewer subagent flags commented-out tests as a blocker."
+In the example, the agent ships a pull request (PR) with a commented-out test, and it is merged by accident. Three things follow: "The next version of my `AGENTS.md` says 'never comment out tests; delete them or fix them.' The next version of my pre-commit hook greps for `.skip(` and `xit(` in the diff. The next version of my reviewer subagent flags commented-out tests as a blocker."
 
 We call these the three **teeth** of the ratchet:
 
@@ -348,7 +348,7 @@ So an old line is worse than a wasted line. The better the agent obeys, the more
 - **Remove what no longer applies.** The convention has changed, so the line goes, and its hook goes with it.
 - **Settle contradictions.** If two lines disagree, "Claude may pick one arbitrarily", says Claude Code's page. Write one line.
 - **Demote the special cases.** They go back down a level.
-- **Retire what a better model no longer needs.** Osmani: "You only remove them when a capable model has made them redundant." He quotes Anthropic, "every component in a harness encodes an assumption about what the model can't do on its own", and adds in his own words that when the model gets better at it, the component "becomes load-bearing for nothing and should come out".
+- **Retire what a better model no longer needs.** Osmani: "You only remove them when a capable model has made them redundant." The article quotes Anthropic, "every component in a harness encodes an assumption about what the model can't do on its own", and adds that when the model gets better at it, the component "becomes load-bearing for nothing and should come out".
 
 The first three depend on somebody noticing. The last has a date: the day you change the model. [Post 04](hrn-004) looks for a gap in the harness before it buys a bigger model. After the purchase, look the other way: take a rule out, run the old failure again, and see whether the new model still needs it.
 

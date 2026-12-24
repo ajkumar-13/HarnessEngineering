@@ -54,7 +54,7 @@ We will use six of them. Three come from published work on long-running agents. 
 
 Three of them stand in Faros AI's [guide to harness engineering](https://www.faros.ai/blog/harness-engineering) (22 May 2026): victory declaration, context anxiety and one-shotting. Faros calls them "inherent to AI models but solvable at the harness level" and credits Anthropic's research. We use two of Anthropic's own articles, by [Justin Young](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (26 November 2025) and [Prithvi Rajasekaran](https://www.anthropic.com/engineering/harness-design-long-running-apps) (24 March 2026).
 
-Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) cuts the same ground differently. Today's models, he writes, "suffer from early stopping, poor decomposition of complex problems, and incoherence as work stretches across multiple context windows". Early stopping covers our first two modes, and poor decomposition is one-shotting. The overlap supports our list and does not show that it is complete. Section 9 names what is missing.
+Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) cuts the same ground differently. Today's models, says the article, "suffer from early stopping, poor decomposition of complex problems, and incoherence as work stretches across multiple context windows". Early stopping covers our first two modes, and poor decomposition is one-shotting. The overlap supports our list and does not show that it is complete. Section 9 names what is missing.
 
 </details>
 

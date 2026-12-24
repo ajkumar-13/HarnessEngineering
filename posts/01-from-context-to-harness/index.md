@@ -80,7 +80,7 @@ The **model** supplies the reasoning. On its own it can only answer: it can writ
 
 This series sorts all of that into eleven components, and [post 02](hrn-002) gives you the tour. For now, four groups are enough. The *loop* stands in the centre, four components feed the model, four govern it, and two work at a scale larger than one run.
 
-Addy Osmani made the equation widely known in ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026), and he adds a bold claim: "A decent model with a great harness beats a great model with a bad harness." Section 5 looks at the evidence. Models still matter. The question is where the next hour of your work pays off, and for agents this series argues that it is usually in the harness.
+Addy Osmani made the equation widely known in ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026), and adds a bold claim: "A decent model with a great harness beats a great model with a bad harness." Section 5 looks at the evidence. Models still matter. The question is where the next hour of your work pays off, and for agents this series argues that it is usually in the harness.
 
 <details>
 <summary>Who said what, and when</summary>
@@ -295,7 +295,7 @@ OpenAI's ["Harness engineering"](https://openai.com/index/harness-engineering/) 
 
 > **Watch out.** Put "harnesses make models six times better" on a slide, and somebody will ask: six times what, on which benchmark? You will have no answer. Measure your own harness instead ([post 22](hrn-022)).
 
-The two sides of the equation also shape each other. Osmani describes a loop that he credits to Trivedy: patterns that work in a harness are used in training the next models, which then get better at them. That is one reason why a model can feel different inside its own provider's harness. A small version of this runs inside one team. Osmani calls it the **ratchet**: every mistake becomes a rule ([post 10](hrn-010)).
+The two sides of the equation also shape each other. Osmani describes a loop and credits it to Trivedy: patterns that work in a harness are used in training the next models, which then get better at them. That is one reason why a model can feel different inside its own provider's harness. A small version of this runs inside one team. Osmani calls it the **ratchet**: every mistake becomes a rule ([post 10](hrn-010)).
 
 ---
 

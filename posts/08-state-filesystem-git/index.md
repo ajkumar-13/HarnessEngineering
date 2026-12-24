@@ -198,7 +198,7 @@ Three details in this code separate a rollback from a trap.
 
 > **Watch out.** The reset has no such limit. `git reset --hard` discards uncommitted changes in *every* tracked file of the repository, your colleague's too, and git cannot bring them back. The clean also takes a new file that a colleague has just put into `src/`. So never run this pair in a folder that somebody else is working in. Give the agent a **worktree**, a second working copy of the repository, where all the debris is its own ([post 17](hrn-017)). Aider goes another way and first commits what it finds (Section 5).
 
-Roll back the files, and keep the lesson. "Erasing failure removes evidence," writes Ji, and he advises leaving the wrong turns in the context. If the failed test report disappears together with the edit, the model may well make the same edit again.
+Roll back the files, and keep the lesson. "Erasing failure removes evidence," writes Ji, and advises leaving the wrong turns in the context. If the failed test report disappears together with the edit, the model may well make the same edit again.
 
 ### Who presses the button?
 

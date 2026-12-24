@@ -170,7 +170,7 @@ That pair does not show what the interface did. The 3.8% came from another model
 
 ### Both levers in one table
 
-Did you notice what is missing? The claim says that the harness moves the result *more than a change of model*. Starace's own table is a warning. At Level 2, his five models lie 33 to 62 points apart within one scaffold, and the three flagships among them 4 to 21 (our subtraction). Put a small model in the field, and the crew matters more than the boat.
+Did you notice what is missing? The claim says that the harness moves the result *more than a change of model*. Starace's own table is a warning. At Level 2, the five models lie 33 to 62 points apart within one scaffold, and the three flagships among them 4 to 21 (our subtraction). Put a small model in the field, and the crew matters more than the boat.
 
 Zhang et al. chose three close models. They ran them in three harnesses on 100 tasks from SWE-bench Verified, twice each. The table shows the average percentage of tasks solved:
 

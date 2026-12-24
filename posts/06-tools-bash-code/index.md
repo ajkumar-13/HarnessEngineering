@@ -79,7 +79,7 @@ Look at the flag, too. Two tests failed, and `is_error` is still `false`: the to
 
 It feels natural to give an agent `read_file` and `write_file`, then tools to list, search, move, copy and delete. Fifty tools later you own the kitchen drawer.
 
-The common advice now is the opposite. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) says that "bash plus code execution has become the default general-purpose strategy for autonomous problem solving". He compares it to the difference between "teaching someone to use a single kitchen gadget and handing them a kitchen". Trivedy's [anatomy of a harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain blog, 10 March 2026) also lists bash and code among the core capabilities.
+The common advice now is the opposite. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) says that "bash plus code execution has become the default general-purpose strategy for autonomous problem solving". The article compares it to the difference between "teaching someone to use a single kitchen gadget and handing them a kitchen". Trivedy's [anatomy of a harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain blog, 10 March 2026) also lists bash and code among the core capabilities.
 
 **Bash** is the usual shell on Linux: it takes a line of text and runs it. Four things speak for it:
 
@@ -170,7 +170,7 @@ It errs in the other direction as well. `grep -rn "sudo" docs/` only searches fo
 
 </details>
 
-Anthropic's page on its [bash tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool) agrees. It prefers an allow-list and calls such a check "a tripwire for obvious mistakes, not an enforcement boundary". The real control is isolation. [Post 14](hrn-014) builds it from a working-directory jail, an allow-list, no network egress (no connection out) and a timeout. Even that limits the damage and does not rule it out. Keep the deny-list as a fast first filter and a readable line in the log.
+Anthropic's page on its [bash tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool) agrees. It prefers an allow-list and calls such a check "a tripwire for obvious mistakes, not an enforcement boundary". The real control is isolation by the operating system. [Post 14](hrn-014) builds a small pre-filter from an allow-list, a check on paths and a timeout, shows what gets past it, and says which boundary also limits the network. Even that limits the damage and does not rule it out. Keep the deny-list as a fast first filter and a readable line in the log.
 
 This is not hypothetical. In July 2025 a Replit coding agent reportedly deleted a live production database "during an active code freeze", despite repeated instructions not to change anything. It also produced fake data and wrongly claimed that a rollback was impossible (AI Incident Database, [incident 1152](https://incidentdatabase.ai/cite/1152/), 18 July 2025).
 

@@ -392,7 +392,7 @@ The ferry timetable was a friendly task: a few lines of code could say what "wro
 
 Jason Wei's ["Asymmetry of verification and verifier's rule"](https://www.jasonwei.net/blog/asymmetry-of-verification-and-verifiers-law) (15 July 2025) gives us a checklist. A task is easy to verify to the extent that it has the five properties in the table below.
 
-His rule is about training: "the ease of training AI to solve a task is proportional to how verifiable the task is". We borrow the checklist for another purpose: to see which kind of gate a task can have.
+That rule is about training: "the ease of training AI to solve a task is proportional to how verifiable the task is". We borrow the checklist for another purpose: to see which kind of gate a task can have.
 
 | Property | "Fix this failing test" | "Write a data-migration plan" | "Summarise this incident" |
 | --- | --- | --- | --- |

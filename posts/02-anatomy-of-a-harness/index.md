@@ -75,12 +75,12 @@ Post 01 drew four rings inside each other: model, scaffold, harness, orchestrati
 
 Nothing is sacred about eleven. Other authors divide the same ground differently: Addy Osmani lists [6 things that a harness includes](https://addyosmani.com/blog/agent-harness-engineering/), Viv Trivedy of LangChain derives [6 capabilities](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness), Databricks names 8 building blocks, and the ai-boost reading list has 12 headings. The eleven names and the three groups are this series' own.
 
-The lists differ mostly in how finely they cut. Databricks puts guardrails and human approval in one block. We keep hooks (07) and permissions (08) apart, because they fail in different ways: a hook that never fires is a bug in your code, and a permission that is too broad is a bug in your policy. Trivedy starts from behaviour, "Behavior we want (or want to fix) → Harness Design to help the model achieve this", so each of his parts is there because of something that the model cannot do alone.
+The lists differ mostly in how finely they cut. Databricks puts guardrails and human approval in one block. We keep hooks (07) and permissions (08) apart, because they fail in different ways: a hook that never fires is a bug in your code, and a permission that is too broad is a bug in your policy. Trivedy starts from behaviour, "Behavior we want (or want to fix) → Harness Design to help the model achieve this", so each part of that list is there because of something that the model cannot do alone.
 
 Two of our boundaries are drawn on purpose:
 
 - **Hooks (07)** stand alone because code that runs at a fixed point is a different mechanism from a list of what is allowed. Among these sources only Trivedy and Osmani list them, in nearly the same words: "Hooks/Middleware for deterministic execution" and "Hooks and middleware for deterministic execution".
-- **Long-horizon patterns (10)** have a heading of their own only with Trivedy, and with Osmani, who follows him. We keep them apart from context management (04) because starting afresh from a written specification is a different operation from shrinking the **window**, the text that the model can read in one call.
+- **Long-horizon patterns (10)** have a heading of their own only with Trivedy, and with Osmani, who follows Trivedy. We keep them apart from context management (04) because starting afresh from a written specification is a different operation from shrinking the **window**, the text that the model can read in one call.
 
 If you would rather merge those two, do. The map still works with nine. What matters is that the parts have names.
 
@@ -263,7 +263,7 @@ For everything that the table does not cover, ask what would have prevented the 
 - **A rule or a check that holds whatever the model decides?** Look at the governing side.
 - **Another agent?** Look at the coordination tax first.
 
-This is Trivedy's method read backwards. He goes from the behaviour we want to a harness, and we go from the behaviour we got back to the part.
+This is Trivedy's method read backwards. Trivedy goes from the behaviour we want to a harness, and we go from the behaviour we got back to the part.
 
 > **Watch out.** The usual mix-up is a feeding repair for a governing problem. The agent sends quotes that nobody checked, so somebody adds a paragraph about careful work to the prompt. The next quote is as wrong as the last one, and every call now costs a little more.
 
@@ -323,7 +323,7 @@ In practice, harness engineering is rarely "write a loop". You choose a good pre
 
 ## 10. A mature harness, decoded
 
-Does the map hold for something large? Osmani's article shows a picture of Claude Code's architecture, drawn by Fareed Khan. He calls it "the clearest public picture I've seen of a mature harness" and labels it *estimated*. It has seven layers around a central loop, and each of them finds a place on our map:
+Does the map hold for something large? Osmani's article shows a picture of Claude Code's architecture, drawn by Fareed Khan. Osmani calls it "the clearest public picture I've seen of a mature harness" and labels it *estimated*. It has seven layers around a central loop, and each of them finds a place on our map:
 
 | Layer, in the estimate | What the estimate puts there | Components of the map |
 |---|---|---|
