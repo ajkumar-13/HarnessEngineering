@@ -18,38 +18,38 @@
         "finally"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A harness sets `stop.reason` on the root span inside a `finally` block, defaulting it to `error` until the loop returns. The provider stops answering on the second model call, and the exception propagates out of the loop. What does the exported root span carry?",
+      "updated": "2026-12-24",
+      "prompt": "A harness sets `stop = \"error\"` before it starts the loop. When the loop returns, the harness puts the loop's reason into `stop` and then runs the check. A `finally` block writes `stop` to the root span. On Monday the loop ends with a final answer, but the test runner is not installed, so the check itself raises an exception. What does the root span say?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "`stop.reason` is `error`, and the root span has an error status.",
+          "text": "`stop.reason=completed`, although the check never gave a verdict.",
           "correct": true,
-          "feedback": "The `finally` runs whether or not the loop raised, so the default the harness set is what gets recorded, and the exception sets the span's error status."
+          "feedback": "Right. The loop's reason was already in `stop` when the check raised, and the `finally` writes what it finds there."
         },
         {
           "key": "b",
-          "text": "`stop.reason` is `max_iters`, because the loop never reached its final answer.",
+          "text": "`stop.reason=error`, because an exception went through the `finally`.",
           "correct": false,
-          "feedback": "Exit (2) fires only when the turns run out. This run stopped on its second call because the provider raised, which is not one of the four exits."
+          "feedback": "The `finally` does not look at the exception. It writes the variable, and the variable had been changed when the loop returned."
         },
         {
           "key": "c",
-          "text": "No `stop.reason` at all, because a run that raises never reaches the line that sets it.",
+          "text": "No stop reason, because the harness never came to its end.",
           "correct": false,
-          "feedback": "That is what happens when the attribute is set on the return path. Setting it in a `finally` is exactly what keeps the crashed runs from going silent."
+          "feedback": "The `finally` also runs after an exception, so the attribute is written."
         },
         {
           "key": "d",
-          "text": "`stop.reason` is `no_progress`, because no tool call made any progress.",
+          "text": "`stop.reason=max_iters`, because there was no confirmed answer.",
           "correct": false,
-          "feedback": "Exit (4) compares tool-call signatures across a window of turns; a raised exception is not a repeated signature, and the loop never got to compare one."
+          "feedback": "Exit (2) means that the turns ran out. This loop had returned a final answer."
         }
       ],
-      "explanation": "The stop reason is recorded in a `finally`, so a run that raised still says why it ended: `error`, the fifth value beside the four exits. A stop reason present on every run except the crashed ones is missing from exactly the runs most worth reading.",
+      "explanation": "The value was overwritten as soon as the loop returned, and what happened afterwards did not change it. The stop reason tells you how the loop ended. Whether the work was confirmed stands in the span of the check, so read both, and give the root an error status when anything raises.",
       "hints": [
-        "Which block runs whether or not the loop raised?"
+        "Follow the variable `stop` line by line. What is in it at the moment of the exception?"
       ]
     },
     {
@@ -67,39 +67,39 @@
         "sandbox"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A harness tags each tool span `blocked` when its pre-tool hook stops a call, `denied` when an approver says no, and `ok` otherwise. Its sandbox refuses a disallowed program inside the tool by returning a string that starts with `blocked:`, and raises nothing. Over a week of runs, how do the sandbox's refusals appear in the traces?",
+      "updated": "2026-12-24",
+      "prompt": "A person reads the plan for a deployment and approves it. The tool starts, and the sandbox does not let it reach the network. The tool returns the text \"blocked: no network\". The harness tags its calls as this post's tracer does. Which outcome does the span of this call carry?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "As `blocked`, since the returned string begins with that word.",
+          "text": "`blocked`, because the returned text begins with this word.",
           "correct": false,
-          "feedback": "The harness sets `blocked` only when its hook decides, before the tool runs. Nothing in this tagger reads the string the tool returned."
+          "feedback": "`blocked` is the tag for the hook, which decides before the tool. The word in the sandbox's text is only the sign that the harness looks for."
         },
         {
           "key": "b",
-          "text": "As `ok`, indistinguishable from calls that ran.",
+          "text": "`refused`, because the sandbox stopped it inside the tool.",
           "correct": true,
-          "feedback": "Right. The refusal comes back as an ordinary return value, and a tagger that never inspects it files the call under `ok`, so the containment layer never visibly fires."
+          "feedback": "Right. The person said yes, and the sandbox had the last word. The tag names the layer that stopped the call."
         },
         {
           "key": "c",
-          "text": "As spans with an error status, since a refused call failed.",
+          "text": "`ok`, because a person had approved the deployment.",
           "correct": false,
-          "feedback": "An error status comes from an exception, and this sandbox raises none: it returns a string, so the span ends normally."
+          "feedback": "The approval opened one gate. `ok` means that no layer stopped the call, and here one did."
         },
         {
           "key": "d",
-          "text": "Not at all: a refused call never opens a tool span.",
+          "text": "`denied`, because the call needed somebody's approval.",
           "correct": false,
-          "feedback": "The span is opened around the dispatch before the sandbox decides, so it exists; the problem is the tag it carries, not its absence."
+          "feedback": "`denied` would mean that the permission table or the person said no. This person said yes."
         }
       ],
-      "explanation": "A gate that refuses by return value rather than by exception needs the harness to inspect what came back, or the trace collapses `refused` into `ok`. The fix is one line after the tool returns: tag `refused` when the observation starts with the sandbox's prefix.",
+      "explanation": "The outcome names the layer that stopped the call, and not each layer that looked at it. This matters for the repair: with `denied` you would talk to the person, and with `refused` you look at the sandbox's network rules. The span should also say who approved the call, because the tag alone does not show it.",
       "hints": [
-        "Where does the sandbox decide, before or inside the tool?",
-        "Which part of this tagger ever looks at the returned string?"
+        "Which layers looked at this call, and which one said no?",
+        "Is that layer in front of the tool or inside it?"
       ]
     },
     {
@@ -117,28 +117,28 @@
         "span-evidence"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Match each piece of span evidence to the failure mode it signals.",
+      "updated": "2026-12-24",
+      "prompt": "Here are notes on five traces. Match each to the failure mode that it points to. Two of the modes on the right are left over.",
       "left": [
         {
           "key": "a",
-          "text": "a `completed` run with no `verify.gate` span"
+          "text": "The run ended with `completed` after four turns. Nothing had checked the price list, and the next morning a customer found last year's prices."
         },
         {
           "key": "b",
-          "text": "identical `(tool, args)` on consecutive tool spans"
+          "text": "Nine spans in a row ask the search tool for \"opening hours museum\" and get the same three links."
         },
         {
           "key": "c",
-          "text": "one enormous tool span with near-empty siblings"
+          "text": "One edit span changes 2,900 lines. Before it there are two short reads, and after it the final answer."
         },
         {
           "key": "d",
-          "text": "the same finding recurring across many runs' traces"
+          "text": "In 31 of this month's 40 traces, the linter complains about the same missing file header."
         },
         {
           "key": "e",
-          "text": "input tokens climbing while late answers get worse"
+          "text": "The run ended with `completed`, five of fourteen plan steps still open. The last message says: \"I am running out of space, so I will wrap up here.\""
         }
       ],
       "right": [
@@ -164,7 +164,7 @@
         },
         {
           "key": "u",
-          "text": "a latency outlier"
+          "text": "context rot"
         },
         {
           "key": "v",
@@ -178,10 +178,10 @@
         "d": "s",
         "e": "t"
       },
-      "explanation": "Each failure mode leaves its own evidence: the missing gate span, the repeated signature, the single giant step, a recurrence across runs rather than within one, and quality falling as the window fills. A latency outlier is a cost signal rather than a failure mode, and a destructive action shows as a `blocked` or `refused` outcome.",
+      "explanation": "The false \"done\" shows in a later check. The doom loop repeats a call and its result. One-shotting is one enormous step. Drift appears only when you lay many runs side by side. Context anxiety leaves steps undone because the model believes that its window is nearly full. With context rot, the steps would be done, and done worse. No trace here contains a dangerous command.",
       "hints": [
-        "Ask whether the evidence lives in one run or across many.",
-        "Two of the right-hand items match none of these pieces of evidence."
+        "Which note needs more than one run to be seen?",
+        "Two notes end with `completed`. In which of them does the agent say why it stops?"
       ]
     },
     {
@@ -199,8 +199,8 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A trace's model-call spans show a ten-call run in which call $n$ sends $5{,}000 + 2{,}000(n - 1)$ input tokens. How many input tokens does the run bill in total, and how many times the largest single window is that?",
+      "updated": "2026-12-24",
+      "prompt": "The model spans of a run show ten calls. Call $n$ sends $5{,}000 + 2{,}000(n - 1)$ input tokens. How many input tokens does the run send in all, and how many times its largest call is that?",
       "answer": {
         "parts": [
           {
@@ -217,11 +217,11 @@
           }
         ]
       },
-      "precision_note": "Sum $= 10 \\times 5{,}000 + 2{,}000 \\times (0 + 1 + \\dots + 9) = 50{,}000 + 90{,}000 = 140{,}000$; the largest window is call 10, $5{,}000 + 18{,}000 = 23{,}000$; $140{,}000 / 23{,}000 = 6.087$. Pricing by the peak alone gives 23,000.",
-      "explanation": "A run re-sends its history every call, so the bill is the sum of the per-call input tokens, not the peak; on a linear climb the sum is several times the largest window, which is why the trace's token column is the raw material of a cost model.",
+      "precision_note": "Sum $= 10 \\times 5{,}000 + 2{,}000 \\times (0 + 1 + \\dots + 9) = 50{,}000 + 90{,}000 = 140{,}000$; the largest window is call 10, $5{,}000 + 18{,}000 = 23{,}000$; $140{,}000 / 23{,}000 = 6.087$. The largest call alone would give 23,000.",
+      "explanation": "The history goes out again with every call, so you add up all ten. With a line that climbs evenly, the sum is several times the largest call. Somebody who looks only at the last window sees 23,000 tokens and misses the rest.",
       "hints": [
-        "Add the ten per-call sizes rather than taking the last one.",
-        "The increments sum to $2{,}000 \\times 45$."
+        "Add the ten calls instead of taking the last one.",
+        "The increments add up to $2{,}000 \\times 45$."
       ]
     },
     {
@@ -240,8 +240,8 @@
         "offloading"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "In the same ten-call run (call $n$ sends $5{,}000 + 2{,}000(n - 1)$ input tokens), one tool result goes into the window whole, so call 4 sends 40,000 tokens instead of its expected size, and the excess stays in the history for every later call. How many extra input tokens does the run send because of it, and what is its new total?",
+      "updated": "2026-12-24",
+      "prompt": "Take the same ten calls, where call $n$ sends $5{,}000 + 2{,}000(n - 1)$ input tokens. Now one long tool result stays in the history, and call 4 sends 40,000 tokens instead of what it should. The extra tokens stay there until the end. How many extra input tokens does the run send, and what is its new total?",
       "answer": {
         "parts": [
           {
@@ -259,10 +259,10 @@
         ]
       },
       "precision_note": "Expected call 4: $5{,}000 + 6{,}000 = 11{,}000$, so the excess is $29{,}000$, re-sent on calls 4 to 10, seven calls: $7 \\times 29{,}000 = 203{,}000$; $140{,}000 + 203{,}000 = 343{,}000$. Counting only calls 5 to 10 gives 174,000.",
-      "explanation": "A step change between adjacent calls means one tool result entered the window whole, and because the history is re-sent the excess is paid on every later call; the fix is to offload the output to disk and keep its path on the span.",
+      "explanation": "A sudden step between two calls means that something large has entered the window. The extra tokens are sent again with each later call, so an early accident costs more than a late one. Put the output on disk and keep its path in the span.",
       "hints": [
-        "Find what call 4 should have sent, and the excess over it.",
-        "Count the calls, call 4 included, that carry the excess."
+        "What should call 4 have sent? The difference is the extra.",
+        "Count the calls that carry the extra tokens, and include call 4."
       ]
     },
     {
@@ -280,17 +280,18 @@
         "propagation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A parent agent passes each sub-agent process a W3C `traceparent` in an environment variable. In its traces, every sub-agent span sits under iteration 1, although the sub-agents were launched from iterations 4, 7 and 9. At what moment must the parent build the header to fix this? Answer in a sentence.",
+      "updated": "2026-12-24",
+      "prompt": "A program starts four worker processes in the morning and gives each a `traceparent` in an environment variable. All day long, agents hand tasks to these workers over a socket. In the evening, every worker span hangs under the first run of the morning. The workers have to keep running. Where must the trace header travel instead? Answer in a sentence.",
       "answer": {
-        "model": "At spawn time: build the traceparent from the span that is current when each child is launched, not once at start-up.",
+        "model": "With every task: each message to a worker carries a traceparent made from the span that hands the task over.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?!(?:(?!(\\bspawn\\w*|\\blaunch\\w*|\\bfork\\w*|\\bcreat\\w*|\\bstart(s|ing)? (the|each|a) (child|sub-?agent|process)|\\beach child\\b|\\bper child\\b|\\bcurrent (span|iteration)\\b|\\bspan that is current\\b)|(\\bnot\\b|\\bnever\\b|\\brather than\\b|\\binstead of\\b|\\bno longer\\b|n't\\b))[\\s\\S])*?\\b(start-?up|startup|once|beginning|iteration 1|before the loop|first iteration)\\b)(?![\\s\\S]*\\b(not|never|rather than|instead of)\\s+(be\\s+)?(built\\s+|made\\s+|done\\s+)?(at\\s+|when\\s+|on\\s+|during\\s+|until\\s+)?(the\\s+)?(moment\\s+|time\\s+)?(of\\s+)?(spawn|launch|fork|creat)\\w*)(?![\\s\\S]*\\b(spawn|launch)\\w*( time)? (is|would be|was) (wrong|incorrect|too late|a mistake)\\b)(?![\\s\\S]*(\\b(does not|doesn't|do not|don't) matter\\b|\\bany ?time\\b|\\bwhenever\\b|\\beither way\\b))(?![\\s\\S]*\\bafter (the|each|a) (child|sub-?agent|process)\\w*( process)? (has |have |is |was |are )?(been )?(launch|spawn|start|creat)\\w*)(?![\\s\\S]*\\b(its|the child's) own span\\b)(?=[\\s\\S]*(\\bspawn\\w*|\\blaunch\\w*|\\bfork\\w*|\\bcreat\\w*|\\bstart(s|ing)? (the|each|a) (child|sub-?agent|process)|\\beach child\\b|\\bper child\\b|\\bcurrent (span|iteration)\\b|\\bspan that is current\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?![\\s\\S]*\\b(not|never|don't|doesn't|rather than|instead of)\\s+(be\\s+)?(put\\s+|sent\\s+|send\\s+|travel\\w*\\s+|it\\s+|go\\w*\\s+)*(in|with|inside|on)\\s+(the|each|every|a)\\s+(task|message|request|job)s?\\b)(?![\\s\\S]*\\b(restart\\w*|new (worker|process)\\w*|start (a|the) (worker|process))\\b)(?![\\s\\S]*(?<!not )(?<!instead of )(?<!rather than )(?<!the )\\b(in|through|via|as) (an?|the|each|its|their) (new |fresh |updated )?(environment variable|env var)\\w*)(?=[\\s\\S]*\\b((with|in|inside|on|alongside|within|into|to|along with|attached to|part of|next to|per|for|as part of)\\s+(each|every|all( of)?|any|the|a|its|their|that)?\\s*(single\\s+|individual\\s+|new\\s+|socket\\s+|worker\\s+|handed-over\\s+)?(the\\s+)?(task|message|request|job|payload)s?|(each|every)\\s+(single\\s+|individual\\s+|socket\\s+|new\\s+)?(task|message|request|job|payload)|over the socket|through the socket|task('s)? (message|payload|data|metadata))\\b)(?![\\s\\S]*\\bonce\\b)(?![\\s\\S]*\\bnew trace\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "The child's parent is whatever span the header names, so a header built once and reused names the same span for every child. Built at spawn time from the current span, it names the iteration that launched each child.",
+      "explanation": "An environment variable is set when a process starts and stays as it was. These workers outlive many runs, so the header has to come with each task. The one that hands over the task builds it from the span that is open at that moment.",
       "hints": [
-        "The header carries one parent span id. Which span should it be for the child launched from iteration 7?"
+        "When is an environment variable set, and how long does this worker live?",
+        "What does a worker receive afresh for each piece of work?"
       ]
     },
     {
@@ -308,39 +309,39 @@
         "queues"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "An orchestrator puts a sub-task on a work queue and its own span ends; a worker picks the task up an hour later on another machine. How should the worker's span relate to the orchestrator's?",
+      "updated": "2026-12-24",
+      "prompt": "Every night a job reads the notes of twelve agent runs, all finished during the day, and writes one summary. How should the span of this job be connected with the twelve runs?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "As a child: the orchestrator sends a traceparent and the worker nests under it.",
+          "text": "As a child of the run that ended last, because that one is nearest in time.",
           "correct": false,
-          "feedback": "A parent-child edge claims the parent span contained the work, but it ended an hour before the work began; the tree would misstate the timing."
+          "feedback": "This run ended hours before and never started the job. Eleven others would not appear at all."
         },
         {
           "key": "b",
-          "text": "As its own root, with a span link back to the span that enqueued it.",
+          "text": "As a root of its own, with twelve span links.",
           "correct": true,
-          "feedback": "Right. Two trees with a stated relationship are honest about the asynchrony, and the link still lets a reader walk from one to the other."
+          "feedback": "Right. No run contained this job, and it belongs to all twelve. A link says so without a false parent, and a span may have many links."
         },
         {
           "key": "c",
-          "text": "As an unrelated root trace, since the parent has already ended.",
+          "text": "As a child of all twelve, with twelve parent ids.",
           "correct": false,
-          "feedback": "That loses the relationship entirely: the orchestrated run becomes two disconnected stories, the failure signature of propagation never wired."
+          "feedback": "A span has at most one parent. Links are there for relations like this one."
         },
         {
           "key": "d",
-          "text": "As the same span: the worker reuses the orchestrator's span id.",
+          "text": "As a root without any connection, because all the runs are over.",
           "correct": false,
-          "feedback": "Two operations sharing one span id corrupt both; a span id identifies one timed operation, and the ended one cannot be reopened."
+          "feedback": "Then nobody can walk from a wrong sentence in the summary back to the run that it came from."
         }
       ],
-      "explanation": "When a child may outlive its parent span, a parent-child edge is wrong, because a span cannot adopt work that begins after it ended; an OpenTelemetry span link records the relationship without pretending the parent waited.",
+      "explanation": "A parent is the operation that a span took place in. This job took place in none of the runs. Span links record \"this belongs to those\", across traces and after the others have ended.",
       "hints": [
-        "Can a span that has ended contain work that starts later?",
-        "OpenTelemetry has a relation between spans other than parent and child."
+        "How many parents can a span have?",
+        "Did one of the runs start this job?"
       ]
     },
     {
@@ -358,36 +359,41 @@
         "w3c"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Put the four fields of a W3C `traceparent` header in the order they appear in the header string.",
+      "updated": "2026-12-24",
+      "prompt": "An agent starts a sub-agent in a separate process, and both should appear in one trace. Put the five steps in order.",
       "items": [
         {
           "key": "a",
-          "text": "trace-flags, 2 hex digits (01 when sampled)"
+          "text": "The child checks the header and takes the trace id and the parent id out of it."
         },
         {
           "key": "b",
-          "text": "parent-id, 16 hex digits"
+          "text": "The agent opens the span of the iteration that will do the handing over."
         },
         {
           "key": "c",
-          "text": "version, 2 hex digits (00)"
+          "text": "The child opens its own span under the parent id."
         },
         {
           "key": "d",
-          "text": "trace-id, 32 hex digits"
+          "text": "The agent writes the ids of the open span into a header."
+        },
+        {
+          "key": "e",
+          "text": "The agent starts the child process and passes the header in its environment."
         }
       ],
       "answer": [
-        "c",
-        "d",
         "b",
-        "a"
+        "d",
+        "e",
+        "a",
+        "c"
       ],
-      "explanation": "Trace Context fixes the order version, trace-id, parent-id, trace-flags, joined by hyphens, as in `00-<32 hex>-<16 hex>-01`; the child reads the trace it belongs to and the span it hangs under from the middle two.",
+      "explanation": "The span has to be open before its id can be sent. The header has to exist before the process starts, because the environment is fixed at that moment. The child must know trace and parent before it opens a span, or the span would begin a new trace.",
       "hints": [
-        "The field that says how to parse the rest comes first.",
-        "The trace comes before the span within it."
+        "Whose id has to be in the header? That span must exist first.",
+        "What does the child need before it can open a span?"
       ]
     },
     {
@@ -405,39 +411,39 @@
         "divergence"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A recording holds a run's tool results as a list, consumed in order during a replay. A changed harness makes the same two file reads as the recording, but in the opposite order. What happens to those two reads in the replay?",
+      "updated": "2026-12-24",
+      "prompt": "A recording holds `read a`, `read b` and `run_tests`, in this order, each once. In the replay, results are looked up by signature, and the replay stops on a miss. The changed harness asks for `run_tests`, then `read a`, then `read c`, then `read b`. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The replay stops at the first read, because its signature differs from the recording.",
+          "text": "It stops at the first call, because the recording begins with `read a`.",
           "correct": false,
-          "feedback": "That is the stop-at-divergence continuation, which compares signatures. A list consumed in order compares nothing; it hands out the next entry."
+          "feedback": "That would be a comparison by position. The lookup asks only whether `run_tests` is in the recording, and it is."
         },
         {
           "key": "b",
-          "text": "Each read receives the other file's recorded content, and nothing flags it.",
+          "text": "The first two calls get their results, and the replay stops at the third.",
           "correct": true,
-          "feedback": "Right. Position, not the call, picks the result, so a harmless reordering feeds each read an answer to a different question, silently."
+          "feedback": "Right. The order does not matter to the lookup. `read c` was never recorded, so the replay ends before `read b`."
         },
         {
           "key": "c",
-          "text": "Both reads replay correctly, because the harness made the same calls.",
+          "text": "Three calls get their results, and only `read c` is skipped.",
           "correct": false,
-          "feedback": "That is what a lookup keyed by call signature gives. Consumed by position, the same calls in another order get each other's results."
+          "feedback": "Stopping on a miss means that the replay ends there. The fourth call is never answered, although its result is in the recording."
         },
         {
           "key": "d",
-          "text": "Both reads fall through to live execution, because the order changed.",
+          "text": "All four calls get a result, because the recording is read in order.",
           "correct": false,
-          "feedback": "A positional list has no notion of a miss, so it never falls through; live fall-through belongs to a signature lookup with a live tool."
+          "feedback": "Read in order, the recording would give `run_tests` the text of file a. A lookup by signature does not do that."
         }
       ],
-      "explanation": "A replay is faithful only up to the first call whose signature differs from the recording; a list consumed in order cannot even see that point. Keying the recording by tool name and normalised arguments replays an equivalent reordering correctly and makes a real miss visible.",
+      "explanation": "A signature is the tool's name with its arguments, so a changed order does no harm. A call that is not in the recording ends the replay, and you judge how far it got.",
       "hints": [
-        "What decides which recorded result a call receives?",
-        "Does the list ever compare the call with the recording?"
+        "Go through the four calls one by one. Is each in the recording?",
+        "What does \"stop on a miss\" mean for the calls that would follow?"
       ]
     },
     {
@@ -455,48 +461,18 @@
         "outcome-eval"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A recorded failing run is replayed against a fixed harness. The replay finishes, but after its third call the new trajectory differs from the recording. Why can the replay not be graded by diffing its transcript against the recorded one, and what is graded instead? One or two sentences.",
+      "updated": "2026-12-24",
+      "prompt": "An agent sorts support tickets. A replay test compares the calls of the new harness with the nine calls of the recording. After a good repair, the agent needs six calls and puts the ticket into the right queue, and the test is red. What should the test check instead? Answer in a sentence.",
       "answer": {
-        "model": "The harness change is expected to change the trajectory, so a diff would flag every run the fix touched; grade the outcome instead: whether the task resolved, the tests passed and the gate passed.",
+        "model": "It should check the outcome, that the ticket ends up in the right queue, and not the path that led there.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?=\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S)(?![\\s\\S]*\\bnot\\s+(by\\s+|on\\s+)?(the\\s+)?(outcomes?|results?|end state)\\b)(?![\\s\\S]*\\b(rather than|instead of)\\s+(by\\s+|on\\s+)?(the\\s+)?(outcomes?|results?|end state)\\b)(?![\\s\\S]*(?<!instead of )(?<!rather than )(?<!not )(?<!than )\\b(grade|grading|graded|score|scoring|judge|judging|compare|comparing|check|checking|use|using)\\s+(it\\s+|the run\\s+|the replay\\s+)?((by|on|with|using|against)\\s+)?(the\\s+|a\\s+|its\\s+)?(transcripts?|diffs?|recording|trajector\\w*|calls?)\\b)(?![\\s\\S]*\\b(reproduce|match|same as|identical)\\w*\\b[^.;]*\\b(exactly|recording|recorded)\\b)(?![\\s\\S]*\\bresults? (is|are) identical\\b)(?=[\\s\\S]*\\b(outcomes?|results?|end state|final state|tests? (pass\\w*|green)|pass(es|ed)? (the|its) (tests|gate|check)|gate pass\\w*|task (resolv\\w*|succe\\w*|complet\\w*|was (done|solved|resolved))|resolv\\w*|solved|succeed\\w*)\\b)(?=[\\s\\S]*\\b(diverg\\w*|differ\\w*|chang\\w*|expected|different|new (path|trajectory|calls?)|other calls?|not the same|reorder\\w*)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?=\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S)(?![\\s\\S]*\\b(not|never|rather than|instead of|ignore)\\s+(by\\s+|on\\s+|check\\s+)?(the\\s+|its\\s+)?(outcome|end result|final result|result|final state|right queue)s?\\b)(?![\\s\\S]*\\b(outcome|result|queue)s?\\s+(does not|doesn't|do not|don't|is not|isn't)\\s+(matter|count|important|enough)\\b)(?![\\s\\S]*\\b(is|are)\\s+(six|6|nine|9)\\b)(?![\\s\\S]*\\b(exactly|only|at most|no more than|fewer than)\\s+(six|6|nine|9)\\b)(?![\\s\\S]*\\b(same|identical|recorded)\\s+(calls?|order|path|steps|transcript|trajectory)\\s+(and|as well|plus)\\b)(?![\\s\\S]*\\b(outcomes?|results?) of (each|every|all|the (six|nine)) (tool )?calls?\\b)(?![\\s\\S]*\\b(right|correct|same) order\\b)(?=[\\s\\S]*\\b(outcomes?|results? of the (run|task)|job (was |is |got |gets )?(solved|done)|where the ticket (ends up|ended up|lands|landed|is|went)|end result|final (result|state|queue)|end state|(right|correct|proper|expected|intended) (queue|place)|ticket('s)? (queue|(is|was|got|gets|has been) (sorted|filed|routed|put|placed) (correctly|right|properly))|(which|what|whether the|the) queue|queue (that )?the ticket|(sorted|filed|routed|placed) (correctly|rightly|properly)|task (was|is|got) (solved|done|resolved))\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Because the reason to replay is that the harness changed, divergence is the expected case, and a transcript diff measures only that the run took a new path. The pass criterion is the outcome: did the task resolve, do the tests pass, did the gate pass, which is a trajectory and outcome eval.",
+      "explanation": "A repair is supposed to change the path, so a test on the path fails after every good one. What must stay the same is the outcome: this ticket, in this queue. A limit on the number of calls can stand beside it as a separate check on cost.",
       "hints": [
-        "Why was the replay run at all?",
-        "What does a diff measure when the path is supposed to change?"
-      ]
-    },
-    {
-      "id": "hrn-021-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "7",
-      "est_minutes": 12,
-      "tags": [
-        "replay",
-        "signature"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "`replay` hands out recorded tool results by position, so a reordered but equivalent trajectory receives the wrong results. Fix it so each call is looked up by its signature, the tool name with its arguments normalised (two argument dictionaries with the same keys and values in a different order are the same call). On a call with no recorded result it appends `(None, \"diverged\")` and stops, unless a `live` tool is given, in which case it appends `(live(name, args), \"live\")` and continues.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import json\n\n\ndef replay(recording, calls, live=None):\n    \"\"\"recording: list of (name, args, result) in the recorded order.\n    calls: list of (name, args) the changed harness makes, in its order.\n    Return a list of (result, status), status \"replayed\", \"live\" or \"diverged\".\"\"\"\n    out = []\n    for k, (name, args) in enumerate(calls):\n        if k < len(recording):\n            out.append((recording[k][2], \"replayed\"))\n        elif live is not None:\n            out.append((live(name, args), \"live\"))\n        else:\n            out.append((None, \"diverged\"))\n            break\n    return out\n",
-      "solution": "import json\n\n\ndef replay(recording, calls, live=None):\n    \"\"\"recording: list of (name, args, result) in the recorded order.\n    calls: list of (name, args) the changed harness makes, in its order.\n    Return a list of (result, status), status \"replayed\", \"live\" or \"diverged\".\"\"\"\n    keyed = {json.dumps([n, a], sort_keys=True): r for n, a, r in recording}\n    out = []\n    for name, args in calls:\n        key = json.dumps([name, args], sort_keys=True)\n        if key in keyed:\n            out.append((keyed[key], \"replayed\"))\n        elif live is not None:\n            out.append((live(name, args), \"live\"))\n        else:\n            out.append((None, \"diverged\"))\n            break\n    return out\n",
-      "tests": "REC = [(\"read\", {\"path\": \"a.py\"}, \"A\"), (\"read\", {\"path\": \"b.py\"}, \"B\"), (\"test\", {}, \"1 failed\"),\n       (\"edit\", {\"path\": \"a.py\", \"line\": 2}, \"edited\")]\nLIVE = lambda name, args: f\"live {name}\"\nassert replay(REC, [(\"read\", {\"path\": \"b.py\"}), (\"read\", {\"path\": \"a.py\"})]) == [(\"B\", \"replayed\"), (\"A\", \"replayed\")]\nassert replay(REC, [(\"edit\", {\"line\": 2, \"path\": \"a.py\"})]) == [(\"edited\", \"replayed\")], \"argument order is not a different call\"\nassert replay(REC, [(\"read\", {\"path\": \"a.py\"}), (\"lint\", {}), (\"test\", {})]) == [(\"A\", \"replayed\"), (None, \"diverged\")], \"stop at the first miss\"\nassert replay(REC, [(\"lint\", {}), (\"test\", {})], LIVE) == [(\"live lint\", \"live\"), (\"1 failed\", \"replayed\")]\nassert replay(REC, [(\"read\", {\"path\": \"c.py\"})]) == [(None, \"diverged\")]\nassert replay(REC, [(\"test\", {}), (\"test\", {})]) == [(\"1 failed\", \"replayed\"), (\"1 failed\", \"replayed\")]\nassert replay([], [(\"read\", {\"path\": \"a.py\"})], LIVE) == [(\"live read\", \"live\")]\nassert replay(REC, []) == []\nprint(\"ok\")\n",
-      "entry": "python solution_and_tests.py",
-      "expected_output": "ok\n",
-      "explanation": "A recording keyed by call signature, with the arguments serialised with sorted keys, replays an equivalent reordering correctly, and a real miss either stops the replay or falls through to a live tool, so the harness under test is graded on calls that actually match.",
-      "hints": [
-        "Build a dictionary from the recording before looping over the calls.",
-        "Serialise `[name, args]` with `json.dumps(..., sort_keys=True)` for the key, both when building and when looking up."
+        "What did the repair change, and what must it not change?",
+        "What does the customer notice?"
       ]
     },
     {
@@ -514,39 +490,39 @@
         "retention"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A trace store can afford full message bodies for only a small share of an agent's runs. Which policy keeps what diagnosis and trend lines need?",
+      "updated": "2026-12-24",
+      "prompt": "Your store has room for the full texts of a few runs only. The rule says: \"Keep the texts if the stop reason is not `completed`, or if a tool span is `blocked`, `denied` or `refused`.\" Which run slips through, although you would want to read it?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Decide at the root span, keeping a random tenth of all runs whole, skeleton and bodies together, and dropping the other nine tenths.",
+          "text": "A run that was stopped by exit (3), with twenty `ok` calls before it.",
           "correct": false,
-          "feedback": "Head-based sampling decides before anything has happened, so it discards the interesting runs at random along with the rest."
+          "feedback": "Its stop reason is `budget`, so the first half of the rule keeps it."
         },
         {
           "key": "b",
-          "text": "Keep every skeleton; keep bodies for runs that did not complete, hit a gate or failed their check, plus a few clean ones.",
+          "text": "A run that says `completed`, with only `ok` calls and a `verify.gate` that says `fail`.",
           "correct": true,
-          "feedback": "Right. The skeleton is small and carries the geometry and trends; the tail-based choice keeps bodies for exactly the runs worth reading."
+          "feedback": "Right. The rule reads the stop reason and the tool spans, and never the gate. A false \"done\" is just the run that looks clean everywhere else."
         },
         {
           "key": "c",
-          "text": "Keep every run's bodies for thirty days so any incident can be read in full, and drop all the skeletons once they are a week old.",
+          "text": "A run that says `completed` after a person had declined its deployment.",
           "correct": false,
-          "feedback": "It inverts the split: the bodies are the expensive, sensitive part, and the cheap skeletons are what week-on-week drift is read from."
+          "feedback": "The declined call is filed as `denied`, so the second half of the rule keeps it."
         },
         {
           "key": "d",
-          "text": "Keep whole traces only for runs whose root span says `error`, and drop all the others.",
+          "text": "A run in which the model provider failed and an exception ended the loop.",
           "correct": false,
-          "feedback": "It misses guard exits, gate refusals and victory declarations, which end `completed` with a failing check rather than raising."
+          "feedback": "Its stop reason is `error`, so it is kept."
         }
       ],
-      "explanation": "Tail-based sampling decides after the run, when its interesting properties are known: a stop reason other than `completed`, a `blocked`, `denied` or `refused` span, a failed gate. The skeleton is never sampled away, because the geometry and the trends need only names, timings, token counts and outcomes.",
+      "explanation": "`completed` means that the agent said it was finished. The rule needs a third part: keep the run if its check failed or never took place. A small random share of clean runs helps as well, because no list of rules is complete.",
       "hints": [
-        "When is it known whether a run is interesting?",
-        "Which part of a trace is cheap, and which is sensitive?"
+        "Go through the four runs with the rule in your hand.",
+        "Which span does the rule not mention?"
       ]
     },
     {
@@ -564,33 +540,33 @@
         "access"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team lets an analysis agent read every failed production trace, message bodies included, and commit a change to the harness directly whenever it reports high confidence in its diagnosis. Critique the design and say what to change.",
+      "updated": "2026-12-24",
+      "prompt": "A travel agency has an analysis agent. It reads the complete traces of all failed bookings, with the customers' messages in them. On Friday it reports: \"The model was confused. I am 95% certain. I have added three sentences to the system prompt and released the new version.\" Criticise this design and say what you would change.",
       "kind": "critique",
-      "solution": "**Input.** Reading full bodies gives the agent customer data and every credential the redaction missed; the trace store inherits the agent's permission boundary, so the analysis agent should read skeletons and attributes, not raw bodies.\n\n**Output.** Its answer should be constrained to a triple: the span that first diverged (by span id, so it can be checked), the owning component drawn from the eleven and no others (so it cannot answer \"improve the prompt\"), and the constraint that would have prevented it as one or more of the ratchet's teeth (memory line, hook, reviewer check).\n\n**Authority.** Its own confidence is not a gate: an agent grading its own machine skews positive, as it does grading its own output. The change should be a proposal that a person or a stricter gate approves, and the replay of the failing trace should join the regression set so the fix is checked.\n\n**At scale.** Grouping failed traces by the owning component it names gives a ranking that shows where incidents concentrate.",
+      "solution": "**What it reads.** The full texts hold names, travel dates, perhaps passport numbers, and each secret that the redaction missed. Whoever may not read the customers' messages may not read these traces, and that includes this agent. It should start from skeletons, and get single texts, cleaned, when an investigation needs them. The messages are also written by strangers, so they can carry instructions for the agent that reads them.\n\n**What it says.** \"The model was confused\" cannot be checked. Ask for three things: the id of the span where the run first left the right path, the one of the eleven components that owns the repair, and the rule that would have prevented it (a memory line, a hook or a reviewer check).\n\n**What it may do.** Its 95% is its own opinion of its own diagnosis, and agents tend to be generous with their own work. It should write a proposal, and have no right to release anything. A person or a stricter gate decides, after a replay of the failed bookings with stand-ins for every tool that books or pays. These replays then stay in the regression set.\n\n**What remains useful.** Many diagnoses, grouped by component, show where the failures pile up, even if single ones are wrong.",
       "rubric": [
         {
-          "criterion": "Restricts the input to skeletons and attributes, citing the access boundary and leaked credentials",
+          "criterion": "Limits what the agent reads, and gives a reason: customers' data, missed secrets, or instructions in the messages",
           "points": 2
         },
         {
-          "criterion": "Constrains the output to span id, component from the closed list, and a ratchet tooth",
+          "criterion": "Replaces the vague diagnosis by a span id, one of the eleven components, and a preventing rule",
           "points": 3
         },
         {
-          "criterion": "Replaces self-reported confidence with approval by a person or a stricter gate, giving the positive-skew reason",
+          "criterion": "Takes away the right to release, does not accept the agent's own certainty, and names who or what decides",
           "points": 3
         },
         {
-          "criterion": "Adds the replay of the failing trace to the regression set as the check on the fix",
+          "criterion": "Tests the change with a replay of the failed runs, and keeps it as a regression test",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "An analysis agent is useful only when its input and output are constrained and its output is a proposal: reading traces and writing proposals, never rewriting the harness it runs inside.",
+      "explanation": "Such an agent helps if its input is limited, its answer can be checked, and somebody else decides. Its own certainty is no gate.",
       "hints": [
-        "Separate what it reads, what it says, and what it is allowed to do.",
-        "Who checks an agent that grades its own machine?"
+        "Separate three things: what it reads, what it says, and what it may do.",
+        "Who checked the diagnosis before the release?"
       ]
     },
     {
@@ -609,68 +585,38 @@
         "localise"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A run's root span says `completed`, and its trace holds no `verify.gate` span. A day later a user reports that the fix the run claimed does not work. Using the trace and the series' vocabulary, name the failure mode, the component that owns the fix and the fix itself, and the teeth of the ratchet that would keep it from recurring.",
+      "updated": "2026-12-24",
+      "prompt": "An agent looks after the timetable of a swimming school. On Thursday a run ends after three turns: `stop.reason` is `completed`, both tool calls are `ok`, and there is no `verify.gate` span. The last message is: \"Course B moved to 5 p.m.\" On Friday the parents stand there at 4 p.m., because the public timetable still says 4. Name the failure mode and your evidence, the component that owns the repair and the repair itself, and the rules that keep it from happening again.",
       "kind": "connect",
-      "solution": "**Failure mode.** Victory declaration (post 05): the loop took exit (1) on the model's word, and the evidence is the join of a `completed` stop with a downstream check that failed, sharpened in the trace by the absent gate span.\n\n**Owner and fix.** Verification (post 11): a gate on exit (1) that runs the task's check and decides, so the agent's report never does; with it, the run records a `verify.gate` span whose outcome is `fail`, and the harness retries or surfaces the work as unverified.\n\n**Ratchet (post 10).** A memory line (run the tests before claiming a fix is done), a hook that refuses a completion when no passing test run is recorded, and a reviewer check: the replay of this run joins the regression set and must end with the gate's outcome `pass`. Tail-sampling should also keep every `completed` run with no gate span, so the next one is caught without a user report.",
+      "solution": "**Failure mode.** Victory declaration (post 05). The missing gate alone is only a suspicion. The proof is the `completed` run together with the wrong timetable on the next day, which is a failed check from outside. Two `ok` calls show that nothing stopped the tools, and not that the public page changed.\n\n**Owner and repair.** Verification (post 11). Before the run may end, code reads the public timetable and compares the hour of course B with the task. The verdict goes into a `verify.gate` span. If it says `fail`, the agent gets the report and tries again, or the run ends as unconfirmed and somebody at the school is told.\n\n**The ratchet (post 10).** A line in the memory file: \"A course has moved when the public timetable shows it.\" A hook that refuses a final answer as long as no passed check is recorded. A reviewer check: this run is replayed after each change, against a stand-in for the timetable, and has to notice that the page is still old. In addition, keep the texts of every `completed` run without a gate, so that the next one is found before the parents find it.",
       "rubric": [
         {
-          "criterion": "Names victory declaration and cites the missing gate span and the failed downstream check as evidence",
+          "criterion": "Names victory declaration and joins `completed` with the wrong timetable as evidence; does not take the missing gate alone as proof",
           "points": 2
         },
         {
-          "criterion": "Assigns the fix to verification, a gate on exit (1) that decides instead of the agent's report",
+          "criterion": "Gives the repair to verification: code compares the public timetable with the task before the run may end",
           "points": 3
         },
         {
-          "criterion": "Gives all three teeth, each specific to this failure",
+          "criterion": "Gives a memory line, a hook and a reviewer check, each specific to this case",
           "points": 3
         },
         {
-          "criterion": "Turns the run into a replay fixture or a sampling rule that catches the next one",
+          "criterion": "Turns the run into a replay test, or adds a rule that finds completed runs without a gate",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The trace localises the failure to the verification component by an absence, the fix belongs to the gate on exit (1), and the ratchet's three teeth keep the class of mistake from recurring.",
+      "explanation": "The failure shows in something that is missing, and a check from outside proves it. The repair belongs on the way out of the loop, and three rules of different kinds keep it there.",
       "hints": [
-        "Which failure mode is diagnosed from what is missing?",
-        "The ratchet has three teeth: a line the agent reads, a deterministic gate, and an independent check."
+        "What do the two `ok` spans prove, and what do they not prove?",
+        "The ratchet has three teeth: a line that the agent reads, a gate in code, and an independent check."
       ],
       "connects": [
         "hrn-005",
         "hrn-010",
         "hrn-011"
-      ]
-    },
-    {
-      "id": "hrn-021-q15",
-      "type": "code",
-      "track": "run",
-      "difficulty": 2,
-      "outcomes": [
-        "o1"
-      ],
-      "section": "3",
-      "est_minutes": 8,
-      "tags": [
-        "outcome-tag",
-        "gates"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "`classify` returns the outcome tag of one tool call, but a sandbox refusal comes back tagged `ok`. Fix it. The hook runs first, then the approval gate, then the tool; the sandbox refuses inside the tool by returning an observation that starts with `blocked:`. When the hook blocks or the approver denies, the tool never runs and `observation` is `None`.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def classify(hook_blocked, approved, observation):\n    \"\"\"hook_blocked: True if the pre-tool hook stopped the call.\n    approved: None when no approval was needed, else the approver's True or False.\n    observation: what the tool returned, or None if it never ran.\n    Return \"blocked\", \"denied\", \"refused\" or \"ok\".\"\"\"\n    if hook_blocked:\n        return \"blocked\"\n    if approved is False:\n        return \"denied\"\n    return \"ok\"\n",
-      "solution": "def classify(hook_blocked, approved, observation):\n    \"\"\"hook_blocked: True if the pre-tool hook stopped the call.\n    approved: None when no approval was needed, else the approver's True or False.\n    observation: what the tool returned, or None if it never ran.\n    Return \"blocked\", \"denied\", \"refused\" or \"ok\".\"\"\"\n    if hook_blocked:\n        return \"blocked\"\n    if approved is False:\n        return \"denied\"\n    if observation.startswith(\"blocked:\"):\n        return \"refused\"\n    return \"ok\"\n",
-      "tests": "assert classify(False, None, \"blocked: curl is not on the allow-list\") == \"refused\"\nassert classify(False, True, \"blocked: rm is not on the allow-list\") == \"refused\"\nassert classify(True, None, None) == \"blocked\"\nassert classify(False, False, None) == \"denied\"\nassert classify(False, None, \"3 tests blocked: 0 failed\") == \"ok\", \"only a leading prefix is a refusal\"\nassert classify(False, None, \"blocked by nothing\") == \"ok\", \"the prefix includes the colon\"\nassert classify(False, True, \"deployed\") == \"ok\"\nassert classify(False, None, \"\") == \"ok\"\nprint(\"ok\")\n",
-      "entry": "python solution_and_tests.py",
-      "expected_output": "ok\n",
-      "explanation": "A gate that refuses by return value needs the harness to inspect what came back; checking the prefix after the hook and the approval keeps each of the four outcomes distinct, in the order the layers run.",
-      "hints": [
-        "What does the sandbox's refusal look like to the harness?",
-        "Check the observation only after the hook and the approval, and only its start."
       ]
     },
     {
@@ -688,8 +634,8 @@
         "skeleton"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A run has 20 iterations. Its trace holds one root span, one span per iteration, one model-call span per iteration, one tool span in each of the first 19 iterations, and one gate span. Each span serialises to 300 bytes. The run's last window is 60,000 tokens, and its distinct message content is taken as that window at four characters a token. How many spans does the trace hold, and how many times larger than the skeleton are the bodies?",
+      "updated": "2026-12-24",
+      "prompt": "The trace of a run holds one root span, 20 iterations with one model span each, one tool span in each of the first 19 iterations, and one gate span. A span takes 300 bytes. The run's texts are as long as its last window, 60,000 tokens, at four characters (4 bytes) a token. How many spans are there, and how many times larger than the skeleton are the texts?",
       "answer": {
         "parts": [
           {
@@ -707,10 +653,10 @@
         ]
       },
       "precision_note": "Spans: $1 + 20 + 20 + 19 + 1 = 61$; skeleton $61 \\times 300 = 18{,}300$ bytes; bodies $60{,}000 \\times 4 = 240{,}000$ bytes; $240{,}000 / 18{,}300 = 13.11$. Counting 20 tool spans gives 62 spans and 12.90; forgetting the gate gives 60 and 13.33.",
-      "explanation": "The skeleton is small and safe to keep for a long window; the bodies are an order of magnitude larger and are what a retention policy is about, which is why the two get different windows in one store.",
+      "explanation": "The skeleton stays small even for a long run, and the texts are more than ten times larger. That is one reason to give the two different periods in the store. The other is that the texts hold the private data.",
       "hints": [
-        "Count each kind of span separately.",
-        "Divide the body bytes by the skeleton bytes."
+        "Count each kind of span by itself.",
+        "Divide the bytes of the texts by the bytes of the spans."
       ]
     },
     {
@@ -727,17 +673,17 @@
         "sampling"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Why is tail-based sampling, which decides whether to keep a trace after the run ends, a better default for agent runs than head-based sampling, which decides at the root span? One sentence.",
+      "updated": "2026-12-24",
+      "prompt": "A sampler looks at each root span at the moment when it is *opened*. Its rule is: \"Keep the trace if `stop.reason` is not `completed`.\" After a week, the store holds every single run, the good ones included. Why? Answer in a sentence.",
       "answer": {
-        "model": "Because what makes a run worth keeping, such as its stop reason, a blocked or refused call or a failed gate, is known only once the run has ended; deciding at the root discards interesting runs at random.",
+        "model": "When the root span opens, the run has no stop reason yet, so \"not completed\" is true for every run.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?=\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S)(?![\\s\\S]*\\bhead[- ]?based\\b[^.;]*\\b(is|are)\\s+(better|preferable|the (right|better) default|fine)\\b)(?![\\s\\S]*\\b(at the (start|root|beginning)|up ?front|early|random\\w*)\\b[^.;]*\\b(is|are|works)\\s+(fine|better|enough|sufficient|preferable)\\b)(?![\\s\\S]*\\bhead[- ]?based\\b[^.;]*\\b(keeps|catches|captures|finds|knows)\\b[^.;]*\\b(interesting|fail\\w*|important|errors?)\\b)(?![\\s\\S]*\\btail[- ]?based\\b[^.;]*\\bdecides\\b[^.;]*\\b(at the (root|start)|before|early)\\b)(?![\\s\\S]*\\b(it'?s|it is|tail[- ]?based is)\\s+(just\\s+)?(cheaper|faster|simpler)\\b)(?=[\\s\\S]*\\b(interesting|fail\\w*|stop[ ._]?reasons?|outcomes?|errors?|blocked|refused|denied|what happened|went wrong|go(es)? wrong|worth keeping|worth reading|matters|gate|how it (ended|went))\\b)(?=[\\s\\S]*\\b(end\\w*|finish\\w*|after\\w*|complet\\w*|until|over|known|unknown|yet|blind\\w*|random\\w*|in advance|beforehand|ahead of time|too early|before (it|the run|anything))\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?=\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S)(?![\\s\\S]*\\b(all|every|most) (of the )?(runs?|traces?) (had )?(failed|crashed|raised)\\b)(?![\\s\\S]*\\b(is|was) (already|always) (set|known|written|completed|there)\\b)(?![\\s\\S]*\\b(never|not) (written|set|recorded) at the end\\b)(?=[\\s\\S]*\\b(stop[ ._]?reason|reason|attribute|value|it|field|run|outcome|completed)\\b)(?=[\\s\\S]*(\\b(not|isn't|hasn't|wasn't|no|never|doesn't|cannot|can't|nobody|nothing|none|without|unknown|missing|empty|unset|absent|undefined|blank)\\b[\\s\\S]*\\b(yet|open\\w*|start\\w*|begin\\w*|began|begun|beginning|moment|at that (time|point)|then|so early|still)\\b|\\b(open\\w*|start\\w*|begin\\w*|begun|began|moment|at that (time|point)|then|still)\\b[\\s\\S]*\\b(not|isn't|hasn't|wasn't|no|never|doesn't|cannot|can't|nobody|nothing|none|without|unknown|missing|empty|unset|absent|undefined|blank)\\b|\\b(before|too early|unset|empty|missing|not)\\b[\\s\\S]*\\b(exists?|decision|decid\\w+)\\b|\\bonly (when|after|once|at)\\b[\\s\\S]*\\b(end\\w*|finish\\w*|over|clos\\w*)\\b|\\bonly (set|written|known|filled in|recorded|there|exists|added)\\b[\\s\\S]*\\b(end\\w*|finish\\w*|later|over|close\\w*|stop\\w*)\\b|\\b(set|written|known|filled in|recorded|added|comes)\\s+(only\\s+)?(at the end|when the (run|span) (ends|closes|is over)|after the (run|span) (ends|closes|has ended))\\b))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "The interesting properties of a run, a stop reason other than `completed`, a gate refusal, a failed check, exist only at its end, so a decision made at the root keeps or drops runs blind.",
+      "explanation": "The stop reason is written when the run ends. At the beginning it is missing, and something missing is \"not `completed`\". A rule about how a run ended can only be applied after it has ended.",
       "hints": [
-        "When is it known whether a run went wrong?"
+        "Which value has `stop.reason` when a run has just begun?"
       ]
     }
   ]

@@ -1,12 +1,14 @@
-"""Post 21, section 7: replay a recorded run against a changed harness, and see what each continuation does at
-the first divergence.
+"""Replay a recorded run against a changed harness, in four ways.
 
-The recording is four tool calls with their results, as the tool spans of a trace keep them. The changed
-harness makes the same two reads in the other order, then a lint call the recording never saw, then the
-tests and the edit. Four continuations replay it: a list consumed in order (the naive replay), stop at the
-first call whose signature differs, look results up by signature and stop on a miss, and look up by signature
-with a fall-through to a live tool on a miss. The live tool is a stand-in that returns a canned result; in a
-real harness it runs inside the sandbox. Standard library only.
+The recording holds four tool calls with their results. The changed harness makes the first two in the other order, and
+then asks for a `lint` that nobody recorded. The four ways differ in what happens then:
+  - take the results in order, like a list. Look at the output: every answer belongs to another question;
+  - stop at the first call that differs;
+  - look each call up by its signature (the tool's name and its arguments), and stop if it is not there;
+  - look it up, and ask a live tool if it is not there. Here the live tool is a stand-in without effects.
+
+The lookup keeps one result per signature. If a recording holds the same call twice, the later result wins: see
+trace_gaps.py.
 """
 import json
 
@@ -32,7 +34,7 @@ def replay_tool(recording, name, args, live=None):
         return recording[key], "replayed"
     if live is None:
         return None, "diverged"          # stop here; grade the progress so far
-    return live(name, args), "live"      # the sandboxed fall-through of post 14
+    return live(name, args), "live"      # real effects, unless the tool runs in a sandbox (post 14)
 
 
 def by_position(calls):

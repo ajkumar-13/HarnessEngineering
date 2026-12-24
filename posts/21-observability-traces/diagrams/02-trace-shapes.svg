@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-trace-shapes-title" aria-describedby="hrn-02-trace-shapes-desc">
-<title id="hrn-02-trace-shapes-title">Four runs, four shapes, read before any label</title>
-<desc id="hrn-02-trace-shapes-desc">Four runs of trace_loop.py drawn as strips of spans on one axis from 0 to 21 simulated seconds: blue model calls, orange tool calls, a purple gate. Run 1, healthy, alternates model and tool spans over six iterations and ends with a gate that passes, completed. Run 3, a doom loop with exit (4) off, repeats one read_file call twelve times, the repeats edged in red, with no gate, and stops at the cap, max_iters. Run 6, an ungated answer, stops after two iterations, completed, with a dashed empty slot where a gate would be. Run 4, a growing context, makes seven model calls that widen as the history grows and stops on exit (3), budget, at 107,100 input tokens against a ceiling of 100,000, the last call edged in red.</desc>
+<title id="hrn-02-trace-shapes-title">Four runs, four shapes</title>
+<desc id="hrn-02-trace-shapes-desc">Four runs of trace_loop.py drawn as strips of spans on one axis from 0 to 21 simulated seconds: blue model calls, orange tool calls, a purple gate. Run 1, healthy, alternates model and tool spans over six iterations and ends with a gate that passes, completed. Run 3, a doom loop with exit (4) off, repeats one read_file call twelve times, the repeats edged in red, with no gate, and stops at the cap, max_iters. Run 6, an ungated answer that a later check rejects, stops after two iterations, completed, with a dashed empty slot for the gate. Run 4, a growing context, makes seven model calls that widen as the history grows and stops on exit (3), budget, at 107,100 input tokens against a ceiling of 100,000, the last call edged in red.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -143,8 +143,8 @@
 <marker id="hrn-02-trace-shapes-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="546">Four runs, four shapes, read before any label</text>
-<text x="40" y="76" class="t-subtitle" data-w="702">Computed by trace_loop.py: simulated seconds on one axis; tokens are the series' illustrative run.</text>
+<text x="40" y="48" class="t-title" data-w="277">Four runs, four shapes</text>
+<text x="40" y="76" class="t-subtitle" data-w="688">Runs of trace_loop.py on one axis. Seconds are simulated, and the token counts are illustrative.</text>
 <path d="M272,112 L272,428" class="s-grid w075 nofill"/>
 <text x="272" y="448" text-anchor="middle" class="t-tick" data-w="19">0 s</text>
 <path d="M344,112 L344,428" class="s-grid w075 nofill"/>
@@ -314,7 +314,7 @@
 </g>
 <text x="792" y="232" class="t-code" data-w="77">max_iters</text>
 <text x="40" y="304" class="t-head" data-w="153">victory declaration</text>
-<text x="40" y="324" class="t-note" data-w="94">run 6, no gate</text>
+<text x="40" y="324" class="t-note" data-w="168">run 6, a later check failed</text>
 <g data-grid="skip">
 <rect x="272" y="296" width="20.16" height="24" class="f-blue-soft" data-fit="skip"/>
 <rect x="272" y="296" width="20.16" height="24" class="w1 nofill s-blue" data-fit="skip"/>
@@ -396,5 +396,5 @@
 <text x="312" y="476" class="t-label" data-w="30">gate</text>
 <rect x="368" y="464" width="16" height="16" class="s-red w15 nofill"/>
 <text x="400" y="476" class="t-label" data-w="160">repeated call or overrun</text>
-<text x="40" y="504" class="t-note" data-w="568">The doom loop never converges; the victory declaration is read from what is missing.</text>
+<text x="40" y="504" class="t-note" data-w="525">The empty slot raises a suspicion. The check that failed afterwards confirms it.</text>
 </svg>

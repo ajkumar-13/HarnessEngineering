@@ -1,13 +1,13 @@
 id: hrn-021
 slug: 21-observability-traces
 title: "21 - Observability and trace-driven repair: seeing what the harness did"
-summary: "A trace of nested spans, with the stop reason on the root and the deciding gate on every tool span, localises a failed run to the component that owns it and becomes a replay that survives a changed harness."
+summary: "A trace shows what the harness did at each step. Two fields carry most of the diagnosis: why the run stopped, and which layer decided about each call. A recorded run can then test the repair."
 date: 2026-09-09
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part V - Production and builds"
 level: intermediate
-reading_time: 28
+reading_time: 23
 tags: [harness-engineering, production, observability, tracing, opentelemetry, replay]
 hero: diagrams/01-trace-tree.svg
 prerequisites: [hrn-003]

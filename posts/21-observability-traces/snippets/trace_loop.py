@@ -1,16 +1,16 @@
-"""Post 21, Make it run: instrument the loop of post 03, run it to each exit, and read every stop reason and
-gate outcome back out of the exported spans.
+"""A tracer around the loop of post 03. Six runs end in different ways, and the trace says how.
 
-The loop is `run()` from post 03's snippets/project/agent-loop/src, imported unchanged. It cannot be edited, so the tracing sits
-at its call boundary: `TracedModel` wraps the model and opens an `iteration` span and a `model.call` span on
-every call, and `traced_tool` wraps each tool so its span records which layer decided the call (a deny-list
-hook, an approval gate, a sandbox inside the tool, or nothing). `traced_run` opens the root `agent.run` span
-and sets `stop.reason` in a `finally`, so a run that raises still says why it ended; a `verify.gate` span runs
-the task's check after a final answer. Spans are written as JSON lines to a temporary file the moment they end,
-the way an exporter ships them, and everything printed is read back from that file. Models, tools, the
-approver and the checks are scripted stand-ins; no command runs and nothing touches the network. Token counts
-are the series' illustrative run (post 23): call n sends 6,000 + 3,100 (n - 1) input tokens. Durations come
-from a simulated clock, not a stopwatch, so every run prints the same numbers. Standard library only.
+The loop itself is unchanged, so the tracing sits around it:
+  - `TracedModel` wraps the model and opens an `iteration` and a `model.call` span on every call.
+  - `traced_tool` wraps a tool, and its span records which layer decided: hook, approver, sandbox, or none.
+  - `traced_run` opens the root span `agent.run` and writes `stop.reason` in a `finally`, so a run that raises an
+    exception still says why it ended. (A process that is killed does not: see trace_gaps.py.)
+
+Each span goes to a temporary file, one JSON object per line, at the moment it ends. Everything printed is read back
+from that file. In the output, compare the stop reasons first, then the outcomes, then the tree of run 1.
+
+Models, tools, the approver and the checks are scripted. No command runs, and nothing touches the network. Call n sends
+6,000 + 3,100 (n - 1) input tokens, the illustrative run of this series. The seconds are simulated.
 """
 import json
 import random
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "posts" / "03-the-agent-loop" / "snippets" / "project" / "agent-loop" / "src"))
 from agent_loop import ScriptedModel, Tool, run, text_response, tool_response  # noqa: E402
 
-VERSION = "h21.1"                      # tagged on every root span, so drift across versions is a query
+VERSION = "h21.1"                      # on every root span, so that versions can be compared later
 FIRST, GROWTH = 6_000, 3_100           # illustrative: call n sends FIRST + GROWTH * (n - 1) input tokens
 
 
@@ -33,7 +33,7 @@ def request_size(n):
 
 
 class Clock:
-    """Simulated wall-clock: each operation advances it by a fixed, stated cost."""
+    """A simulated clock: each operation moves it by a fixed number of seconds."""
 
     def __init__(self):
         self.now = 0.0
@@ -43,7 +43,9 @@ class Clock:
 
 
 class Tracer:
-    """Spans with a name, ids, a parent, a start and an end, a status and attributes, exported as JSON lines."""
+    """Spans with a name, ids, a parent, a start and an end, a status and attributes, exported as JSON lines.
+
+    One stack remembers the open span, so this works for one call at a time: no threads and no async tasks."""
 
     def __init__(self, path, clock, seed=21):
         self.path, self.clock, self.rng, self.stack = path, clock, random.Random(seed), []
@@ -66,7 +68,7 @@ class Tracer:
         span["end"] = self.clock.now
         if status:
             span["status"] = status
-        with open(self.path, "a", encoding="utf-8") as f:   # export on end, as an exporter does
+        with open(self.path, "a", encoding="utf-8") as f:   # written only now: a span that never ends is never seen
             f.write(json.dumps(span, sort_keys=True) + "\n")
 
     def close_children(self, span):
@@ -95,7 +97,7 @@ SECRET = re.compile(r"\bsk-[A-Za-z0-9-]{6,}")
 
 
 def redact(args):
-    """Redact at the instrumentation layer: a trace keeps every argument, which is where credentials leak."""
+    """Replace `sk-` keys in plain string arguments. It misses nested values, other secrets, and tool results."""
     return json.dumps({k: SECRET.sub("[redacted]", v) if isinstance(v, str) else v for k, v in args.items()},
                       sort_keys=True)
 
@@ -139,7 +141,7 @@ def traced_tool(tool, tracer, clock, outdir, approver=lambda name, args: False):
                 outcome, observation = "denied", "denied by approver"
             else:
                 observation = tool.run(args)                      # the sandbox refuses inside the tool
-                outcome = "refused" if observation.startswith("blocked:") else "ok"
+                outcome = "refused" if observation.startswith("blocked:") else "ok"   # a timeout, too
             span["outcome"] = outcome
             if len(observation) > 200:                            # large output goes to disk; the span keeps the path
                 path = outdir / f"{span_id(tracer)}.log"
@@ -168,6 +170,9 @@ def traced_run(tracer, clock, model, tools, task, *, check=None, **limits):
                 clock.advance(1.2)
                 gate["outcome"] = "pass" if passes(result.answer) else "fail"
         return result
+    except BaseException:
+        status = "error"                                          # also when the check itself raised
+        raise
     finally:
         root["attributes"]["stop.reason"] = stop                  # set even when the run raised
         root["attributes"]["gen_ai.usage.input_tokens"] = traced.tokens
@@ -335,8 +340,10 @@ def main():
         for depth, s in tree(first["all"]):
             print(f"{'  ' * depth}{s['name']:<{24 - 2 * depth}}{s['end'] - s['start']:>6.2f} s  {label(s)}")
         doom = rows[2]
-        bytes_doom = sum(len(json.dumps(s, sort_keys=True)) + 1 for s in doom["all"])
-        print(f"\nrun 3 skeleton: {doom['spans']} spans, {bytes_doom:,} bytes, "
+        bare = [{**s, "attributes": {k: v for k, v in s["attributes"].items() if k not in ("task", "tool.args")}}
+                for s in doom["all"]]                           # the file itself keeps the task and the arguments
+        bytes_doom = sum(len(json.dumps(s, sort_keys=True)) + 1 for s in bare)
+        print(f"\nrun 3 skeleton, without task and arguments: {doom['spans']} spans, {bytes_doom:,} bytes, "
               f"{bytes_doom / doom['spans']:.0f} bytes a span")
         down = rows[4]
         broke = [s for s in down["all"] if s["status"] == "error"]

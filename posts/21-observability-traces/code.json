@@ -1,0 +1,66 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-021",
+  "questions": [
+    {
+      "id": "hrn-021-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "7",
+      "est_minutes": 12,
+      "tags": [
+        "replay",
+        "signature"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`replay` looks recorded results up by signature, but it keeps only one result for each. If the recording holds the same call twice, for example `test` before and after a repair, the first call already gets the last result. Repair it.\n\n- Each signature hands out its recorded results in the order of the recording, one per call. The order of the argument names makes no difference.\n- If a signature is not in the recording, or its results are used up, that is a miss.\n- On a miss without a `live` tool, append `(None, \"diverged\")` and stop. With a `live` tool, append `(live(name, args), \"live\")` and go on.\n- Do not change the caller's `recording`.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import json\n\n\ndef replay(recording, calls, live=None):\n    \"\"\"recording: list of (name, args, result) in the recorded order.\n    calls: list of (name, args) that the changed harness makes, in its order.\n    Return a list of (result, status); status is \"replayed\", \"live\" or \"diverged\".\"\"\"\n    keyed = {json.dumps([n, a], sort_keys=True): r for n, a, r in recording}\n    out = []\n    for name, args in calls:\n        key = json.dumps([name, args], sort_keys=True)\n        if key in keyed:\n            out.append((keyed[key], \"replayed\"))\n        elif live is not None:\n            out.append((live(name, args), \"live\"))\n        else:\n            out.append((None, \"diverged\"))\n            break\n    return out\n",
+      "solution": "import json\n\n\ndef replay(recording, calls, live=None):\n    \"\"\"recording: list of (name, args, result) in the recorded order.\n    calls: list of (name, args) that the changed harness makes, in its order.\n    Return a list of (result, status); status is \"replayed\", \"live\" or \"diverged\".\"\"\"\n    waiting = {}\n    for name, args, result in recording:\n        waiting.setdefault(json.dumps([name, args], sort_keys=True), []).append(result)\n    out = []\n    for name, args in calls:\n        results = waiting.get(json.dumps([name, args], sort_keys=True))\n        if results:                                  # neither unknown nor used up\n            out.append((results.pop(0), \"replayed\"))\n        elif live is not None:\n            out.append((live(name, args), \"live\"))\n        else:\n            out.append((None, \"diverged\"))\n            break\n    return out\n",
+      "tests": "REC = [(\"read\", {\"path\": \"a.py\"}, \"A\"), (\"test\", {}, \"1 failed\"), (\"edit\", {\"path\": \"a.py\", \"line\": 2}, \"edited\"),\n       (\"test\", {}, \"all passed\")]\nKEEP = [tuple(r) for r in REC]\nLIVE = lambda name, args: f\"live {name}\"\nassert replay(REC, [(\"test\", {}), (\"edit\", {\"path\": \"a.py\", \"line\": 2}), (\"test\", {})]) == [\n    (\"1 failed\", \"replayed\"), (\"edited\", \"replayed\"), (\"all passed\", \"replayed\")], \"the first test run had failed\"\nassert replay(REC, [(\"edit\", {\"line\": 2, \"path\": \"a.py\"})]) == [(\"edited\", \"replayed\")], \"argument order is not a different call\"\nassert replay(REC, [(\"test\", {}), (\"read\", {\"path\": \"a.py\"})]) == [(\"1 failed\", \"replayed\"), (\"A\", \"replayed\")]\nassert replay(REC, [(\"test\", {})] * 3) == [(\"1 failed\", \"replayed\"), (\"all passed\", \"replayed\"), (None, \"diverged\")], \"used up\"\nassert replay(REC, [(\"test\", {})] * 3, LIVE)[2] == (\"live test\", \"live\")\nassert replay(REC, [(\"lint\", {}), (\"test\", {})]) == [(None, \"diverged\")], \"stop at the first miss\"\nassert replay(REC, [(\"lint\", {}), (\"test\", {})], LIVE) == [(\"live lint\", \"live\"), (\"1 failed\", \"replayed\")]\nassert replay([(\"get\", {}, None)], [(\"get\", {})]) == [(None, \"replayed\")], \"a recorded None is a result\"\nassert replay([], [(\"read\", {\"path\": \"a.py\"})], LIVE) == [(\"live read\", \"live\")]\nassert replay(REC, []) == [] and REC == KEEP\nassert replay(REC, [(\"test\", {})]) == [(\"1 failed\", \"replayed\")], \"a second replay starts afresh\"\nprint(\"ok\")\n",
+      "entry": "python solution_and_tests.py",
+      "expected_output": "ok\n",
+      "explanation": "A dictionary holds one value for each key, so the last recorded result covered the earlier ones. With a list for each signature, every call gets the answer that belonged to its turn, and one call too many is a miss instead of an old answer. The results still belong to the recorded files. If the new run edits something else, a recorded test result says nothing about it.",
+      "hints": [
+        "What must stand behind each key if a call was recorded more than once?",
+        "An empty list and a missing key should lead to the same branch."
+      ]
+    },
+    {
+      "id": "hrn-021-q15",
+      "type": "code",
+      "track": "run",
+      "difficulty": 2,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "3",
+      "est_minutes": 8,
+      "tags": [
+        "outcome-tag",
+        "gates"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`classify` guesses the outcome of a tool call from the text that came back. So a command that ran into the time limit is called `refused`, and so is a harmless command whose output happens to begin with `blocked:`. The tools now return a dictionary with the fields `refused`, `timed_out` and `text`. Rewrite `classify` so that it uses them.\n\n- The layers decide in this order: hook, approval, sandbox. After them comes the time limit.\n- Return `\"blocked\"`, `\"denied\"`, `\"refused\"`, `\"timeout\"` or `\"ok\"`.\n- If the hook or the approval stopped the call, the tool never ran and `result` is `None`.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def classify(hook_blocked, approved, result):\n    \"\"\"hook_blocked: True if the hook stopped the call before the tool.\n    approved: None if nobody had to be asked, otherwise the answer, True or False.\n    result: {\"refused\": bool, \"timed_out\": bool, \"text\": str}, or None if the tool never ran.\"\"\"\n    if hook_blocked:\n        return \"blocked\"\n    if approved is False:\n        return \"denied\"\n    if result[\"text\"].startswith(\"blocked:\"):\n        return \"refused\"\n    return \"ok\"\n",
+      "solution": "def classify(hook_blocked, approved, result):\n    \"\"\"hook_blocked: True if the hook stopped the call before the tool.\n    approved: None if nobody had to be asked, otherwise the answer, True or False.\n    result: {\"refused\": bool, \"timed_out\": bool, \"text\": str}, or None if the tool never ran.\"\"\"\n    if hook_blocked:\n        return \"blocked\"\n    if approved is False:\n        return \"denied\"\n    if result[\"refused\"]:\n        return \"refused\"\n    if result[\"timed_out\"]:\n        return \"timeout\"\n    return \"ok\"\n",
+      "tests": "def r(refused=False, timed_out=False, text=\"\"):\n    return {\"refused\": refused, \"timed_out\": timed_out, \"text\": text}\n\n\nassert classify(False, None, r(refused=True, text=\"curl is not on the list\")) == \"refused\"\nassert classify(False, True, r(refused=True, text=\"blocked: rm\")) == \"refused\", \"an approval does not open the sandbox\"\nassert classify(False, None, r(timed_out=True, text=\"blocked: killed after 5 s\")) == \"timeout\", \"this command did run\"\nassert classify(False, None, r(text=\"blocked: 0 tests, passed: 41\")) == \"ok\", \"the text decides nothing\"\nassert classify(True, None, None) == \"blocked\"\nassert classify(True, False, None) == \"blocked\", \"the hook comes first\"\nassert classify(False, False, None) == \"denied\"\nassert classify(False, None, r(refused=True, timed_out=True)) == \"refused\"\nassert classify(False, True, r(text=\"deployed\")) == \"ok\"\nassert classify(False, None, r()) == \"ok\"\nprint(\"ok\")\n",
+      "entry": "python solution_and_tests.py",
+      "expected_output": "ok\n",
+      "explanation": "The difference matters for whoever cleans up. A refused command never started, and one that ran out of time may have written half its files. A field that the tool sets itself cannot be imitated by the output of a command.",
+      "hints": [
+        "Which two fields take the place of the look at `text`?",
+        "Keep the order of the layers, and mind that `result` can be `None`."
+      ]
+    }
+  ]
+}

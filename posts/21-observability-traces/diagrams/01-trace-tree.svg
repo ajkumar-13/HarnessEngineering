@@ -147,7 +147,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="690">The root says why it ended; each tool span, who decided</text>
-<text x="40" y="76" class="t-subtitle" data-w="660">Computed by trace_loop.py, run 1: simulated seconds; tokens are the series' illustrative run.</text>
+<text x="40" y="76" class="t-subtitle" data-w="607">Run 1 of trace_loop.py. Seconds are simulated, and the token counts are illustrative.</text>
 <g data-grid="skip">
 <rect x="272" y="162" width="23.04" height="64" class="f-neutral-soft" data-fit="skip"/>
 <rect x="272" y="162" width="23.04" height="64" class="w1 nofill s-border" data-fit="skip"/>

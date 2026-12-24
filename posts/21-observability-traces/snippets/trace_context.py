@@ -1,13 +1,15 @@
-"""Post 21, section 6: carry a span context into a child process with a W3C traceparent, built and parsed by hand.
+"""A sub-agent in a process of its own, and how its span finds its place in the parent's trace.
 
-The parent opens a root span and three iteration spans; on iteration 3 it launches a sub-agent as a separate
-`sys.executable` process. The child reads TRACEPARENT from its environment, parses it, and opens its
-`subagent.run` span as a child of the span named there, or as a new root when there is nothing to parse. Three
-launches show the right wiring and the two silent failures: no header at all (a separate root trace) and a
-header built once at start-up (the child lands under the wrong span). A fourth shows the queued case, where the
-child opens its own root and records a span link to the span that enqueued it. Ids come from a seeded
-generator; the header format is W3C Trace Context (Recommendation, 23 November 2021): version, trace-id,
-parent-id, trace-flags. Standard library only; nothing touches the network.
+The parent launches the same child four times from iteration 3. The child reads a `traceparent` header from its
+environment. If there is a valid one, its span hangs under the span named there. If not, it starts a new trace.
+Look at the column "child's parent":
+  - header built at launch: iteration 3, as it should be;
+  - no header: a separate trace, and no error;
+  - header built once at start-up: iteration 1, and no error either;
+  - queued work: a trace of its own on purpose, with a link back to iteration 3.
+
+The header follows W3C Trace Context. The ids come from a seeded generator, so every run prints the same ones.
+Nothing touches the network.
 """
 import json
 import os

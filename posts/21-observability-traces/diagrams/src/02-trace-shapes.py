@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as tmp:
     _, rows = snip.summarise(path)
 by_task = {r["task"].split()[0]: r for r in rows}
 SHOWN = [("1", "healthy", "run 1, gated"), ("3", "doom loop", "run 3, exit (4) off"),
-         ("6", "victory declaration", "run 6, no gate"), ("4", "growing context", "run 4, ceiling 100,000")]
+         ("6", "victory declaration", "run 6, a later check failed"), ("4", "growing context", "run 4, ceiling 100,000")]
 assert [by_task[k]["stop"] for k, _, _ in SHOWN] == ["completed", "max_iters", "completed", "budget"]
 assert [by_task[k]["iters"] for k, _, _ in SHOWN] == [6, 12, 2, 7]
 assert by_task["4"]["tokens"] == 107_100 and by_task["6"]["gate"] == "none" and by_task["1"]["gate"] == "pass"
@@ -41,15 +41,15 @@ LONGEST = max(max(s["end"] for s in by_task[k]["all"]) for k, _, _ in SHOWN)
 assert LONGEST < 21
 
 fig = Figure(
-    "02-trace-shapes", "Four runs, four shapes, read before any label",
+    "02-trace-shapes", "Four runs, four shapes",
     "Four runs of trace_loop.py drawn as strips of spans on one axis from 0 to 21 simulated seconds: blue model "
     "calls, orange tool calls, a purple gate. Run 1, healthy, alternates model and tool spans over six iterations "
     "and ends with a gate that passes, completed. Run 3, a doom loop with exit (4) off, repeats one read_file call "
     "twelve times, the repeats edged in red, with no gate, and stops at the cap, max_iters. Run 6, an ungated "
-    "answer, stops after two iterations, completed, with a dashed empty slot where a gate would be. Run 4, a "
+    "answer that a later check rejects, stops after two iterations, completed, with a dashed empty slot for the gate. Run 4, a "
     "growing context, makes seven model calls that widen as the history grows and stops on exit (3), budget, at "
     "107,100 input tokens against a ceiling of 100,000, the last call edged in red.",
-    subtitle="Computed by trace_loop.py: simulated seconds on one axis; tokens are the series' illustrative run.",
+    subtitle="Runs of trace_loop.py on one axis. Seconds are simulated, and the token counts are illustrative.",
     data_w=True)
 
 X0, PX, BAR = 272, 24, 24
@@ -99,5 +99,5 @@ for (key, head, note), y in zip(SHOWN, ROWS):
 fig.legend(40, 476, [dict(color="model", label="model call"), dict(color="act", label="tool call"),
                      dict(color="gate", label="gate"), dict(color="error", label="repeated call or overrun",
                                                             mark="outline")], direction="row")
-fig.caption("The doom loop never converges; the victory declaration is read from what is missing.")
+fig.caption("The empty slot raises a suspicion. The check that failed afterwards confirms it.")
 fig.write()

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-trace-to-ratchet-title" aria-describedby="hrn-03-trace-to-ratchet-desc">
-<title id="hrn-03-trace-to-ratchet-title">The trace names the component; the ratchet keeps the fix</title>
-<desc id="hrn-03-trace-to-ratchet-desc">Three panels joined by arrows. Trace: run 3 of trace_loop.py, a root ending max_iters after 12 iterations and 276,600 input tokens, its twelve read_file calls on src/parser.py identical, the repeats from iteration 2 edged in red. Localise: the repeated signature is owned by component 01, the loop, whose exit (4) was off; with it on, the same script stops at iteration 3 on no_progress at 27,300 tokens. Ratchet: three teeth, a green memory line to change approach when a call repeats, a purple pre-tool hook that refuses a third identical call, and a purple reviewer check that replays run 3 and requires it to stop by iteration 3.</desc>
+<title id="hrn-03-trace-to-ratchet-title">The trace points to a component; the ratchet keeps the fix</title>
+<desc id="hrn-03-trace-to-ratchet-desc">Three panels joined by arrows. Trace: run 3 of trace_loop.py, a root ending max_iters after 12 iterations and 276,600 input tokens, its twelve read_file calls on src/parser.py identical, the repeats from iteration 2 edged in red. Localise: the repeated signature is owned by component 01, the loop, whose exit (4) was off; with it on, the same script stops at iteration 3 on no_progress at 27,300 tokens. Ratchet: three teeth, a green memory line to change approach when a call repeats, a purple pre-tool hook that blocks a third identical call, and a purple reviewer check that replays run 3 and requires it to stop by iteration 3.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -140,8 +140,8 @@
 <marker id="hrn-03-trace-to-ratchet-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="705">The trace names the component; the ratchet keeps the fix</text>
-<text x="40" y="76" class="t-subtitle" data-w="703">Runs 2 and 3 of trace_loop.py: one script, exit (4) on and off; tokens are the series' illustrative run.</text>
+<text x="40" y="48" class="t-title" data-w="708">The trace points to a component; the ratchet keeps the fix</text>
+<text x="40" y="76" class="t-subtitle" data-w="671">Runs 2 and 3 of trace_loop.py: the same script with exit (4) on and off. Tokens are illustrative.</text>
 <text x="40" y="120" class="t-head" data-w="45">Trace</text>
 <text x="40" y="156" class="t-code" data-w="197">stop.reason = max_iters</text>
 <text x="40" y="180" class="t-note" data-w="194">12 iterations, 276,600 tokens</text>
@@ -266,11 +266,11 @@
 <text x="680" y="204" class="t-label" data-w="197">change approach on a repeat</text>
 <rect x="664" y="240" width="256" height="84" rx="8" class="f-purple-soft s-purple-line w1"/>
 <text x="680" y="272" class="t-head" data-w="115">hook, pre-tool</text>
-<text x="680" y="304" class="t-label" data-w="176">refuse a third identical call</text>
+<text x="680" y="304" class="t-label" data-w="170">block a third identical call</text>
 <rect x="664" y="340" width="256" height="84" rx="8" class="f-purple-soft s-purple-line w1"/>
 <text x="680" y="372" class="t-head" data-w="122">reviewer check</text>
 <text x="680" y="404" class="t-label" data-w="209">replay run 3: stop by iteration 3</text>
 <path d="M292,200 L345,200" class="flow" marker-end="url(#hrn-03-trace-to-ratchet-arrow)"/>
 <path d="M604,200 L657,200" class="flow" marker-end="url(#hrn-03-trace-to-ratchet-arrow)"/>
-<text x="40" y="504" class="t-note" data-w="496">Without the trace the run is "flaky"; with it, the fix has an owner and a test.</text>
+<text x="40" y="504" class="t-note" data-w="612">Exit (4) is the check for no progress. It stops the third identical request before the tool runs.</text>
 </svg>

@@ -39,18 +39,18 @@ assert len(set(sigs)) == 1 and first_repeat == 2 and json.loads(sigs[0][1]) == {
 assert (fixed["stop"], fixed["iters"], fixed["tokens"]) == ("no_progress", 3, 27_300)
 for phrase in ["run 3's twelve identical read_file spans", "ending max_iters at 276,600 tokens",
                "identical signatures from iteration 2", "stops at iteration 3 on no_progress at 27,300 tokens",
-               "a memory line, a pre-tool hook refusing a third identical call, and a reviewer check"]:
+               "a memory line, a pre-tool hook blocking a third identical call, and a reviewer check"]:
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "03-trace-to-ratchet", "The trace names the component; the ratchet keeps the fix",
+    "03-trace-to-ratchet", "The trace points to a component; the ratchet keeps the fix",
     "Three panels joined by arrows. Trace: run 3 of trace_loop.py, a root ending max_iters after 12 iterations and "
     "276,600 input tokens, its twelve read_file calls on src/parser.py identical, the repeats from iteration 2 "
     "edged in red. Localise: the repeated signature is owned by component 01, the loop, whose exit (4) was off; "
     "with it on, the same script stops at iteration 3 on no_progress at 27,300 tokens. Ratchet: three teeth, "
-    "a green memory line to change approach when a call repeats, a purple pre-tool hook that refuses a third "
+    "a green memory line to change approach when a call repeats, a purple pre-tool hook that blocks a third "
     "identical call, and a purple reviewer check that replays run 3 and requires it to stop by iteration 3.",
-    subtitle="Runs 2 and 3 of trace_loop.py: one script, exit (4) on and off; tokens are the series' illustrative run.",
+    subtitle="Runs 2 and 3 of trace_loop.py: the same script with exit (4) on and off. Tokens are illustrative.",
     data_w=True)
 
 left, mid, right = fig.row(3, gutter=64)
@@ -88,12 +88,12 @@ fig.text(body2.x, c.y + c.h + 148, f"{fixed['tokens']:,} tokens, not {doom['toke
 body3 = fig.panel(right, "Ratchet: three teeth")
 y = body3.y + 4
 for head, line, role in [("memory line", "change approach on a repeat", "state"),
-                         ("hook, pre-tool", "refuse a third identical call", "gate"),
+                         ("hook, pre-tool", "block a third identical call", "gate"),
                          ("reviewer check", "replay run 3: stop by iteration 3", "gate")]:
     card = fig.card(body3.x, y, body3.w, None, heading=head, lines=[line], color=role, fit=True)
     y = card.y + card.h + 32
 
 fig.arrow((left.x + left.w + 4, 200), (mid.x - 4, 200))
 fig.arrow((mid.x + mid.w + 4, 200), (right.x - 4, 200))
-fig.caption("Without the trace the run is \"flaky\"; with it, the fix has an owner and a test.")
+fig.caption("Exit (4) is the check for no progress. It stops the third identical request before the tool runs.")
 fig.write()

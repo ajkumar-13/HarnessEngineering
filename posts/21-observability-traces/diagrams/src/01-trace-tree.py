@@ -56,7 +56,7 @@ fig = Figure(
     "each have a tool span: read_file ok, bash blocked by the hook, bash refused by the sandbox, run_tests ok, "
     "which takes 7.80 seconds and is edged in red as the latency outlier, and deploy denied by the approver. A "
     "purple verify.gate span of 1.20 seconds passes after the final answer.",
-    subtitle="Computed by trace_loop.py, run 1: simulated seconds; tokens are the series' illustrative run.",
+    subtitle="Run 1 of trace_loop.py. Seconds are simulated, and the token counts are illustrative.",
     height=720, data_w=True)
 
 X0, PX = 272, 24                      # the time axis: x of 0 s, pixels per simulated second
