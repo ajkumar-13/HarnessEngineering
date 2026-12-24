@@ -18,38 +18,38 @@
         "outcome-eval"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team changes the loop's stop condition and wants to know whether the change helped. Which evaluation answers that?",
+      "updated": "2026-12-24",
+      "prompt": "A parcel service's agent repairs broken import scripts. The team adds a new part to the loop: after three failed tests in a row, the agent goes back to its last checkpoint. Which test shows whether more scripts get repaired now?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "An output eval that scores the final message of one run with a rubric",
+          "text": "Score the final message of each run with a rubric",
           "correct": false,
-          "feedback": "The final message misses the recovery, the loops and the stop: the very behaviour a stop condition changes."
+          "feedback": "The final message says how the agent sees its work. It does not show whether the script runs now."
         },
         {
           "key": "b",
-          "text": "A paired A/B of both configurations on the fixed internal task set, scored by an objective grader",
+          "text": "Run the same tasks with and without the rule, and check the scripts afterwards",
           "correct": true,
-          "feedback": "Correct. A harness component is measured on whole runs, the same tasks under both configurations, with the model held fixed."
+          "feedback": "Correct. A part of the harness is judged by whole runs, on the same tasks and with the same model."
         },
         {
           "key": "c",
-          "text": "The agent's position on a public leaderboard before and after the change",
+          "text": "Compare the agent's place on a public leaderboard before and after",
           "correct": false,
-          "feedback": "A leaderboard rank moves with the crowd around it and mixes model and harness; it is calibration, not a controlled comparison."
+          "feedback": "A place also depends on who else is on the list, and the tasks there are not import scripts."
         },
         {
           "key": "d",
-          "text": "A model judge reading the transcripts and rating how sensible each stop looked",
+          "text": "Let a model read the transcripts and rate how sensible each step back looked",
           "correct": false,
-          "feedback": "A judge reading the transcript grades the words, not the world; the outcome eval grades whether the task resolved."
+          "feedback": "A step back can look sensible and still not lead to a repaired script. The scripts themselves give the verdict."
         }
       ],
-      "explanation": "A stop condition is a harness component, so the unit is one run and the question is whether the task resolved. The right instrument is a paired A/B on the frozen internal set: the same tasks under both configurations, the model held fixed, graded by inspecting the workspace.",
+      "explanation": "The checkpoint rule is a part of the harness, and it acts in the middle of a run. So whole runs have to be compared: the same tasks with and without the rule, one model, and a check of the scripts at the end.",
       "hints": [
-        "Ask what unit a stop condition changes: one answer, or one run."
+        "Does the new rule change one answer, or the course of a run?"
       ]
     },
     {
@@ -67,38 +67,38 @@
         "pass-hat-k"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A vendor quotes `pass@8 = 90%` for a coding agent. A team will deploy it so that each user request gets exactly one run, with no retry and nothing to pick a winner. Which number describes what a user will get on a single request?",
+      "updated": "2026-12-24",
+      "prompt": "An agent closes the books of a client at the end of each month. A client is happy only if all twelve closings of the year work. The vendor names three numbers from the same test runs: `pass@12` is 99%, `pass@1` is 80%, and `pass^12` is 31%. Assume that the test tasks resemble the client's books. Which number is closest to the chance of a happy client?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "`pass@8`, because it was measured on the same tasks",
+          "text": "`pass@12`, because the agent runs twelve times a year",
           "correct": false,
-          "feedback": "`pass@8` credits a task if any of eight attempts worked; one run with no picker cannot collect that luck."
+          "feedback": "This counts a task as solved if one attempt in twelve works. The client would have eleven bad months."
         },
         {
           "key": "b",
-          "text": "`pass@1`, the chance a single trial resolves the task",
+          "text": "`pass^12`, because every one of the twelve has to work",
           "correct": true,
-          "feedback": "Correct. One run per request is a single trial; `pass@1` is the member of the family that matches it."
+          "feedback": "Correct. It is the chance that all attempts at a task succeed, averaged over the tasks."
         },
         {
           "key": "c",
-          "text": "`pass^8`, because it is the strictest",
+          "text": "`pass@1`, because each month is closed only once",
           "correct": false,
-          "feedback": "`pass^8` asks whether all eight runs work: the right number for a user who meets the agent repeatedly, not for one request."
+          "feedback": "That is the chance for one month. The client looks at all twelve."
         },
         {
           "key": "d",
-          "text": "Any of them, since they are computed from the same trials",
+          "text": "Any of them, because they come from the same runs",
           "correct": false,
-          "feedback": "Same trials, different questions: on the post's ten-task example they read 55%, 90% and 20%."
+          "feedback": "The same runs can answer different questions, and here the answers lie between 31% and 99%."
         }
       ],
-      "explanation": "The three metrics answer different questions from the same trial matrix. A one-shot deployment is described by `pass@1`, with `pass^k` beside it when the same user returns; `pass@k` belongs only where something really retries and picks the winner.",
+      "explanation": "All three numbers are honest answers to different questions. A client who needs twelve successes in a row is described by `pass^12`. `pass@1` describes a single month, and `pass@12` describes twelve attempts at one job of which only one has to work.",
       "hints": [
-        "Match the metric's question to the deployment: how many tries does the user get, and who picks?"
+        "How many of the twelve attempts have to succeed?"
       ]
     },
     {
@@ -116,39 +116,39 @@
         "empty-agent"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A new task joins the internal set. Run against it, an agent that does nothing at all is scored as resolved. What does that show?",
+      "updated": "2026-12-24",
+      "prompt": "A new set has 40 tasks. A program that hands in nothing solves 6 of them. Harness A solves 26 of the 40 and harness B 29. What should happen to the 6 tasks before anybody compares A and B?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The task is easy, and belongs in the smoke subset",
+          "text": "Leave them in and subtract 6 from both scores",
           "correct": false,
-          "feedback": "Easy means an agent resolves it with little work; this task is resolved with none, so the grader is not checking the work."
+          "feedback": "After a repair, an agent may well fail some of them. Subtracting assumes that A and B would solve all six, or none."
         },
         {
           "key": "b",
-          "text": "The grader checks something the agent never had to do, so the task cannot measure the agent",
+          "text": "Repair their graders or starting files, or take them out",
           "correct": true,
-          "feedback": "Correct. An empty run must score zero; a pass means the fixture or the prompt already satisfies the grader."
+          "feedback": "Correct. As they are, these tasks measure no work at all."
         },
         {
           "key": "c",
-          "text": "The grader is flaky and should be run twice",
+          "text": "Grade them a second time, because the graders must be flaky",
           "correct": false,
-          "feedback": "Flakiness is a grader disagreeing with itself on an unchanged workspace; this one may pass every time."
+          "feedback": "A flaky grader contradicts itself. These may give the same wrong verdict every time."
         },
         {
           "key": "d",
-          "text": "The harness has a bug that resolves tasks without acting",
+          "text": "Leave them in, because they help both harnesses equally",
           "correct": false,
-          "feedback": "The empty run involves no harness at all; the defect is in the task's grader or fixture."
+          "feedback": "That is true and is the problem: they can never show a difference, and they make both scores look better."
         }
       ],
-      "explanation": "The empty-agent baseline exists to catch graders that pass without the work: a test already green, an assertion on a file the fixture ships, a grep for a word the prompt contains. Such a task resolves under every configuration and dilutes every lift on the set until it is fixed.",
+      "explanation": "A task that is solved without any work has a grader or a starting point that is already satisfied. It tells you nothing about an agent. In a comparison it adds the same points to both sides and so waters down every difference. Repair the six, or take them out, and run them through the checks again.",
       "hints": [
-        "Ask what the grader saw when nothing was done.",
-        "Compare with the oracle check, which catches the opposite defect."
+        "What did the grader see when nothing had been done?",
+        "Would these six tasks ever show a difference between A and B?"
       ]
     },
     {
@@ -166,38 +166,38 @@
         "paired-interval"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "An A/B on 60 tasks at three seeds measures harness B 6.7 points above A, with a paired 95% interval from -2.1 to +15.5 points. What is the right verdict?",
+      "updated": "2026-12-24",
+      "prompt": "A team removes an expensive check from its harness. On 40 tasks with five seeds each, the cheaper version solves 4 points less, and the paired 95% interval goes from −11 to +3 points. What can the team say?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "B is better: the measured lift is positive",
+          "text": "The cheaper version is worse, because it solved less",
           "correct": false,
-          "feedback": "The lift is an estimate; an interval that includes zero means the set cannot rule out no difference."
+          "feedback": "The 4 points are an estimate. The interval also allows a small gain."
         },
         {
           "key": "b",
-          "text": "B is no better than A: the interval includes zero",
+          "text": "The check did nothing, because the interval contains zero",
           "correct": false,
-          "feedback": "An interval that holds zero does not show the arms equal; it also holds lifts of fifteen points. Absence of a call is not a call of absence."
+          "feedback": "The interval also contains a loss of 11 points. A difference that was not shown can still be there."
         },
         {
           "key": "c",
-          "text": "Not callable: this set cannot tell whether B is better, and a larger set is needed to decide",
+          "text": "This set does not decide, and a loss of 11 points is still possible",
           "correct": true,
-          "feedback": "Correct. The interval crosses zero, so the result is not callable either way; sizing the set for the lift that matters is the next step."
+          "feedback": "Correct. It takes more tasks to tell a harmless saving from a costly one."
         },
         {
           "key": "d",
-          "text": "A is better, because the interval reaches below zero",
+          "text": "The cheaper version is better, because the interval reaches above zero",
           "correct": false,
-          "feedback": "Most of the interval lies above zero; nothing here favours A, and nothing settles the question."
+          "feedback": "Only a small part of it lies above zero. That is no evidence for a gain."
         }
       ],
-      "explanation": "A result is callable when its interval excludes zero. This one runs from -2.1 to +15.5 points, so the verdict is not callable: the experiment cannot distinguish a real lift from none. In the post's run the true lift was 5.4 points, and 60 tasks call it only about a quarter of the time.",
+      "explanation": "The interval contains zero, so this set does not decide. It also contains a loss of 11 points, so nobody should write that removing the check is harmless. The team can test more tasks, or decide for another reason and say that it does.",
       "hints": [
-        "Ask what values the interval still allows."
+        "Which values does the interval still allow?"
       ]
     },
     {
@@ -215,39 +215,39 @@
         "overfit"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "During a post-mortem an engineer reads three held-out tasks to understand why the harness failed them, then fixes the harness. The held-out score rises next round. What should the team do with those three tasks?",
+      "updated": "2026-12-24",
+      "prompt": "A team keeps 30 tasks apart, and nobody has ever opened one. But every morning their score appears in the team's chat, and any change after which it fell is taken back. This has gone on for twenty rounds. Is the score on these 30 tasks still a fair test of the harness?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Keep them: the fix was genuine, so the higher score is real",
+          "text": "Yes, because nobody has read the tasks",
           "correct": false,
-          "feedback": "Reading a held-out task is optimisation against it, whether or not the fix was genuine; the score on those tasks no longer measures generalisation."
+          "feedback": "Reading is one way of tuning on a task. Choosing changes by the score is another."
         },
         {
           "key": "b",
-          "text": "Move them to the development split and rotate fresh held-out tasks in",
+          "text": "No, because the score has chosen which changes survive",
           "correct": true,
-          "feedback": "Correct. A held-out task is spent once it is read; rotate a fresh batch in and expect the held-out line to step down."
+          "feedback": "Correct. After twenty rounds of choosing, the harness is fitted to these tasks as well."
         },
         {
           "key": "c",
-          "text": "Delete them from the set entirely, since they are contaminated",
+          "text": "Yes, as long as the development score rises at the same rate",
           "correct": false,
-          "feedback": "They are still useful tasks for tuning; deleting them loses the regression guard they now provide on the development split."
+          "feedback": "If changes are chosen by both scores, both will rise. That shows nothing about new tasks."
         },
         {
           "key": "d",
-          "text": "Weight them lower in the held-out average",
+          "text": "No, because 30 tasks are always too few",
           "correct": false,
-          "feedback": "Down-weighting keeps tuned tasks in the split that is meant to be untouched; the contamination remains, only smaller."
+          "feedback": "A small set gives a wide interval. That is a different problem, and more tasks would not repair this one."
         }
       ],
-      "explanation": "The held-out split defends against tuning to the tasks only while nobody looks at them. A task read in a post-mortem is spent: it moves to the development split, where it still guards against regression, and fresh tasks replace it so the held-out line keeps measuring generalisation.",
+      "explanation": "Selection is enough to fit a harness to a set of tasks. If only the changes survive that suit these 30 tasks, their score rises for that reason too, although nobody has looked inside. Choose changes with the development set, and look at the other score rarely.",
       "hints": [
-        "Ask whether the engineer's reading was optimisation.",
-        "The task is not useless, only no longer unseen."
+        "What decides which changes survive?",
+        "You can fit something to a set of tasks without reading them."
       ]
     },
     {
@@ -265,38 +265,38 @@
         "grading-contract"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Under SWE-bench's grading contract, when does an instance count as resolved?",
+      "updated": "2026-12-24",
+      "prompt": "An issue in SWE-bench has four FAIL_TO_PASS tests and sixty PASS_TO_PASS tests. Which of these patches counts as resolved?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "When the patch applies cleanly and the issue text is addressed in the diff",
+          "text": "It passes all four FAIL_TO_PASS tests and 59 of the sixty others",
           "correct": false,
-          "feedback": "Applying and addressing the issue in prose is not graded; SWE-bench runs tests."
+          "feedback": "The issue is repaired, but something that worked before is broken now."
         },
         {
           "key": "b",
-          "text": "When every FAIL_TO_PASS test now passes",
+          "text": "It passes three of the four FAIL_TO_PASS tests and all sixty others",
           "correct": false,
-          "feedback": "That is half the contract: the fix. The other half checks the patch broke nothing."
+          "feedback": "Nothing is broken, but the issue is not fully repaired. There is no partial credit."
         },
         {
           "key": "c",
-          "text": "When every FAIL_TO_PASS test now passes and every PASS_TO_PASS test still passes",
+          "text": "It passes all 64 tests, although it looks nothing like the real fix",
           "correct": true,
-          "feedback": "Correct. The verdict grades the fix and the absence of collateral damage together."
+          "feedback": "Correct. Only the tests decide, and they do not compare the patch with the real one."
         },
         {
           "key": "d",
-          "text": "When a model judge rates the patch as correct against the merged fix",
+          "text": "It is nearly the same as the real fix, but one FAIL_TO_PASS test fails",
           "correct": false,
-          "feedback": "No judge is involved; the benchmark is graded by running the repository's tests."
+          "feedback": "A likeness to the real fix is not graded. One failing test is enough."
         }
       ],
-      "explanation": "An instance resolves when the tests the merged fix had to turn green now pass and the tests that passed before still pass. The two halves together are the benchmark's built-in answer to a change that fixes some things and breaks others.",
+      "explanation": "Two groups of tests decide, and every test in both has to pass. The style of the patch, its likeness to the real fix and the share of passing tests do not count.",
       "hints": [
-        "There are two sets of tests, with two different jobs."
+        "There are two groups of tests, and no points for coming close."
       ]
     },
     {
@@ -315,8 +315,8 @@
         "estimator"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Four tasks are each run five times ($n = 5$); they succeed 5, 4, 2 and 0 times. Using the unbiased estimators that count all five trials, compute `pass@2` and `pass^2`, each averaged over the four tasks.",
+      "updated": "2026-12-24",
+      "prompt": "Four tasks are run five times each ($n = 5$). They succeed 5, 4, 2 and 0 times. Use the formulas that count all five attempts. What are `pass@2` and `pass^2`, each averaged over the four tasks?",
       "answer": {
         "parts": [
           {
@@ -334,10 +334,10 @@
         ]
       },
       "precision_note": "pass@2 averages $1 - \\binom{5-c}{2}/\\binom{5}{2}$: 1, 1, 0.7, 0, mean 0.675. pass^2 averages $\\binom{c}{2}/\\binom{5}{2}$: 1, 0.6, 0.1, 0, mean 0.425 (snippets/pass_family.py's formulas). The pooled shortcut $0.55^2 = 0.3025$ falls outside the tolerance.",
-      "explanation": "With $\\binom{5}{2} = 10$ ways to pick two trials: the task with two successes has $\\binom{3}{2} = 3$ pairs of failures, so pass@2 is 0.7 for it, and one pair of successes, so pass^2 is 0.1. Averaging per task, not squaring the pooled pass@1 of 0.55, is what the tau-bench definition asks.",
+      "explanation": "There are $\\binom{5}{2} = 10$ ways to choose two attempts. The task with two successes has three pairs without a success, so its `pass@2` is 0.7. It has one pair with two successes, so its `pass^2` is 0.1. Work out each task first and average afterwards. Squaring the average of 0.55 gives a different, wrong number.",
       "hints": [
-        "Work one task at a time, counting pairs of trials out of $\\binom{5}{2}$.",
-        "For pass@2 count the pairs with no success and subtract; for pass^2 count the pairs that are both successes."
+        "Take one task at a time and count its pairs of attempts, out of $\\binom{5}{2}$.",
+        "For `pass@2`, count the pairs without a success and subtract. For `pass^2`, count the pairs with two successes."
       ]
     },
     {
@@ -355,8 +355,8 @@
         "discordant-pairs"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Harnesses A and B run once each on the same 60 tasks. B alone resolves 9 tasks, A alone resolves 3, and the other 48 tie. Give the lift of B over A in points, and the two-sided sign-test p-value on the discordant tasks.",
+      "updated": "2026-12-24",
+      "prompt": "Harnesses A and B run once each on the same 60 tasks. B alone solves 9 tasks, A alone solves 3, and on the other 48 they are level. How many points is B ahead, and what is the two-sided p-value of the sign test?",
       "answer": {
         "parts": [
           {
@@ -374,10 +374,10 @@
         ]
       },
       "precision_note": "Lift $(9 - 3)/60 = 10$ points. Sign test on 12 discordant tasks: $2 \\times (1 + 12 + 66 + 220)/2^{12} = 598/4096 = 0.146$, the sign_test function of snippets/ab_runner.py. The one-sided value 0.073 falls outside the tolerance.",
-      "explanation": "Ties carry no direction and drop out, leaving 12 discordant tasks. Under the null each is a fair coin; a split at least as uneven as 9 to 3 in either direction has probability 0.146, so a ten-point lift on this set is not callable.",
+      "explanation": "The 48 level tasks favour nobody and drop out. That leaves 12. If a fair coin decided each of them, a split at least as uneven as 9 to 3, in either direction, would happen with probability 0.146. So even ten points are not convincing on this set.",
       "hints": [
-        "The lift is the net of the discordant tasks over all 60.",
-        "Sum the binomial probabilities of 0 to 3 heads in 12 tosses, then double."
+        "The lead is the difference of the wins, over all 60 tasks.",
+        "Add the chances of 0 to 3 heads in 12 tosses, then double the sum."
       ]
     },
     {
@@ -395,8 +395,8 @@
         "sizing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team plans a nightly sweep of 80 tasks at four seeds under two harness configurations. Each run re-reads 276,600 input tokens at 3 dollars per million input tokens (input side only). How many runs is one sweep, and what is its input spend in dollars?",
+      "updated": "2026-12-24",
+      "prompt": "A team plans a sweep every night: 80 tasks, four seeds, two versions of the harness. Each run sends 276,600 input tokens at 3 dollars per million. Leave out output and caching. How many runs is one sweep, and what does its input cost in dollars?",
       "answer": {
         "parts": [
           {
@@ -414,10 +414,10 @@
         ]
       },
       "precision_note": "$80 \\times 4 \\times 2 = 640$ runs; $640 \\times 276{,}600 \\times 3 / 10^6 = 531.07$ dollars, or 531.20 with the per-run price rounded to 0.83 first; both are inside the tolerance (snippets/sweep_plan.py's arithmetic). One configuration's spend, 265.54, is not.",
-      "explanation": "Runs multiply across tasks, seeds and configurations, and the spend follows from the per-run price, $276{,}600 \\times 3 / 10^6 \\approx 0.83$ dollars. The arithmetic is what turns an eval plan into a line item somebody can approve.",
+      "explanation": "Tasks, seeds and versions multiply. One run costs $276{,}600 \\times 3 / 10^6 \\approx 0.83$ dollars, and 640 of them cost about 531. This happens every night, so work it out before the first one.",
       "hints": [
-        "Multiply tasks, seeds and configurations.",
-        "Price one run first: tokens times the rate per million."
+        "Multiply tasks, seeds and versions.",
+        "Work out the price of one run first."
       ]
     },
     {
@@ -435,18 +435,18 @@
         "interval"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Two harness configurations are run on 100 *different* tasks each, one run per task, and both resolve about 50%. Treating the two samples as independent, what is the half-width of the 95% interval on the difference of the two rates, in points?",
+      "updated": "2026-12-24",
+      "prompt": "Two versions of a harness run on 100 *different* tasks each, one run per task, and both solve about 50%. Treat the two samples as independent. How far does the 95% interval of the difference reach to each side, in points?",
       "answer": {
         "value": 13.9,
         "tolerance": 0.2,
         "unit": "points"
       },
       "precision_note": "$1.96 \\times \\sqrt{0.25/100 + 0.25/100} = 1.96 \\times 0.0707 = 0.1386$, so 13.9 points; the post's 50-task case, $1.96 \\times \\sqrt{2 \\times 0.25/50}$, is 19.6 (snippets/ab_runner.py). Forgetting the second arm gives 9.8, outside the tolerance.",
-      "explanation": "The variance of a difference of independent rates is the sum of their variances. At 50% each run contributes 0.25, so the standard error of the difference is $\\sqrt{2 \\times 0.25 / 100} \\approx 0.071$ and the interval is about plus or minus 14 points: more than twice the true 5.4-point lift of the post's run, which is why the comparison is paired on the same tasks.",
+      "explanation": "The variances of two independent shares add up. Near 50%, each run contributes 0.25, so the standard error is $\\sqrt{2 \\times 0.25 / 100} \\approx 0.071$, and the interval reaches about 14 points to each side. Most changes to a harness bring less than that, so run both versions on the same tasks.",
       "hints": [
-        "Add the variances of the two independent rates.",
-        "Each rate near 50% on 100 runs has variance $0.25/100$."
+        "Add the variances of the two shares.",
+        "A share near 50% from 100 runs has the variance $0.25/100$."
       ]
     },
     {
@@ -464,18 +464,18 @@
         "cost-per-merged-pr"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "In one week a harness makes 100 runs; 60 are accepted without rework and 5 of those are later reverted. Model spend is 1.00 dollar a run. Human time is priced at 120 dollars an hour: 15 minutes to review each accepted result, 5 to triage each rejected one, and 45 to redo each reverted one. What are the dollars per merged pull request?",
+      "updated": "2026-12-24",
+      "prompt": "In one week a harness makes 100 runs. 60 are accepted without rework, and 5 of those are later reverted. The model costs 1.00 dollar a run. People cost 120 dollars an hour: 15 minutes to review each accepted result, 5 to turn down each of the others, and 45 to redo each reverted one. What does one pull request that stays merged cost, in dollars?",
       "answer": {
         "value": 50.0,
         "tolerance": 0.05,
         "unit": "dollars"
       },
       "precision_note": "Minutes $60 \\times 15 + 40 \\times 5 + 5 \\times 45 = 1{,}325$, so $1{,}325 / 60 \\times 120 = 2{,}650$ dollars of human time; plus 100 of model spend is 2,750 over $60 - 5 = 55$ merged: 50.00 (snippets/funnel.py's ledger). Dividing by 60 accepted gives 45.83, outside the tolerance.",
-      "explanation": "The denominator is the work that actually shipped, accepted minus reverted. The human time dominates the bill: review and rework cost 26 times the model spend here, which is why a harness that triples model spend can still be judged on the ledger rather than on the token bill alone.",
+      "explanation": "Divide by the work that stayed, accepted minus reverted, which is 55. People cost 2,650 dollars here and the model 100. So a harness that saves people time can be worth a higher model bill, and one that takes more of their time can lose on both.",
       "hints": [
-        "Add the three kinds of human minutes, then price them.",
-        "Divide by what shipped, not by what was accepted."
+        "Add up the three kinds of minutes, then turn them into dollars.",
+        "Divide by what stayed merged, and not by what was accepted."
       ]
     },
     {
@@ -489,21 +489,21 @@
       "section": "5",
       "est_minutes": 2,
       "tags": [
-        "oracle",
+        "empty-agent",
         "grader-validation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Before a task is trusted, its known-good reference solution is applied and graded, and the grader fails it. In one sentence, what does that say about the task?",
+      "updated": "2026-12-24",
+      "prompt": "A task says: \"Sort the names in `names.txt`.\" Its grader checks that the file still has as many lines as at the start. You know three cheap checks for a grader: the empty run, the oracle and the re-grade. Which of them shows that this grader is useless?",
       "answer": {
-        "model": "The task (its grader or fixture) is broken rather than hard: every run against it is a false negative that would be blamed on the harness.",
+        "model": "The empty run: a file that nobody has touched has the right number of lines, so doing nothing passes.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|might|could be|may be|not sure|i think|i guess|unclear)\\b)(?![\\s\\S]*\\b(not|isn't|is not|never|n't)\\s+(necessarily\\s+)?(broken|wrong|flawed|faulty|buggy|defective|incorrect|invalid)\\b)(?![\\s\\S]*\\b(agent|harness|model)\\s+(is|was)\\s+(broken|wrong|at fault|to blame)\\b)(?![\\s\\S]*\\b(task|grader|test|tests|check|fixture)\\s+(is|are|was|looks|seems)\\s+(fine|ok|okay|sound|valid|correct|right)\\b)(?![\\s\\S]*\\b(nothing|none)\\s+(of\\s+it\\s+)?(is|was)\\s+(broken|wrong|flawed|faulty|buggy|defective|incorrect)\\b)(?![\\s\\S]*\\b(reference|oracle|known-good|solution)\\b[^.;,:]{0,30}\\b(wrong|broken|faulty|incorrect|buggy|flawed|bad)\\b)(?=[\\s\\S]*\\b(grader|task|test|tests|check|instance|spec|specification|fixture)\\b)(?=[\\s\\S]*\\b(broken|wrong|flawed|faulty|buggy|bug|defective|incorrect|invalid|mis-?specified|misspecified|error|bad)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(?:either|not sure|maybe|i guess|all three|none of the three)\\b)(?![\\s\\S]*\\b(?:empty(?: \\w+)?|nothing|it) (?:always |then )?(?:fails|is rejected|would fail|will fail|finds nothing)\\b)(?![\\s\\S]*\\bempty(?: \\w+)? (?:can ?not|can't|does(?:n't| not)|won't|will not|and|or|&) ?(?:show|find|catch|help|reveal|detect|the oracle|the re-?grad|oracle|re-?grad))(?![\\s\\S]*\\b(?:(?:zero|no) lines|empty(?: \\w+)? never))(?:not (?:the )?(?:oracle|re-?grade?)(?:,? (?:n?or) (?:the )?(?:oracle|re-?grade?))?,? (?:but )?)?(?:(?!oracle|re-?grad|twice|known|reference|judge|\\bnot\\b|n't|never).)*?(?:\\bempty\\b|\\b(?:do(?:es|ing)?|did|hand(?:ing|s)? in|chang(?:es|ing)|submit(?:s|ting)?) nothing\\b|\\bno (?:changes|work)\\b|\\bwithout (?:any |the )?work\\b)"
         ]
       },
-      "explanation": "The oracle must score one on every task. A grader that rejects the known-good solution is wrong, not demanding, and every agent run on it fails for reasons the harness cannot fix; SWE-bench applies the same check to its own instances before they join the set.",
+      "explanation": "An untouched file has as many lines as at the start, so the empty run passes, and it should fail. The other two notice nothing: the sorted file has the right number of lines as well, and counting them twice gives the same answer.",
       "hints": [
-        "The reference solution is correct by construction."
+        "What would this grader say if the agent did nothing?"
       ]
     },
     {
@@ -518,20 +518,20 @@
       "est_minutes": 3,
       "tags": [
         "paired-difference",
-        "variance"
+        "task-difficulty"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Two configurations are run on the same tasks, and the comparison takes B minus A task by task before averaging. In one sentence, why does that give a narrower interval than comparing the two overall rates as independent samples?",
+      "updated": "2026-12-24",
+      "prompt": "A team wants to compare two harnesses for its support agent, with the same model. Harness A handles Monday's 80 tickets, and harness B handles Tuesday's 80. B solves more. Leave pure chance aside. In one sentence, what else, besides a better harness, can explain B's lead?",
       "answer": {
-        "model": "Differencing within each task cancels the task-difficulty variance, how easy or hard each task is, which dominates the spread of two independent rates.",
+        "model": "The tickets were different, so Tuesday's may simply have been easier than Monday's.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|might|could be|may be|not sure|i think|i guess|unclear)\\b)(?![\\s\\S]*\\b(not|n't|never|doesn't|does not|cannot|can't)\\s+(remove|cancel|eliminate|subtract|take out|strip)s?\\b)(?![\\s\\S]*\\b(adds?|adding|increases?|introduces?)\\s+(the\\s+)?(task|difficulty|between)\\b)(?=[\\s\\S]*\\b(remov|cancel|eliminat|subtract|take[sn]? out|took out|strip|differenc|net(s|ted)? out|factor(s|ed)? out|controls? for|holds? .{0,20}constant|same task)\\w*)(?=[\\s\\S]*\\b(difficult\\w*|hardness|easy|hard|between[- ]task|task[- ]to[- ]task|across tasks|from task to task|task[- ]level|per[- ]task|task variance|task variation|which tasks?)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(?:not sure|i guess|no idea|(?:does|do)(?:n't| not) matter|(?:n't|not|no) (?:easier|harder|different)|(?:pure|random|just|only) (?:chance|luck))\\b)(?![\\s\\S]*\\b(?:harness(?:es)?|model|prompt|seeds?|grader|tools?) (?:was|were|is|are) (?:\\w+ )?(?:different|easier|better|worse|simpler))(?![\\s\\S]*\\bbetter (?:at|with)\\b)(?![\\s\\S]*\\b(?:handles?|solves?)\\b[^.;]{0,50}\\b(?:better|because)\\b)(?![\\s\\S]*\\b(?:were|are|was|is) (?:(?:exactly |about |all )?the same|identical|equally|just as|as (?:hard|easy)))(?=[\\s\\S]*(?:\\b(?:(?:tickets?|tasks?|cases?|questions?|problems?|requests?|work(?:load)?|days?|sets?|mix|samples?|ones)|monday|tuesday|they)\\b[^.;]{0,60}\\b(?:(?:easier|easy|simpler|harder|hard|difficult|tougher|trickier|demanding|complex|complicated|different|unequal|varied)|differ(?:s|ed)?|var(?:y|ies)|own set|(?:\\w+n't|not) (?:\\w+ )?(?:the same|identical|comparable))\\b|\\b(?:(?:easier|easy|simpler|harder|hard|difficult|tougher|trickier|demanding|complex|complicated|different|unequal|varied)|not the same|never \\w+ the same|own|other) (?:\\w+ )?(?:tickets?|tasks?|cases?|questions?|problems?|requests?|work(?:load)?|days?|sets?|mix|samples?|ones)\\b|\\b(?:ticket|task|case|question) difficulty|\\bdifficulty of\\b))"
         ]
       },
-      "explanation": "Tasks differ far more in difficulty than one configuration differs from another. Taking B minus A on the same task removes that between-task spread, leaving only the variation the change itself causes; the post's run shows the standard error falling from 5.3 points (runs as independent) to 4.4 (paired by task), and Miller recommends the paired standard error wherever practicable.",
+      "explanation": "The two harnesses never met the same ticket. If Tuesday brought easier ones, B leads without being better. Give both harnesses the same tickets and take the difference ticket by ticket: then a hard ticket is hard for both, and that part drops out.",
       "hints": [
-        "What do two runs of the same task share, whichever configuration made them?"
+        "What was different on Tuesday, apart from the harness?"
       ]
     },
     {
@@ -550,37 +550,37 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team runs a coding agent that answers pull-request review comments. It has no evals. Design its internal eval harness: where the tasks come from, how they are graded, how the graders are trusted, how the runs are scheduled and sized, and how the team guards against tuning to its own set.",
+      "updated": "2026-12-24",
+      "prompt": "A team has a coding agent that answers review comments on pull requests, and it has no evals. Design them. Where do the tasks come from? How are they graded, and why can you trust the graders? How many runs do you plan, and when? How do you keep the team from tuning to its own set?",
       "kind": "design",
-      "solution": "1. **Tasks.** Freeze a versioned set from the team's own history: review comments the agent handled, and every trace where it failed, each turned into a task with its repository state at the comment's commit. Cover each failure mode the traces showed. Grow the set by adding, never by editing a task in place.\n2. **Graders on the world.** Grade the workspace, not the transcript: the repository's tests pass, the requested change is present, nothing else changed (a PASS_TO_PASS half). A model judge only for genuinely subjective comments, independent of the agent.\n3. **Trust the graders first.** For every task: the empty run scores zero, the reference solution scores one, and two grades of an unchanged workspace agree; score a sample of hand-labelled candidate answers to measure false passes and false fails. Give every grader a wall-clock and resource budget.\n4. **Repeatable runs.** A clean worktree or container per run, several seeds per task, the model version pinned.\n5. **Size and schedule.** Choose the smallest lift worth detecting, size the set from the spread of per-task differences, and price the sweep: a smoke subset on every harness diff, the full set nightly and on every model upgrade, a held-out split at release.\n6. **Guard against overfit.** Split development and held-out, report both, plot the gap, and retire a held-out task once anyone reads it; rank the production funnel (first-pass success, defect escape, dollars per merged PR) above the internal set, and the internal set above any public benchmark.",
+      "solution": "1. **Tasks.** Take them from the team's own history: review comments that the agent handled, and every trace in which it failed. Each becomes a task with the repository as it was at that comment. Freeze the set, give it a version, and only add to it.\n2. **Graders that look at the world.** The repository's tests pass, the requested change is there, and nothing else is broken. A model judge gets only what no program can decide, and it is not the agent that did the work.\n3. **Test the graders first.** For every task, an empty run fails, the known solution passes, and repeated grading agrees. Then hand in solutions that a person has labelled, wrong ones above all, and count the false passes and false fails. Each grader has a limit on time and memory.\n4. **Clean runs.** Each run has its own workspace. Each task gets several seeds. The model version is fixed.\n5. **Size and rhythm.** Decide which gain matters, estimate the number of tasks from the spread of the differences per task, and work out the price. A few tasks run on every change, the full set at night and before a new model, and the held-out set at a release. Tasks from one repository or one pull request count as a family.\n6. **Against overfitting.** Keep a development set and a held-out set, report both, and watch the gap. A held-out task that somebody has studied moves over. In production, watch first-pass success, reverts and the cost per merged pull request. If they disagree with the set over some time, trust them and look for the missing tasks.",
       "rubric": [
         {
-          "criterion": "Tasks come from the team's own history and failures, frozen and versioned, grown only by adding",
+          "criterion": "Tasks come from the team's own history and failures, are frozen and have a version, and the set only grows",
           "points": 2
         },
         {
-          "criterion": "Graders inspect the world, not the transcript, with a judge only where unavoidable and independent",
+          "criterion": "Graders look at the result and not at the transcript, with an independent judge only where no program can decide",
           "points": 2
         },
         {
-          "criterion": "Graders are validated by an empty run, an oracle, a re-grade and hand-labelled examples",
+          "criterion": "Graders are tested with an empty run, an oracle, repeated grading and solutions labelled by a person",
           "points": 3
         },
         {
-          "criterion": "Runs are isolated, repeated across seeds, model pinned; the set is sized from the lift to detect and the sweep is priced and scheduled by cadence",
+          "criterion": "Runs are isolated, repeated and use a fixed model; the size follows from the gain that matters, and the sweep has a price and a rhythm",
           "points": 2
         },
         {
-          "criterion": "A held-out split with retirement on inspection, and production metrics ranked above the internal set",
+          "criterion": "There is a held-out set whose studied tasks are replaced, and production counts more than the set",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "A trustworthy internal harness has four ingredients: a fixed set, objective graders, repeatable execution, and graders validated before use. Sizing and cadence turn it into a plan someone can pay for, and a held-out split plus the production funnel keep it honest.",
+      "explanation": "The set needs fixed tasks, graders that look at the result, clean runs, and a test of the graders before anything else. The size and the price make it a plan. The held-out set and the numbers from production keep it honest.",
       "hints": [
-        "Walk through the life of one task: where it comes from, how it is graded, and how the grader is trusted.",
-        "Then think about many tasks over many weeks: cost, cadence, and what happens when the team learns the set."
+        "Follow one task: where it comes from, who grades it, and who grades the grader.",
+        "Then think of many weeks: what it costs, when it runs, and what happens as the team learns the set by heart."
       ]
     },
     {
@@ -600,95 +600,37 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A design review hears two claims. First: \"Our A/B of the graph harness against the SDK loop on twenty tasks at five seeds measured +1.0 points, so the graph harness is no better; we stay put.\" Second: \"Terminal-Bench 2.0 proves the harness beats the model, since one agent went from 52.8% to 66.5%.\" Critique both claims, and say what evidence would settle the first.",
+      "updated": "2026-12-24",
+      "prompt": "Two sentences are read out in a design review. First: \"On twenty tasks with five seeds each, the graph harness was 1.0 point ahead of the SDK loop, so it is no better, and we stay with the loop.\" Second: \"Terminal-Bench 2.0 proves that the harness beats the model, because one agent went from 52.8% to 66.5%.\" What is wrong with each, and what would settle the first?",
       "kind": "critique",
       "connects": [
         "hrn-020",
         "hrn-004"
       ],
-      "solution": "1. **The first claim reads 'not callable' as 'no difference'.** Twenty tasks at five seeds gave a paired interval of about -8.3 to +10.3 points in post 20's run; an interval that wide holds a six-point lift as easily as none. The right verdict is that the experiment cannot tell, and in that run the true lift, known from the stand-ins, was +6.2 points.\n2. **What would settle it.** Size the set before running: from the spread of per-task differences, the number of tasks that detects the smallest lift worth migrating for four times in five (post 20's spread asked for about 83 tasks for a 6.2-point lift); run both harnesses on those tasks with the model and seeds fixed; validate the graders first; report the paired lift, its interval and the discordant counts, and weigh the cost per resolved task beside it.\n3. **The second claim overreaches.** The Terminal-Bench result is firm evidence of something narrower: one agent's harness changes lifted resolved-rate by 13.7 points with the model fixed at gpt-5.2-codex, about 47 to 59 of 89 tasks. It shows that the harness is a large lever for that model on that benchmark, not that harnesses beat models in general; post 04 grades it firm for exactly that claim and notes that seven changes tuned on one benchmark can overfit it.\n4. **Common thread.** Both claims skip the step this post insists on: a number is only as strong as its design. A paired, sized, validated A/B is what turns the first into a decision; the grade (firm, controlled, reported) is what keeps the second from being promoted.",
+      "solution": "1. **The first takes \"not shown\" for \"not there\".** In post 20, an experiment of this size gave a paired interval from −8.3 to +10.3 points. That leaves room for a gain of six points as well as for none. In that example the true gain was 6.2 points, and twenty tasks find it in only 18% of experiments.\n2. **What would settle it.** Decide first which gain would be worth the move, and choose the number of tasks for it. For 6.2 points with the spread of post 20, that is about 124 tasks. The 83 that the single experiment had recommended reach a verdict only 61% of the time. Then test the graders, fix the model, run both harnesses on the same tasks, and report the gain, its interval, the wins on each side and the cost per solved task.\n3. **The second claims too much.** The result is firm for one thing: with `gpt-5.2-codex` fixed, changes to one agent's harness brought 13.7 points, about 47 against 59 of 89 tasks. It does not compare harnesses with models. It is one agent on one benchmark, and several changes were tuned on the same tasks. The score also belongs to version 2.0. A later version repaired 28 of the 89 tasks, and that alone moved another agent by 12.1 points.\n4. **What they share.** Both turn a number into a verdict without asking how it was made.",
       "rubric": [
         {
-          "criterion": "Identifies that an interval crossing zero means not callable, not equal, citing the width of the twenty-task interval",
+          "criterion": "Says that an interval with zero in it does not show that two harnesses are equal, and refers to its width",
           "points": 3
         },
         {
-          "criterion": "Proposes sizing the set from the per-task spread and the lift worth detecting, with model and seeds fixed and graders validated",
+          "criterion": "Chooses the number of tasks from the gain that matters, with the same tasks, a fixed model and tested graders",
           "points": 3
         },
         {
-          "criterion": "States what the Terminal-Bench result does show (firm, same model, 13.7 points on 89 tasks) and what it does not generalise to",
+          "criterion": "Says what the Terminal-Bench result does show (same model, 13.7 points, 89 tasks) and where it stops",
           "points": 3
         },
         {
-          "criterion": "Mentions cost per resolved task or overfit to the benchmark as part of the verdict",
+          "criterion": "Mentions the cost per solved task, overfitting, or the version of the benchmark",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Both claims confuse a number with a conclusion. The first treats an underpowered A/B as a negative result; the second promotes a firm but narrow result to a general law. Post 20's twenty-task run and post 04's grades are the evidence for each critique.",
+      "explanation": "The first sentence reads a small experiment as proof that there is no difference. The second makes a general law out of a sound but narrow result. Posts 20 and 04 hold the evidence.",
       "hints": [
-        "For the first claim, ask what values a twenty-task interval still allows.",
-        "For the second, recall what was held fixed in the Terminal-Bench result and how post 04 grades it."
-      ]
-    },
-    {
-      "id": "hrn-022-q16",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "3",
-      "est_minutes": 12,
-      "tags": [
-        "pass-family",
-        "estimator"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Implement `pass_at_k` and `pass_hat_k`. Each takes `counts`, the number of successes of each task in `n` trials, and returns the metric averaged over tasks, using the unbiased estimators that count all `n` trials: at least one of `k` trials succeeds for `pass_at_k`, all `k` succeed for `pass_hat_k`.",
-      "kind": "implement",
-      "language": "python",
-      "starter": "from math import comb\n\n\ndef pass_at_k(counts, n, k):\n    \"\"\"counts[t]: successes of task t in n trials. Chance at least one of k trials succeeds, averaged.\"\"\"\n    raise NotImplementedError\n\n\ndef pass_hat_k(counts, n, k):\n    \"\"\"counts[t]: successes of task t in n trials. Chance all k trials succeed, averaged.\"\"\"\n    raise NotImplementedError\n",
-      "solution": "from math import comb\n\n\ndef pass_at_k(counts, n, k):\n    \"\"\"counts[t]: successes of task t in n trials. Chance at least one of k trials succeeds, averaged.\"\"\"\n    return sum(1 - comb(n - c, k) / comb(n, k) for c in counts) / len(counts)\n\n\ndef pass_hat_k(counts, n, k):\n    \"\"\"counts[t]: successes of task t in n trials. Chance all k trials succeed, averaged.\"\"\"\n    return sum(comb(c, k) / comb(n, k) for c in counts) / len(counts)\n",
-      "tests": "from math import isclose\ncounts = [8, 8, 7, 6, 5, 4, 3, 2, 1, 0]\nassert isclose(pass_at_k(counts, 8, 1), 0.55) and isclose(pass_hat_k(counts, 8, 1), 0.55)\nassert isclose(pass_at_k(counts, 8, 2), 0.7), pass_at_k(counts, 8, 2)\nassert isclose(pass_hat_k(counts, 8, 2), 0.4), pass_hat_k(counts, 8, 2)\nassert isclose(pass_at_k(counts, 8, 8), 0.9) and isclose(pass_hat_k(counts, 8, 8), 0.2)\n# per task, not pooled: two tasks, one always passes, one never does\nassert isclose(pass_hat_k([4, 0], 4, 3), 0.5), \"pooling pass@1 and raising it to k gives 0.125\"\nassert isclose(pass_at_k([4, 0], 4, 3), 0.5)\n# unbiased: all n trials count, not only the first k (order of successes is not given)\nassert isclose(pass_hat_k([3], 5, 2), 0.3), pass_hat_k([3], 5, 2)\nassert isclose(pass_at_k([1], 5, 2), 0.4), pass_at_k([1], 5, 2)\n# never above 1, and pass^k never above pass@k\nfor k in range(1, 9):\n    assert pass_hat_k(counts, 8, k) <= pass_at_k(counts, 8, k) <= 1.0\nprint(\"all pass-family checks pass\")\n",
-      "entry": "python solution_and_tests.py",
-      "explanation": "With $c$ successes in $n$ trials, the chance a random set of $k$ trials holds no success is $\\binom{n-c}{k}/\\binom{n}{k}$, so pass@k is one minus that; the chance all $k$ are successes is $\\binom{c}{k}/\\binom{n}{k}$. Averaging per task, never raising a pooled rate to a power, is what makes pass^k a reliability measure across tasks of different difficulty.",
-      "hints": [
-        "Count subsets of $k$ trials out of $n$ with `math.comb`.",
-        "pass@k: one minus the share of subsets with no success; pass^k: the share of subsets with only successes."
-      ]
-    },
-    {
-      "id": "hrn-022-q17",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "8",
-      "est_minutes": 12,
-      "tags": [
-        "sign-test",
-        "discordant-pairs"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "`sign_test(a, b)` takes each harness's resolved count per task and should return the two-sided sign-test p-value on the discordant tasks: ties dropped, the smaller side's tail under a fair coin, doubled and capped at 1, and 1.0 when no task is discordant. As written it is wrong. Fix it.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "from math import comb\n\n\ndef sign_test(a, b):\n    \"\"\"a and b: resolved counts per task for harness A and harness B.\n    Return the two-sided sign-test p-value on the discordant tasks.\"\"\"\n    wins_a = sum(x > y for x, y in zip(a, b))\n    n = len(a)\n    k = wins_a\n    return sum(comb(n, i) for i in range(k + 1)) / 2 ** n\n",
-      "solution": "from math import comb\n\n\ndef sign_test(a, b):\n    \"\"\"a and b: resolved counts per task for harness A and harness B.\n    Return the two-sided sign-test p-value on the discordant tasks.\"\"\"\n    wins_a = sum(x > y for x, y in zip(a, b))\n    wins_b = sum(y > x for x, y in zip(a, b))\n    n, k = wins_a + wins_b, min(wins_a, wins_b)\n    if n == 0:\n        return 1.0\n    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)\n",
-      "tests": "from math import isclose\n# 60 tasks, one seed: B alone resolves 8, A alone 4, the other 48 tie\na = [1] * 4 + [0] * 8 + [1] * 20 + [0] * 28\nb = [0] * 4 + [1] * 8 + [1] * 20 + [0] * 28\nassert isclose(sign_test(a, b), 0.3876953125), sign_test(a, b)\nassert isclose(sign_test(b, a), 0.3876953125), \"the test is two-sided: swapping the arms changes nothing\"\n# split 10 to 2 on the same twelve discordant tasks\na2 = [1] * 2 + [0] * 10 + [1] * 20 + [0] * 28\nb2 = [0] * 2 + [1] * 10 + [1] * 20 + [0] * 28\nassert isclose(sign_test(a2, b2), 0.03857421875), sign_test(a2, b2)\n# counts out of three seeds: 23 tasks favour B, 12 favour A, 25 tie\na3 = [0] * 23 + [2] * 12 + [1] * 25\nb3 = [1] * 23 + [1] * 12 + [1] * 25\nassert isclose(sign_test(a3, b3), 0.0895, abs_tol=5e-4), sign_test(a3, b3)\n# an even split can never be significant, and the p-value is a probability\na4 = [1, 0, 1, 0, 1, 1]\nb4 = [0, 1, 0, 1, 1, 1]\nassert sign_test(a4, b4) == 1.0, sign_test(a4, b4)\n# all ties: no evidence either way\nassert sign_test([1, 0, 2], [1, 0, 2]) == 1.0\nprint(\"all sign-test checks pass\")\n",
-      "entry": "python solution_and_tests.py",
-      "explanation": "Ties say nothing about which harness is better, so the test runs on the discordant tasks only. A two-sided test doubles the smaller tail, which makes it symmetric in the arms, and the cap keeps an even split at exactly 1. On 8 against 4 the fixed function returns 0.388; on 10 against 2, 0.039.",
-      "hints": [
-        "Three things are wrong: what `n` counts, which side `k` takes, and whether the tail is doubled.",
-        "Count both kinds of win, set `n` to their sum and `k` to the smaller, then double and cap."
+        "For the first, ask which gains the interval still allows.",
+        "For the second, ask what was held fixed, and on how many agents and benchmarks it was tried."
       ]
     },
     {
@@ -706,46 +648,46 @@
         "which-eval"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Match each change to the evaluation that should answer for it. One evaluation on the right fits none of them.",
+      "updated": "2026-12-24",
+      "prompt": "What should each team run or read? Match each situation with the test that answers it. One test on the right fits none of them.",
       "left": [
         {
           "key": "a",
-          "text": "The wording of the system prompt"
+          "text": "The first sentence of each reply should sound friendlier"
         },
         {
           "key": "b",
-          "text": "The verification gate of the loop"
+          "text": "From now on, a second agent checks the result before a run may end"
         },
         {
           "key": "c",
-          "text": "A new version of the model behind the harness"
+          "text": "The provider retires the old model, and its successor is ready"
         },
         {
           "key": "d",
-          "text": "Nothing changed: the harness is serving live traffic"
+          "text": "Nothing has changed for a month, and the boss asks whether the agent is worth its price"
         }
       ],
       "right": [
         {
           "key": "a",
-          "text": "An output eval scoring one completion per prompt"
+          "text": "An output eval that scores one answer per prompt"
         },
         {
           "key": "b",
-          "text": "A paired A/B of both configurations on the internal set"
+          "text": "A paired comparison of both versions on your own tasks"
         },
         {
           "key": "c",
-          "text": "The frozen internal set run as a regression gate"
+          "text": "The frozen set of tasks, as a gate"
         },
         {
           "key": "d",
-          "text": "The production funnel of first pass, escape and dollars per merged PR"
+          "text": "First-pass success, reverts and dollars per merged pull request"
         },
         {
           "key": "e",
-          "text": "The agent's rank on a public leaderboard"
+          "text": "The agent's place on a public leaderboard"
         }
       ],
       "answer": {
@@ -754,9 +696,9 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "Prompt wording is tuned with an output eval; a harness component is settled by a paired A/B; a model upgrade is an A/B with the roles swapped, so the frozen set gates it; live traffic is read through the funnel. A leaderboard rank is calibration against the field, never the instrument for a team's own decision.",
+      "explanation": "A sentence in a prompt changes single answers, so an output eval is enough. A new check before the end changes whole runs, so compare both versions on the same tasks. A new model meets the frozen set before it goes live. And whether the live work is worth its price shows only in production. A place on a leaderboard answers none of these.",
       "hints": [
-        "Ask, for each change, what unit it affects and how fast the answer must come back."
+        "For each one, ask what has changed: one answer, a run, the model, or nothing."
       ]
     }
   ]

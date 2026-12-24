@@ -1,11 +1,10 @@
-"""Post 22: pass@1, pass@k and pass^k from one matrix of repeated trials, and why each answers a different question.
+"""One table of repeated attempts, and three different numbers from it: pass@1, pass@k and pass^k.
 
-The counts are illustrative: ten tasks, each run eight times (n = 8), with c successes per task. The estimators are
-the unbiased ones: pass@k = 1 - C(n - c, k) / C(n, k) averaged over tasks (Chen et al., 2021, "Evaluating Large
-Language Models Trained on Code") and pass^k = C(c, k) / C(n, k) averaged over tasks (Yao et al., 2024, tau-bench).
-Both use all n trials of a task, not only the first k. The last column raises the pooled pass@1 to the k-th power,
-the shortcut that is wrong when tasks differ in difficulty: pass^k is an average of per-task reliabilities, and an
-average of powers is not the power of an average.
+The counts are illustrative: ten tasks, eight attempts each. The formulas use all attempts of a task, and not only the
+first k (Chen et al., 2021, for pass@k; Yao et al., 2024, for pass^k). They assume independent attempts.
+
+What to look for: the last column takes the average pass@1 to the power k. That shortcut is far too low when some tasks
+are easy and others hard. An average of powers is not the power of an average.
 """
 from math import comb
 

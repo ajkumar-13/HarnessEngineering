@@ -1,17 +1,17 @@
-"""Post 22: the harness A/B runner, the paired difference with its interval, and whether the result is callable.
+"""One A/B test of two harnesses on 60 tasks, and the question whether its result can be believed.
 
-Every number is computed and illustrative: the arms are stand-ins, not agents. A task is a resolve probability p,
-spread evenly over 0.05 to 0.95 across the set (a fixed, seeded draw). Harness A runs the task once and keeps what
-it gets. Harness B is A plus a verification gate: the gate costs a check, catches three wrong results in ten,
-and then the task is attempted once more. The model is the same in both arms, so B is at least as good on every
-task, and its true lift is known in closed form, mean over tasks of CATCH * (1 - p) * p, which a real A/B never
-knows. Each run is drawn from its own seeded stream, so the output is reproducible.
+The harnesses are stand-ins and not agents, and every number is illustrative. A task is a chance p of being solved,
+spread evenly from 0.05 to 0.95 over the set. Harness A runs a task once and keeps what it gets. Harness B adds a gate
+that costs a check, catches three wrong results in ten, and then allows one more attempt. So B is at least as good on
+every task, and we can compute its true lead: the mean over the tasks of CATCH * (1 - p) * p. A real team never
+knows that number.
 
-Tokens are input tokens re-read per attempt: 276,600, the twelve-iteration run of post 03's run_cost.py, plus an
-illustrative 20,000 for the gate's check; dollars at $3 per million input tokens, the Claude Sonnet 4.6 rate
-(Anthropic pricing page, consulted October 2026). The interval is a t interval on the per-task paired differences,
-with a bootstrap over tasks beside it as a check; a result is callable when its interval excludes zero. Standard
-library only (statistics, random, math); no scipy.
+What to look for: the measured lead, the 95% interval around it, and the true lead. The interval comes from the
+differences per task (the paired comparison). A result is "callable" when the interval does not contain zero. The
+bootstrap and the sign test ask the same question in two other ways. The last lines ask how many tasks would be enough.
+
+Tokens are input tokens: 276,600 for one attempt, the run with twelve turns of post 03, and 20,000 for a check.
+The price is $3 per million, the input rate of Claude Sonnet 4.6 (pricing page, December 2026), without caching.
 """
 import math
 import random
@@ -87,7 +87,7 @@ def callable_(low, high):
 
 
 def power_by_simulation(n_tasks, seeds, reps=200):
-    """How often a fresh experiment of this size calls the lift in B's favour."""
+    """How often a fresh experiment of this size calls the lift in B's favour. ab_design.py repeats it more often."""
     called = 0
     for rep in range(reps):
         rows = ab(make_tasks(n_tasks, salt=f"rep{rep}"), seeds, salt=f"rep{rep}")

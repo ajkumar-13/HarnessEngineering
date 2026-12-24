@@ -1,0 +1,64 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-022",
+  "questions": [
+    {
+      "id": "hrn-022-q16",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "3",
+      "est_minutes": 12,
+      "tags": [
+        "pass-family",
+        "estimator"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "Not every task was run equally often. `runs` maps the name of each task to a list of True and False, one entry per attempt, and the lists have different lengths. Write `pass_hat_k(runs, k)`. For each task, work out the chance that `k` attempts all succeed, from *all* its attempts and in whatever order they were made. Average over the tasks. A task with fewer than `k` attempts cannot be scored: leave it out of the average and name it. Return `(value, left_out)`, with `left_out` as a sorted list of names. If no task can be scored, `value` is `None`.",
+      "kind": "implement",
+      "language": "python",
+      "starter": "from math import comb\n\n\ndef pass_hat_k(runs, k):\n    \"\"\"runs: task name -> list of True/False, one per attempt. Return (average pass^k, sorted names left out).\"\"\"\n    raise NotImplementedError\n",
+      "solution": "from math import comb\n\n\ndef pass_hat_k(runs, k):\n    \"\"\"runs: task name -> list of True/False, one per attempt. Return (average pass^k, sorted names left out).\"\"\"\n    scores, left_out = [], []\n    for name, attempts in runs.items():\n        n, c = len(attempts), sum(attempts)\n        if n < k:\n            left_out.append(name)\n        else:\n            scores.append(comb(c, k) / comb(n, k))\n    return (sum(scores) / len(scores) if scores else None), sorted(left_out)\n",
+      "tests": "from math import isclose\nT, F = True, False\nvalue, out = pass_hat_k({'a': [T, T, T, F, F]}, 2)\nassert isclose(value, 0.3) and out == [], (value, out)\n# the order of the attempts makes no difference\nassert isclose(pass_hat_k({'a': [F, T, F, T, T]}, 2)[0], 0.3)\n# each task with its own number of attempts, and each task counts once\nvalue, out = pass_hat_k({'a': [T] * 10, 'b': [T, F]}, 2)\nassert isclose(value, 0.5) and out == [], \"score each task by its own attempts, then average over the tasks\"\n# too few attempts: named, and not counted as a failure\nvalue, out = pass_hat_k({'z': [T, T], 'b': [T] * 4, 'c': [T, T, T, F], 'a': [T]}, 3)\nassert isclose(value, 0.625), value\nassert out == ['a', 'z'], out\n# nothing to score\nassert pass_hat_k({'a': [T]}, 2) == (None, ['a'])\n# fewer successes than k\nassert pass_hat_k({'a': [T, F, F, F]}, 2) == (0.0, [])\nprint(\"all pass^k checks pass\")\n",
+      "entry": "python solution_and_tests.py",
+      "explanation": "With $c$ successes in $n$ attempts, a random draw of $k$ attempts holds only successes with chance $\\binom{c}{k}/\\binom{n}{k}$. Each task has its own $n$. A task with too few attempts is neither solved nor failed, so it must not enter the average as a zero. If you leave it out, say so, or nobody notices that the average rests on fewer tasks.",
+      "hints": [
+        "Count the attempts and the successes of each task separately.",
+        "`math.comb(c, k)` is 0 if `c` is smaller than `k`, so only the number of attempts needs a check."
+      ]
+    },
+    {
+      "id": "hrn-022-q17",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "8",
+      "est_minutes": 12,
+      "tags": [
+        "clustered-tasks",
+        "paired-comparison"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "Each row holds the family of a task and the number of runs that harness A and harness B solved, out of `seeds`. All families have the same number of tasks. `lift_and_error` treats every task as if it had nothing to do with the others, so its standard error is too small. Repair it, so that each family counts as one observation.\n\n- The value of a family is the mean of its tasks' differences, B minus A, as fractions of `seeds`.\n- The lift is the mean of these values.\n- The standard error is their sample standard deviation, divided by the square root of the number of families.\n- With fewer than two families, raise a `ValueError`.\n\nReturn `(lift, standard_error)`.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import math\nimport statistics\n\n\ndef lift_and_error(rows, seeds):\n    \"\"\"rows: (family, solved_a, solved_b) per task. Return (lift, standard error), one observation per family.\"\"\"\n    d = [(b - a) / seeds for _, a, b in rows]\n    return statistics.mean(d), statistics.stdev(d) / math.sqrt(len(d))\n",
+      "solution": "import math\nimport statistics\n\n\ndef lift_and_error(rows, seeds):\n    \"\"\"rows: (family, solved_a, solved_b) per task. Return (lift, standard error), one observation per family.\"\"\"\n    families = {}\n    for family, a, b in rows:\n        families.setdefault(family, []).append((b - a) / seeds)\n    if len(families) < 2:\n        raise ValueError(\"one family has no spread between families\")\n    d = [statistics.mean(v) for v in families.values()]\n    return statistics.mean(d), statistics.stdev(d) / math.sqrt(len(d))\n",
+      "tests": "from math import isclose, sqrt\n# three families of four tasks that succeed and fail together\nrows = [('x', 0, 1)] * 4 + [('y', 1, 1)] * 4 + [('z', 1, 1)] * 4\nlift, se = lift_and_error(rows, 1)\nassert isclose(lift, 1 / 3), lift\nassert isclose(se, 1 / 3), \"three families, so three observations and not twelve\"\n# the rows of a family need not stand together\nmixed = rows[::4] + rows[1::4] + rows[2::4] + rows[3::4]\nassert all(isclose(p, q) for p, q in zip(lift_and_error(mixed, 1), (lift, se)))\n# several seeds: fractions, not counts\nlift, se = lift_and_error([('p', 0, 3), ('p', 3, 3), ('q', 2, 1), ('q', 1, 1)], 3)\nassert isclose(lift, 1 / 6), lift\nassert isclose(se, 1 / 3), se\n# families of one task: the ordinary paired comparison\nlift, se = lift_and_error([('a', 0, 1), ('b', 1, 1), ('c', 1, 0), ('d', 0, 1)], 1)\nassert isclose(lift, 0.25) and isclose(se, sqrt(11 / 12) / 2), se\ntry:\n    lift_and_error([('a', 0, 1), ('a', 1, 1)], 1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"one family cannot tell how much families differ\")\nprint(\"all family checks pass\")\n",
+      "entry": "python solution_and_tests.py",
+      "explanation": "Tasks of one family stand and fall together, so twelve tasks from three families bring hardly more evidence than three. One value per family makes the error honest. It usually gets larger, and that is the point: the interval now covers what would happen with other families.",
+      "hints": [
+        "Collect the differences in a dictionary, with the family as its key.",
+        "The standard deviation and the square root both need the families, and not the tasks."
+      ]
+    }
+  ]
+}

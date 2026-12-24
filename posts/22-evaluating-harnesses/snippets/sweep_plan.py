@@ -1,9 +1,10 @@
-"""Post 22: what an eval sweep costs in runs, wall-clock and model spend, at each cadence.
+"""What an eval sweep costs, in runs, in time and in dollars, for four schedules.
 
-A run is post 03's twelve-iteration example (snippets/run_cost.py there): 276,600 input tokens re-read, priced at
-$3 per million, the Claude Sonnet 4.6 input rate (Anthropic pricing page, consulted October 2026). Output tokens are
-left out, so the spend is the input side only; post 23 prices the whole run. Four minutes of wall-clock per run and
-20 runs in parallel are illustrative. The last row is the task count ab_runner.py says a 5.4-point lift needs.
+One run is the example with twelve turns from post 03: 276,600 input tokens, at $3 per million, the input rate of Claude
+Sonnet 4.6 (pricing page, December 2026), without caching. Output is left out, and post 23 prices the whole run. Four
+minutes per run and 20 runs side by side are illustrative.
+
+What to look for: the last row, which is the number of tasks that ab_runner.py asks for.
 """
 import math
 

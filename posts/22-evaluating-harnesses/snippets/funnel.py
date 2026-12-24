@@ -1,9 +1,11 @@
-"""Post 22: one illustrative week through the staged production funnel, priced per merged pull request.
+"""One invented week of two harnesses, and what each pull request that stays merged has cost.
 
-Every input is illustrative: 200 runs a week per harness, the accepted and reverted counts, the model spend per
-run, and the human time, priced at a loaded $120 an hour (15 minutes to review an accepted result, 5 to triage a
-rejected one, 45 to redo one that was reverted). Faros AI's "dollars per merged PR" counts AI fees only; the ledger
-below adds the human time, which is where the two harnesses part. The last line re-prices B with A's escape rate.
+Every input is illustrative: 200 runs per harness, the accepted and reverted counts, the price of a run, and the time
+of people at $120 an hour (15 minutes to review an accepted result, 5 to turn one down, 45 to redo a reverted one).
+Faros AI's "dollars per merged PR" counts AI fees only. We add the time of people, and that is most of the bill.
+
+What to look for: B has more work accepted and is dearer per merged pull request. The last line gives B the revert
+rate of A, to see how much of the difference the reverts explain.
 """
 HOURLY = 120.0
 MINUTES = {"review": 15, "triage": 5, "redo": 45}

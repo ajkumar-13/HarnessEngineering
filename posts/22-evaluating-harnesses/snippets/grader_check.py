@@ -1,12 +1,14 @@
-"""Post 22: validate the grader before trusting it, with an empty agent, an oracle, a re-grade and hand labels.
+"""Test the graders before you trust them: an empty run, a known good solution, a second grading, and labelled examples.
 
-Six small tasks, each a fixture of files written to a fresh temporary directory, a grader that reads the files (the
-world, not a transcript), and a reference solution. Three graders are flawed on purpose, one of each kind the post
-names: one passes the empty run because its fixture already satisfies it, one rejects its own reference solution,
-and one is flaky (its verdict depends on a simulated timing that changes between calls). validate() catches all
-three without calling a model. The second half scores twelve hand-labelled candidate solutions against the graders
-of the three sound tasks and prints the false-pass and false-fail rates; one candidate special-cases the test input,
-the shape of a patch that a too-weak test lets through. Standard library only; every file lives under tempfile.
+There are six small tasks. Each has some files to start from, a grader that reads the files, and a reference solution.
+Three graders are faulty on purpose. One passes although nothing was done, one rejects its own reference solution, and
+one changes its mind from call to call. validate() finds all three without calling a model.
+
+Then twelve solutions, which a person has labelled as right or wrong, go to the three graders that are left. Look at the
+last line: some wrong solutions pass, and a right one fails.
+
+Do not copy one thing: defines_slugify runs the candidate's code with exec, inside this process and without a time
+limit. Code from an agent belongs in a process of its own, with limits. All files here are temporary.
 """
 import itertools
 import tempfile

@@ -1,13 +1,13 @@
 id: hrn-022
 slug: 22-evaluating-harnesses
 title: "22 - Evaluating harnesses: Terminal-Bench, SWE-bench, harness A/B"
-summary: "A harness is measured on whole runs scored by objective graders on a fixed task set, its graders validated first, and a change settled by an A/B with the model held fixed and a paired interval that says whether the lift is callable."
+summary: "Is the new harness better? Score whole runs on a fixed set of tasks, test the graders first, compare both versions on the same tasks with the same model, and let production have the last word."
 date: 2026-09-16
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part V - Production and builds"
 level: advanced
-reading_time: 29
+reading_time: 23
 tags: [harness-engineering, production, evaluation, benchmarks, harness-ab, statistics, swe-bench, terminal-bench]
 hero: diagrams/01-output-vs-trajectory.svg
 prerequisites: [hrn-011]
@@ -23,4 +23,4 @@ outcomes:
     text: "A/B a harness change with the model held fixed, compute the paired difference and its interval, and say whether the result is callable."
   - id: o5
     text: "Size and schedule an eval sweep, and rank production funnel metrics above internal evals and benchmarks to guard against overfit."
-recommended: [hrn-004, hrn-021, ctx-020]
+recommended: [hrn-004, hrn-020, hrn-021, ctx-020]
