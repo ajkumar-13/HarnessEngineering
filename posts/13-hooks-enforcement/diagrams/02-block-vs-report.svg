@@ -141,7 +141,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="615">A block lands before the act; a report lands after it</text>
-<text x="40" y="76" class="t-subtitle" data-w="506">Computed by running block_vs_report.py with the companion's hooks.</text>
+<text x="40" y="76" class="t-subtitle" data-w="533">Both rows come from a run of block_vs_report.py with the project's hooks.</text>
 <path d="M512,120 L512,448" class="s-rule w1 nofill d-proj"/>
 <text x="520" y="132" class="t-note" data-w="47">the act</text>
 <text x="40" y="188" class="t-label b" data-w="57">pre-tool</text>
@@ -175,5 +175,5 @@
 <text x="744" y="400" class="t-label" data-w="48">reports</text>
 <path d="M704,352 L725,352" class="flow" marker-end="url(#hrn-02-block-vs-report-arrow)"/>
 <text x="904" y="448" text-anchor="end" class="t-note f-red-ink" data-w="196">AssertionError: add(2, 2) != 4</text>
-<text x="40" y="504" class="t-note" data-w="622">Only the hook in front of the act can keep it from happening; the one after can only say it did.</text>
+<text x="40" y="504" class="t-note" data-w="588">The hook in front of the act can stop it. The hook behind it can only say what happened.</text>
 </svg>

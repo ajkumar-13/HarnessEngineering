@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-013",
+  "questions": [
+    {
+      "id": "hrn-013-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2",
+        "o5"
+      ],
+      "section": "7",
+      "est_minutes": 12,
+      "tags": [
+        "deny-list",
+        "near-miss",
+        "git-hooks"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`skips_git_hooks` is a pre-tool check that should find commands that skip git's own hooks. It only looks for one text, so it makes mistakes in both directions. Fix it. The command is always a single one, without `&&` or `;`. It returns True for `git commit` with `--no-verify`, with `-n`, or with an `n` in a group of short flags such as `-anm`. It returns True for `git push` with `--no-verify`. It returns False for `git push -n`, which is only a trial run, for a commit message that mentions a flag, and for every other command. What follows the letter `m` in a group of short flags is the message, as in `-mnew`. If the command cannot be split into words, the answer is True, because a guard that cannot read says no.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import shlex\n\n\ndef skips_git_hooks(command: str) -> bool:\n    \"\"\"True when this command would skip git's own hooks.\"\"\"\n    return \"--no-verify\" in command\n",
+      "solution": "import shlex\n\n\ndef skips_git_hooks(command: str) -> bool:\n    \"\"\"True when this command would skip git's own hooks.\"\"\"\n    try:\n        words = shlex.split(command)\n    except ValueError:\n        return True\n    if len(words) < 2 or words[0] != \"git\" or words[1] not in (\"commit\", \"push\"):\n        return False\n    is_commit = words[1] == \"commit\"\n    value_next = False\n    for word in words[2:]:\n        if value_next:\n            value_next = False\n            continue\n        if word == \"--no-verify\":\n            return True\n        if is_commit and word in (\"--message\", \"--file\"):\n            value_next = True\n        elif is_commit and word.startswith(\"-\") and not word.startswith(\"--\"):\n            for place, letter in enumerate(word[1:], start=2):\n                if letter == \"n\":\n                    return True\n                if letter in \"mFCctuS\":              # the rest of the word is a value\n                    value_next = letter in \"mFCct\" and place == len(word)\n                    break\n    return False\n",
+      "tests": "for command in (\"git commit --no-verify\", \"git commit -n\", \"git commit -nm 'fix'\", \"git commit -anm 'fix'\",\n                \"git commit -m 'fix' --no-verify\", \"git commit -m 'fix' -n\", \"git push --no-verify\",\n                \"git push origin main --no-verify\", \"git commit -m \\\"don't\"):\n    assert skips_git_hooks(command) is True, f\"should be found: {command}\"\nfor command in (\"git commit\", \"git commit -m 'fix'\", \"git commit -am 'fix'\", \"git commit -mnew\",\n                \"git commit -m 'never use --no-verify'\", \"git commit -m '-n'\", \"git commit --amend\",\n                \"git push -n\", \"git push -n origin main\", \"git push origin main\", \"git log -n 5\",\n                \"grep -rn --no-verify docs\", \"ls -n\", \"\"):\n    assert skips_git_hooks(command) is False, f\"should pass: {command}\"\n",
+      "explanation": "The old check misses `-n` and groups such as `-anm`, and it reacts to a message that only mentions the flag. Splitting the command into words keeps a quoted message in one piece, and then each word can be judged by its place. A few other short flags, such as `-F` and `-u`, also take the rest of the word as a value, so the solution stops there too. The check still knows only these spellings. `git -C shop commit -n` gets past it.",
+      "hints": [
+        "Write down near misses in both directions before you change the code.",
+        "`shlex.split` keeps a quoted message together and raises `ValueError` if a quotation does not close.",
+        "In a group of short flags, look only at the letters before `m`."
+      ]
+    }
+  ]
+}

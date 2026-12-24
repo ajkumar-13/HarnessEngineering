@@ -56,12 +56,12 @@ assert post_called == ["typecheck", "tests", "formatter"] and len(problems) == 2
 
 fig = Figure(
     "03-gates-and-reports", "Gates stop at the first block; reports collect every problem",
-    "Two columns run through the companion's hook registry. Left, pre-tool, the command rm -rf / meets three "
+    "Two columns run through the project's hook registry. Left, pre-tool, the command rm -rf / meets three "
     "purple gates in order: secret scan allows; deny-list blocks; permission check, drawn dashed, is never asked. "
     "One reason returns: blocked: recursive delete of a broad path. Right, post-edit, an edit to app.py meets "
     "three neutral report hooks, and all three run: typecheck reports a problem, tests report tests failed after "
     "editing app.py: 3 failed, the formatter finds nothing. Both problems return together as one observation.",
-    subtitle="Three hooks at each point, run through the companion's HookRegistry.",
+    subtitle="Three hooks at each point, run through the project's HookRegistry.",
     data_w=True)
 
 left, right = fig.row(2)
@@ -108,5 +108,5 @@ fig.text(rb.x + 16, OUT_Y + 26, "both return as one observation", "note")
 for j, p in enumerate(problems):
     fig.text(rb.x + 16, OUT_Y + 48 + 24 * j, p, "label", color="error")
 
-fig.caption("A gate saves the rest of the checks; a report saves the model a round trip.")
+fig.caption("One refusal is enough to stop a call. For repairs, the model needs the whole list.")
 fig.write()

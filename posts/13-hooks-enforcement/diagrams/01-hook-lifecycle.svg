@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-01-hook-lifecycle-title" aria-describedby="hrn-01-hook-lifecycle-desc">
-<title id="hrn-01-hook-lifecycle-title">Only the two points in front of an action can block</title>
-<desc id="hrn-01-hook-lifecycle-desc">The agent loop as three cards: reason, the model call, in blue; act, a tool runs, in orange; observe, results return, in green; arrows run reason to act, act to observe, and observe back to reason for the next turn, inside a frame labelled the loop. A green memory file card outside the frame feeds reason through a grey square marked session start, supplies. On the arrow from reason to act a purple diamond marks pre-tool, blocks the call. On the arrow from act to observe a grey square marks post-edit, reports only. An arrow from act leaves the frame to a green git commit card through a purple diamond marked pre-commit, blocks the commit, with a note that it is git's own hook, one layer below the agent. A legend says a diamond can block and a square cannot.</desc>
+<title id="hrn-01-hook-lifecycle-title">Of these four points, two can block</title>
+<desc id="hrn-01-hook-lifecycle-desc">The agent loop as three cards: reason, the model call, in blue; act, a tool runs, in orange; observe, results return, in green; arrows run reason to act, act to observe, and observe back to reason for the next turn, inside a frame labelled the loop. A green memory file card outside the frame feeds reason through a grey square marked session start, supplies. On the arrow from reason to act a purple diamond marks pre-tool, blocks the call. On the arrow from act to observe a grey square marks post-edit, reports only. An arrow from act leaves the frame to a green git commit card through a purple diamond marked pre-commit, blocks the commit, with a note that it is git's own hook and that a flag can skip it. A legend says a diamond can block and a square cannot.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -140,8 +140,8 @@
 <marker id="hrn-01-hook-lifecycle-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="611">Only the two points in front of an action can block</text>
-<text x="40" y="76" class="t-subtitle" data-w="620">The four points of Osmani's list on the loop; purple can block, grey supplies or reports.</text>
+<text x="40" y="48" class="t-title" data-w="429">Of these four points, two can block</text>
+<text x="40" y="76" class="t-subtitle" data-w="641">The agent loop with the four places for a hook. A purple hook stands in front of an action.</text>
 <rect x="304" y="128" width="560" height="400" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="320" y="156" class="t-note" data-w="55">the loop</text>
 <rect x="40" y="176" width="144" height="84" rx="8" class="f-green-soft s-green-line w1"/>
@@ -176,10 +176,10 @@
 <path d="M776,545.6 L790.4,560 L776,574.4 L761.6,560 Z" class="f-purple s-surface w1"/>
 <text x="800" y="556" class="t-label f-purple-ink b" data-w="84">pre-commit</text>
 <text x="800" y="576" class="t-note f-purple-ink" data-w="123">blocks the commit</text>
-<text x="624" y="632" text-anchor="end" class="t-note" data-w="278">git's own hook, one layer below the agent</text>
+<text x="624" y="632" text-anchor="end" class="t-note" data-w="243">git's own hook, and a flag can skip it</text>
 <path d="M48,430 L54,436 L48,442 L42,436 Z" class="f-purple s-surface w1"/>
 <text x="72" y="440" class="t-label" data-w="64">can block</text>
 <path d="M43.5,455.5 H52.5 V464.5 H43.5 Z" class="f-rule s-surface w1"/>
 <text x="72" y="464" class="t-label" data-w="86">cannot block</text>
-<text x="40" y="684" class="t-note" data-w="635">Session start and post-edit never stop anything: one brings a rule in, the other reports a break.</text>
+<text x="40" y="684" class="t-note" data-w="642">Session start brings the rules in. Post-edit reports a problem when the file has already changed.</text>
 </svg>

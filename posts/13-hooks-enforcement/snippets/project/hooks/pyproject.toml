@@ -1,7 +1,7 @@
 [project]
 name = "hooks"
 version = "0.1.0"
-description = "A pre-tool deny-list and post-edit checks that gate an agent run — companion to Harness Engineering Post 13."
+description = "A pre-tool deny-list and post-edit checks that gate an agent run, the project of the post on hooks."
 requires-python = ">=3.11"
 dependencies = []
 

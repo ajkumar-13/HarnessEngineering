@@ -1,10 +1,12 @@
-"""Post 13, Make it run: the plan's lab. A deny rule blocks a destructive command before it runs; a post-edit
-test runner only reports a broken edit, which stays on disk.
+"""A hook in front of an action can stop it. A hook behind it can only report. This script shows both.
 
-The hook system is the companion's, imported unchanged from snippets/project/hooks/src. Everything happens in a temporary
-directory made under tempfile and deleted at the end. The executor is a stand-in for a shell: it performs
-`rm -rf <dir>` with shutil.rmtree inside the temporary directory, so the demonstration deletes real files on
-Windows and Linux alike. The post-edit tests run for real, in a subprocess of the same Python. Standard library only.
+First, the command rm -rf workspace goes through the project's deny-list, and then through the same list with
+one more rule. Look at the marker file: is it still there afterwards? Then a file with a bug is written, and a
+hook that runs the tests reports it. The file stays on the disk.
+
+Everything happens in a temporary folder that is deleted at the end. The executor stands in for a shell. It
+carries out rm -rf <folder> with shutil.rmtree inside the temporary folder, so real files disappear, on Windows
+as on Linux. The tests run in a separate Python process. Standard library only.
 """
 import shlex
 import shutil
@@ -23,7 +25,7 @@ ADDED_RULE = [(r"\brm\s+-(rf|fr)\s+workspace\b", "recursive delete of the worksp
 
 
 def make_executor(cwd: Path, calls: list):
-    """A stand-in shell for the one command this demo sends: rm -rf <dir>, jailed to cwd."""
+    """Stand in for a shell, for the one command that this demo sends: rm -rf <folder>, below cwd."""
     def execute(tool: str, args: str) -> str:
         calls.append(args)
         argv = shlex.split(args)
@@ -34,7 +36,7 @@ def make_executor(cwd: Path, calls: list):
 
 
 def pre_tool(cwd: Path, registry: HookRegistry) -> tuple[str, bool, int]:
-    """Make a workspace with a marker file, send the command through the gate, report what survived."""
+    """Make a workspace with a marker file, send the command through the hooks, and see what is left."""
     marker = cwd / "workspace" / "marker.txt"
     marker.parent.mkdir(exist_ok=True)
     marker.write_text("still here\n", encoding="utf-8")
@@ -44,7 +46,7 @@ def pre_tool(cwd: Path, registry: HookRegistry) -> tuple[str, bool, int]:
 
 
 def run_tests(cwd: Path):
-    """The project's test, run in a fresh interpreter against what is on disk now."""
+    """Return a function that tests calc.py as it is on the disk now, in a new Python process."""
     def run() -> tuple[bool, str]:
         r = subprocess.run([sys.executable, "-B", "-c", "import calc; assert calc.add(2, 2) == 4, 'add(2, 2) != 4'"],
                            cwd=cwd, capture_output=True, text=True)
@@ -57,21 +59,21 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         cwd = Path(tmp)
 
-        # Pre-tool: the shipped list blocks only broad paths (/, ~, *), so this command is not on it.
+        # Pre-tool: the project's list blocks rm -rf only on /, ~ and *, so this command gets through.
         shipped = HookRegistry().add_pre_tool(deny_list())
         out, kept, calls = pre_tool(cwd, shipped)
         print(f"shipped deny-list:     {COMMAND!r} -> {out}")
         print(f"  executor calls: {calls}; marker file exists afterwards: {kept}")
         assert out.startswith("ran:") and calls == 1 and not kept
 
-        # The lab's deny rule, added as a second pre-tool hook: the first block wins.
+        # The same list and one more rule, as a second pre-tool hook. The first block wins.
         guarded = HookRegistry().add_pre_tool(deny_list()).add_pre_tool(deny_list(ADDED_RULE))
         out, kept, calls = pre_tool(cwd, guarded)
         print(f"with the added rule:   {COMMAND!r} -> {out}")
         print(f"  executor calls: {calls}; marker file exists afterwards: {kept}")
         assert out.startswith("blocked:") and calls == 0 and kept
 
-        # Post-edit: the edit is written first, then the hook runs the tests and reports.
+        # Post-edit: the file is written first. Then the hook runs the tests and reports.
         reports = HookRegistry().add_post_edit(post_edit_tests(run_tests(cwd)))
         broken = "def add(a, b):\n    return a - b\n"
         (cwd / "calc.py").write_text(broken, encoding="utf-8")

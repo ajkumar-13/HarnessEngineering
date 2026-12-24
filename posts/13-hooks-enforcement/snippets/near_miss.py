@@ -1,8 +1,11 @@
-"""Post 13, section 7: near-miss tests for a deny-list, run against the companion's shipped patterns and a fix.
+"""Near misses: does a deny-list block what it should, and only that?
 
-Each case is a command one step away from a rule, with the verdict a correct guard should give. The companion's
-deny_list() is imported unchanged from snippets/project/hooks/src; the fixed list replaces its rm and force-push patterns and
-keeps the other three. Nothing is executed: a hook only returns a verdict. Standard library only.
+Each case is a command one step away from a rule, with the answer that a good guard would give. The project's
+list is compared with a repaired one, which has new patterns for rm and for force-push and keeps the other
+three. MISSED means that a harmful command would run. FALSE POSITIVE means that good work would be blocked.
+
+No command is run, because a hook only returns a verdict. Zero mistakes here means zero in these eight cases.
+Other spellings still get past the repaired list. Standard library only.
 """
 import sys
 from pathlib import Path

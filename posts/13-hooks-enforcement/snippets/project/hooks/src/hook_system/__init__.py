@@ -1,4 +1,4 @@
-"""A small hook system — companion to Harness Engineering Post 13."""
+"""A small hook system, the project of the post on hooks."""
 from .hooks import Decision, HookRegistry, deny_list, gated_call, post_edit_tests
 
 __all__ = ["Decision", "HookRegistry", "deny_list", "gated_call", "post_edit_tests"]

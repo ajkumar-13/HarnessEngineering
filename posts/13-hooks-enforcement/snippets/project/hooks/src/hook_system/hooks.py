@@ -1,7 +1,7 @@
-"""A small hook system: a pre-tool deny-list and post-edit checks that gate a run.
+"""A small hook system: checks before a tool call, and checks after an edit.
 
-Companion to Harness Engineering Post 13. Offline by design: hooks are plain
-callables, so the whole thing runs with no API key and no network.
+A hook is a plain function, so all of this runs without a key and without a network.
+A pre-tool hook gives a verdict and can stop a call. A post-edit hook can only report.
 
     pre-tool hook:  (tool: str, args: str) -> Decision
     post-edit hook: (path: str, content: str) -> str | None   # None = ok, str = problem
@@ -15,7 +15,7 @@ from typing import Callable, List, Optional, Tuple
 
 @dataclass
 class Decision:
-    """The result of a pre-tool hook: allow the call, or block it with a reason."""
+    """The verdict of a pre-tool hook: allow the call, or block it with a reason."""
 
     allow: bool
     reason: str = ""
@@ -40,7 +40,11 @@ DEFAULT_DENY: List[Tuple[str, str]] = [
 def deny_list(
     patterns: List[Tuple[str, str]] = DEFAULT_DENY,
 ) -> Callable[[str, str], Decision]:
-    """Build a pre-tool hook that blocks any command matching a dangerous pattern."""
+    """Build a pre-tool hook that blocks a command if it matches one of the patterns.
+
+    The patterns are compiled once, here, and ignore upper and lower case. The reason names
+    the first pattern that matches. A harmful command in another spelling gets through.
+    """
     compiled = [(re.compile(p, re.IGNORECASE), why) for p, why in patterns]
 
     def hook(tool: str, args: str) -> Decision:
@@ -56,10 +60,10 @@ def deny_list(
 def post_edit_tests(
     run_tests: Callable[[], Tuple[bool, str]],
 ) -> Callable[[str, str], Optional[str]]:
-    """Build a post-edit hook that runs tests after a Python file changes.
+    """Build a post-edit hook that runs the tests after a Python file has changed.
 
-    ``run_tests`` returns ``(ok, report)``. The hook only fires on ``.py`` files
-    and returns a problem string on failure, ``None`` when clean.
+    ``run_tests`` returns ``(ok, report)``. The hook ignores other files. It returns the
+    problem as a text, or ``None`` if there is nothing to say.
     """
 
     def hook(path: str, content: str) -> Optional[str]:
@@ -73,7 +77,7 @@ def post_edit_tests(
 
 @dataclass
 class HookRegistry:
-    """Holds the hooks for a run and applies them at the lifecycle points."""
+    """Holds the hooks of a run and calls them at the two points."""
 
     pre_tool: List[Callable[[str, str], Decision]] = field(default_factory=list)
     post_edit: List[Callable[[str, str], Optional[str]]] = field(default_factory=list)
@@ -87,7 +91,10 @@ class HookRegistry:
         return self
 
     def check_tool(self, tool: str, args: str) -> Decision:
-        """Run every pre-tool hook; the first block wins (fail-closed on a match)."""
+        """Ask the pre-tool hooks in order; the first block wins.
+
+        A hook that crashes is not caught here: its error goes to the caller.
+        """
         for hook in self.pre_tool:
             decision = hook(tool, args)
             if not decision.allow:
@@ -95,7 +102,7 @@ class HookRegistry:
         return ALLOW
 
     def after_edit(self, path: str, content: str) -> List[str]:
-        """Run every post-edit hook; return the problems (empty list means clean)."""
+        """Run every post-edit hook and return all problems. An empty list means that there are none."""
         problems = []
         for hook in self.post_edit:
             problem = hook(path, content)

@@ -1,7 +1,6 @@
-"""Demo: a hook registry blocks a destructive command and catches a broken edit.
+"""Demo: hooks block two destructive commands and report a broken edit.
 
-The main module of the hook_system package.
-Offline: no API key, no network.
+Nothing is executed: the executor only says what it would run. No key and no network are needed.
 """
 from __future__ import annotations
 
@@ -9,13 +8,13 @@ from .hooks import HookRegistry, deny_list, gated_call, post_edit_tests
 
 
 def main() -> None:
-    # Pre-tool: a deny-list gates every command. Blocked calls never execute.
+    # Pre-tool: a deny-list sees each command first. A blocked call does not reach the executor.
     registry = HookRegistry().add_pre_tool(deny_list())
     for tool, args in [("bash", "ls -la"), ("bash", "rm -rf /"), ("bash", "git push --force")]:
         out = gated_call(registry, tool, args, execute=lambda t, a: f"ran: {t} {a}")
         print(f"{args!r:20} -> {out}")
 
-    # Post-edit: run tests after a .py edit. Here "tests" fail if the edit contains BUG.
+    # Post-edit: run the tests after a Python file has changed. Here they "fail" if the text contains BUG.
     def make_runner(content: str):
         def run_tests():
             ok = "BUG" not in content

@@ -45,7 +45,7 @@ fig = Figure(
     "workspace; the executor, drawn dashed, is never called, 0 calls; marker.txt still exists. Bottom, post-edit: "
     "the model proposes an edit to calc.py; nothing stands in front of it; act writes calc.py and it stays; the "
     "post-edit hook runs the tests and reports AssertionError: add(2, 2) != 4.",
-    subtitle="Computed by running block_vs_report.py with the companion's hooks.",
+    subtitle="Both rows come from a run of block_vs_report.py with the project's hooks.",
     data_w=True)
 
 XS, CW, CH = [128, 328, 528, 728], 176, 84
@@ -81,5 +81,5 @@ fig.card(XS[3], y, CW, CH2, heading="post-edit hook", lines=["runs the tests", "
 fig.arrow((XS[2] + CW, y + 42), (XS[3], y + 42))
 fig.text(XS[3] + CW, y + CH2 + 28, ERROR, "note", anchor="end", color="error")
 
-fig.caption("Only the hook in front of the act can keep it from happening; the one after can only say it did.")
+fig.caption("The hook in front of the act can stop it. The hook behind it can only say what happened.")
 fig.write()

@@ -15,21 +15,20 @@ from figkit import Box, Figure  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-for phrase in ("- **Session start.**", "It cannot block; it *supplies*.", "- **Pre-tool.**", "can **block** it",
-               "- **Post-edit.**", "it can only report", "- **Pre-commit.**", "one layer below the agent",
-               "Two of the four can block"):
+for phrase in ("- **Session start** *supplies*.", "- **Pre-tool** can **block**.", "- **Post-edit** can only *report*.",
+               "- **Pre-commit** can **block** the commit.", "one layer below the agent", "unless somebody adds `--no-verify`"):
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "01-hook-lifecycle", "Only the two points in front of an action can block",
+    "01-hook-lifecycle", "Of these four points, two can block",
     "The agent loop as three cards: reason, the model call, in blue; act, a tool runs, in orange; observe, results "
     "return, in green; arrows run reason to act, act to observe, and observe back to reason for the next turn, "
     "inside a frame labelled the loop. A green memory file card outside the frame feeds reason through a grey "
     "square marked session start, supplies. On the arrow from reason to act a purple diamond marks pre-tool, "
     "blocks the call. On the arrow from act to observe a grey square marks post-edit, reports only. An arrow "
     "from act leaves the frame to a green git commit card through a purple diamond marked pre-commit, blocks "
-    "the commit, with a note that it is git's own hook, one layer below the agent. A legend says a diamond can block and a square cannot.",
-    subtitle="The four points of Osmani's list on the loop; purple can block, grey supplies or reports.",
+    "the commit, with a note that it is git's own hook and that a flag can skip it. A legend says a diamond can block and a square cannot.",
+    subtitle="The agent loop with the four places for a hook. A purple hook stands in front of an action.",
     height=720, data_w=True)
 
 W, H = 176, 84
@@ -79,9 +78,9 @@ fig.arrow((CX, ACT[1] + H), (CX, GIT[1]))
 fig.marker(CX, 560, "diamond", "gate", size=24)
 fig.text(CX + 24, 556, "pre-commit", "label", bold=True, color="gate")
 fig.text(CX + 24, 576, "blocks the commit", "note", color="gate")
-fig.text(GIT[0] - 16, GIT[1] + 32, "git's own hook, one layer below the agent", "note", anchor="end")
+fig.text(GIT[0] - 16, GIT[1] + 32, "git's own hook, and a flag can skip it", "note", anchor="end")
 
 fig.legend(40, 440, [dict(color="gate", label="can block", mark="diamond"),
                      dict(color="rule", label="cannot block", mark="square")])
-fig.caption("Session start and post-edit never stop anything: one brings a rule in, the other reports a break.")
+fig.caption("Session start brings the rules in. Post-edit reports a problem when the file has already changed.")
 fig.write()

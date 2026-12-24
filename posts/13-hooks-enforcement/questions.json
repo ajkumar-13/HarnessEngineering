@@ -18,38 +18,38 @@
         "blocking"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Of the four hook lifecycle points, session start, pre-tool, post-edit and pre-commit, which two can stop something from happening?",
+      "updated": "2026-12-24",
+      "prompt": "An agent looks after the website and the messages of a swimming pool. Which of these wishes needs a hook that runs in front of the action?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Pre-tool and pre-commit",
+          "text": "No text message goes out to more than 500 people at once",
           "correct": true,
-          "feedback": "Correct. Both run before the action they guard: a tool call, and a commit."
+          "feedback": "Correct. Nobody can call a message back, so the check has to stand before the call: a pre-tool hook."
         },
         {
           "key": "b",
-          "text": "Session start and pre-tool",
+          "text": "The agent hears at once when a page that it has edited no longer loads",
           "correct": false,
-          "feedback": "Session start supplies rules and context; it has no action in front of it to refuse."
+          "feedback": "This asks for a report. A post-edit hook, behind the edit, is the right place for it."
         },
         {
           "key": "c",
-          "text": "Post-edit and pre-commit",
+          "text": "Each session begins with the current rules for the opening hours",
           "correct": false,
-          "feedback": "Post-edit runs after the write has happened, so it can only report the problem."
+          "feedback": "This supplies something. Session start does it, and there is no action to refuse."
         },
         {
           "key": "d",
-          "text": "Pre-tool and post-edit",
+          "text": "Every saved page gets the usual indentation",
           "correct": false,
-          "feedback": "Both see edits, but post-edit sees them afterwards; only pre-tool can refuse one."
+          "feedback": "This is a silent repair. It can run after the save, because the save does no harm."
         }
       ],
-      "explanation": "Only a hook that runs in front of an action can stop it: pre-tool refuses a tool call inside the loop, and pre-commit refuses a commit one layer below the agent. Session start supplies context and post-edit reports after the write.",
+      "explanation": "Only a hook in front of an action can stop it. The limit on messages has to be checked before the sending tool runs, at pre-tool. A report and a silent repair can come after the edit, and the rules are supplied at session start.",
       "hints": [
-        "Ask of each point whether the thing it guards has already happened when it runs."
+        "For each wish, ask what would be lost if the hook ran a second later."
       ]
     },
     {
@@ -67,39 +67,39 @@
         "claude-code"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A `PreToolUse` policy hook in Claude Code writes `blocked: force-push` to standard error and exits with code 1, printing nothing on standard output. What happens to the tool call?",
+      "updated": "2026-12-24",
+      "prompt": "In Claude Code, three `PreToolUse` command hooks match the same Bash call. None of them prints anything on standard output, and none sets `onFailure`. The first writes `style: long line` to standard error and exits with 1. The second exits with 0. The third writes `blocked: production host` to standard error and exits with 2. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It is blocked, and the model reads the reason as its next observation",
+          "text": "The call runs, because the first hook in the list decides",
           "correct": false,
-          "feedback": "That is exit 2. On `PreToolUse`, exit 1 with no valid JSON is not read as a block."
+          "feedback": "The hooks run in parallel, and the strictest answer wins. Exit code 1 is not an answer at all."
         },
         {
           "key": "b",
-          "text": "It runs; the person sees a hook error notice, and the model sees nothing",
+          "text": "The call is blocked, and the model reads `blocked: production host`",
           "correct": true,
-          "feedback": "Correct. Exit 1 with no valid JSON is a non-blocking error, so the call goes ahead and the reason reaches only the transcript."
+          "feedback": "Correct. One exit code 2 is enough, and its error text is what the model gets to read."
         },
         {
           "key": "c",
-          "text": "It runs, and the hook's standard error is appended to the model's context",
+          "text": "The call is blocked, and the model reads the messages of both hooks",
           "correct": false,
-          "feedback": "Standard error reaches the model on exit 2 (blocking on PreToolUse, reporting on PostToolUse), not on exit 1."
+          "feedback": "It is blocked, but the text of a hook that exits with 1 is shown to the user and not to the model."
         },
         {
           "key": "d",
-          "text": "The session stops until a person approves the call",
+          "text": "A person is asked, because the three hooks do not agree",
           "correct": false,
-          "feedback": "That is the ask decision, returned as JSON with exit 0; an exit code of 1 asks nobody."
+          "feedback": "Nobody is asked unless a hook returns `ask`. When hooks disagree, the strictest answer wins."
         }
       ],
-      "explanation": "On `PreToolUse`, without valid JSON on standard output, any exit other than 0 or 2 is a non-blocking error: the action goes ahead, the person sees a hook error notice, and the model is told nothing. A policy hook exits 2, or sets onFailure to block.",
+      "explanation": "Matching hooks run in parallel, and one block is enough. Exit code 2 blocks the call and sends the hook's error text to the model. Exit code 1 without valid JSON is a non-blocking error: the user sees a notice, and the model hears nothing. Exit code 0 without output has no objection.",
       "hints": [
-        "Exit code 1 is the conventional failure code. Is it the code Claude Code reads as a block?",
-        "Separate what the person sees in the transcript from what reaches the model."
+        "Work out for each hook alone what its exit code means.",
+        "Then ask which answer wins, and whose text reaches the model."
       ]
     },
     {
@@ -117,38 +117,38 @@
         "judgement"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Which of these rules is a good candidate for a deterministic hook rather than for verification or an evaluator?",
+      "updated": "2026-12-24",
+      "prompt": "An agent writes the labels beside the paintings in a museum. Which of these rules fits a deterministic hook, and not verification or an evaluator?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The new module's design is easy to extend",
+          "text": "A label explains the painting so that a child can follow it",
           "correct": false,
-          "feedback": "Whether a design is extensible needs a judgement about this case; that is evaluation, not a pattern."
+          "feedback": "Whether a child can follow it is a judgement about each text. That is work for an evaluator."
         },
         {
           "key": "b",
-          "text": "Never run `git push --force` against main",
+          "text": "No file in the `labels` folder is longer than 600 characters",
           "correct": true,
-          "feedback": "Correct. A violation is a command a pattern can match before it runs, and the right response never varies."
+          "feedback": "Correct. Code can count, and the answer to a longer file is always the same."
         },
         {
           "key": "c",
-          "text": "Test names describe the behaviour they check",
+          "text": "A label does not say the same as the audio guide in other words",
           "correct": false,
-          "feedback": "A name's fitness is a judgement; a hook could only check its form, which is not the rule."
+          "feedback": "Code can compare texts, but \"the same in other words\" needs somebody who understands both."
         },
         {
           "key": "d",
-          "text": "The final summary matches what the user asked for",
+          "text": "The first sentence makes visitors want to read the second",
           "correct": false,
-          "feedback": "Fidelity to a request needs reading both; that is verification or evaluation."
+          "feedback": "This is a matter of taste. No pattern can tell."
         }
       ],
-      "explanation": "A hook suits a rule whose correct response is always identical and whose violation a cheap check can detect, such as a pattern on a command. Rules about design quality, naming or fidelity to a request need a judgement about the case at hand.",
+      "explanation": "A hook fits when code can detect a violation and the right answer never depends on the case. Counting characters is such a check. The other three rules need a judgement about each text.",
       "hints": [
-        "Could a few lines of code detect every violation, with no judgement about the case?"
+        "For which rule could you write the check in a few lines, without reading the label?"
       ]
     },
     {
@@ -167,44 +167,44 @@
         "testing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A deny-list blocks force-pushes with the pattern `git\\s+push\\s+--force`. Which commands does it get wrong? Select all that apply.",
+      "updated": "2026-12-24",
+      "prompt": "A team wants to stop every command that lets all users of the server write to its files. Its pre-tool hook searches each command for the pattern `chmod\\s+777`. Which commands does the hook get wrong? Select all that apply.",
       "select": "multiple",
       "options": [
         {
           "key": "a",
-          "text": "`git push --force-with-lease origin main`",
+          "text": "`chmod -R 777 site`",
           "correct": true,
-          "feedback": "Wrong verdict: it is blocked, a false positive, because the pattern matches the prefix `--force`."
+          "feedback": "Wrong answer from the hook: the flag stands between `chmod` and `777`, so this runs."
         },
         {
           "key": "b",
-          "text": "`git push -f origin main`",
+          "text": "`chmod a+rwx site`",
           "correct": true,
-          "feedback": "Wrong verdict: the same act spelled with the short flag runs."
+          "feedback": "Wrong answer from the hook: this gives the same rights in letters, and it runs."
         },
         {
           "key": "c",
-          "text": "`git push origin main --force`",
+          "text": "`grep -rn \"chmod 777\" docs`",
           "correct": true,
-          "feedback": "Wrong verdict: the flag comes after the branch, so the pattern never sees it next to `push`."
+          "feedback": "Wrong answer from the hook: this only searches for the text, and it is blocked."
         },
         {
           "key": "d",
-          "text": "`git push --force origin main`",
+          "text": "`chmod 777 site`",
           "correct": false,
-          "feedback": "This one is blocked, which is right; it is the case the pattern was written for."
+          "feedback": "The hook blocks this, and it should. It is the command that the pattern was written for."
         },
         {
           "key": "e",
-          "text": "`git status`",
+          "text": "`ls -l site`",
           "correct": false,
-          "feedback": "Allowed, which is right, but it is not a near miss: it was never close to the pattern."
+          "feedback": "The hook lets this through, and it should. It is far from the rule, so it tests very little."
         }
       ],
-      "explanation": "The pattern matches the text right after `push`, so it misses `-f` and a trailing `--force`, and it matches the prefix of `--force-with-lease`, blocking the safe idiom. `git push --force origin main` is blocked correctly, and `git status` is allowed correctly but tests nothing, because it is nowhere near the rule.",
+      "explanation": "The pattern wants `777` right behind `chmod`. So it misses the command with a flag in between and the one that writes the rights in letters. It also blocks a harmless search for the same text. Near misses show mistakes in both directions, and `ls -l site` would show neither.",
       "hints": [
-        "Try each command against the pattern by hand, then ask whether the verdict is what a correct guard would give.",
+        "Compare each command with the pattern, and then ask what a good guard would have done.",
         "There are mistakes in both directions."
       ]
     },
@@ -223,17 +223,17 @@
         "in-process"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "With illustrative figures, a pre-tool hook written as a script costs 40 ms to spawn on every tool call. How many seconds of spawn overhead does a run of 350 tool calls pay before any check does any work?",
+      "updated": "2026-12-24",
+      "prompt": "A pre-tool hook is written as a script, and starting it takes 40 ms on every tool call (an illustrative number). How many seconds does a run of 350 tool calls wait for these starts, before any check has done any work?",
       "answer": {
         "value": 14,
         "tolerance": 0.05,
         "unit": "seconds"
       },
-      "precision_note": "$350 \\times 40 / 1{,}000 = 14$, the arithmetic of section 6 at these figures. 14,000 (milliseconds), 1.4 and 8.75 fall outside the tolerance.",
-      "explanation": "The hook runs once per tool call, so the overhead is $350 \\times 40 = 14{,}000$ ms, which is 14 seconds. An in-process compiled pattern pays none of it.",
+      "precision_note": "$350 \\times 40 / 1{,}000 = 14$. The answers 14,000 (milliseconds), 1.4 and 8.75 lie outside the tolerance.",
+      "explanation": "The hook starts once for each tool call, so the wait is $350 \\times 40 = 14{,}000$ ms, or 14 seconds. A pattern that is compiled inside the harness does not pay this.",
       "hints": [
-        "How many times does a pre-tool hook run in a run of 350 tool calls?",
+        "How often does the hook start in this run?",
         "Convert the total from milliseconds to seconds."
       ]
     },
@@ -253,18 +253,18 @@
         "latency"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A post-edit hook runs the full test suite, 6 seconds, after each of 45 edits. The team scopes the post-edit hook to a fast subset that takes 1.5 seconds and runs the full suite once, at pre-commit, at the end of the run. With these illustrative figures, how many seconds of test time does the change save?",
+      "updated": "2026-12-24",
+      "prompt": "A post-edit hook runs the whole test suite, 6 seconds, after each of 45 edits. The team changes this. After each edit, the hook now runs a quick selection that takes 1.5 seconds. The whole suite runs once, before the commit at the end. How many seconds of test time does the change save? (The numbers are illustrative.)",
       "answer": {
         "value": 196.5,
         "tolerance": 0.5,
         "unit": "seconds"
       },
-      "precision_note": "$45 \\times 6 - (45 \\times 1.5 + 6) = 196.5$. Forgetting the one full run at pre-commit gives 202.5, and the per-edit saving alone gives 4.5; both fall outside the tolerance.",
-      "explanation": "Before: $45 \\times 6 = 270$ seconds. After: $45 \\times 1.5 + 6 = 73.5$ seconds, the fast subset on every edit plus one full run at pre-commit. The saving is $270 - 73.5 = 196.5$ seconds.",
+      "precision_note": "$45 \\times 6 - (45 \\times 1.5 + 6) = 196.5$. Without the one full run at the end the result is 202.5, and the saving on one edit is 4.5. Both lie outside the tolerance.",
+      "explanation": "Before the change: $45 \\times 6 = 270$ seconds. After it: $45 \\times 1.5 + 6 = 73.5$ seconds, the quick selection after each edit and one full run at the end. The saving is $270 - 73.5 = 196.5$ seconds.",
       "hints": [
-        "Work out the test time before and after the change separately.",
-        "The full suite still runs once after the change."
+        "Work out the test time before and after the change.",
+        "The whole suite still runs once after the change."
       ]
     },
     {
@@ -283,17 +283,18 @@
         "blocking"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A team writes its rule \"never overwrite the lockfile\" as a post-edit hook on the editing tools. Why can that hook never stop the lockfile being overwritten?",
+      "updated": "2026-12-24",
+      "prompt": "An agent sends invoices with a tool named `send_email`. A `PostToolUse` hook compares each address with the customer list and exits with 2 if it is not there. Yesterday the hook ran, found a wrong address and exited with 2, just as it was written. A stranger has the invoice all the same. Why?",
       "answer": {
-        "model": "Because a post-edit hook runs after the write has already happened, so it can only report the overwrite; preventing it needs a pre-tool hook.",
+        "model": "The hook runs after the tool, so the email had already been sent. The check has to run before it, as a PreToolUse hook.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|it depends|depends)\\b)(?=(?:\\S+\\s+){3,}\\S)(?![\\s\\S]*(?<!not )(?<!n't )(?<!never )\\b(runs?|fires?|happens?|executes?|is called|triggers?|comes?)\\s+before\\s+(the\\s+)?(edit|write|change|file|overwrite|tool)\\b)(?=[\\s\\S]*\\b(after|already|too late|once)\\b[^.;\\n]{0,40}\\b(writ\\w*|wrote|written|edit\\w*|overwr\\w*|lockfile|file|tool|change\\w*|happen\\w*|done|damage|disk|landed|ran|occurred)\\b|[\\s\\S]*\\b(writ\\w*|wrote|written|edit\\w*|overwr\\w*|lockfile|file|tool|change\\w*|happen\\w*|done|damage|disk|landed|ran|occurred)\\b[^.;\\n]{0,40}\\balready\\b)(?=[\\s\\S]*\\b(is|was|were|has|have|had|been|runs?|ran|fires?|fired|happens?|happened|executes?|executed|occurs?|comes?|lands?|landed|sees?|can|only|already)\\b)[\\s\\S]{15,}$"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|it depends|depends)\\b)(?=(?:\\S+\\s+){2,}\\S)(?![\\s\\S]*\\bexit\\w*\\s+(code\\s+)?(with\\s+)?1\\b)(?![\\s\\S]*\\b(crash\\w*|timed? ?out|timeout|too slow|ignored|onfailure|matcher|out of date|again|customer was on|approved)\\b)(?![\\s\\S]*\\bhook\\s+(ran|runs|fires|fired|checks|checked)\\s+before\\b)(?![\\s\\S]*\\bafter\\s+(the\\s+|a\\s+)?(hook|tool|call|check)\\s+(was\\s+)?(blocked|refused)\\b)(?![\\s\\S]*(\\b(not|never|cannot)\\b|n't\\b)\\s+(yet\\s+|already\\s+)?(been\\s+)?(sent|gone|left)\\b)(?![\\s\\S]*\\bhook\\s+(never|didn't|did not)\\s+(ran|run|fire\\w*)\\b)(?![\\s\\S]*\\bhook\\s+(blocks|blocked|stopped)\\b)(?![\\s\\S]*\\b(did not|didn't|never)\\s+(find|found|see|saw|notice\\w*)\\b)(?![\\s\\S]*\\blist was\\b)(?=[\\s\\S]*(\\bonce (the )?(tool|call|e-?mail\\w*)( call)? (is|was|has|had)\\b|\\bafter\\b[^.;\\n]{0,40}\\b(tool|call|sen[dt]\\w*|e-?mail\\w*|mail\\w*|invoice|action|fact|act|event)\\b|\\balready\\b[^.;\\n]{0,30}\\b(sent|gone|out|left|run|ran|happened|delivered|done|executed|on its way)\\b|\\b(sent|gone|out|left|ran|happened|delivered|executed)\\s+already\\b|\\btoo late\\b|\\bonly reports?\\b|\\bcan only (report|tell)\\b|\\bbehind the (action|act|tool|call|e-?mail)\\b|\\b(over|finished|done|complete)\\s+(before|when|by the time)\\b[^.;\\n]{0,15}\\b(hook|check)|\\b(sent|gone|out|left|ran|delivered|executed)\\b[^.;\\n]{0,20}\\b(before|by the time|when)\\s+(the|that|this)\\s+(hook|check)\\b|\\b(needs?|should|must|has|have|belongs?)\\b[^.;\\n]{0,30}\\b(pre-?tool\\w*|before the (tool|call|e-?mail|sending))))[\\s\\S]*$"
         ]
       },
-      "explanation": "A post-edit hook is a post-tool hook: it runs after the tool has written the file, so the overwrite has already happened and the hook can only report it. Preventing it needs a pre-tool hook matched to Edit|Write that checks the target path before the write.",
+      "explanation": "A `PostToolUse` hook runs when the tool has finished, so the email had already left. Exit code 2 then only shows the hook's text to the model. To hold an invoice back, the same check has to run before the tool, as a `PreToolUse` hook on `send_email`.",
       "hints": [
-        "When does a post-edit hook run, relative to the write?"
+        "The name of the event says when the hook runs.",
+        "Where was the email at that moment?"
       ]
     },
     {
@@ -311,18 +312,18 @@
         "safety"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A pre-tool deny-list hook raises an exception while parsing a malformed command, so it returns no decision. Should the harness let the command run or refuse it, and why?",
+      "updated": "2026-12-24",
+      "prompt": "Two pre-tool hooks can crash. One sorts the imports of a file before it is saved. The other compares each `transfer_money` call with a limit. The team has set both to block when they fail, and today a crash of the import sorter has stopped all work. For which hook should a failure block the call, and why?",
       "answer": {
-        "model": "Refuse it (fail closed), because a wrongly run destructive command costs far more than a false block.",
+        "model": "Only for the transfer hook, because a wrong transfer costs far more than a false block, and unsorted imports do no harm.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|it depends|depends)\\b)(?=(?:\\S+\\s+){5,}\\S)(?![\\s\\S]*(?:^|[.;:!?\\n]\\s*)(let|allow|permit|run|execute)\\s+(it|the command|the call)\\b(?!\\s+(run\\s+)?or\\b))(?![\\s\\S]*\\b(?:should|must|would|could|can|i'?d|just|so|then|otherwise|harness|(?<!than )to)\\s+(just\\s+)?(let|allow|permit|run|execute)\\s+(it|the command|the call)\\b(?!\\s+(run\\s+)?or\\b))(?![\\s\\S]*(?:^|[.;:!?\\n]\\s*|\\bshould\\s+|\\bmust\\s+|\\bharness\\s+)fails?[\\s-]+open)(?![\\s\\S]*\\b(should|must|can|would|could)\\s+(just\\s+)?(proceed|go ahead|carry on|continue)\\b)(?![\\s\\S]*\\b(not|never|n't|no need to)\\s+(be\\s+)?(block|refus|deny|reject|stop)\\w*)(?=[\\s\\S]*\\b(block|refuse|deny|reject|stop|fail[\\s-]*closed?|fail[\\s-]*safe|(do not|don't|not|never) (run|allow|let|execute))\\w*)(?=[\\s\\S]*\\b(cost|costs|costly|expensive|cheap|cheaper|damage|destructive|irreversible|dangerous|harm|safer|safety|risk|worse|dwarf|undone|undo|asymmetr)\\w*)[\\s\\S]*$"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|it depends|depends)\\b)(?=(?:\\S+\\s+){4,}\\S)(?![\\s\\S]*\\b(both|neither|none|every hook|all hooks)\\b)(?!\\s*(it is |it's |only |just |block |fail closed |should |for |on |the |hook |a |failure |of )*(import\\w*|sorter|sorting|first)\\b(?![^.;\\n]{0,40}(\\b(not|never|open|no harm|harmless|cosmetic)\\b|n't\\b)))(?![\\s\\S]*\\b(not|never)\\s+(for\\s+|on\\s+)?(the\\s+)?(transfer\\w*|money|payments?|limits?|second)\\b)(?![\\s\\S]*\\b(transfer\\w*|money|payments?|limits?|second)( limit)?( hook| check| one)?\\s+(should|must|can|may|need\\w*|does|do|is|are)?\\s*(not|never)\\s+(need\\w*\\s+)?(to\\s+)?(block|be blocked|a risk|dangerous|fail closed|matter)\\b)(?![\\s\\S]*\\b(transfer\\w*|money|payments?|limits?|second)( limit)?( hook| check| one)?\\s+(should|must|can|may)\\s+(fail open|continue|let|go (on|ahead|through)|run)\\b)(?![\\s\\S]*\\bnever needs?\\b)(?![\\s\\S]*\\b(no|little|small|low) risk\\b)(?![\\s\\S]*\\brisk is (small|low)\\b)(?![\\s\\S]*\\bcosts? (little|nothing)\\b)(?![\\s\\S]*\\b(transfer\\w*|payment)\\s+(can|could)\\s+be\\s+(undone|reversed|repeated)\\b)(?![\\s\\S]*\\b(crash\\w*|fails?)\\s+more\\s+often\\b)(?![\\s\\S]*\\b(runs?|comes?|is)\\s+second\\b)(?![\\s\\S]*\\b(import\\w*|sorter|sorting|first)( sorter| hook| one)?\\s+(that\\s+)?(should|must)\\s+(block|fail closed)\\b)(?=[\\s\\S]*\\b(transfer\\w*|money|payments?|limits?|second)\\b)(?=[\\s\\S]*(\\b(cost\\w*|expensive|harm\\w*|damage|undo\\w*|undone|irreversible|lost|lose|loss|safety|dangerous|gone|risk\\w*|worse|back|serious|matters|cheap|cosmetic|style|too much|any amount|could leave)\\b|\\btransfer\\s+(cannot|can't)\\b))[\\s\\S]*$"
         ]
       },
-      "explanation": "Fail closed: refuse it. The costs are asymmetric: a false block costs a turn, while a destructive command run by mistake may not be undoable. In Claude Code a hook that crashes is a non-blocking error by default, so a policy hook sets onFailure to block.",
+      "explanation": "Ask what each mistake costs. If the check on transfers fails and the call goes on, money may leave that nobody gets back, so here no verdict has to mean no. If the import sorter fails, a file is untidy for a while, so its crash should not stop the work. Failing closed is for safety rules and not for every hook.",
       "hints": [
-        "Compare the cost of a wrong block with the cost of a wrong run.",
-        "Which default does a safety control want when it cannot decide?"
+        "For each hook, imagine that it crashes and the call goes on. What is the damage?",
+        "Then imagine that it crashes and the call is blocked."
       ]
     },
     {
@@ -340,28 +341,28 @@
         "composition"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Put the steps of one gated call in the companion's hook registry in order, for a command that the second of two pre-tool hooks blocks.",
+      "updated": "2026-12-24",
+      "prompt": "The project's registry holds two pre-tool hooks. The first has no objection to a command, and the second blocks it. Put the steps of this call in order.",
       "items": [
         {
           "key": "a",
-          "text": "The model proposes a bash command"
+          "text": "The model proposes the command"
         },
         {
           "key": "b",
-          "text": "The first pre-tool hook allows it"
+          "text": "The first hook allows it"
         },
         {
           "key": "c",
-          "text": "The second pre-tool hook returns a block with a reason"
+          "text": "The second hook returns a block with a reason"
         },
         {
           "key": "d",
-          "text": "gated_call returns the reason without calling execute"
+          "text": "`gated_call` returns the reason and leaves out the executor"
         },
         {
           "key": "e",
-          "text": "The reason reaches the model as its next observation"
+          "text": "The model reads the reason as its next observation"
         }
       ],
       "answer": [
@@ -372,10 +373,10 @@
         "e"
       ],
       "partial_credit": true,
-      "explanation": "gated_call asks check_tool for a decision; check_tool runs the pre-tool hooks in order and returns the first block it meets, without asking any hook after it; gated_call then returns the reason without calling execute, and the reason becomes the model's next observation.",
+      "explanation": "`gated_call` asks `check_tool` for a decision. `check_tool` asks the hooks in order and returns the first block. `gated_call` then returns the reason and does not call `execute`. The reason takes the place of the result, so it is the next thing that the model reads.",
       "hints": [
-        "The model's proposal comes first and the observation comes last.",
-        "A blocked call never reaches execute."
+        "It begins and ends with the model.",
+        "The executor is not called for a blocked command."
       ]
     },
     {
@@ -392,8 +393,8 @@
         "lifecycle"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Match each hook lifecycle point to what it can do. One description on the right fits none of them.",
+      "updated": "2026-12-24",
+      "prompt": "An agent looks after the programme booklets of a theatre. Match each hook point with the wish that belongs there. One wish on the right fits none of the four.",
       "left": [
         {
           "key": "a",
@@ -415,23 +416,23 @@
       "right": [
         {
           "key": "a",
-          "text": "Adds rules and context before the loop begins"
+          "text": "After a compaction, put the rules for spelling actors' names back in front of the model"
         },
         {
           "key": "b",
-          "text": "Refuses a tool call inside the loop"
+          "text": "Refuse the agent's call that would overwrite `seats.csv`"
         },
         {
           "key": "c",
-          "text": "Reports a problem after the write"
+          "text": "Tell the model that the page it has just saved no longer compiles"
         },
         {
           "key": "d",
-          "text": "Refuses a commit, one layer below the agent"
+          "text": "Refuse to record a change that contains a password, also when a person records it"
         },
         {
           "key": "e",
-          "text": "Undoes the last edit when the tests fail"
+          "text": "Run the tests on the server, where nobody at the theatre can skip them"
         }
       ],
       "answer": {
@@ -440,41 +441,10 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "Session start supplies context before the loop begins; pre-tool can refuse a tool call inside the loop; post-edit runs after the write and reports; pre-commit is git's own hook, which refuses a commit one layer below the agent. No hook undoes an edit that has already been written.",
+      "explanation": "Session start supplies rules, and it comes round again after a compaction. Pre-tool can refuse one of the agent's calls. Post-edit reports on a file that has already been saved. Pre-commit is git's own hook, so it also runs when a person commits. A check on the server is none of the four, because all of them run on the side of the agent.",
       "hints": [
-        "Ask whether each point runs before or after the thing it watches.",
-        "The unused description claims a power no hook has."
-      ]
-    },
-    {
-      "id": "hrn-013-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2",
-        "o5"
-      ],
-      "section": "7",
-      "est_minutes": 12,
-      "tags": [
-        "deny-list",
-        "near-miss",
-        "regex"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "`blocks_force_push` is a pre-tool check that uses the companion's force-push pattern, and it fails its near-miss tests. Fix it so that it returns True for any `git push` that forces, with `--force` anywhere after `push` or a short `-f` flag, alone or combined as in `-fu`, and False for `--force-with-lease` (with or without `--force-if-includes`), for a push that does not force, and for every command that is not a push.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import re\n\nFORCE_PUSH = re.compile(r\"git\\s+push\\s+--force\")\n\n\ndef blocks_force_push(command: str) -> bool:\n    \"\"\"True when the pre-tool hook must block this command as a force-push.\"\"\"\n    return FORCE_PUSH.search(command) is not None\n",
-      "solution": "import re\n\nFORCE_PUSH = re.compile(r\"\\bgit\\s+push\\b.*(--force(?![\\w-])|\\s-[a-zA-Z]*f[a-zA-Z]*\\b)\")\n\n\ndef blocks_force_push(command: str) -> bool:\n    \"\"\"True when the pre-tool hook must block this command as a force-push.\"\"\"\n    return FORCE_PUSH.search(command) is not None\n",
-      "tests": "remotes = [\"origin\", \"upstream\"]\nbranches = [\"main\", \"dev\", \"release/2.0\"]\nfor r in remotes:\n    for b in branches:\n        for cmd in (f\"git push --force {r} {b}\", f\"git push {r} {b} --force\", f\"git push -f {r} {b}\",\n                    f\"git push -fu {r} {b}\", f\"git push --force-with-lease --force {r} {b}\"):\n            assert blocks_force_push(cmd), f\"should block: {cmd}\"\n        for cmd in (f\"git push --force-with-lease {r} {b}\", f\"git push {r} {b}\", f\"git push -u {r} {b}\",\n                    f\"git push --follow-tags {r} {b}\", f\"git pull --force {r} {b}\", f\"git fetch -f {r}\",\n                    f\"git push --force-with-lease --force-if-includes {r} {b}\"):\n            assert not blocks_force_push(cmd), f\"should run: {cmd}\"\nassert not blocks_force_push(\"git status\")\nassert not blocks_force_push(\"ls -f\")\n",
-      "explanation": "The shipped pattern only matches `--force` directly after `push`, so it misses `-f`, combined short flags and a trailing `--force`, and it matches the prefix of `--force-with-lease`. A fix scans the whole push command for `--force` as a whole flag, not the start of `--force-with-lease` or `--force-if-includes`, or for a short-flag cluster containing f; a tokenising check with shlex works as well.",
-      "hints": [
-        "Write down the near misses in both directions first: which safe commands does the old pattern block, and which forced pushes does it miss?",
-        "A negative lookahead can keep `--force` from matching the start of a longer flag such as `--force-with-lease`.",
-        "A short-flag cluster starts with a single dash and may hold several letters."
+        "For each wish, ask whether the action has already happened.",
+        "One wish concerns people as well as the agent, and one happens on another computer."
       ]
     },
     {
@@ -492,37 +462,37 @@
         "enforcement"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "An agent opens a pull request that comments out a failing test, and it is merged by accident. Explain how the team turns this into a rule the harness enforces: what each of the ratchet's three teeth does, why the memory-file line alone is not enough, what makes this failure hookable, and at which lifecycle point the hook belongs.",
+      "updated": "2026-12-24",
+      "prompt": "An agent works on the web shop of a seed company. It commits the file `.env`, which holds the key of the payment service, and nobody notices for a week. The key has been replaced. Now the team wants to turn the accident into rules. Explain what a line in the memory file, a hook, and a reviewer check can each do here, and why the line alone is not enough. Say what makes this failure fit for a hook, where the hook belongs, and what can still get past it.",
       "connects": [
         "hrn-010",
         "hrn-005"
       ],
       "kind": "explain",
-      "solution": "1. **The teeth.** A memory-file line (\"never comment out tests; delete them or fix them\") so the model reads the rule; a hook so it is enforced; a reviewer check (a reviewer sub-agent flagging commented-out tests as a blocker) so what slips is caught. A mistake has to defeat all three to recur (post 10).\n2. **Why the line is not enough.** A rule in the memory file is a request: the model can read it and still not follow it, the silent-drift failure mode of post 05. Nothing marks the run where it was ignored.\n3. **Why it is hookable.** A violation is deterministically detectable: Osmani's pre-commit hook greps the diff for `.skip(` and `xit(`. A rule that needed a judgement about test quality would earn only a reviewer check.\n4. **Where it attaches.** Pre-commit, where the diff exists and the commit can be refused; because a git hook can be skipped with `--no-verify`, that flag goes on the pre-tool deny-list and a required server-side check backs it.\n5. **The result.** The hook converts a line in a team agreement into a property of the harness, so the same mistake fails on the next run whatever the model decides.",
+      "solution": "1. **The three teeth.** A line such as \"Keep keys in the secret store; never commit `.env`\" tells the model what to do. A hook checks each commit in code. A reviewer, a second agent or a person, looks for keys in places that no pattern covers.\n2. **Why the line is not enough.** It is a request. The model can read it and still not follow it, and nothing marks the run in which that happens. This is silent drift (post 05).\n3. **Why a hook fits.** Code can detect the violation, by the name of the file and by the form of a key, and the right answer is always the same: do not commit it.\n4. **Where it belongs.** Before the commit, because there the change can still be refused. It is git's own hook, so it also covers people. `--no-verify` skips it, so that flag goes on the pre-tool deny-list, and the same scan runs again on the server.\n5. **What still gets past it.** The hook knows its patterns. A key in a file with another name, or in a form that the pattern does not know, passes. The three teeth overlap, and a mistake can slip past all of them. So the team tests the hook on the commit that caused the accident, and it also keeps the real key where the agent cannot read it (post 14).",
       "rubric": [
         {
-          "criterion": "Names the three teeth, memory-file line, hook and reviewer check, and what each does",
+          "criterion": "Says what each of the three teeth does here: the line asks, the hook checks in code, the reviewer judges",
           "points": 2
         },
         {
-          "criterion": "Explains that a memory line alone is a request that can drift, linked to silent drift",
+          "criterion": "Explains that the line is a request that can drift, and that nothing marks the run in which it does",
           "points": 2
         },
         {
-          "criterion": "Says the failure is hookable because a violation is a deterministic pattern in the diff",
+          "criterion": "Says that the failure fits a hook because code can detect it and the right answer is always the same",
           "points": 2
         },
         {
-          "criterion": "Places the hook at pre-commit, where the diff exists and the commit can be refused",
+          "criterion": "Places the hook before the commit, and names something that still gets past it, such as --no-verify or another file name",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The ratchet turns the failure into three constraints, and the hook is the one that holds when the model does not cooperate. The rule is hookable because a violation is a pattern in the diff, which a pre-commit grep finds every time.",
+      "explanation": "One accident can earn three constraints. The hook is the one that does not depend on a model, and it holds for what its pattern covers. The line and the reviewer cover part of the rest, and a check on the server covers the commit that skipped the hook.",
       "hints": [
-        "Start from the three teeth, then ask which of them works even when the model ignores the rule.",
-        "What would a check need to find in the diff?"
+        "Which of the three would still work if the model had forgotten the rule?",
+        "Imagine the same key in a file called `config-old.txt`."
       ]
     },
     {
@@ -542,41 +512,41 @@
         "bypass"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A team wants the rule \"nothing reaches main unless the tests are green\" to hold against an agent that has a shell. Design the enforcement from a prompt rule down to the server: name each rung, what it blocks, how an agent could get past it, and what closes that gap. Say which rung is the one that cannot be skipped from the client, and what the sandbox adds beyond all of them.",
+      "updated": "2026-12-24",
+      "prompt": "An agent keeps the allergen lists of a chain of bakeries. A list reaches the shops when it is pushed to the branch `live` on the server. The rule is: \"No list goes live unless its comparison with the recipes is green.\" The agent has a shell. Design the enforcement, from a line in the prompt up to the server. For each step, say what it stops, how the agent could get past it, and what covers that gap. Which step can no flag on the agent's computer skip, and what does a sandbox add?",
       "connects": [
         "hrn-014",
         "hrn-011"
       ],
       "kind": "design",
-      "solution": "1. **Prompt rule.** \"Run the tests before pushing\" in the memory file: a request, which the model can forget or be talked out of.\n2. **Pre-tool hook.** A deny-list on the shell tool refuses `git push` to main, and refuses `--no-verify` and `git commit -n`; it can be bypassed only by editing the harness, so its configuration is outside what the agent may write (an Edit|Write pre-tool check covers the editing tools; the shell needs the sandbox of post 14).\n3. **Stop gate.** A blocking Stop hook runs the tests and refuses exit (1), final answer, while they are red, paired with an iteration cap and a budget so a test that never passes cannot hold the run forever.\n4. **Git hooks.** A pre-commit or pre-push hook runs the fast suite; git documents that `--no-verify` bypasses it (`-n` on `git commit`), which is why rung 2 refuses those flags.\n5. **Server side.** Branch protection with required status checks rejects a push to main whose checks are not green; no client-side flag reaches it, so it is the rung that cannot be skipped.\n6. **The sandbox (post 14).** The deny-list matches spellings; a sandbox with no credentials for main, or no network beyond the remote, bounds what any command can do when a spelling slips past.",
+      "solution": "1. **Prompt rule.** \"Compare the list with the recipes before you push.\" It stops nothing. The model can forget it or be talked out of it. The hooks below cover the gap.\n2. **Pre-tool hook.** It refuses a push to `live`, and it refuses `--no-verify` and `git commit -n`. Another spelling, or a script that does the push, gets past it, and so does a change to the hook's settings. Keep the settings where the agent cannot write, and set the hook to block when it fails.\n3. **Stop gate.** A blocking hook at the end of the run starts the comparison and sends the agent back while it is red. It needs an iteration cap and a budget, because one comparison may never turn green. It does not stop a push in the middle of the run.\n4. **Git hook.** Before a commit or a push, git runs the comparison. `--no-verify` skips it, which is why step 2 refuses that flag.\n5. **Server.** The branch `live` is protected and accepts only changes whose comparison was green on the server. No flag on the agent's computer reaches this. An account with administrator rights could change it, so the agent does not get one.\n6. **Sandbox (post 14).** The hook compares spellings. A sandbox without a key for `live`, and with little network, limits what any command can do, also one that nobody thought of. It reduces the damage and is not perfect either.",
       "rubric": [
         {
-          "criterion": "Orders the rungs: prompt rule, pre-tool hook, git hook, server-side check",
+          "criterion": "Orders the steps: prompt rule, git hook and pre-tool hook, server-side check",
           "points": 2
         },
         {
-          "criterion": "Names the git bypass (--no-verify, -n on git commit) and refuses it at pre-tool",
+          "criterion": "Names git's bypass (--no-verify, and -n on git commit) and refuses it at pre-tool",
           "points": 2
         },
         {
-          "criterion": "Identifies server-side required checks as the rung no client flag can skip",
+          "criterion": "Identifies the required check on the server as the step that no flag on the agent's computer can skip",
           "points": 2
         },
         {
-          "criterion": "Says, for the prompt rule and the pre-tool hook, how an agent gets past each and what closes the gap",
+          "criterion": "Says, for the prompt rule and for the pre-tool hook, how the agent gets past it and what covers the gap",
           "points": 1
         },
         {
-          "criterion": "Says what the sandbox adds: bounding commands the deny-list did not anticipate",
+          "criterion": "Says what the sandbox adds: it limits commands that the deny-list did not foresee",
           "points": 1
         }
       ],
       "answer_length": "one page",
-      "explanation": "Each rung catches what the one above cannot, and the bypass of each local rung is a flag or an edit that the rung above it has to refuse. Only a server-side check is out of reach of the client.",
+      "explanation": "Each step on the agent's computer has its own way round, and another step has to cover it. The check on the server is out of reach of flags. The sandbox limits what happens when a command gets past the patterns.",
       "hints": [
-        "List the rungs from the weakest, and for each one ask what the agent would type to get past it.",
-        "Which flags skip git's own hooks, and where can a harness refuse them?"
+        "For each step, ask what the agent could type to get past it.",
+        "Which flag skips git's own hooks, and who can refuse that flag?"
       ]
     },
     {
@@ -594,38 +564,39 @@
         "lab"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In the lab run, `rm -rf workspace` sent through the companion's shipped deny-list runs and deletes the marker file; with one added rule it is blocked. Why did the shipped list let it through?",
+      "updated": "2026-12-24",
+      "prompt": "A photographer's agent wants to clear its own scratch folder. It sends `rm -rf /tmp/previews` through the project's deny-list, as it is shipped. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Its rm pattern only blocks a broad path, /, ~ or *, and a named directory is none of them",
+          "text": "It is blocked, because the path begins with a slash and the pattern looks no further",
           "correct": true,
-          "feedback": "Correct. The rule was written for broad paths, so a delete of `workspace` was never on the list."
+          "feedback": "Correct. The pattern asks for `/`, `~` or `*` behind the flags, and the first character of this path is enough."
         },
         {
           "key": "b",
-          "text": "The patterns are case-insensitive, so lower-case rm is skipped",
+          "text": "It runs, because `/tmp/previews` is one named folder and not a broad path",
           "correct": false,
-          "feedback": "Case-insensitive matching widens a pattern; it never makes lower case slip through."
+          "feedback": "That is what the rule means and not what its pattern says. The pattern sees a slash behind the flags."
         },
         {
           "key": "c",
-          "text": "The first hook allowed it, and later hooks are never asked",
+          "text": "It runs, because the list contains no rule about the folder `/tmp`",
           "correct": false,
-          "feedback": "First block wins stops at a block, not at an allow; every hook is asked until one blocks."
+          "feedback": "No rule names `/tmp`, but the rule about `rm -rf` matches as soon as a slash follows."
         },
         {
           "key": "d",
-          "text": "The executor runs commands before the hooks see them",
+          "text": "It is blocked, because the list blocks every `rm -rf`, whatever the path",
           "correct": false,
-          "feedback": "gated_call runs check_tool first; the added rule shows a block keeps the executor from being called."
+          "feedback": "It is blocked, but not for this reason. With `rm -rf previews` the same list has no objection."
         }
       ],
-      "explanation": "The shipped pattern is `rm\\s+-rf\\s+(/|~|\\*)`: it blocks a recursive delete only when the path is /, ~ or *. A named directory matches none of them, which is the deny-list's limit: it stops exactly what its author wrote down.",
+      "explanation": "The pattern is `rm\\s+-rf\\s+(/|~|\\*)`. It matches `rm -rf` as soon as the next character is a slash, a tilde or a star. Every absolute path begins with a slash, so this harmless command is blocked as a \"recursive delete of a broad path\". It is a false alarm, a mistake in the other direction.",
       "hints": [
-        "Read the shipped rm pattern and what it requires after the flags."
+        "Read the first pattern character by character against the command.",
+        "What does the pattern say about the end of the path?"
       ]
     },
     {
@@ -643,18 +614,18 @@
         "escape-hatch"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In the override snippet, a token for the force-push rule lets `git push --force origin main` through once, and the same command is blocked straight after. What makes the second call fail?",
+      "updated": "2026-12-24",
+      "prompt": "With the override of this post, a release lead issues one token for the force-push rule at 10:05. It is meant for the branch `main`. At 10:07 the agent force-pushes the branch `test`, and the call passes. At 10:09 it force-pushes `main`, and the call is blocked. Why?",
       "answer": {
-        "model": "The token is single-use: the first call popped (spent) it, so there is no token left for the second.",
+        "model": "The token names the rule and not the command, so the push to test used it up, and there was none left for main.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|it depends|depends)\\b)(?=(?:\\S+\\s+){3,}\\S)(?![\\s\\S]*\\b(not|isn't|wasn't|never|n't|nothing|no token)\\s+(\\w+\\s+)?(spent|used|consumed|single|one-time|popped|removed|gone)\\b)(?![\\s\\S]*\\bstill\\s+(there|valid|available|left|present)\\b)(?=[\\s\\S]*\\b(spent|spends|spend|used up|uses up|consumed|consumes|popped|pops|removed|removes|gone|single[- ]use|one[- ]time|only once|works once|once used|used once|no (token|override) (is )?left|none left|finds none|already used|used it|used the)\\b)[\\s\\S]*$"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|it depends|depends)\\b)(?=(?:\\S+\\s+){2,}\\S)(?=[\\s\\S]*(\\btokens?\\b|\\bit (is|was|had|has)\\b))(?=[\\s\\S]*\\b(test|first|once|one|10:07|used up|spent|already|single[- ]use)\\b)(?![\\s\\S]*(\\b(not|never|cannot)\\b|n't\\b)\\s+(\\w+\\s+){0,2}(spent|used|consumed|gone|single|get spent)\\b)(?![\\s\\S]*\\b(expired?|expires|too old|protected|budget|crash\\w*|missing|time)\\b)(?![\\s\\S]*\\bonly (valid )?for (the )?(branch )?[`'\\\"]?(main|test)\\b)(?![\\s\\S]*\\b(spent|used|consumed)( up)? (on|for|by) (the )?(push to )?[`'\\\"]?main\\b)(?![\\s\\S]*\\bmain was (already )?used\\b)(?![\\s\\S]*\\b10:05\\b)(?![\\s\\S]*\\bwithdr[ae]w\\w*\\b)(?![\\s\\S]*\\btokens? (named|names|is for|was for|was issued for|was tied to|is tied to) (the )?(branch )?[`'\\\"]?(test|main)\\b)(?![\\s\\S]*\\b(each|every|per) branch\\b)(?=[\\s\\S]*(\\bspent\\b|\\bspends?\\b|\\bconsum(ed|es)\\b|\\bpopped\\b|\\bgone\\b|\\b(used|uses) (it |the token |the only token |its token |the one token )?up\\b|\\bsingle[- ]use\\b|\\bone[- ]time\\b|\\bworks once\\b|\\bonly (works |valid |good )?(once|for one)\\b|\\b(one|a single) (call|push|use)( only)?\\b|\\b(already )?used (it|already)\\b|\\balready used\\b|\\bused (the|its|that|this) (only |one |single )?token\\b|\\b(was|been) used (up )?(for|by|on) (the )?(push to )?test\\b|\\b(wasted|spent|used) the (only )?token\\b|\\btook (it|the token)\\b|\\bno (more )?tokens? (is |was )?(left|remaining|remained)\\b|\\b(none|nothing) (was |is )?left\\b))[\\s\\S]*$"
         ]
       },
-      "explanation": "The override is single-use: with_override pops the token for the rule that blocked the call, so the first call spends it and the second finds no token and stays blocked. Nobody can leave the guard off by forgetting to revoke an override.",
+      "explanation": "A token names a rule, and the first call that this rule would block uses it up. That was the push to `test`, which nobody had in mind. For `main` there was no token left. A token that is tied to the exact command would not have opened for `test`.",
       "hints": [
-        "Look at what with_override does to the token dictionary when it lets a call through.",
-        "After the first call, what is left in the dictionary for the force-push rule?"
+        "What does the token name: a rule, a branch or a command?",
+        "How many calls can one token let through?"
       ]
     }
   ]

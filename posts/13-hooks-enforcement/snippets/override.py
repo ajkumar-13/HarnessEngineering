@@ -1,8 +1,12 @@
-"""Post 13, section 7: an escape hatch for a pre-tool hook, a named, reasoned, single-use override with a log.
+"""A way through the guard: a token that lets one blocked call pass, with a reason and an entry in the log.
 
-with_override wraps any pre-tool hook of the companion (snippets/project/hooks/src, imported unchanged): a blocked call
-passes only when a token names the exact rule that blocked it and carries a reason, and the token is spent by
-that one call. Not shipped in the companion. Standard library only.
+with_override wraps a pre-tool hook of the project. A blocked call passes only if there is a token for the rule
+that blocked it, and only if the token gives a reason. The first such call uses the token up. Look at the two
+force-pushes in the output: the first passes and the second does not.
+
+Two limits. Nothing here checks who made the token, so it has to come from a place that the agent cannot write
+to. And the token names a rule and not a command, so whatever else stands in the command passes too.
+The project does not include this function. Standard library only.
 """
 import sys
 from dataclasses import dataclass
@@ -17,7 +21,7 @@ from hook_system.hooks import ALLOW, Decision, deny_list  # noqa: E402
 @dataclass
 class Token:
     reason: str     # why, in prose
-    who: str        # the person granting it
+    who: str        # the person who gives it (nobody checks this)
     at: str         # when
 
 

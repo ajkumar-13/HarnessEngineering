@@ -1,13 +1,13 @@
 id: hrn-013
 slug: 13-hooks-enforcement
 title: "13 - Hooks and deterministic enforcement: guardrails as code"
-summary: "A hook is deterministic code at a fixed lifecycle point that enforces a rule whatever the model decides. Only the two points in front of an action can block it; the other two supply or report."
+summary: "A hook is code that the harness runs at a fixed point, whatever the model decides. We build two kinds, try them on harmful commands, break one on purpose, and ask who holds the key."
 date: 2026-08-05
-updated: 2026-10-15
+updated: 2026-12-24
 status: complete
 part: "Part III - Control and reliability"
 level: intermediate
-reading_time: 22
+reading_time: 18
 tags: [harness-engineering, control-and-reliability, hooks, deny-list, exit-codes, ratchet]
 hero: diagrams/01-hook-lifecycle.svg
 prerequisites: [hrn-011]
