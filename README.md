@@ -74,7 +74,7 @@ The series assumes the reader can call a provider API with a tool definition and
 
 ## How a post is organised
 
-Each post opens with a short summary, its prerequisites, and what the reader will be able to do afterwards, then works through numbered sections from the question to the answer, and closes with what can go wrong, the common pitfalls, further reading, and what to read next. Mechanism comes before name: a pattern is shown as a loop, a file, a gate or a hook in code before the field's name for it is given, and every named failure mode is tied to the component that fixes it. Every post uses the same vocabulary for the components, the exits and the failure modes. The figures read correctly in light and dark mode. Where a post has review questions, the series website shows them, with hints and explanations, beside the post.
+Each post opens with a short summary, a one-minute version behind a click, its prerequisites, and what the reader will be able to do afterwards, then works through numbered sections from the question to the answer. Warnings and tips stand at the step where they matter, and questions along the way let the reader predict a result or find a mistake. Each post closes with a case to decide, a recap of the common pitfalls, further reading, and what to read next. Mechanism comes before name: a pattern is shown as a loop, a file, a gate or a hook in code before the field's name for it is given, and every named failure mode is tied to the component that fixes it. Every post uses the same vocabulary for the components, the exits and the failure modes. The figures read correctly in light and dark mode. Where a post has review questions, the series website shows them, with hints and explanations, beside the post.
 
 ## What is measured, and what is cited
 
@@ -97,7 +97,7 @@ Eight posts also carry a companion project, a small self-contained Python packag
 | Harness plus | Build #2: Build #1 with hooks, a sandbox, an approval gate, a sub-agent and tracing | [post 25](hrn-025) |
 | Coding agent | the capstone: a spec run across many fresh contexts with an evaluator and a ratchet | [post 26](hrn-026) |
 
-The eight suites hold 80 tests between them, and all 80 pass with no API key and no network. Later posts reuse the earlier companions: the loop of post 03, for example, also drives scripts in posts 05, 19 and 21.
+The eight suites hold 80 tests between them, and all 80 pass with no API key and no network. The three builds are teaching code: their posts show where the guards still fail and what to repair before a live model runs in them. Later posts reuse the earlier companions: the loop of post 03, for example, also drives scripts in posts 05, 19 and 21.
 
 ## The poster and the animations
 

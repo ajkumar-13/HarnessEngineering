@@ -93,11 +93,11 @@ uv run python ../series-standard/tools/build_questions_html.py .         # quest
 
 ## The website's code panel (for the axonn.in team)
 
-This section lists what the server needs so that the Run button works on all 86 scripts the posts show, which are the `.py` files at the top level of each `snippets/` folder. All 86 were run on 2026-12-22 on the author's Windows laptop with the locked environment, from a copy of the committed files, each from its own folder, with outgoing network connections refused and no API key set. All exited normally and printed a result. They were not run on Linux.
+This section lists what the server needs so that the Run button works on all 99 scripts the posts show, which are the `.py` files at the top level of each `snippets/` folder. All 99 were run on 2026-12-24 on the author's Windows laptop with the locked environment, from a copy of the committed files, each from its own folder, with outgoing network connections refused and no API key set. All exited normally and printed a result. They were not run on Linux.
 
 ### Files
 
-**The whole `posts/` folder is needed, not only the open post's `snippets/`.** Forty-three scripts import or read a companion project, and many of those belong to another post; the table under "Post scripts" above lists them. The scripts find the companions by their own position in the repository, and the companions need no installation. No script writes into the repository, so it can be mounted read-only.
+**The whole `posts/` folder is needed, not only the open post's `snippets/`.** Fifty scripts import or read a companion project, some of them through another script, and many of those projects belong to another post; the table under "Post scripts" above lists them. The scripts find the companions by their own position in the repository, and the companions need no installation. No script writes into the repository, so it can be mounted read-only.
 
 ### Packages and programs
 
@@ -106,14 +106,14 @@ Tested with Python 3.12.12. The package version is the one `uv.lock` pins.
 | What | Version tested | Needed by |
 |---|---|---|
 | `tiktoken` | 0.14.0 | 11 scripts, listed below |
-| `git`, on the path | the author's Git for Windows | post 08 `git_checkpoint.py` and `handoff.py`, post 14 `escape_attempts.py` and `gate_outcomes.py`, post 18 `ralph_driver.py` |
+| `git`, on the path | the author's Git for Windows | post 08 `git_checkpoint.py` and `handoff.py`, post 14 `escape_attempts.py`, `gate_outcomes.py` and `left_open.py`, post 18 `cheats.py` and `ralph_driver.py` |
 | the command `python`, on the path | the same interpreter | post 24 `dispatch_table.py` |
 
 ```bash
 pip install tiktoken==0.14.0
 ```
 
-- **Without `git`,** the five scripts stop with a `FileNotFoundError` traceback and exit status 1. They create throwaway repositories in the temporary directory and need no git identity or configuration: they gave the same output with an empty one. Slim container images usually leave git out, so check for it.
+- **Without `git`,** the seven scripts stop with a `FileNotFoundError` traceback and exit status 1. They create throwaway repositories in the temporary directory and need no git identity or configuration: they also ran with an empty one. Slim container images usually leave git out, so check for it.
 - **Without a command named `python`** (a server with only `python3`), `dispatch_table.py` still exits with status 0 but prints an error from the shell in place of the output the post quotes.
 
 ### The tokeniser files
@@ -134,8 +134,8 @@ Set `TIKTOKEN_CACHE_DIR` to that folder whenever a script runs. Without the vari
 
 - From the script's own folder, `posts/<post>/snippets/`: `python <file>.py`, with no arguments and no input.
 - Network: none, once the tokeniser files are in place. No script calls a model or needs an API key.
-- Writable space: `/tmp`. Nineteen scripts create a temporary folder there. Post 17's `claim_race.py` creates and removes 6,400 small files in one run, which is most of its time.
-- Allow child processes: the scripts above that call `git` or `python`, and also post 13 `block_vs_report.py` and post 21 `trace_context.py`, start other programs.
+- Writable space: `/tmp`. Twenty-four scripts create a temporary folder there. Post 17's `claim_race.py` creates and removes 6,400 small files in one run, which is most of its time.
+- Allow child processes: the scripts above that call `git` or `python`, and also post 13 `block_vs_report.py`, post 21 `trace_context.py`, post 25 `awkward_calls.py` and post 26 `awkward_runs.py`, start other programs.
 - Set `PYTHONDONTWRITEBYTECODE=1` if the checkout is read-only.
 
 ### Limits
@@ -144,10 +144,12 @@ The panel's limits of 180 seconds and 1 GB of memory are enough. No script used 
 
 | Script | Time |
 |---|---|
-| post 18, `ralph_driver.py` | 22 s |
+| post 18, `ralph_driver.py` | 23 s |
+| post 18, `cheats.py` | 14 s |
 | post 17, `claim_race.py` | 12 s |
-| post 16, `fan_out.py`, and post 22, `ab_runner.py` | 5 s each |
-| all the others | under 3 s |
+| post 14, `left_open.py`, and post 22, `ab_runner.py` and `ab_design.py` | 7 s each |
+| post 09, `ladder.py`, and post 16, `fan_out.py` | 5 to 6 s each |
+| all the others | under 5 s |
 
 ### Checking the installation
 
