@@ -214,5 +214,5 @@
 <path d="M704,300 L729,300" class="flow" marker-end="url(#hrn-03-after-a-guard-exit-arrow)"/>
 <text x="736" y="128" class="t-head" data-w="171">run 2: 42,600, exit (1)</text>
 <text x="872" y="304" text-anchor="middle" class="t-note" data-w="48">answer</text>
-<text x="40" y="504" class="t-note" data-w="577">The reserve stops run 1 one call short of the ceiling; the handoff is all that run 2 reads.</text>
+<text x="40" y="504" class="t-note" data-w="664">The reserve stops run 1 before the call that would cross the line. The handoff is all that run 2 reads.</text>
 </svg>

@@ -1,13 +1,9 @@
-"""Post 19, section 8: a guard exit writes a handoff, and a fresh run resumes from it.
+"""Post 19, section 8: a guard exit writes a handoff, and a fresh run finishes the job.
 
-Run from the series root:  uv run python posts/19-loop-engineering/diagrams/src/03-after-a-guard-exit.py
-Writes posts/19-loop-engineering/diagrams/03-after-a-guard-exit.svg.
-A section 4 timeline of hrn_fig_design.md, computed: the script imports posts/19-loop-engineering/snippets/
-layered_loop.py, runs its demo() (the companion's run() under the snippet's controller), and draws one bar per
-model call at the input tokens the call sent. Every value drawn (the bars, the refused call, the retries, the
-handoff's fields, both totals and both stop reasons) is read from that run and asserted against the body. The
-token sizes are the series' illustrative run, so the bars are illustrative and computed. Roles: model calls blue,
-the reserve check purple, the refused call and the retries red, the handoff file green.
+The figure is computed. It runs the demo of layered_loop.py and draws one bar for each model call, as high as the
+input tokens that the call sent. The bars, the refused call, the retries, the fields of the handoff, both totals and
+both stop reasons are read from that run and asserted against the post. The token sizes are illustrative. Model calls
+are blue, the reserve is purple, the refused call and the retries are red, and the handoff is green.
 """
 import importlib.util
 import sys
@@ -109,5 +105,5 @@ fig.arrow((HX + HW, HY + 52), (X2 - 4, HY + 52))
 fig.text(X2, 128, f"run 2: {fmt(spent2)}, exit (1)", "head")
 fig.text(bar_x(X2, iters2) + BW // 2, Y0 - PX * RUN2[-1] - 12, "answer", "note", anchor="middle")
 
-fig.caption("The reserve stops run 1 one call short of the ceiling; the handoff is all that run 2 reads.")
+fig.caption("The reserve stops run 1 before the call that would cross the line. The handoff is all that run 2 reads.")
 fig.write()

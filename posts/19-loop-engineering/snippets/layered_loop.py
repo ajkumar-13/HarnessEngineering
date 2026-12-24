@@ -1,14 +1,13 @@
-"""Post 19, Make it run: wrap the loop of post 03 in a controller that reserves budget before it spends, retries a
-transient failure, and turns a guard exit into a handoff that a second run resumes from.
+"""Post 19: a controller around the loop of post 03. It reserves, retries, and hands over.
 
-The loop is `run()` from post 03's snippets/project/agent-loop/src, imported unchanged. `run()` checks its budget after the call
-it has already paid for, so the controller works at the call boundary instead: `Controlled` is a Model that
-wraps the scripted model, refuses a call that would cross the ceiling before making it, and retries a
-transient error with exponential backoff and jitter, counting attempts apart from iterations. The task is to
-migrate thirteen modules, one tool call each, then answer. Token counts are the series' illustrative run
-(post 23): request n of a run sends 6,000 + 3,100 (n - 1) input tokens, and each scripted response is billed
-that much. The handoff uses post 08's four headings, is written atomically and read back before it counts,
-and the second run is built from the file alone. Standard library only; no network.
+Post 03's `run()`, called "the companion" in the output, checks its budget after a call that it has already paid for.
+We leave it as it is and wrap the model instead. The controller refuses a call that would cross the ceiling, and it
+retries a temporary error without counting it as an iteration.
+
+The job is to migrate thirteen modules, one tool call each. The sizes are illustrative: request n sends
+6,000 + 3,100 (n - 1) input tokens, and the reply is not counted. When run 1 is stopped, it writes a handoff file, and
+run 2 starts from that file alone. In the output, compare the first two rows, and then find the two retries that left
+the iteration count at ten.
 """
 import os
 import random
@@ -110,7 +109,7 @@ def controlled_run(model, task):
 
 
 def migrated(messages):
-    """What the transcript shows as done: the modules whose tool results came back."""
+    """The modules whose tool results came back. An error message would count too, so a real loop has to check."""
     return [b["content"].split()[-1] for m in messages if m["role"] == "user" and isinstance(m["content"], list)
             for b in m["content"] if b.get("type") == "tool_result"]
 
@@ -152,7 +151,7 @@ def demo():
     out = {}
     task = f"Migrate modules {MODULES[0]} to {MODULES[-1]}, one at a time, then answer."
     answer1 = f"All {len(MODULES)} modules migrated."
-    # the companion alone, its budget checked after the call it has already paid for
+    # post 03's loop alone, which checks its budget after the call it has already paid for
     arrears = run(ScriptedModel(script(MODULES, answer1)), DEFAULT_TOOLS, task, max_iters=40, token_budget=BUDGET)
     out["arrears"] = (arrears.stop_reason.value, arrears.iterations, arrears.tokens_used)
     # run 1: the same task under the controller, with a rate limit and an overload on call 4

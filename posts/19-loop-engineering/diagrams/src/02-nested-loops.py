@@ -1,12 +1,8 @@
-"""Post 19, section 7: an inner verify loop inside an outer task loop, one budget shared, outcomes reported up.
+"""Post 19, section 7: an inner verification loop inside an outer task loop, with one budget for both.
 
-Run from the series root:  uv run python posts/19-loop-engineering/diagrams/src/02-nested-loops.py
-Writes posts/19-loop-engineering/diagrams/02-nested-loops.svg.
-A section 3 form of hrn_fig_design.md: the outer task loop of post 18 as a neutral frame, the inner verify loop of
-post 11 as a frame inside it, generation blue (model), the verification gate and the outcome check purple (gate),
-the failure report re-entering red (error), the commit green (state). The inner loop reports an outcome, not its
-activity; three unverified outcomes in a row are the outer loop's exit (4). The attempt cap is read from post 11's
-companion and asserted; the wording is asserted against the body.
+The outer frame is the task loop of post 18, the inner one the verification loop of post 11. Generation is blue, the
+checks are purple, a failure report is red and a commit green. The inner loop reports an outcome and not its activity.
+The cap on attempts is read from post 11's project and asserted, and the wording is asserted against the post.
 """
 import inspect
 import sys
@@ -21,10 +17,10 @@ from verification_loop import solve  # noqa: E402
 
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 CAP = inspect.signature(solve).parameters["max_attempts"].default
-assert CAP == 5 and "an attempt cap, five by default in post 11's companion" in BODY
-for phrase in ["three tasks in a row ending unverified is a stalled run",
-               "The outer detector must watch the inner loop's **outcome**, not its activity",
-               "| (3) budget | a per-task share, or a draw against a shared pool | the run ceiling"]:
+assert CAP == 5 and "a cap on attempts, five by default in post 11's project" in BODY
+for phrase in ["Three tasks in a row that end unverified are a stalled run",
+               "Let it read the inner loop's **outcome** instead",
+               "| (3) budget | a share for this task | the ceiling of the run"]:
     assert phrase in BODY, phrase
 
 fig = Figure(
@@ -90,5 +86,5 @@ fig.outline(BUD, "border", width=1, radius=8)
 fig.text(56, 450, "one run budget, exit (3) for both: a fixed share per task, or a shared pool with a per-task cap",
          "label")
 
-fig.caption("Busy retries change the state on every pass; only the outcome tells the outer loop whether it moved.")
+fig.caption("Busy retries change something on every pass. Only the outcome says whether the work moved.")
 fig.write()

@@ -1,10 +1,9 @@
-"""Post 19, what you compare decides what you detect: three stall signals over four scripted traces.
+"""Post 19: what you compare decides which stall you notice.
 
-Each turn of a trace records the tool call the agent made, the state of the working tree after it (a hash of
-the files), and the verifier's score (failing tests). Each detector fires when the last three values of its
-signal are identical: the tool-call signature (the companion's own `_signature` from post 03's snippets/project/agent-loop,
-imported unchanged), the effect on disk, and the verifier's score. The traces are scripted, not
-measured. Standard library only.
+Four scripted traces, three signals. For each turn we keep the tool call that the agent made, a hash of the files
+afterwards, and the number of failing tests. A detector fires when the last three values of its signal are the same.
+Read the output row by row: each signal misses a stall that the next one finds. The traces are invented, and the
+signature function comes unchanged from the project of post 03.
 """
 import hashlib
 import json

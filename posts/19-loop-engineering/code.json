@@ -1,0 +1,36 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-019",
+  "questions": [
+    {
+      "id": "hrn-019-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o2"
+      ],
+      "section": "4",
+      "est_minutes": 12,
+      "tags": [
+        "reserve",
+        "budget"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`drive` makes a row of model calls under a token ceiling. It looks at the ceiling after each call, so it can go over it. Repair it: a call must not be made if its request and the longest possible reply might take the spend past the ceiling. Reaching the ceiling exactly is allowed. Charge each call with the reply that really came. The return value stays `(stop, calls, spent)`.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def drive(calls, budget, max_reply):\n    \"\"\"Make the calls in order under a token ceiling. Each call is a pair (request, reply) of token counts.\n    The size of a reply is known only after its call, and no reply is longer than max_reply.\n    Return (stop, calls, spent). stop is \"completed\" when every call was made, and \"budget\" when the\n    loop stopped early. calls is the number of calls made, and spent the tokens that they really used.\"\"\"\n    spent = made = 0\n    for request, reply in calls:\n        spent += request + reply\n        made += 1\n        if spent >= budget:                      # too late: this call has been paid for\n            return \"budget\", made, spent\n    return \"completed\", made, spent\n",
+      "solution": "def drive(calls, budget, max_reply):\n    \"\"\"Make the calls in order under a token ceiling. Each call is a pair (request, reply) of token counts.\n    The size of a reply is known only after its call, and no reply is longer than max_reply.\n    Return (stop, calls, spent). stop is \"completed\" when every call was made, and \"budget\" when the\n    loop stopped early. calls is the number of calls made, and spent the tokens that they really used.\"\"\"\n    spent = made = 0\n    for request, reply in calls:\n        if spent + request + max_reply > budget:     # the reply is unknown, so assume the longest one\n            return \"budget\", made, spent\n        spent += request + reply                     # charge what was really used\n        made += 1\n    return \"completed\", made, spent\n",
+      "tests": "assert drive([(60, 10), (20, 5)], 200, 30) == (\"completed\", 2, 95)\nassert drive([(60, 10), (20, 5)], 120, 30) == (\"completed\", 2, 95), \"70 + 20 + 30 reaches the ceiling and does not cross it\"\nassert drive([(60, 10), (20, 5)], 119, 30) == (\"budget\", 1, 70), \"the longest reply would not fit\"\nassert drive([(120, 0)], 100, 0) == (\"budget\", 0, 0), \"a first call that does not fit is never made\"\nassert drive([], 10, 5) == (\"completed\", 0, 0)\nCALLS = [(30, 4), (70, 9), (10, 0), (90, 12), (40, 7)]\nfor budget in range(0, 400, 7):\n    stop, made, spent = drive(CALLS, budget, 12)\n    assert spent <= budget, (budget, spent)\n    assert spent == sum(a + b for a, b in CALLS[:made]), \"charge the real replies\"\n    assert (stop == \"completed\") == (made == len(CALLS))\n    if stop == \"budget\":\n        assert spent + CALLS[made][0] + 12 > budget, \"stopped although the next call was safe\"\nprint(\"ok\")\n",
+      "entry": "python solution_and_tests.py",
+      "expected_output": "ok\n",
+      "explanation": "Before the call you know the request and not the reply, so you reserve for the longest one. Afterwards you charge the real reply, and what you reserved too much is free for the next call. If you charged the reserve instead, the loop would stop too early.",
+      "hints": [
+        "Move the check in front of the spend.",
+        "Two different numbers are at work: what a call might cost, and what it did cost."
+      ]
+    }
+  ]
+}

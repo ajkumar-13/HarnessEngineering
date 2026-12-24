@@ -1,9 +1,9 @@
-"""Post 19, the engineered loop: four layered exits around any step function, driven by four scripted runs.
+"""Post 19: a loop with four ways out, driven by four scripted runs.
 
-`run_loop` checks exit (1) first, then exit (3) in arrears (after the spend, as the companion in
-post 03's snippets/project/agent-loop does), then exit (4) over a window of three identical states, and takes exit (2) when its
-`for` runs out. The stop reasons are the series' spellings: completed, max_iters, budget, no_progress.
-Each scripted run is written to reach one exit. Standard library only.
+`run_loop` works with any step function. After each step it looks at the goal, exit (1), then at the budget, exit (3),
+then at the last three states, exit (4). Exit (2) is the end of the `for` statement. The budget is checked after the
+money has been spent, which layered_loop.py repairs. Each scripted run is written to reach one exit: look for the four
+different stop reasons in the output.
 """
 
 

@@ -191,5 +191,5 @@
 <rect x="40" y="424" width="880" height="40" rx="8" class="f-neutral-soft"/>
 <rect x="40" y="424" width="880" height="40" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="56" y="448" class="t-label" data-w="616">one run budget, exit (3) for both: a fixed share per task, or a shared pool with a per-task cap</text>
-<text x="40" y="504" class="t-note" data-w="672">Busy retries change the state on every pass; only the outcome tells the outer loop whether it moved.</text>
+<text x="40" y="504" class="t-note" data-w="639">Busy retries change something on every pass. Only the outcome says whether the work moved.</text>
 </svg>

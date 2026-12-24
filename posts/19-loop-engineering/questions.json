@@ -18,38 +18,38 @@
         "guard-exit"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A run stops and its trace names the exit that fired. Which exit, on its own, means the task was done?",
+      "updated": "2026-12-24",
+      "prompt": "Four agents worked through the night, each on a parish register of 300 pages. In the morning you have time to look at three of the four. Which run can wait?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Exit (1), a final answer that a check against ground truth confirmed.",
+          "text": "The one that ended on a final answer, after a script had compared all 300 pages with the scans' page list.",
           "correct": true,
-          "feedback": "Right. It is the intended exit, and the only one that means success; the other three are guards."
+          "feedback": "Right. This is exit (1) with a check behind it. The others were stopped by a guard."
         },
         {
           "key": "b",
-          "text": "Exit (4), no progress, because the agent had nothing left to change.",
+          "text": "The one that ended on `no_progress`, because there was nothing left for it to change.",
           "correct": false,
-          "feedback": "No progress means the run was busy without moving: a stall, not a finished task."
+          "feedback": "`no_progress` says that nothing moved. It does not say that nothing was left to do."
         },
         {
           "key": "c",
-          "text": "Exit (2), the iteration cap, because the run used the turns it was given.",
+          "text": "The one that ended on `max_iters`, because it used every turn that it was given.",
           "correct": false,
-          "feedback": "The cap is the backstop for a run that did not converge; using all the turns says nothing about the work."
+          "feedback": "Using up the turns says nothing about the pages. The cap stops a run that did not arrive in time."
         },
         {
           "key": "d",
-          "text": "Exit (3), budget, when the spend reached exactly what the task was worth.",
+          "text": "The one that ended on `budget`, because it spent just what the job was worth.",
           "correct": false,
-          "feedback": "The budget guard stops a run that ran out of what it was worth to finish; it caught the run rather than ending it."
+          "feedback": "The budget limits the spend. It cannot tell whether page 300 was reached."
         }
       ],
-      "explanation": "Exit (1) is the intended exit, confirmed by verification; exits (2), (3) and (4) are guards, and a run that takes one did not finish and owes the next run a resumable position.",
+      "explanation": "Only exit (1), with a check behind it, says that the work is done. The other three are guards. A run that ends on one of them did not finish, however good its last message sounds.",
       "hints": [
-        "Three of the four exits exist to catch a run that is not converging."
+        "Three of the four exits exist to catch a run that is getting nowhere."
       ]
     },
     {
@@ -67,39 +67,39 @@
         "misreporting"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A loop checks, after each model call, the budget first and the final answer second. On iteration 9 the model returns a correct, verified answer, and that call takes the spend past the ceiling. What does the run report, and why does it matter?",
+      "updated": "2026-12-24",
+      "prompt": "Last month 200 runs were started, and 30 of them are listed as `budget`. You open these 30 and find that 12 end with a complete answer that has passed its check. What is the most likely fault in the loop?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "`budget`: a guard exit is reported for a run that had finished, and its verified answer is thrown away.",
+          "text": "After each call it looks at the budget first, and at the final answer second.",
           "correct": true,
-          "feedback": "Right. Checking a guard before the goal cuts off a run that has just succeeded, which is why exit (1) is checked first."
+          "feedback": "Right. The last call did both things at once, finish the work and cross the line, and the loop reported the first match."
         },
         {
           "key": "b",
-          "text": "`completed`: the final answer always takes precedence whatever order the checks run in.",
+          "text": "Its ceiling is too high, so the runs go on after they have finished.",
           "correct": false,
-          "feedback": "Precedence is exactly what the order decides; with the budget checked first, the budget fires first."
+          "feedback": "A run that goes on after its answer would not end with that answer. And a higher ceiling makes `budget` rarer."
         },
         {
           "key": "c",
-          "text": "`no_progress`: the answer is a turn with no tool call, so nothing changed.",
+          "text": "Its stall detector has a window that is too narrow.",
           "correct": false,
-          "feedback": "No progress compares repeated signatures across a window; one answer turn does not fire it."
+          "feedback": "A stall would be reported as `no_progress`, and these runs say `budget`."
         },
         {
           "key": "d",
-          "text": "`max_iters`: the iteration that crossed the budget counts as the last allowed turn.",
+          "text": "It counts each retry as an iteration.",
           "correct": false,
-          "feedback": "The cap fires only when the `for` statement runs out of turns, which it has not at iteration 9 of a larger cap."
+          "feedback": "That uses up the turns, so these runs would end as `max_iters`."
         }
       ],
-      "explanation": "The goal is checked first so that a run that has just succeeded is not cut off by a guard tripped by the same call; in the wrong order the trace says `budget` for a finished task.",
+      "explanation": "One call can finish the job and cross the ceiling. If the loop looks at the budget first, it reports `budget` for work that is done, and the caller may throw the answer away. So the final answer is checked first after a call.",
       "hints": [
-        "Which check runs first, and does it look at the answer?",
-        "What does the trace say when a guard fires on the same call that succeeded?"
+        "Both conditions were true after the same call.",
+        "Which of them did the loop look at first?"
       ]
     },
     {
@@ -118,32 +118,32 @@
         "reserve"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Put the steps of one turn of this post's controller, wrapped around the loop of post 03, in the order they happen.",
+      "updated": "2026-12-24",
+      "prompt": "A loop runs under this post's controller, with 12 turns and a ceiling of 100,000 tokens. Turn 9 begins with 80,000 tokens spent, and the next request has 9,000. The provider is overloaded at first. When the answer comes, it asks for the same tool call as turns 7 and 8 did. Put the events of turn 9 in order.",
       "items": [
         {
           "key": "a",
-          "text": "Take exit (2) if no turns are left."
+          "text": "The `for` statement finds that a turn is left."
         },
         {
           "key": "b",
-          "text": "Take exit (3) if the next call would cross the ceiling."
+          "text": "The controller adds 9,000 to 80,000 and lets the call pass."
         },
         {
           "key": "c",
-          "text": "Make the model call."
+          "text": "The provider answers with status 529, and the controller waits."
         },
         {
           "key": "d",
-          "text": "Take exit (1) if the response is a final answer."
+          "text": "The same request is sent again and gets an answer."
         },
         {
           "key": "e",
-          "text": "Take exit (4) if the last three tool-call signatures are identical."
+          "text": "The loop sees that the answer is not a final one."
         },
         {
           "key": "f",
-          "text": "Run the tools and append the results."
+          "text": "The loop finds three equal signatures and ends the run, and the tool is not started."
         }
       ],
       "answer": [
@@ -155,10 +155,10 @@
         "f"
       ],
       "partial_credit": true,
-      "explanation": "The `for` statement's bound and the reserve check run before the call; after it, the final answer is checked first, then no progress, and only then do the tools run.",
+      "explanation": "Turns and budget are checked before the call. The retry happens inside the call, so it stays part of turn 9. After the call the loop looks for a final answer first and for a stall second, and both come before the tools are run.",
       "hints": [
-        "Which checks can only be made before money is spent?",
-        "After the call, which exit must not be cut off by a guard?"
+        "Which checks have to happen before money is spent?",
+        "The retry belongs to the call and not to the loop."
       ]
     },
     {
@@ -176,8 +176,8 @@
         "arrears"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Request $n$ of a run sends $5{,}000 + 2{,}000(n - 1)$ input tokens, and the ceiling is 100,000. Loop A checks `spent >= ceiling` after each call; loop B refuses a call when `spent + next > ceiling`. How many tokens has each spent when it stops?",
+      "updated": "2026-12-24",
+      "prompt": "Request $n$ of a run sends $5{,}000 + 2{,}000(n - 1)$ input tokens, and the ceiling is 100,000. We count input tokens only. Loop A stops after a call when `spent >= ceiling`. Loop B refuses a call when `spent + next > ceiling`. How many tokens has each loop spent when it stops?",
       "answer": {
         "parts": [
           {
@@ -194,11 +194,11 @@
           }
         ]
       },
-      "precision_note": "Cumulative after $n$ calls: $5{,}000n + 1{,}000n(n - 1)$: 77,000 after 7, 96,000 after 8, 117,000 after 9. A stops after call 9 at 117,000; B refuses call 9 (21,000) at 96,000 because $96{,}000 + 21{,}000 > 100{,}000$.",
-      "explanation": "The arrears loop overshoots by the whole of the late, expensive call that crossed the line (17% here); the reserved loop stops below the ceiling, before that call is made.",
+      "precision_note": "Total after $n$ calls: $5{,}000n + 1{,}000n(n - 1)$. That is 77,000 after 7, 96,000 after 8 and 117,000 after 9. A stops after call 9 at 117,000. B refuses call 9 (21,000) at 96,000, because $96{,}000 + 21{,}000 > 100{,}000$.",
+      "explanation": "Loop A overshoots because it notices the ceiling only after the call that crossed it, here by 17%. Loop B stops before that call.",
       "hints": [
-        "Write the running total after each call.",
-        "A stops on the first total at or past 100,000; B stops on the first call whose size would take the total past it."
+        "Write down the running total after each call.",
+        "A stops at the first total of 100,000 or more. B stops before the first call that would take the total past it."
       ]
     },
     {
@@ -216,18 +216,18 @@
         "pricing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "At the Claude Sonnet 4.6 rates the post uses (3 dollars per million input tokens, 0.30 dollars per million cache-read tokens, 15 dollars per million output tokens), a run sends 199,500 input tokens, of which 150,000 are read from the cache, and generates 6,000 output tokens. Ignore cache writes. What does it cost, in dollars?",
+      "updated": "2026-12-24",
+      "prompt": "On Claude Sonnet 4.6, a million input tokens cost 3 dollars, a million tokens read from the cache 0.30 dollars, and a million output tokens 15 dollars. A run sends 199,500 input tokens, of which 150,000 are read from the cache, and it writes 6,000 output tokens. Leave out the cost of storing text in the cache. What does the run cost, in dollars?",
       "answer": {
         "value": 0.2835,
         "tolerance": 0.005,
         "unit": "dollars"
       },
       "precision_note": "$49{,}500 \\times 3 + 150{,}000 \\times 0.30 + 6{,}000 \\times 15$ dollars per million: $0.1485 + 0.045 + 0.09 = 0.2835$. All input at the full rate gives 0.6885; leaving out the output gives 0.1935.",
-      "explanation": "The same token count can cost very different amounts depending on the mix: cache reads are a tenth of the input rate and output five times it, which is why a token ceiling is a proxy for a money ceiling, set from money.",
+      "explanation": "The three kinds of token have three prices, so the same number of tokens can cost very different amounts. That is why a token ceiling only stands in for a money ceiling, and why its size should be chosen from the money.",
       "hints": [
-        "Split the input into the cached and the uncached part.",
-        "Price each of the three classes at its own rate and add."
+        "Split the input into the part from the cache and the rest.",
+        "Give each of the three parts its own price, and add them up."
       ]
     },
     {
@@ -245,8 +245,8 @@
         "budget-allocation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A run ceiling of 240,000 tokens is split across eight tasks that turn out to need 14,000, 22,000, 41,000, 18,000, 27,000, 35,000, 16,000 and 20,000 tokens. Under a fixed per-task share, how many tasks fail, and how many tokens of the shares given to the tasks that succeed go unused? Under a shared pool with a per-task cap of a fifth of the ceiling, how many fail?",
+      "updated": "2026-12-24",
+      "prompt": "A ceiling of 240,000 tokens has to serve eight tasks. They turn out to need 14,000, 22,000, 41,000, 18,000, 27,000, 35,000, 16,000 and 20,000 tokens. First give every task the same fixed share. How many tasks fail, and how many tokens stay unused in the shares of the tasks that succeed? Then use a shared pool in which one task may take at most a fifth of the ceiling. How many tasks fail now?",
       "answer": {
         "parts": [
           {
@@ -269,11 +269,11 @@
           }
         ]
       },
-      "precision_note": "Fixed share $240{,}000 / 8 = 30{,}000$: the 41,000 and 35,000 tasks fail; the six that succeed use 117,000 of $6 \\times 30{,}000 = 180{,}000$, leaving 63,000. The pool's cap is 48,000, above every task, and the total need of 193,000 fits in 240,000, so none fails.",
-      "explanation": "A fixed share is predictable and wasteful: two tasks fail while headroom sits unused. A capped pool spends the headroom and bounds the damage one pathological task can do to a fifth of the run.",
+      "precision_note": "Fixed share: $240{,}000 / 8 = 30{,}000$. The tasks with 41,000 and 35,000 fail. The other six use 117,000 of $6 \\times 30{,}000 = 180{,}000$, so 63,000 stay unused. In the pool the limit is 48,000, which is more than any task needs, and the sum of 193,000 fits into 240,000.",
+      "explanation": "A fixed share is easy to predict, and it wastes what the small tasks leave over. The pool uses the rest, and one hopeless task can cost at most a fifth of the run.",
       "hints": [
-        "Compute the share, then compare each task's need with it.",
-        "For the pool, check both the cap per task and the total."
+        "Work out the share, and compare each task with it.",
+        "For the pool, check the limit per task and also the sum."
       ]
     },
     {
@@ -291,18 +291,18 @@
         "iteration-cap"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A harness counts every model request, including each retry of a rate-limited call, against its iteration cap of 12. During a bad hour at the provider, what goes wrong, and what should the harness do instead? Answer in one or two sentences.",
+      "updated": "2026-12-24",
+      "prompt": "Since Tuesday evening, many runs of your harness end with `max_iters` at a cap of 12. In their traces you find only five or six answers from the model, and long rows of status 529 between them. What does the loop do wrong, and how do you repair it? Answer in one or two sentences.",
       "answer": {
-        "model": "Retries of transient errors eat the cap meant to bound work, so ordinary runs end as max_iters; count attempts apart from iterations, with a retry budget of their own, so a call retried twice is still one iteration.",
+        "model": "Each failed request is counted as an iteration, so the provider's bad evening uses up the cap that should limit work. Count the retries separately, with a limit of their own, so that a call that is retried still counts as one iteration.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?=(?:\\S+\\s+){5}\\S)(?![\\s\\S]*\\b(raise|increase|bump|lift|double)\\w*\\s+(the\\s+)?(iteration\\s+)?(cap|max_iters|limit|ceiling)\\b)(?![\\s\\S]*\\b(treat|count)\\w*\\s+(the\\s+|a\\s+|each\\s+)?(429|rate[- ]limit\\w*|error|failure)s?\\s+as\\s+(an?\\s+)?(exit|stop)\\b)(?![\\s\\S]*\\b(don'?t|do not|never|shouldn'?t|should not|no need to)\\s+(separate|split|count\\w*\\s+(them|retries|attempts)\\s+(apart|separately))\\b)(?![\\s\\S]*\\b(nothing|no)\\s+(separate|distinct)\\w*(\\s+\\w+)?\\s+((is|are)\\s+)?(needed|required|necessary)\\b)(?![\\s\\S]*\\bno need (for|of)\\b)(?=[\\s\\S]*\\b(cap|max_iters|iterations?|turns?|work)\\b)(?=[\\s\\S]*(\\b(separate\\w*|apart|distinct|split)\\b|\\bown\\s+(counter|budget|limit|ceiling|count)\\b|\\bretry\\s+(budget|limit|cap|ceiling|counter)\\b|\\battempts?\\s+(counter|count|budget|limit|cap|ceiling)\\b|\\b(not|never|don'?t|do not|without|stop)\\s+(count\\w*|charg\\w*)\\s+(the\\s+|its\\s+|each\\s+)?(retr\\w*|attempts?|failed (calls|requests))\\s+(against|toward\\w*|to|as)\\b|\\bone iteration\\b|\\bsame iteration\\b|\\bsingle iteration\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?=(?:\\S+\\s+){5}\\S)(?![\\s\\S]*(?<!not )(?<!not to )(?<!don't )(?<!never )(?<!without )(?<!than )(?<!instead of )\\b(rais(e|ing)|increas(e|ing)|bump(ing)?|lift(ing)?|doubl(e|ing)|higher|bigger|larger)\\s+(\\w+\\s+){0,2}?(cap|max_iters|limit on turns|number of (turns|iterations))\\b)(?![\\s\\S]*\\b(cap|budget|limit)( of 12)? is too (small|low|tight)\\b)(?![\\s\\S]*\\b(remov(e|ing)|delet(e|ing)|drop(ping)?|switch off)\\s+the\\s+(iteration\\s+)?cap\\b)(?![\\s\\S]*\\b(stop|end|exit|abort)\\w*\\s+(the\\s+run\\s+)?(at|on|after)\\s+(the\\s+)?(first|every|each|any)\\s+(529|error|failure|failed)\\b)(?![\\s\\S]*\\b(don'?t|do not|never|shouldn'?t|should not|no need to)\\s+(separate|split|(count|track)\\w*\\s+(\\w+\\s+){0,2}?(separately|apart|on their own))\\b)(?![\\s\\S]*\\b(are|were|is)\\s+(not|never)\\s+(being\\s+)?(counted|charged)\\b)(?![\\s\\S]*\\b(loop|harness|it)\\s+(already\\s+)?(counts|tracks|keeps)\\s+(\\w+\\s+){1,3}?(separately|apart)\\b)(?![\\s\\S]*\\bcount\\w*\\s+(\\w+\\s+){1,3}?together\\b)(?![\\s\\S]*(?<!only )\\b(each|every|failed|the|a)\\s+(\\w+\\s+)?(retry|retries|attempts?|requests?|errors?|529s?)\\s+(should|must|has to|have to)\\s+(also\\s+)?(use|cost|count|be counted)\\b(?!\\s+(separately|apart|on|only|once|in)))(?![\\s\\S]*\\b(they|retries|attempts|requests|it)\\s+(should|must|have to|need to)\\s+(also\\s+)?(count|be counted)\\s+(as|against|towards?)\\b)(?![\\s\\S]*\\bas (its|their) own (iterations?|turns?)\\b)(?![\\s\\S]*(?<!not )(?<!n't )(?<!never )\\bcount\\s+(them|it|retries|attempts)\\s+as\\s+(\\w+\\s+)?(turns?|iterations?)\\b)(?![\\s\\S]*\\b(time limit|schedule)\\b)(?![\\s\\S]*\\bnot separately\\b)(?![\\s\\S]*\\bbelongs? to the (iterations?|turns?)\\b)(?![\\s\\S]*\\b(another|different|other|second)\\s+(provider|model)\\b)(?![\\s\\S]*\\b(which|that|this) is (right|correct|fine)\\b)(?=[\\s\\S]*(\\b(retr(y|ies|ied|ying)|re-?tries|attempts?|529s?|failed|failures?|errors?|overload\\w*|outage|requests?)\\b[^.;!?\\n]*?\\b(count\\w*|charg\\w*|us(e|es|ed|ing)|burn\\w*|eat\\w*|ate|cost\\w*|spend\\w*|spent|consum\\w*|increment\\w*|increas\\w*|advanc\\w*|treat\\w*|tak(e|es|ing)|fill\\w*|mix\\w*|goes up|go up|add\\w*|track\\w*|measur\\w*|exhaust\\w*|gone|confus\\w*|separate|shar(e|es|ed|ing)|lost|los(e|es|ing)|wast\\w*|book\\w*|place|cut\\w*|steal\\w*|swallow\\w*|reach\\w*|think\\w*|tell|same number|mistak\\w*|run out|split)\\b[^.;!?\\n]*?\\b(turns?|iterations?|cap|max_iters|counters?|for loop)\\b|\\b(retr(y|ies|ied|ying)|re-?tries|attempts?|529s?|failed|failures?|errors?|overload\\w*|outage|requests?)\\b[^.;!?\\n]*?\\b(turns?|iterations?|cap|max_iters|counters?|for loop)\\b[^.;!?\\n]*?\\b(count\\w*|charg\\w*|us(e|es|ed|ing)|burn\\w*|eat\\w*|ate|cost\\w*|spend\\w*|spent|consum\\w*|increment\\w*|increas\\w*|advanc\\w*|treat\\w*|tak(e|es|ing)|fill\\w*|mix\\w*|goes up|go up|add\\w*|track\\w*|measur\\w*|exhaust\\w*|gone|confus\\w*|separate|shar(e|es|ed|ing)|lost|los(e|es|ing)|wast\\w*|book\\w*|place|cut\\w*|steal\\w*|swallow\\w*|reach\\w*|think\\w*|tell|same number|mistak\\w*|run out|split)\\b|\\b(turns?|iterations?|cap|max_iters|counters?|for loop)\\b[^.;!?\\n]*?\\b(retr(y|ies|ied|ying)|re-?tries|attempts?|529s?|failed|failures?|errors?|overload\\w*|outage|requests?)\\b[^.;!?\\n]*?\\b(count\\w*|charg\\w*|us(e|es|ed|ing)|burn\\w*|eat\\w*|ate|cost\\w*|spend\\w*|spent|consum\\w*|increment\\w*|increas\\w*|advanc\\w*|treat\\w*|tak(e|es|ing)|fill\\w*|mix\\w*|goes up|go up|add\\w*|track\\w*|measur\\w*|exhaust\\w*|gone|confus\\w*|separate|shar(e|es|ed|ing)|lost|los(e|es|ing)|wast\\w*|book\\w*|place|cut\\w*|steal\\w*|swallow\\w*|reach\\w*|think\\w*|tell|same number|mistak\\w*|run out|split)\\b|\\b(count\\w*|charg\\w*|us(e|es|ed|ing)|burn\\w*|eat\\w*|ate|cost\\w*|spend\\w*|spent|consum\\w*|increment\\w*|increas\\w*|advanc\\w*|treat\\w*|tak(e|es|ing)|fill\\w*|mix\\w*|goes up|go up|add\\w*|track\\w*|measur\\w*|exhaust\\w*|gone|confus\\w*|separate|shar(e|es|ed|ing)|lost|los(e|es|ing)|wast\\w*|book\\w*|place|cut\\w*|steal\\w*|swallow\\w*|reach\\w*|think\\w*|tell|same number|mistak\\w*|run out|split)\\b[^.;!?\\n]*?\\b(retr(y|ies|ied|ying)|re-?tries|attempts?|529s?|failed|failures?|errors?|overload\\w*|outage|requests?)\\b[^.;!?\\n]*?\\b(turns?|iterations?|cap|max_iters|counters?|for loop)\\b|\\b(count\\w*|charg\\w*|us(e|es|ed|ing)|burn\\w*|eat\\w*|ate|cost\\w*|spend\\w*|spent|consum\\w*|increment\\w*|increas\\w*|advanc\\w*|treat\\w*|tak(e|es|ing)|fill\\w*|mix\\w*|goes up|go up|add\\w*|track\\w*|measur\\w*|exhaust\\w*|gone|confus\\w*|separate|shar(e|es|ed|ing)|lost|los(e|es|ing)|wast\\w*|book\\w*|place|cut\\w*|steal\\w*|swallow\\w*|reach\\w*|think\\w*|tell|same number|mistak\\w*|run out|split)\\b[^.;!?\\n]*?\\b(turns?|iterations?|cap|max_iters|counters?|for loop)\\b[^.;!?\\n]*?\\b(retr(y|ies|ied|ying)|re-?tries|attempts?|529s?|failed|failures?|errors?|overload\\w*|outage|requests?)\\b|\\b(turns?|iterations?|cap|max_iters|counters?|for loop)\\b[^.;!?\\n]*?\\b(count\\w*|charg\\w*|us(e|es|ed|ing)|burn\\w*|eat\\w*|ate|cost\\w*|spend\\w*|spent|consum\\w*|increment\\w*|increas\\w*|advanc\\w*|treat\\w*|tak(e|es|ing)|fill\\w*|mix\\w*|goes up|go up|add\\w*|track\\w*|measur\\w*|exhaust\\w*|gone|confus\\w*|separate|shar(e|es|ed|ing)|lost|los(e|es|ing)|wast\\w*|book\\w*|place|cut\\w*|steal\\w*|swallow\\w*|reach\\w*|think\\w*|tell|same number|mistak\\w*|run out|split)\\b[^.;!?\\n]*?\\b(retr(y|ies|ied|ying)|re-?tries|attempts?|529s?|failed|failures?|errors?|overload\\w*|outage|requests?)\\b))(?=[\\s\\S]*(\\bseparate(ly)?\\b|\\bapart\\b|\\bdistinct\\b|\\bsplit\\b|\\b(own|second|different|another|extra)\\s+(retry\\s+)?(counters?|budgets?|limits?|ceilings?|counts?|caps?|one|tally|maximum|variables?)\\b|\\bof\\s+(their|its)\\s+own\\b|\\bon\\s+(their|its)\\s+own\\b|\\btwo\\s+(different\\s+)?(counters|variables|counts|limits)\\b|\\b(retry|attempts?)\\s+(budget|limit|cap|counter|count)\\b|\\bonly\\s+(when|if|after|once|count|charge|an?\\b|answers?|the\\s+answer\\w*|repl(y|ies)|successful|completed|answered|real)|\\b(count|charge|increment|advance|move|use)\\w*\\s+(\\w+\\s+){0,4}?only\\b|\\b(not|never|don'?t|no longer|without|stop)\\s+(be\\s+|being\\s+)?(count|charg)\\w*\\b|\\b(exclud|leav|keep|tak)\\w*\\s+([\\w'-]+\\s+){0,6}?(out|from)\\b|\\b(one|same|single)\\s+(iteration|turn)\\b|\\b(inside|within)\\s+(the|a|one|each)\\s+(\\w+\\s+)?(turn|iteration|call)\\b|\\bonce\\s+(per|for each|for every)\\s+(\\w+\\s+)?(answer|call|reply)\\b|\\bnever\\s+(see|touch|mov)\\w*\\b))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "The iteration cap bounds the agent's work, not the provider's reliability. Counting attempts separately keeps a flaky hour from ending healthy runs on exit (2), and the retry budget, when spent, ends the run as an error rather than a fifth exit.",
+      "explanation": "The iteration cap limits the agent's work. It should not measure how reliable the provider is. With a separate counter, a bad evening costs waiting time and no turns. If the retries run out, the run ends as an error, which is what happened.",
       "hints": [
-        "What is the iteration cap meant to bound?",
-        "Give retries a counter of their own."
+        "What is the cap of 12 meant to limit?",
+        "Compare the number of answers with the number of requests."
       ]
     },
     {
@@ -320,18 +320,18 @@
         "stall-signal"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "An agent spends forty turns reading a different file on each turn and never edits anything. The harness's no-progress detector compares tool-call signatures over a window of three. Why does exit (4) never fire, and what would the detector have to compare to catch this stall? Answer in one or two sentences.",
+      "updated": "2026-12-24",
+      "prompt": "An agent looks through an archive. For thirty turns it opens a different document each time, and it writes nothing. Your stall detector compares a hash of the whole working folder over three turns, and the harness keeps its own log file in that folder. Why does the detector stay silent, and what do you change? Answer in one or two sentences.",
       "answer": {
-        "model": "Every call has different arguments, so no two signatures repeat and the window never collapses; comparing the effect on disk (the working tree is unchanged every turn), or the verifier's score, would catch it.",
+        "model": "The harness adds to its log on every turn, so the folder's hash is different each time. Leave the log out of the hash, or keep it in another folder, so that only the agent's own files are compared.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?=(?:\\S+\\s+){5}\\S)(?![\\s\\S]*(?<!no two )\\b(signatures?|calls?)\\s+(are|is)\\s+(all\\s+)?(the\\s+)?(same|identical)\\b)(?![\\s\\S]*\\b(widen|wider|larger|longer|bigger|shorter|smaller|narrow\\w*|lower|reduce)\\s+(the\\s+)?window\\b)(?![\\s\\S]*\\b(compare|use|check|fingerprint)\\w*\\s+(only\\s+)?(just\\s+)?(the\\s+)?tool\\s+names?\\b)(?=[\\s\\S]*\\b(differ\\w*|different|varies|vary\\w*|unique|distinct|new (file|path|argument)\\w*|never (repeat|the same|identical|match)\\w*|not (repeat\\w*|the same|identical)|no two)\\b)(?=[\\s\\S]*\\b(disk|working tree|work tree|repo\\w*|file ?system|diffs?|commits?|effects?|hash\\w*|verifier|score|tests?|failing|changed?|edits?|outcome|progress (signal|measure))\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|i think|i guess|might be|could be)\\b)(?=(?:\\S+\\s+){5}\\S)(?![\\s\\S]*(?<!not )\\b(widen\\w*|wider|larger|longer|bigger|shorter|smaller|narrow\\w*|lower|reduc\\w*|increas\\w*)\\s+(\\w+\\s+){0,2}?window\\b)(?![\\s\\S]*\\bwindow\\b[^.;]*\\btoo\\s+(short|long|small|narrow|wide)\\b)(?![\\s\\S]*\\b(log|log ?file)\\s+(is|stays|remains)\\s+(always\\s+)?(the same|identical|unchanged)\\b)(?![\\s\\S]*\\blog\\s+(\\w+\\s+)?(does not|doesn'?t|never)\\s+(change|grow|differ)\\w*)(?![\\s\\S]*\\b(don'?t|do not|never|should not|shouldn'?t|must not|no need to)\\s+(exclud|ignor|leav|remov|mov|skip|filter|separat|tak|omit)\\w*)(?![\\s\\S]*\\b(hash|compare|watch)\\w*\\s+only\\s+the\\s+log\\b)(?![\\s\\S]*\\b(mov|remov|exclud|ignor|leav|skip)\\w*\\s+(out\\s+)?(the\\s+)?(\\w+\\s+)?(agent|documents?)\\b(?!'))(?![\\s\\S]*\\b(compar|us|watch|look)(e|es|s|ing)?\\s+(only\\s+)?(at\\s+)?(the\\s+|new\\s+)?(tool\\s+)?(calls?|signatures?)\\b)(?![\\s\\S]*\\blook\\w*\\s+for\\s+(new\\s+)?errors\\b)(?![\\s\\S]*\\bsignature\\b[^.;]*\\bwould\\b)(?![\\s\\S]*\\b(does not|doesn'?t)\\s+matter\\b)(?![\\s\\S]*\\bmov\\w*\\s+the\\s+agent'?s?\\b)(?![\\s\\S]*\\bhash\\s+the\\s+log\\s+only\\b)(?![\\s\\S]*\\bkeep\\s+(the\\s+log|it)(\\s+in\\s+the\\s+hash\\b|\\s*([.;]|$)))(?![\\s\\S]*\\bagent\\s+(itself\\s+)?(changes|writes|updates|edits|touches)\\s+(to\\s+|in\\s+)?(the|its)\\s+(own\\s+)?log\\b)(?![\\s\\S]*\\btoo\\s+(large|big|slow)\\b|\\bskip\\s+every\\b)(?![\\s\\S]*\\b(right|correct)\\s+to\\s+stay\\b|\\breal progress\\b)(?![\\s\\S]*\\b(delet|remov|drop|switch)\\w*\\s+(off\\s+)?the\\s+detector\\b)(?![\\s\\S]*\\bshould\\s+be\\s+added\\s+to\\s+the\\s+hash\\b|\\badd\\w*\\s+(the|a)\\s+log\\s+to\\s+the\\s+hash\\b)(?![\\s\\S]*\\bkeep\\s+the\\s+log\\s+in\\s+the\\s+(\\w+\\s+)?folder\\b)(?=[\\s\\S]*(\\blogs?(files?|ging)?\\b|\\blogfiles?\\b))(?=[\\s\\S]*(\\b(chang|differ|longer|alter|grow|grew|updat|new|writ|wrote|append|add|modif|touch|vari|unique|gets?\\b|fresh|entr|mov|rewrit|shift)\\w*|\\b(never|no)\\s+(the\\s+)?(same|equal|repeat\\w*|match\\w*|twice|two)\\b))(?=[\\s\\S]*(\\b(exclud|ignor|omit|skip|filter|exempt|drop)\\w*\\b|\\b(leav|keep|tak|mov)\\w*\\s+([\\w']+\\s+){0,6}?(out|away|outside|elsewhere)\\b|\\b(mov|put|stor|writ|keep|sav|plac|liv|belong|go)\\w*\\s+([\\w']+\\s+){0,6}?(elsewhere|outside|somewhere else|(another|different|separate|other|own)\\s+(\\w+\\s+)?(folder|directory|place|location))\\b|\\b(without|except|everything but|all but|but not|apart from)\\s+(for\\s+)?(the\\s+|its\\s+|that\\s+|this\\s+)?logs?\\b|\\b(don'?t|do not|never|not|stop)\\s+(includ|hash|count|cover)\\w*\\s+(\\w+\\s+){0,2}?logs?\\b|\\bremov\\w*\\s+(the\\s+|its\\s+)?logs?\\s+(file\\s+)?from\\b|\\b(restrict|limit)\\w*\\s+the\\s+(hash|comparison|check)\\b|\\b(hash|compar|watch|check|track|look|cover)\\w*\\s+([\\w']+\\s+){0,4}?only\\b|\\bonly\\s+([\\w']+\\s+){0,2}?(hash|compar|watch|check|track|look)\\w*\\b|\\bonly\\s+(the\\s+)?(files?|agent|output|work)\\b|\\b(compar|watch|use|check|track|hash|cover)\\w*\\s+(\\w+\\s+){0,3}?(agent'?s?\\s+(own\\s+)?(files|output|work|edits)|results?|output)\\b))[\\s\\S]*\\S"
         ]
       },
-      "explanation": "A signature only catches exact repetition. Wandering produces varied calls that change nothing, which a comparison of the effect on disk, or of the verifier's score, detects.",
+      "explanation": "The log grows on every turn, so the hash of the folder is new every time, although the agent has changed nothing. A signal must cover the agent's work and leave out what the harness writes itself.",
       "hints": [
-        "What differs from one call to the next?",
-        "What stays the same across those forty turns?"
+        "Who writes into this folder, and when?",
+        "Would the hash be the same if the agent slept for three turns?"
       ]
     },
     {
@@ -349,39 +349,39 @@
         "stall-signal"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "An agent edits `parser.py` on every turn, each edit different, and the failing-test count stays at 3 for six turns. Which detector, firing when its last three values are identical, catches this stall?",
+      "updated": "2026-12-24",
+      "prompt": "An agent has to shorten a museum label to 60 words. On each of six turns it writes a different text into the file, and a script counts that each one is 14 words too long. Which detector notices the stall, if it fires on three equal values in a row?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "One that compares the verifier's score, the failing-test count.",
+          "text": "One that compares how many words the label is too long.",
           "correct": true,
-          "feedback": "Right. The work is genuinely different on every turn and changes the files, but it gets no closer; only the score shows that."
+          "feedback": "Right. This is the verifier's score, and it is the only value that stands still."
         },
         {
           "key": "b",
-          "text": "One that compares tool-call signatures.",
+          "text": "One that compares the tool calls with their arguments.",
           "correct": false,
-          "feedback": "Each edit has different arguments, so the signatures never repeat."
+          "feedback": "Each call carries a new text in its arguments, so no two are equal."
         },
         {
           "key": "c",
-          "text": "One that compares the working tree's hash after each turn.",
+          "text": "One that compares a hash of the file after each turn.",
           "correct": false,
-          "feedback": "Every edit changes the file, so the hash changes every turn and this detector stays silent."
+          "feedback": "The file changes on every turn, and its hash with it."
         },
         {
           "key": "d",
-          "text": "None is needed: the iteration cap will stop it in time.",
+          "text": "None of them, so this has to be left to the iteration cap.",
           "correct": false,
-          "feedback": "The cap stops it only after spending every remaining turn; the point of exit (4) is to stop a busy run earlier."
+          "feedback": "The cap would end the run too, but only when all its turns have been paid for."
         }
       ],
-      "explanation": "The three signals catch progressively more: the signature catches exact repeats, the effect on disk catches varied calls that change nothing, and only the score catches different work that gets no closer.",
+      "explanation": "Look at what stands still. The calls differ and the file differs, so neither the signature nor the file can show the stall. Only the distance to the goal is stuck.",
       "hints": [
-        "Which of the three values is actually stuck?",
-        "Check what each detector would see on three consecutive turns: the calls, the files, the test count."
+        "Which of the values is the same on every turn?",
+        "Write down the call, the file and the count for three turns."
       ]
     },
     {
@@ -399,50 +399,50 @@
         "retries"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Match each response a loop receives to what it should do with it.",
+      "updated": "2026-12-24",
+      "prompt": "A loop gets five messages, here in plain words. Match each one with what the loop should do.",
       "left": [
         {
           "key": "a",
-          "text": "429 `rate_limit_error` with a `retry-after` header"
+          "text": "\"Too many requests in this minute. Come back in 40 seconds.\""
         },
         {
           "key": "b",
-          "text": "429 from a monthly spend cap, with no `retry-after` header"
+          "text": "\"Your organisation has used up its money for this month.\""
         },
         {
           "key": "c",
-          "text": "400 `invalid_request_error` for a malformed request"
+          "text": "\"The field `messages` is missing from your request.\""
         },
         {
           "key": "d",
-          "text": "a turn whose `stop_reason` is `max_tokens`"
+          "text": "No complaint at all, but the answer breaks off in the middle of a word."
         },
         {
           "key": "e",
-          "text": "529 `overloaded_error`"
+          "text": "\"Our servers are very busy at the moment.\""
         }
       ],
       "right": [
         {
           "key": "p",
-          "text": "wait the interval the header gives, then retry"
+          "text": "wait for the time that was named, then send the request again"
         },
         {
           "key": "q",
-          "text": "stop as a budget stop: it keeps failing until access resumes"
+          "text": "stop, and report it as a budget problem"
         },
         {
           "key": "r",
-          "text": "stop and surface it: a harness bug that retrying cannot fix"
+          "text": "stop, and show it as a fault in the harness"
         },
         {
           "key": "s",
-          "text": "handle it as a truncated turn, not as an error or an answer"
+          "text": "treat it as a turn that was cut off, and neither as an error nor as an answer"
         },
         {
           "key": "t",
-          "text": "retry with bounded exponential backoff and a low attempt ceiling"
+          "text": "send it again a few times, with pauses that grow"
         },
         {
           "key": "u",
@@ -456,40 +456,10 @@
         "d": "s",
         "e": "t"
       },
-      "explanation": "Transient provider errors are retries, not exits; a spend-cap 429 and a 400 are not transient and retrying wastes time; a `max_tokens` stop is a turn outcome. No error response is a no-progress signal.",
+      "explanation": "Ask of each message whether waiting will help. It helps with a rate limit and with busy servers. It does not help with an empty account or with a request that is wrong. A cut-off answer is not a failure of the call. And none of the five says anything about a stall.",
       "hints": [
-        "Separate what the provider will fix by itself from what it will not.",
-        "One response is not an error at all."
-      ]
-    },
-    {
-      "id": "hrn-019-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o2"
-      ],
-      "section": "4",
-      "est_minutes": 12,
-      "tags": [
-        "reserve",
-        "budget"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "`drive` makes a sequence of calls under a token ceiling, but it checks the ceiling after each call, so it can cross it, and it stops even when the spend lands exactly on the ceiling. Fix it so that it refuses, before making it, any call that would take the spend past the ceiling, keeping the return value `(stop, calls, spent)`.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def drive(requests, budget):\n    \"\"\"Make the calls in `requests` (the input tokens each would send) in order, under a token\n    ceiling `budget`. Return (stop, calls, spent): stop is \"completed\" when every call was made\n    and \"budget\" when the loop stopped early; calls is the number of calls made, spent the tokens\n    they sent. The ceiling must never be crossed: stop BEFORE a call that would cross it.\"\"\"\n    spent = calls = 0\n    for need in requests:\n        spent += need\n        calls += 1\n        if spent >= budget:                      # checked after the call, in arrears\n            return \"budget\", calls, spent\n    return \"completed\", calls, spent\n",
-      "solution": "def drive(requests, budget):\n    \"\"\"Make the calls in `requests` (the input tokens each would send) in order, under a token\n    ceiling `budget`. Return (stop, calls, spent): stop is \"completed\" when every call was made\n    and \"budget\" when the loop stopped early; calls is the number of calls made, spent the tokens\n    they sent. The ceiling must never be crossed: stop BEFORE a call that would cross it.\"\"\"\n    spent = calls = 0\n    for need in requests:\n        if spent + need > budget:                # reserve: stop before the call that would cross\n            return \"budget\", calls, spent\n        spent += need\n        calls += 1\n    return \"completed\", calls, spent\n",
-      "tests": "REQS = [6_000 + 3_100 * k for k in range(14)]\nassert drive([6_000, 9_100, 12_200], 100_000) == (\"completed\", 3, 27_300)\nassert drive(REQS, 200_000) == (\"budget\", 10, 199_500)\nassert drive([50, 50], 100) == (\"completed\", 2, 100), \"reaching the ceiling exactly is not crossing it\"\nassert drive([120, 10], 100) == (\"budget\", 0, 0), \"a first call that would cross is never made\"\nassert drive([], 10) == (\"completed\", 0, 0)\nSIZES = [30, 70, 10, 90, 40]\nfor budget in range(0, 400, 7):\n    stop, calls, spent = drive(SIZES, budget)\n    assert spent <= budget, (budget, spent)\n    assert spent == sum(SIZES[:calls]), \"calls are made in order, none skipped\"\n    assert (stop == \"completed\") == (calls == len(SIZES))\n    if stop == \"budget\":\n        assert spent + SIZES[calls] > budget, \"stopped while the next call still fitted\"\nprint(\"ok\")\n",
-      "entry": "python solution_and_tests.py",
-      "expected_output": "ok\n",
-      "explanation": "Reserving before spending means comparing the spend plus the next call's size with the ceiling before the call is made; reaching the ceiling exactly is allowed, crossing it is not.",
-      "hints": [
-        "Move the check in front of the spend.",
-        "Compare `spent + need` with the ceiling, and decide whether equality is allowed."
+        "For which of them will the same request work a little later?",
+        "One of the five is not an error."
       ]
     },
     {
@@ -507,37 +477,37 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team runs a Ralph-style outer loop, one task from a spec per fresh context, and inside each task a verification loop that generates, runs the tests and retries. Design both loops' exits: say what each of the four exits means at each scale, how one run budget is split between tasks, and how the outer loop decides that the run has stalled.",
+      "updated": "2026-12-24",
+      "prompt": "A publisher wants 180 knitting patterns translated overnight. An outer loop takes one pattern after the other, each in a fresh context. For each pattern, an inner loop translates, lets a script compare the stitch counts with the original, and tries again if they differ. All patterns together may use 3.6 million tokens. Design the exits of both loops: say what each of the four exits means here, how you divide the tokens, and how the outer loop notices that the night has gone wrong.",
       "kind": "design",
-      "solution": "1. **Exit (1).** Inner: the step's tests pass. Outer: the acceptance gate passes on every criterion of the spec, run by the harness, not read from the agent's report.\n2. **Exit (2).** Inner: an attempt cap of a few attempts (post 11's companion defaults to five). Outer: a task cap across the run.\n3. **Exit (3).** Inner: a per-task share or a draw on a shared pool with a per-task cap; outer: the run ceiling, reserved before each call. A fixed share for interactive work, a capped pool for background runs.\n4. **Exit (4).** Inner: the same failure report repeating across a window. Outer: no new commit, or commits that alternate.\n5. **The stall.** The outer detector reads each task's outcome, not its activity: an inner loop that exhausts its attempts changes the state on every pass, so three tasks in a row ending unverified count as no progress, and the run stops with a handoff and an escalation.",
+      "solution": "1. **Exit (1).** Inner: the script finds the same stitch counts as in the original. Outer: all 180 patterns are verified. The harness counts them, and it does not ask the agent.\n2. **Exit (2).** Inner: a few attempts, for example five. Outer: a cap on the number of patterns taken up, such as 180 plus a few repeats.\n3. **Exit (3).** The average is 20,000 tokens for each pattern. Nobody is waiting, so a shared pool fits, with a cap for one pattern of perhaps 100,000. Each call takes its request and its longest allowed reply out of the pool before it is sent. A fixed share of 20,000 would also be possible: easier to predict, but every long pattern fails.\n4. **Exit (4).** Inner: the same difference in the stitch counts, three times in a row. Outer: several patterns in a row end unverified.\n5. **The bad night.** The outer loop reads the result of each pattern, verified or unverified. It does not look at how much was tried, because five failed attempts look very busy. After three unverified patterns in a row it stops, writes a handoff with the finished patterns, the open ones and the last failure report, and tells a person.",
       "rubric": [
         {
-          "criterion": "Defines exit (1) at both scales on ground truth, not the agent's report",
+          "criterion": "Ties exit (1) to the script's comparison and to a count by the harness, and not to the agent's word",
           "points": 2
         },
         {
-          "criterion": "Gives an inner attempt cap and an outer task cap",
+          "criterion": "Gives a cap on attempts inside and a cap on patterns outside",
           "points": 1
         },
         {
-          "criterion": "Chooses a budget split, fixed share or capped pool, with a reason",
+          "criterion": "Divides the 3.6 million tokens, by share or by pool with a cap, and gives a reason",
           "points": 2
         },
         {
-          "criterion": "Defines no progress at both scales with signals that fit each",
+          "criterion": "Names a stall signal for each loop that fits it",
           "points": 2
         },
         {
-          "criterion": "Makes the outer detector read inner outcomes rather than activity",
+          "criterion": "Lets the outer loop read results and not activity",
           "points": 3
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Each loop carries all four exits at its own scale; the hazard of composition is that a busy, failing inner loop looks like progress to an outer detector that watches activity.",
+      "explanation": "Each loop has all four exits at its own scale. The trap is the inner loop that fails busily: from outside its activity looks like progress, and only its result shows that nothing has been finished.",
       "hints": [
-        "Take the four exits one at a time, inner then outer.",
-        "What does an inner loop that fails five times look like from outside?"
+        "Go through the four exits, first for one pattern and then for the night.",
+        "What does a pattern that fails five times look like from outside?"
       ],
       "connects": [
         "hrn-011",
@@ -560,37 +530,37 @@
         "ceilings"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A scheduler relaunches a coding agent every ten minutes overnight on a queue of tickets. Each run has a 200,000-token ceiling and stops at it silently. In the morning the bill is ten times the expected figure and several tickets were half done twice. Diagnose what was missing and design what each run, and the system around it, should do.",
+      "updated": "2026-12-24",
+      "prompt": "A scheduler starts a coding agent every ten minutes, all night, on a list of tickets. Each run has a ceiling of 200,000 tokens and stops there without a word. In the morning the bill is ten times what you expected, and several tickets have been half done twice. What was missing? Design what each run should do, and what has to exist around the runs.",
       "kind": "critique",
-      "solution": "**Diagnosis.** The per-run ceiling held, but nothing bounded the number of runs, and a guard exit left nothing behind, so each relaunch started from the spec and redid partial work.\n\n**Per run.** Reserve before each call, so the ceiling is not crossed. On a guard exit, checkpoint on an iteration boundary (a commit), write a handoff file (spec, done, next, a checkable state) atomically and read it back, record the stop reason and the spend, and escalate when the reason warrants it.\n\n**Resumption.** The next run starts in a fresh context from the handoff, verifies the state against the repository, and continues from Next instead of from the spec.\n\n**Around the runs.** A per-period meter outside the loop that refuses to start a run once the night's spend reaches its cap, and, if several agents run at once, a per-fleet pool. Set the numbers from money, since a token ceiling is only a proxy.",
+      "solution": "**What was missing.** The ceiling for one run held. Nothing limited the number of runs. And a stopped run left nothing behind, so the next one started from the ticket and did the same work again.\n\n**Each run.** It reserves the request and the longest allowed reply before each call. When a guard stops it, it finishes the iteration, commits, and writes a handoff file (spec, done, next, and a state that can be checked). It writes the file under another name, renames it and reads it back. It records the reason and the spend, and it tells a person if the reason calls for one.\n\n**The next run.** It starts with a fresh context and reads the handoff. It compares the state with the repository, and it goes on from Next.\n\n**Around the runs.** A meter outside the loop adds up the night and refuses to start another run when the night's money is gone. If several agents work at once, they take their reservations out of one shared pool. The numbers come from money, because tokens have different prices.",
       "rubric": [
         {
-          "criterion": "Identifies that per-run ceilings do not bound the number of runs",
+          "criterion": "Says that a ceiling for one run does not limit the number of runs",
           "points": 2
         },
         {
-          "criterion": "Identifies the missing handoff as the cause of repeated work",
+          "criterion": "Names the missing handoff as the cause of the repeated work",
           "points": 2
         },
         {
-          "criterion": "Designs the guard exit: checkpoint, handoff read back, stop reason, escalation",
+          "criterion": "Designs the guard exit: a clean point, a handoff that is read back, the reason, a word to a person",
           "points": 3
         },
         {
-          "criterion": "Adds a per-period meter outside the loop, and a per-fleet pool where relevant",
+          "criterion": "Adds a meter for the night outside the loop, and a shared pool if agents run at the same time",
           "points": 2
         },
         {
-          "criterion": "Notes that a token ceiling is set from money",
+          "criterion": "Chooses the token ceiling from money",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "A guard exit is a handoff, not a full stop, and the ceiling inside a run cannot see how many runs there are; both failures show up only on the bill and in repeated work.",
+      "explanation": "The ceiling inside a run cannot see how many runs there are, and a run that stops without a note makes the next one start again. Neither shows up in the trace of a single run.",
       "hints": [
-        "Which ceiling held, and which did not exist?",
-        "What did each relaunch know about the run before it?"
+        "Which ceiling held, and which one did not exist?",
+        "What did each new run know about the one before it?"
       ]
     },
     {
@@ -608,38 +578,38 @@
         "spend"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "TechCrunch reported in June 2026 that Uber capped spending at 1,500 dollars per employee per agentic coding tool per month after using up its annual artificial intelligence (AI) budget in four months. Which kind of ceiling is that cap?",
+      "updated": "2026-12-24",
+      "prompt": "A language school pays for its 40 teachers' use of an AI assistant. Each teacher may use 25 euros a month, and an account that has reached the 25 euros cannot open a new chat until the first of the next month. Which kind of ceiling is this?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A per-agent, per-period meter outside the loop that counts across runs.",
+          "text": "One for each person and period, added up across all of that person's chats.",
           "correct": true,
-          "feedback": "Right. It bounds how much is spent across many runs in a month, which no per-run exit can see."
+          "feedback": "Right. It counts across chats, which no single run can do."
         },
         {
           "key": "b",
-          "text": "A per-run budget, exit (3) of each loop.",
+          "text": "One for each run, which is exit (3) inside the loop.",
           "correct": false,
-          "feedback": "A per-run budget stops one run; every run can respect it while the number of runs empties the budget."
+          "feedback": "That would stop one long chat. Here a hundred short chats reach the limit as well."
         },
         {
           "key": "c",
-          "text": "A per-fleet pool shared by concurrent agents.",
+          "text": "One for the fleet, which is a pool for all who work at once.",
           "correct": false,
-          "feedback": "A fleet pool bounds concurrent loops drawing on one budget; this cap is per person and per tool, over a month."
+          "feedback": "Nobody shares anything here: each of the 40 has an amount of their own."
         },
         {
           "key": "d",
-          "text": "An iteration cap, exit (2), applied to every session.",
+          "text": "An iteration cap, which is exit (2) for each chat.",
           "correct": false,
-          "feedback": "The cap bounds turns, not money, and it acts inside one run."
+          "feedback": "A cap counts turns in one run. This one counts euros over a month."
         }
       ],
-      "explanation": "The three ceilings sit in different places: per run inside the loop, per agent per period in a meter outside it, and per fleet in a shared pool. The Uber cap is the second kind.",
+      "explanation": "Ask what the ceiling adds up. Here it adds up all the chats of one person in one month. A ceiling for a run looks at one chat, and a pool for a fleet looks at everybody who is working at the same time.",
       "hints": [
-        "What does the cap count across?"
+        "What does the ceiling add up, and over how long?"
       ]
     },
     {
@@ -657,38 +627,38 @@
         "handoff"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A run stops on exit (3), budget, at iteration 10 of a migration, with ten of thirteen modules done. What should it leave so that a second run can finish the work?",
+      "updated": "2026-12-24",
+      "prompt": "An agent writes captions for the 900 photos of a village archive, and it commits after each photo. After photo 610 it stops with `budget`. What should it leave behind, so that a new run can finish the job tomorrow?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A checkpoint on an iteration boundary and a handoff file with the spec, what is done, what is next and a checkable state, read back after writing.",
+          "text": "The commit of photo 610, and a file with the task, what is done, what comes next and the name of that commit, read back after writing.",
           "correct": true,
-          "feedback": "Right. The second run starts in a fresh context, so the file, not the transcript, is what tells it where the work stands."
+          "feedback": "Right. The new run can compare the file with the repository, and then begin with photo 611."
         },
         {
           "key": "b",
-          "text": "The full transcript, so the second run can continue the conversation where it stopped.",
+          "text": "The whole transcript of today, so that tomorrow's run can continue the conversation at the point where it was stopped.",
           "correct": false,
-          "feedback": "The resumption is a fresh context; re-sending the whole history would start the second run at the size that exhausted the first."
+          "feedback": "Then tomorrow's first request is as large as today's last one, and the new budget goes the way of the old one."
         },
         {
           "key": "c",
-          "text": "The stop reason `budget` and the spend to date, which are enough to diagnose the stop.",
+          "text": "The word `budget` and the number of tokens spent, because together they explain exactly why the run has come to an end.",
           "correct": false,
-          "feedback": "The stop reason is necessary but not sufficient: without done and next, a person or a run re-derives the state from the trace."
+          "feedback": "They explain the end of the run. They do not say at which photo to begin."
         },
         {
           "key": "d",
-          "text": "Nothing: raising the ceiling and rerunning the task from the spec gives the same result.",
+          "text": "Nothing at all, because a run with a higher ceiling can take the task from the beginning and will reach the same result.",
           "correct": false,
-          "feedback": "Rerunning from the spec redoes the ten finished modules and forfeits everything the first run bought."
+          "feedback": "It would write 610 captions again, and you would pay for them again."
         }
       ],
-      "explanation": "The intended exit returns a result; a guard exit returns a result and a resumable position: a durable checkpoint and a handoff a fresh run can read.",
+      "explanation": "A run that a guard has stopped owes two things: the work at a clean point, and a note that a fresh run can check and follow. The transcript is too long for the one job, and the stop reason too short for the other.",
       "hints": [
-        "The second run does not see the first run's messages."
+        "Tomorrow's run does not see today's messages."
       ]
     }
   ]

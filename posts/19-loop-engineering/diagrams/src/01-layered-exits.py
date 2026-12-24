@@ -1,13 +1,9 @@
-"""Post 19, the hero: the loop with its four layered exits, in the order the post's controller checks them.
+"""Post 19, the hero: one turn of the loop with its four exits, in the order in which the post's controller checks them.
 
-Run from the series root:  uv run python posts/19-loop-engineering/diagrams/src/01-layered-exits.py
-Writes posts/19-loop-engineering/diagrams/01-layered-exits.svg.
-The loop of hrn_fig_design.md section 1 laid out as one turn from left to right: before the model call the turn
-bound (exit (2), the `for` statement) and the reserve check (exit (3), this post's change); after it the check the
-companion makes, exit (1) through a verification gate, then exit (4). Reason blue, act orange, observe green, every
-exit and check purple (gate); the red dashed path is where a doom loop goes without exit (4): on to the cap. The
-companion's defaults are read from post 03's snippets/project/agent-loop and asserted; the exit names, the order and what each exit
-leaves behind are asserted against the body and the snippet.
+Before the model call come the turn bound, exit (2), and the reserve, exit (3). After it come exit (1), behind a
+verification gate, and exit (4). Reason is blue, act orange, observe green, and every check and exit purple. The red
+dashed path is where a doom loop goes without exit (4). The defaults are read from post 03's project and asserted, and
+the order and what each exit leaves behind are asserted against the post.
 """
 import inspect
 import sys
@@ -26,10 +22,10 @@ DEFAULTS = {k: v.default for k, v in inspect.signature(run).parameters.items() i
 assert DEFAULTS["max_iters"] == 12 and DEFAULTS["no_progress_window"] == 3
 assert [s.value for s in StopReason] == ["completed", "max_iters", "budget", "no_progress"]
 assert "exit (3), reserved: stop BEFORE the call that would breach it" in SNIPPET
-for phrase in ["The companion of post 03 checks (1), (3) and (4) after each model call, in that order, and takes (2) "
-               "when its `for` statement runs out of turns.",
+for phrase in ["Post 03's project looks at (1), (3) and (4) after each model call, and takes (2) when its `for` "
+               "statement runs out of turns.",
                "Section 4 moves (3) in front of the call",
-               "**the intended exit returns a result; a guard exit returns a result and a resumable position.**",
+               "A guard exit returns a result *and* a place to resume from.",
                "| (4) no progress | the chosen stall signal repeats |"]:
     assert phrase in BODY, phrase
 
@@ -106,5 +102,5 @@ fig.arrow((mid[0], RY), (mid[0], EY + EH), color="error", dash="proj")
 fig.text((mid[0] + mid[3]) // 2, RY + 28, "without (4), a doom loop repeats the same call until (2) stops it",
          "label", anchor="middle", color="error")
 
-fig.caption("Only (1) means the work is done; a run caught by (2), (3) or (4) leaves a handoff to resume from.")
+fig.caption("Only (1) can mean that the work is done. (2), (3) and (4) leave a handoff to resume from.")
 fig.write()

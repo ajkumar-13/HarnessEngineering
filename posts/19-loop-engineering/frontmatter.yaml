@@ -3,11 +3,11 @@ slug: 19-loop-engineering
 title: "19 - Loop engineering: designing the loop that prompts the agent"
 summary: "A well-engineered loop carries layered exits: a verified final answer and three guards (an iteration cap, a budget reserved before it is spent, no-progress detection), each of which leaves a handoff a second run can resume from."
 date: 2026-08-29
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part IV - Scale and orchestration"
 level: intermediate
-reading_time: 23
+reading_time: 20
 tags: [harness-engineering, scale, loop-engineering, stop-conditions, budgets, retries]
 hero: diagrams/01-layered-exits.svg
 prerequisites: [hrn-003]
