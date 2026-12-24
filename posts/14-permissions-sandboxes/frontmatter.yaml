@@ -1,13 +1,13 @@
 id: hrn-014
 slug: 14-permissions-sandboxes
 title: "14 - Permissions, sandboxes, and security: the AI control plane"
-summary: "An agent with real tools is an attack surface and a blast radius: a deny-list hook stops the known-bad command, a sandbox bounds the rest, and declared permissions and gates that record which one fired make the bound checkable."
+summary: "What counts when an agent goes wrong is how far it can reach. We build a fence around the command tool, get past it with an interpreter and with a harmless-looking git command, and find the ways out that no command filter sees."
 date: 2026-08-09
-updated: 2026-10-15
+updated: 2026-12-24
 status: complete
 part: "Part III - Control and reliability"
 level: intermediate
-reading_time: 22
+reading_time: 19
 tags: [harness-engineering, control, security, sandbox, permissions, prompt-injection]
 hero: diagrams/01-sandbox-boundary.svg
 prerequisites: [hrn-013]

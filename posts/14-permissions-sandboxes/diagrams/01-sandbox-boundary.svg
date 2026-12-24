@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-01-sandbox-boundary-title" aria-describedby="hrn-01-sandbox-boundary-desc">
 <title id="hrn-01-sandbox-boundary-title">A sandbox bounds what a run can reach</title>
-<desc id="hrn-01-sandbox-boundary-desc">A purple frame labelled sandbox holds an orange bash tool card (named programs, inside /work, no network, time-limited, fresh each run) and a green workspace card, mounted and kept. Five red arrows leave the bash tool and each ends at a purple gate bar on the frame's right edge, named allow-list, path jail, network, resource limit and ephemeral runtime, with the word blocked beside each. Outside the frame, in neutral cards, what each keeps out of reach: every program not named; the home directory and other projects; the internet beyond the listed domains; the host's processor, memory and disk; and the next run.</desc>
+<desc id="hrn-01-sandbox-boundary-desc">A purple frame labelled sandbox holds an orange bash tool card (named programs, inside /work, listed domains, time-limited, fresh each run) and a green workspace card, mounted and kept. Five red arrows leave the bash tool and each ends at a purple gate bar on the frame's right edge, named allow-list, path jail, network, resource limit and ephemeral runtime, with the word blocked beside each. Outside the frame, in neutral cards, what each keeps out of reach: every program not named; the home directory and other projects; the internet beyond the listed domains; the host's processor, memory and disk; and the next run.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -141,14 +141,14 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="488">A sandbox bounds what a run can reach</text>
-<text x="40" y="76" class="t-subtitle" data-w="488">Five constraints sit on one frame; every reach past it ends at a gate.</text>
+<text x="40" y="76" class="t-subtitle" data-w="627">The plan: five limits on one frame. Each red arrow is an attempt that one of them stops.</text>
 <rect x="40" y="128" width="424" height="328" rx="8" class="w15 nofill s-purple" data-fit="skip"/>
 <text x="40" y="120" class="t-head f-purple-ink" data-w="70">sandbox</text>
 <rect x="72" y="152" width="176" height="224" rx="8" class="f-orange-soft s-orange-line w1"/>
 <text x="88" y="184" class="t-head" data-w="76">bash tool</text>
 <text x="88" y="216" class="t-label" data-w="115">named programs</text>
 <text x="88" y="240" class="t-label" data-w="82">inside /work</text>
-<text x="88" y="264" class="t-label" data-w="75">no network</text>
+<text x="88" y="264" class="t-label" data-w="98">listed domains</text>
 <text x="88" y="288" class="t-label" data-w="81">time-limited</text>
 <text x="88" y="312" class="t-label" data-w="96">fresh each run</text>
 <rect x="72" y="392" width="352" height="48" rx="8" class="f-green-soft s-green-line w1"/>
@@ -194,5 +194,5 @@
 <rect x="568" y="334" width="352" height="36" rx="8" class="card"/>
 </g>
 <text x="584" y="356" class="t-label" data-w="81">the next run</text>
-<text x="40" y="504" class="t-note" data-w="668">The workspace outlives the run, so a poisoned file written there is a channel the box does not close.</text>
+<text x="40" y="504" class="t-note" data-w="569">The workspace outlives the run, so a poisoned file written there reaches the next run.</text>
 </svg>

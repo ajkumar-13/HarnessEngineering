@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-014",
+  "questions": [
+    {
+      "id": "hrn-014-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1"
+      ],
+      "section": "1",
+      "est_minutes": 10,
+      "tags": [
+        "jail",
+        "resolve"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`inside` checks whether an argument stays in the jail. It takes the whole argument for one path, so `--output=../work-private/keys.txt` passes. Repair it for options of the form `--name=value`: here the *value* has to lie inside the jail. Other arguments are checked as before.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "from pathlib import Path\n\n\ndef inside(root: str, token: str) -> bool:\n    \"\"\"True if the argument `token` names a path inside the jail `root`.\"\"\"\n    jail = Path(root).resolve()\n    return (jail / token).resolve().is_relative_to(jail)\n",
+      "solution": "from pathlib import Path\n\n\ndef inside(root: str, token: str) -> bool:\n    \"\"\"True if the argument `token` names a path inside the jail `root`.\"\"\"\n    jail = Path(root).resolve()\n    if token.startswith(\"--\") and \"=\" in token:\n        token = token.split(\"=\", 1)[1]\n    return (jail / token).resolve().is_relative_to(jail)\n",
+      "tests": "import atexit\nimport shutil\nimport tempfile\nfrom pathlib import Path\n\nbase = Path(tempfile.mkdtemp()).resolve()\natexit.register(shutil.rmtree, base, ignore_errors=True)\njail = base / \"work\"\n(jail / \"src\").mkdir(parents=True)\n(base / \"work-private\").mkdir()\nroot = str(jail)\n\n# 1. ordinary arguments are judged as before\nassert inside(root, \"README.txt\")\nassert inside(root, \"src/../README.txt\")\nassert inside(root, \"--short\")\nassert not inside(root, \"../work-private/keys.txt\")\nassert not inside(root, str(base / \"work-private\"))\n\n# 2. an option whose value leads out is refused\nassert not inside(root, \"--output=../work-private/keys.txt\")\nassert not inside(root, \"--output=\" + str(base / \"work-private\" / \"keys.txt\"))\nassert not inside(root, \"--git-dir=..\")\n\n# 3. an option whose value stays inside is allowed\nassert inside(root, \"--output=src/changes.txt\")\nassert inside(root, \"--format=%h\")\n\n# 4. only the first equals sign separates name and value\nassert inside(root, \"--format=a=b\")\nassert not inside(root, \"--output=../a=b\")\n\n# 5. a file name with an equals sign is no option\nassert inside(root, \"a=b.txt\")\n\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "`git` reads `--output=...` as a name and a value, and the check has to read it in the same way. Taken as one path, the argument begins with a folder called `--output=..`, which would lie inside the jail. The repair covers this one form. An option such as `-o../file`, a setting in a file, or a path that the program builds by itself still gets past, so the wrapper remains a pre-filter.",
+      "hints": [
+        "Which part of `--output=../x` does the program use as a path?",
+        "Split at the first `=` only, and only if the argument begins with `--`."
+      ]
+    }
+  ]
+}

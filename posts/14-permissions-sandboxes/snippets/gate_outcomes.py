@@ -1,11 +1,12 @@
-"""Post 14, section 5: four gates in a row, and a trace that can say which one fired.
+"""Four gates in a row, and a trace that can say which of them stopped a call.
 
-Each call passes the deny-list hook of post 13's companion (its hooks project, imported by path), the
-permission table of permissions.py, an approver standing in for the human of post 15 (it says no), and the
-sandbox of sandbox.py, in that order. The outcome tag is
-`blocked` (hook), `denied` (permission or approver), `refused` (sandbox) or `ok`. A naive tagger that only
-knows the hook and the approver is printed beside it: it files the sandbox refusal as `ok`. Standard library
-and git; the jail is a temporary directory deleted at the end.
+Each call meets the deny-list hook of post 13's project, the permission table of permissions.py, an approver who
+plays the person and says no, and the wrapper in sandbox.py. The outcome is `blocked` (hook), `denied` (table or
+approver), `refused` (sandbox) or `ok`.
+
+Compare the last two columns. The naive tag knows only the hook and the approver, so it calls the sandbox's
+refusal `ok`. One weakness remains in the better version too: it reads the outcome from the returned text, so a
+command that was killed at the time limit is also called `refused`, although it had started.
 """
 import subprocess
 import sys
@@ -19,7 +20,7 @@ from hook_system.hooks import deny_list  # noqa: E402
 from permissions import decide  # noqa: E402
 from sandbox import default_allow, sandboxed_run  # noqa: E402
 
-HOOK = deny_list()                                              # the companion's five default rules
+HOOK = deny_list()                                              # the five patterns of post 13
 CALLS = [
     ("deployer", "bash", {"command": "rm -rf ~"}),
     ("deployer", "deploy", {"target": "production"}),
@@ -29,7 +30,7 @@ CALLS = [
 
 
 def approver(tool: str, args: dict) -> bool:
-    """The human of post 15, scripted: this one says no."""
+    """Plays the person who is asked. This one says no."""
     return False
 
 
@@ -49,7 +50,7 @@ def gated_call(role: str, tool: str, args: dict, jail: Path) -> tuple:
 
 
 def naive_tag(outcome: str) -> str:
-    """A tagger that knows the hook and the approver, and calls everything else a success."""
+    """A tag that knows only the hook and the approver, and calls everything else a success."""
     return outcome if outcome in ("blocked", "denied") else "ok"
 
 

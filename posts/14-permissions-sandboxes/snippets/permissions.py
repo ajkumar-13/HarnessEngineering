@@ -1,8 +1,11 @@
-"""Post 14, section 2: permissions as data, a role table, argv-pattern rules and a default at the bottom.
+"""Permissions as data: a table of roles, a list of patterns for commands, and a default at the bottom.
 
-The role decides which tools a call may use; for the command tool, argv patterns decide which commands; an
-unmatched call is refused. `ask` hands the call to an approval gate (post 15) instead of deciding it here.
-Prints the verdict for six calls. Standard library only.
+The role decides which tools may be used. For the command tool, a pattern then decides about the command. What
+nothing matches is denied. `ask` passes the call on to a person. Look at the call with `python` and at the
+unknown role `intern`: no rule names them, and both are denied by the last line of `decide`.
+
+A pattern compares the beginning of the text. It does not know what the command's options or settings do, which
+left_open.py demonstrates.
 """
 import re
 

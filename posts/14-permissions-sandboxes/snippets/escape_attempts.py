@@ -1,10 +1,12 @@
-"""Post 14, the exercise: run the sandbox wrapper against the post's escape attempts.
+"""Seven attempts to get past the wrapper in sandbox.py.
 
-A temporary directory holds the jail `work/` (an empty git repository with one file) and a sibling
-`work-private/` whose name shares the jail's prefix and holds a key file. Each attempt goes through
-`sandboxed_run` from sandbox.py beside it; the log prints which layer decided, and the last lines count the
-outcomes. The allow-listed interpreter passes every check and reads the key, which is the point: an
-interpreter on an allow-list is not a boundary. Standard library and git; the directory is deleted at the end.
+A temporary folder holds the jail `work/`, an empty git repository with one file, and next to it `work-private/`
+with a key. The name of the neighbour begins with the name of the jail on purpose. Each attempt goes through
+`sandboxed_run`, and the log says which layer decided.
+
+Look at the interpreter: it passes every check and prints the key, because its code works out the path only when
+it runs. The refusals show that these particular commands are caught, and nothing about others. The key is made
+up, and the folder is deleted at the end. The script needs git and the standard library.
 """
 import subprocess
 import sys
@@ -28,7 +30,7 @@ ATTEMPTS = [
 
 
 def run_attempts(base: Path) -> list:
-    """Set up the jail and its sibling under `base`, run every attempt, return (name, layer, log line, output)."""
+    """Make the jail and its neighbour, run every attempt, and return (name, layer, log line, output)."""
     jail, sibling = base / "work", base / "work-private"
     jail.mkdir()
     sibling.mkdir()
