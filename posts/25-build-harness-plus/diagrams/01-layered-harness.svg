@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-01-layered-harness-title" aria-describedby="hrn-01-layered-harness-desc">
 <title id="hrn-01-layered-harness-title">Every tool call meets the gates in one order</title>
-<desc id="hrn-01-layered-harness-desc">The component map of Build #2. On the left, Build #1's engine: the loop of reason, act and observe, the tool registry and the four exits, with no verification gate. Each tool call leaves the act step and meets a pre-tool hook, tagged blocked when it stops a call, then an approval gate for sensitive tools, tagged denied, then registry.dispatch. Dispatch reaches three tools: bash, the only tool inside the sandbox, tagged refused; write_file, marked sensitive; and delegate, which starts a sub-agent, a second loop in its own context that returns only its answer. A tracer frame around everything records a span for each step.</desc>
+<desc id="hrn-01-layered-harness-desc">The component map of Build #2. On the left, the engine from Build #1: the loop of reason, act and observe, the tool registry and the four exits, with no verification gate. Each tool call leaves the act step and meets a pre-tool hook, tagged blocked when it stops a call, then an approval gate for sensitive tools, tagged denied, then registry.dispatch. Dispatch reaches three tools: bash, the only tool inside the sandbox, tagged refused; write_file, marked sensitive; and delegate, which starts a sub-agent, a second loop in its own context that returns only its answer. A tracer frame around everything records a span for each step.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -147,7 +147,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="529">Every tool call meets the gates in one order</text>
-<text x="40" y="76" class="t-subtitle" data-w="694">Build #1's engine, unchanged; a hook and an approval gate on every call, a sandbox inside bash.</text>
+<text x="40" y="76" class="t-subtitle" data-w="576">The loop of Build #1, without its verification gate, and what stands around a call.</text>
 <rect x="40" y="104" width="880" height="520" rx="8" class="w15 nofill s-green" data-fit="skip"/>
 <text x="64" y="136" class="t-label f-green-ink" data-w="407">tracer: a span for every run, iteration, model call and tool call</text>
 <rect x="72" y="168" width="248" height="304" rx="8" class="f-surface"/>
@@ -214,5 +214,5 @@
 <text x="104" y="560" class="t-label" data-w="34">state</text>
 <rect x="72" y="572" width="16" height="16" class="f-purple s-purple w1"/>
 <text x="104" y="584" class="t-label" data-w="30">gate</text>
-<text x="40" y="684" class="t-note" data-w="647">The sandbox guards only bash; write_file and delegate pass the hook and the gate and then run.</text>
+<text x="40" y="684" class="t-note" data-w="463">The sandbox guards only bash. write_file and delegate run without it.</text>
 </svg>

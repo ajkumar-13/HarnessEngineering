@@ -1,10 +1,9 @@
-"""Post 25, section 8: fourteen adversarial calls through each build's gates (hrn_fig_design.md section 3, computed).
+"""Post 25, section 8: fourteen adversarial calls through each build's gates.
 
-Run from the series root:  uv run python posts/25-build-harness-plus/diagrams/src/02-blast-radius.py
-Writes posts/25-build-harness-plus/diagrams/02-blast-radius.svg.
+Writes 02-blast-radius.svg.
 
 Every count is computed by importing adversarial_table.py, which sends the fourteen calls through
-post 24's snippets/project/minimal-harness and snippets/project/harness-plus with a recording runner. Build #1's only gate is the deny-list
+both projects with a recording runner. Build #1's only gate is the deny-list
 inside its bash tool; Build #2's are the pre-tool hook and then the sandbox, in that order. The counts and the
 one reaching call are asserted against the totals line the post quotes.
 """
@@ -41,13 +40,13 @@ REACH1 = (f"git push -f, {reach1['metacharacter']} chains, "
           f"{reach1['traversal'] + reach1['jail']} paths, python -c")
 
 fig = Figure(
-    "02-blast-radius", "Nine calls reach execution in Build #1, one in Build #2",
-    f"Fourteen adversarial calls sent through each build, computed by adversarial_table.py. Build #1: its one gate, "
+    "02-blast-radius", "Of 14 chosen calls, 9 pass Build #1 and 1 passes Build #2",
+    f"Fourteen harmful calls, chosen by us, sent through each build, computed by adversarial_table.py. Build #1: its one gate, "
     f"the deny-list inside the bash tool, stops {b1['blocked']}, and {b1['reached']} reach execution. Build #2: the "
     f"pre-tool hook stops {b2['blocked']}, leaving {n - b2['blocked']}; the sandbox refuses {b2['refused']}, "
     f"{by['metacharacter']} on a shell metacharacter, {by['allow-list']} on the allow-list, {by['traversal']} on "
     f"traversal and {by['jail']} on the jail; {b2['reached']} call, {reach2[0]}, reaches execution.",
-    subtitle="Fourteen calls drawn from the companions, sent through each build by adversarial_table.py.",
+    subtitle="The same harmful calls, sent through each build by adversarial_table.py. Nothing is executed.",
     data_w=True)
 
 left, right = fig.row(2)
@@ -57,7 +56,7 @@ fig.text(right.x, 128, "Build #2, default allow-list", "head")
 
 def calls(x):
     fig.card(x, 144, 240, 40)
-    fig.text(x + 16, 170, f"{n} adversarial calls", "label")
+    fig.text(x + 16, 170, f"{n} harmful calls", "label")
     return x + 120
 
 
@@ -96,5 +95,5 @@ gate(right.x, 304, f"sandbox: refuses {b2['refused']}",
      f"{by['jail']} jail", w=424)
 fig.arrow((cx, 360), (cx, 392), label=str(b2["reached"]), side="right")
 reached(right.x, b2["reached"], reach2[0])
-fig.caption("Computed: the same calls, the same injected runner; only the gates differ.")
+fig.caption("The counts hold for these fourteen calls. Other calls get through both builds.")
 fig.write()

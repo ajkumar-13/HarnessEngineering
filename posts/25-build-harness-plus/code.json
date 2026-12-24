@@ -1,0 +1,38 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-025",
+  "questions": [
+    {
+      "id": "hrn-025-q09",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o5"
+      ],
+      "section": "10",
+      "est_minutes": 15,
+      "tags": [
+        "sandbox",
+        "allow-list",
+        "jail"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`check` reads the command differently from the runner, which splits it with `shlex.split` and starts the program without a shell. Rewrite it so that it judges the words that the program will really get. `None` means run, and a text that starts with `blocked:` means refuse.\n\n- Shell control characters are refused anywhere in the raw command, as before.\n- A command that `shlex` cannot split is refused, and so is an empty one.\n- The first word must be on the allow-list.\n- Every other word is checked as a path, and so is the part behind its first `=`, as in `--output=/etc/x`.\n- A path is refused if it is absolute and outside the jail, or if one of its parts is exactly `..`. So `../keys` is refused, and `main..dev` is not.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import re\nimport shlex\nfrom pathlib import PurePosixPath\n\nSHELL_CONTROL = re.compile(r\"[;&|<>`\\n]|\\$\\(\")\n\n\ndef check(command, allow, jail=\"/work\"):\n    \"\"\"Return None if `command` may run, else a text that starts with 'blocked:'.\"\"\"\n    if SHELL_CONTROL.search(command):\n        return \"blocked: shell control character\"\n    words = command.split()\n    if not words:\n        return \"blocked: empty command\"\n    if words[0] not in allow:\n        return f\"blocked: '{words[0]}' is not on the allow-list\"\n    if \"..\" in command:\n        return \"blocked: path traversal\"\n    for word in words[1:]:\n        path = PurePosixPath(word)\n        if word.startswith(\"/\") and not path.is_relative_to(jail):\n            return f\"blocked: '{word}' is outside the jail\"\n    return None\n",
+      "solution": "import re\nimport shlex\nfrom pathlib import PurePosixPath\n\nSHELL_CONTROL = re.compile(r\"[;&|<>`\\n]|\\$\\(\")\n\n\ndef check(command, allow, jail=\"/work\"):\n    \"\"\"Return None if `command` may run, else a text that starts with 'blocked:'.\"\"\"\n    if SHELL_CONTROL.search(command):\n        return \"blocked: shell control character\"\n    try:\n        words = shlex.split(command)              # the same reading as the runner's\n    except ValueError:\n        return \"blocked: the command cannot be split\"\n    if not words:\n        return \"blocked: empty command\"\n    if words[0] not in allow:\n        return f\"blocked: '{words[0]}' is not on the allow-list\"\n    for word in words[1:]:\n        for text in (word, word.partition(\"=\")[2]):   # the word, and what stands behind its first '='\n            path = PurePosixPath(text)\n            if \"..\" in path.parts:\n                return f\"blocked: '{word}' climbs out with '..'\"\n            if path.is_absolute() and not path.is_relative_to(jail):\n                return f\"blocked: '{word}' is outside the jail\"\n    return None\n",
+      "tests": "def refused(command, allow=(\"cat\", \"git\"), jail=\"/work\"):\n    answer = check(command, list(allow), jail)\n    return isinstance(answer, str) and answer.startswith(\"blocked:\")\n\n\nassert refused('cat \"/etc/passwd\"'), \"quotes must not hide a path\"\nassert refused(\"cat '/etc/passwd'\")\nassert refused(\"cat \\\\/etc/passwd\"), \"a backslash must not hide a path\"\nassert refused('cat .\"\"./secrets'), \"the program gets ../secrets\"\nassert refused(\"git diff --output=/etc/x\")\nassert refused(\"git diff --output=../x\")\nassert refused('git diff \"--output=/etc/x\"')\nassert refused('cat \"/work/a'), \"an unbalanced quote\"\nassert refused(\"\") and refused(\"   \")\nfor command in [\"cat /etc/passwd\", \"cat ../secrets\", \"cat a/../../b\", \"cat /worksecrets/x\", \"cat /work/a /etc/b\",\n                \"cat a; ls\", \"cat a | sh\", \"cat `ls`\", \"cat $(ls)\", \"cat a > b\", \"ls\", \"python -c 1\",\n                \"cat /work/../etc/passwd\", \"git diff --output=/work/../etc/x\", \"cat a\\nls\", \"cat a &\", \"cat < a\", \"cat of=/etc/x\"]:\n    assert refused(command), command\nfor command in [\"cat notes.txt\", \"cat /work\", \"cat /work/sub/deep.txt\", 'cat \"/work/my notes.txt\"', \"git log main..dev\",\n                \"git diff --output=/work/x\", \"git diff --output=x\", \"git status --short\", 'git commit -m \"say: a = b\"']:\n    assert check(command, [\"cat\", \"git\"]) is None, command\nassert '\"cat\"' not in str(check('\"cat\" notes.txt', [\"cat\"])) and check('\"cat\" notes.txt', [\"cat\"]) is None\nassert refused(\"cat /work/a.txt\", jail=\"/srv\") and not refused(\"cat /srv/a.txt\", jail=\"/srv\")\nprint(\"ok\")\n",
+      "explanation": "The check and the runner have to agree on what the words are, so both use `shlex.split`. Then quotation marks and backslashes hide nothing, and a harmless `main..dev` is no longer mistaken for a climb. It is still a filter on text: links inside the jail, and whatever the program opens by itself, stay out of its sight. An option with its value attached, as in `git -C/etc status`, passes too.",
+      "hints": [
+        "`shlex.split` raises `ValueError` if a quotation mark has no partner.",
+        "`PurePosixPath(\"a/../b\").parts` gives the parts of a path one by one.",
+        "`\"--output=/etc/x\".partition(\"=\")[2]` is the text behind the first equals sign."
+      ],
+      "entry": "python solution_and_tests.py",
+      "expected_output": "ok\n"
+    }
+  ]
+}

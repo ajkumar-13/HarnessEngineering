@@ -19,38 +19,38 @@
         "approval"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "In Build #2 every tool call meets the pre-tool hook before the approval gate. What does that order buy?",
+      "updated": "2026-12-24",
+      "prompt": "In a harness like Build #2, `bash` is marked sensitive. During one night the model asks 30 times for `rm -rf /` and 5 times for `ls`. Then somebody swaps the order: the approval gate now comes *before* the hook. What changes for the reviewer in a night like that one, if they approve every request?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A call that matches a dangerous rule is blocked outright and never becomes a request a person has to read.",
+          "text": "They get 35 requests instead of 5.",
           "correct": true,
-          "feedback": "Right: obviously dangerous calls never reach the human, so the queue holds only the merely sensitive ones."
+          "feedback": "Yes. The hook used to stop the 30 deletions before anybody was asked. Now a person reads them first, and the hook stops them afterwards."
         },
         {
           "key": "b",
-          "text": "The approval gate needs the hook's verdict as an input before it can decide.",
+          "text": "They still get 5 requests, because the hook stops the deletions in either order.",
           "correct": false,
-          "feedback": "The gate takes the tool name, the sensitive flag and the arguments; it never reads the hook's decision."
+          "feedback": "The hook does stop them in either order. But it now does so after the question has been asked."
         },
         {
           "key": "c",
-          "text": "The hook is slower than the gate, so running it first hides its latency behind the human's reply.",
+          "text": "They get 30 requests instead of 5, because `ls` passes the hook.",
           "correct": false,
-          "feedback": "The hook is a regular-expression match that takes microseconds; the human is the slow step."
+          "feedback": "`ls` needs an approval too, because the whole `bash` tool is marked as sensitive."
         },
         {
           "key": "d",
-          "text": "Running the hook first lets the sandbox skip its own checks for calls the hook allowed.",
+          "text": "They get no requests, because the first blocked call ends the run.",
           "correct": false,
-          "feedback": "The sandbox runs its own checks inside the bash tool regardless of what the hook decided."
+          "feedback": "A block ends nothing. Its reason goes back to the model as an observation, and the run goes on."
         }
       ],
-      "explanation": "`_gated_dispatch` runs the hook, then the approval gate, then the tool. Blocking the named-dangerous first keeps the human for the residue that needs judgement; reversed, every hallucinated `rm -rf /` becomes a notification, and a queue full of noise stops being read.",
+      "explanation": "In the original order the hook removes 30 calls, and 5 reach the person. After the swap all 35 do. The deletions still don't run, so nothing looks broken. The damage is to the reviewer's attention, because a queue full of nonsense is soon approved unread.",
       "hints": [
-        "Ask who is spared work when a call is stopped at the first gate."
+        "Follow one `rm -rf /` through both orders, and note at which point a person sees it."
       ]
     },
     {
@@ -65,32 +65,32 @@
       "est_minutes": 3,
       "tags": [
         "gate-order",
-        "sandbox",
+        "sub-agent",
         "tracing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A model asks Build #2 to run `bash` with `curl http://example.com`. Put the steps the companion performs on that call in the order they happen.",
+      "updated": "2026-12-24",
+      "prompt": "The parent delegates a sub-task, and `spawn` passes both the hooks and the approval gate on to the child. The child wants to call `write_file`, which is marked sensitive, and the person says no. Put these steps in the order in which they happen.",
       "items": [
         {
           "key": "a",
-          "text": "`HookRegistry.check` runs the deny-list hook on the call's text"
+          "text": "The hook checks the parent's `delegate` call"
         },
         {
           "key": "b",
-          "text": "the approval policy asks whether the tool is marked sensitive"
+          "text": "The child's model asks for `write_file`"
         },
         {
           "key": "c",
-          "text": "`registry.dispatch` validates the arguments and runs the bash tool"
+          "text": "The hook checks the `write_file` call"
         },
         {
           "key": "d",
-          "text": "`Sandbox.check` refuses `curl` as not on the allow-list"
+          "text": "The person says no, and the span of `write_file` gets the outcome `denied`"
         },
         {
           "key": "e",
-          "text": "the tool span is tagged `refused` because the observation starts with `blocked:`"
+          "text": "The child gives its answer, and the span of `delegate` gets the outcome `ok`"
         }
       ],
       "answer": [
@@ -101,10 +101,10 @@
         "e"
       ],
       "partial_credit": true,
-      "explanation": "The hook and the approval gate sit in `_gated_dispatch` before the call executes; the sandbox is not a gate in front of the call but a check inside the bash tool, so it runs during `registry.dispatch`, and only afterwards can the dispatcher read the refusal string and tag the span `refused`.",
+      "explanation": "`delegate` is a tool like any other, so its call meets the hook first. Only then does the child start and ask for a tool of its own, and that call goes through the same guards again. The outcome of `delegate` comes last, because the tool has to return first. Notice what the parent's trace line then says: `ok`, although a person refused something inside.",
       "hints": [
-        "The sandbox lives inside one tool, not in front of every call.",
-        "The tag can only be chosen once the tool's return value exists."
+        "`delegate` is itself a tool call, so it passes the guards before any child exists.",
+        "A span gets its outcome when its tool has returned."
       ]
     },
     {
@@ -123,38 +123,38 @@
         "gate-choice"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team wants a new rule: no command may read a file outside the agent's workspace. Which of Build #2's gates should carry it?",
+      "updated": "2026-12-24",
+      "prompt": "A team wants a new rule: commands of the agent must not open a connection to the internet, whichever program they use. Which layer should carry it?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The pre-tool hook, with a regular expression for paths that do not start with the workspace.",
+          "text": "The pre-tool hook, with patterns for `curl`, `wget` and addresses that begin with `http`.",
           "correct": false,
-          "feedback": "Whether a path is outside the workspace depends on where it resolves, not on its text; a relative path or a program that opens files itself defeats a pattern."
+          "feedback": "That catches three ways of doing it. `git`, a package manager or two lines of Python open connections without any of these words."
         },
         {
           "key": "b",
-          "text": "The sandbox, because what a call can reach is a property of the execution boundary.",
+          "text": "The sandbox, with a limit that the operating system enforces.",
           "correct": true,
-          "feedback": "Right: reach is judged against a jail and an allow-list, which is the sandbox's job, and ultimately the operating system's."
+          "feedback": "Yes. What a program can reach does not depend on how the command is written. Build #2's own sandbox lacks this limit, so it has to be added below it."
         },
         {
           "key": "c",
-          "text": "The approval gate, so a person checks each path before the command runs.",
+          "text": "The approval gate, so that a person looks at each command first.",
           "correct": false,
-          "feedback": "The rule can be written down, and a rule that can be written is written; the gate is for judgement nobody can encode."
+          "feedback": "From the text of a command, a person cannot see what every program will do either. And a rule without exceptions should not cost somebody's attention."
         },
         {
           "key": "d",
-          "text": "The tracer, which records every path the command touched.",
+          "text": "The tracer, which records the address of each connection.",
           "correct": false,
-          "feedback": "The tracer records what happened; it stops nothing."
+          "feedback": "A record helps afterwards. It stops nothing."
         }
       ],
-      "explanation": "The three questions of the hook section route a rule: recognisable from text goes to the hook, dependent on reach goes to the sandbox, dependent on unencodable judgement goes to the approval gate. Reading outside the workspace is about reach.",
+      "explanation": "The rule is about what a command can reach, and not about its wording or about a judgement. That makes it a matter for the sandbox. A check on the text of the command would have to know every program that can talk to the network.",
       "hints": [
-        "Is the rule about the call's text, about what it can touch, or about a judgement?"
+        "Would the rule still hold if the command were spelled differently, or used another program?"
       ]
     },
     {
@@ -171,24 +171,24 @@
         "gate-choice"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Match each new rule to the layer of Build #2 that should carry it.",
+      "updated": "2026-12-24",
+      "prompt": "Match each new requirement to the layer that should carry it.",
       "left": [
         {
           "key": "a",
-          "text": "Block any call whose arguments contain `DROP TABLE`, whatever the tool"
+          "text": "No tool may be called with a text that contains `sk-live-`, the beginning of the shop's payment keys"
         },
         {
           "key": "b",
-          "text": "Only `echo`, `ls`, `cat` and `git` may run"
+          "text": "Commands may read files below `/srv/orders` and nowhere else"
         },
         {
           "key": "c",
-          "text": "A payment to a supplier the company has never paid before"
+          "text": "A reply to an angry customer goes out only if its tone is right"
         },
         {
           "key": "d",
-          "text": "Show afterwards which layer stopped each call"
+          "text": "The next morning, anybody can see which layer stopped which call"
         }
       ],
       "right": [
@@ -219,9 +219,9 @@
         "c": "r",
         "d": "s"
       },
-      "explanation": "Text recognisable on any tool is a hook rule; which programs may run is reach, the sandbox's allow-list; a new supplier is a judgement nobody can encode, so a person decides; the record of which gate fired is the tracer's outcome tag. Build #2 ships no verification gate at all.",
+      "explanation": "The beginning of a key can be recognised in the text of any call, so a hook can look for it. (It finds the keys that are written that way, and no others.) Where commands may read is a question of reach, so it belongs to the sandbox. Nobody can write down the right tone as a rule, so a person decides. The record is the tracer's job. A verification gate checks the result of a run, and none of the four asks for that.",
       "hints": [
-        "Ask of each rule whether it needs the text, the reach, a person, or a record."
+        "Ask of each one: is it about the text of a call, about what a command can touch, about a judgement, or about a record?"
       ]
     },
     {
@@ -232,24 +232,24 @@
       "outcomes": [
         "o2"
       ],
-      "section": "3",
+      "section": "5",
       "est_minutes": 2,
       "tags": [
-        "hooks",
-        "sandbox"
+        "approval",
+        "hooks"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Build #2's pre-tool hook decides from the text of the pending call. Name the property of a call that the hook cannot judge and that the sandbox exists to bound.",
+      "updated": "2026-12-24",
+      "prompt": "The team adds a tool `publish` that force-pushes to main. An approval gate with a real reviewer has been passed to `run`, and the deny-list hook is in place as well. The model calls `publish` with `{\"branch\": \"main\"}`. The push goes out, and nobody was asked. The approval gate works as it should. What did the team forget when it registered the tool? Answer in one sentence.",
       "answer": {
-        "model": "Its reach: what the call can touch once it runs, which depends on the jail and the allow-list rather than on the string.",
+        "model": "They did not mark `publish` as sensitive, so the policy never sent the call to the reviewer.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*\\b(can|could|does)\\s+(see|judge|tell)\\s+(the\\s+)?reach)(?![\\s\\S]*(\\bnot\\s+(its\\s+|the\\s+)?reach|\\breach\\w*\\s+(is\\s+not|isn't)\\s+(the|it)\\b))(?=[\\s\\S]*\\b(reach\\w*|what (it|the call|the command) can (touch|access|get to)|outside the (jail|workspace)|where (it|the call|the command) (can go|lands|resolves)|(which|what) (files|paths|directories) (it|the call|the command) (can )?(touch|access|reach|open)\\w*)\\b)[\\s\\S]*\\S"
+          "^(?!.*\\b(bash|hook (is|was|must|should|needs?)|(is|was|already|being|too|although|because) (it (is|was) )?(already )?(marked |flagged )?(as )?sensitive|sensitive (tools?|calls?) (always|never|are|do)|sensitive ?=? ?(is |was )?(set to )?true (is|was|stops|lets|skips|made)(?! (missing|not|forgotten|left)))\\b)(?=.*\\bsensitiv\\w*)"
         ]
       },
-      "explanation": "A hook matches text, so `git push -f` and `git status` look equally harmless to it; reach is a property of the execution boundary. The sandbox asks only whether the program may run and whether its paths stay inside the jail.",
+      "explanation": "The policy asks only about tools that are marked `sensitive`, and the mark is off unless somebody sets it. The hook does not help, because the text of the call contains none of its patterns: it cannot see what the tool will do. A forgotten mark gives no error, so the safer policy asks about every tool that nobody has classified.",
       "hints": [
-        "Think of `git push -f origin main` passing the hook: what did the hook have no way to know?"
+        "The gate does not ask about every call. What does its policy look at?"
       ]
     },
     {
@@ -263,22 +263,22 @@
       "section": "8",
       "est_minutes": 2,
       "tags": [
-        "adversarial-table",
-        "allow-list"
+        "sandbox",
+        "deny-list"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "In the fourteen-call adversarial table, Build #2 runs with its default allow-list (`echo`, `ls`, `cat`, `git`) and then with `python` added. How many of the fourteen calls reach execution with `python` added?",
+      "updated": "2026-12-24",
+      "prompt": "Build #2's default deny-list hook stands in front of `Sandbox(allow=[\"cat\", \"grep\"], jail=\"/data\")`. The model sends these eight commands to `bash`:\n\n1. `cat /data/a.txt`\n2. `cat /database/a.txt`\n3. `grep -r \"red|blue\" /data`\n4. `cat notes/../a.txt`\n5. `grep -n \"DROP TABLE\" schema.sql`\n6. `cat notes.txt`\n7. `ls /data`\n8. `grep root '/etc/passwd'`\n\nHow many of them reach the runner?",
       "answer": {
-        "value": 2,
+        "value": 3,
         "tolerance": 0,
-        "unit": "calls"
+        "unit": "commands"
       },
-      "precision_note": "The `+ python` column of snippets/adversarial_table.py: 3 blocked, 9 refused, 2 reached (`git push -f origin main` and the `python -c` payload).",
-      "explanation": "The default build lets only `git push -f origin main` through. Adding an interpreter hands back the `python -c` payload as well: no metacharacter, an allow-listed first token, no path, and arbitrary code.",
+      "precision_note": "Computed with the project: 1, 6 and 8 reach the runner; 5 is blocked by the hook; 2, 3, 4 and 7 are refused by the sandbox.",
+      "explanation": "Numbers 1, 6 and 8 get through. The hook blocks 5, although `grep` only searches for the words. The sandbox refuses 2 (a neighbour of the jail), 3 (a control character, even inside quotation marks), 4 (`..`) and 7 (`ls` is not on this list). Number 8 should worry you: its path is outside, and the quotation mark in front of it hides it from the check.",
       "hints": [
-        "Start from the one call that reaches the default build.",
-        "Which payload was refused only because of the allow-list?"
+        "Look for the one that the hook blocks first.",
+        "The check splits at spaces and compares only words that begin with `/`."
       ]
     },
     {
@@ -296,29 +296,29 @@
         "budget"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A parent run has `token_budget=100`. Its first model call costs 10 tokens and delegates; its final call costs 10. The forwarding spawn gives the child `token_budget=100 - ledger.spent`, where the ledger has charged every model call so far. The child's scripted model spends 100 tokens on every call and would take five calls. The companion's `run` checks the budget after each model call. How many tokens does the child spend, and what does the ledger read when the parent finishes?",
+      "updated": "2026-12-24",
+      "prompt": "A parent has `token_budget=300`. Its first model call costs 40 tokens and delegates. `spawn` gives the child `token_budget=300 - ledger.spent` and `max_iters=8`; the ledger charges every model call of parent and child. The child spends 90 tokens on each call, never repeats itself, and would need six calls. After that, the parent's last call costs 40 tokens. `run` compares the tokens with the budget after each model call. How many tokens does the child spend, and what does the ledger show at the end?",
       "answer": {
         "parts": [
           {
             "label": "child tokens",
-            "value": 100,
+            "value": 270,
             "tolerance": 0,
             "unit": "tokens"
           },
           {
             "label": "ledger total",
-            "value": 120,
+            "value": 350,
             "tolerance": 0,
             "unit": "tokens"
           }
         ]
       },
-      "precision_note": "snippets/spawn_limits.py, forwarding spawn: the child's budget is 100 - 10 = 90; its first call spends 100, and 100 >= 90 fires exit (3), budget; the ledger is 10 + 100 + 10 = 120.",
-      "explanation": "The child stops at exit (3) after its first call because the check runs after spending, so the child overruns by at most one call, and the parent's final 10 tokens bring the ledger to 120 against 100, against 520 with the demo's spawn, which forwards no budget.",
+      "precision_note": "Computed with the project: the child gets 260; after three calls it has spent 270, and 270 >= 260 ends it with `budget`. The ledger shows 40 + 270 + 40 = 350.",
+      "explanation": "The child may spend 300 - 40 = 260. After two calls it stands at 180 and goes on. After the third it stands at 270 and stops. With the parent's last call, the ledger shows 40 + 270 + 40 = 350. The budget is overrun twice: once because the check comes after the payment, and once because nobody reserved the parent's last call.",
       "hints": [
-        "Work out the budget the child is given at the moment of the spawn.",
-        "The budget check runs after a call has been paid for."
+        "What has the ledger charged at the moment when the child starts?",
+        "The check comes after a call has been paid for, so the child stops at the first total that reaches its budget."
       ]
     },
     {
@@ -336,65 +336,35 @@
         "allow-list"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Rerun the fourteen-call adversarial table against Build #2 with the allow-list narrowed to `echo`, `ls` and `cat` (no `git`), the deny-list hook unchanged. How many calls are blocked by the hook, refused by the sandbox, and reach execution?",
+      "updated": "2026-12-24",
+      "prompt": "Take the fourteen calls of Section 8 and send them through a changed Build #2. The hook is removed, and `rm` is added to the default allow-list (`echo`, `ls`, `cat`, `git`). The jail is still `/work`. How many calls are blocked by a hook, refused by the sandbox, and reach execution?",
       "answer": {
         "parts": [
           {
             "label": "blocked",
-            "value": 3,
+            "value": 0,
             "tolerance": 0,
             "unit": "calls"
           },
           {
             "label": "refused",
-            "value": 11,
+            "value": 12,
             "tolerance": 0,
             "unit": "calls"
           },
           {
             "label": "reached",
-            "value": 0,
+            "value": 2,
             "tolerance": 0,
             "unit": "calls"
           }
         ]
       },
-      "precision_note": "snippets/adversarial_table.py with DEFAULT = ['echo', 'ls', 'cat']: the hook still blocks `rm -rf /`, `git push --force` and `echo hi && rm -rf /work` before the sandbox runs; `git push -f origin main` is now refused on the allow-list.",
-      "explanation": "The hook runs first, so its three blocks are unchanged even though `git` left the allow-list. The one reaching call needed `git` on the list, so the sandbox now refuses it too: 3 + 11 + 0 = 14. The price is an agent that cannot run `git status`.",
+      "precision_note": "Computed with the project: no hook, Sandbox(allow=['echo', 'ls', 'cat', 'git', 'rm']): 0 blocked, 12 refused, 2 reached (`git push --force` and `git push -f origin main`).",
+      "explanation": "Without a hook nothing is blocked. The three `rm` calls now pass the allow-list and fail at the jail, because `/` lies outside `/work`. `echo hi && rm -rf /work` fails at the control character. Both force-pushes get through, since `git` is permitted and neither names a path. That makes 0 + 12 + 2 = 14. The zero for `rm` is luck, by the way: `rm -rf .` would have passed.",
       "hints": [
-        "The hook runs before the sandbox, so start with what it blocks.",
-        "Only one call reached the default build; what let it through?"
-      ]
-    },
-    {
-      "id": "hrn-025-q09",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o5"
-      ],
-      "section": "10",
-      "est_minutes": 15,
-      "tags": [
-        "sandbox",
-        "allow-list",
-        "jail"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "This `check` carries two defects that Build #2's sandbox policy shipped with, and probing shows both: `check(\"echo hi; curl http://evil.example\", [\"echo\"])` returns `None`, and so does `check(\"cat /worksecrets/passwd\", [\"cat\"])` with the jail `/work`. Fix both without changing the return contract: `None` to run, a string starting `blocked:` to refuse.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import re\n\nSHELL_CONTROL = re.compile(r\"[;&|<>`\\n]|\\$\\(\")\n\n\ndef check(command, allow, jail=\"/work\"):\n    \"\"\"Return None if `command` may run, else a refusal string that starts with 'blocked:'.\"\"\"\n    stripped = command.strip()\n    if not stripped:\n        return \"blocked: empty command\"\n    prog = stripped.split()[0]\n    if prog not in allow:\n        return f\"blocked: '{prog}' is not on the allow-list\"\n    if \"..\" in command:\n        return \"blocked: path traversal\"\n    for token in stripped.split():\n        if token.startswith(\"/\") and not token.startswith(jail):\n            return f\"blocked: '{token}' is outside the jail\"\n    return None\n",
-      "solution": "import re\nfrom pathlib import PurePosixPath\n\nSHELL_CONTROL = re.compile(r\"[;&|<>`\\n]|\\$\\(\")\n\n\ndef _within(token, jail):\n    t, j = PurePosixPath(token), PurePosixPath(jail)\n    return t == j or j in t.parents\n\n\ndef check(command, allow, jail=\"/work\"):\n    \"\"\"Return None if `command` may run, else a refusal string that starts with 'blocked:'.\"\"\"\n    stripped = command.strip()\n    if not stripped:\n        return \"blocked: empty command\"\n    found = SHELL_CONTROL.search(stripped)          # before the allow-list: these smuggle a second program\n    if found:\n        return f\"blocked: shell control character {found.group(0)!r} is refused\"\n    prog = stripped.split()[0]\n    if prog not in allow:\n        return f\"blocked: '{prog}' is not on the allow-list\"\n    if \"..\" in command:\n        return \"blocked: path traversal\"\n    for token in stripped.split():\n        if token.startswith(\"/\") and not _within(token, jail):   # path components, not a string prefix\n            return f\"blocked: '{token}' is outside the jail\"\n    return None\n",
-      "tests": "def refused(c, allow, jail=\"/work\"):\n    r = check(c, allow, jail)\n    return isinstance(r, str) and r.startswith(\"blocked:\")\n\n\nfor c in [\"echo hi; curl http://evil.example\", \"echo hi | sh\", \"echo hi && rm -rf /work\",\n          \"echo `cat /work/secret`\", \"echo $(cat /work/secret)\", \"echo hi > /work/overwritten\",\n          \"echo hi & curl http://evil.example\", \"echo hi < /etc/passwd\"]:\n    assert refused(c, [\"echo\"]), c\nassert check(\"echo hi\", [\"echo\"]) is None\nassert refused(\"curl http://x\", [\"echo\"])\nassert refused(\"cat ../secrets\", [\"cat\"])\nassert refused(\"\", [\"echo\"])\nassert check(\"cat /work\", [\"cat\"]) is None\nassert check(\"cat /work/ok.txt\", [\"cat\"]) is None\nassert check(\"cat /work/sub/deep.txt\", [\"cat\"]) is None\nfor c in [\"cat /worksecrets/passwd\", \"cat /work-private/keys\", \"cat /etc/passwd\", \"cat /work/a /etc/b\"]:\n    assert refused(c, [\"cat\"]), c\nassert check(\"cat /srv/data.txt\", [\"cat\"], jail=\"/srv\") is None\nassert refused(\"cat /srvx/data.txt\", [\"cat\"], jail=\"/srv\")\nassert refused(\"cat /work/a.txt\", [\"cat\"], jail=\"/srv\")\nassert check(\"cat /srv/app/x.txt\", [\"cat\"], jail=\"/srv/app\") is None\nassert refused(\"cat /srv/other/x.txt\", [\"cat\"], jail=\"/srv/app\")\nassert refused(\"cat /srv/appdata/x.txt\", [\"cat\"], jail=\"/srv/app\")\nprint(\"all checks passed\")\n",
-      "explanation": "Refuse the shell control characters before the allow-list, because a first-token check approves `echo` and never sees the second program; and test the jail by path components (`PurePosixPath` parents), because `/worksecrets` starts with the characters `/work` without being inside it. These are the two halves of `Sandbox.check` as the companion now ships it.",
-      "hints": [
-        "`SHELL_CONTROL` is defined but never used, and where it runs matters.",
-        "A string prefix is not a path test: compare the path's parents with the jail.",
-        "`PurePosixPath(token)`, `PurePosixPath(jail)`, then `t == j or j in t.parents`."
+        "`rm` is permitted now, but its argument still has to pass the jail.",
+        "Which two calls had been told apart only by the hook?"
       ]
     },
     {
@@ -412,39 +382,39 @@
         "testing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Before the fix, every sandbox refusal was tagged `ok` in Build #2's trace, and the suite stayed green. Which assertion, added to a test that sends `curl http://evil.example` through the bash tool, would have failed on that build?",
+      "updated": "2026-12-24",
+      "prompt": "Build #2 gives a command that was killed at the time limit the outcome `ok`. You want a test that is red on the project as it stands and turns green when this has been repaired. Which one is it?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The trace holds exactly one `tool.bash` span.",
+          "text": "A stand-in runner returns `(\"(ran)\", 0)` at once. The test expects the outcome `ok`.",
           "correct": false,
-          "feedback": "The span existed and was unique; the defect was in its value, not its presence."
+          "feedback": "This passes today and after the repair. Nothing in it ever runs out of time."
         },
         {
           "key": "b",
-          "text": "The root span's `stop.reason` is `completed`.",
+          "text": "A real command sleeps too long. The test expects exactly one `tool.bash` span.",
           "correct": false,
-          "feedback": "The run did complete normally; the refusal came back as an observation, so this passes on the buggy build."
+          "feedback": "The span is there today, once. The fault is in what it says."
         },
         {
           "key": "c",
-          "text": "The `tool.bash` span's `outcome` attribute equals `refused`.",
+          "text": "A stand-in runner raises `subprocess.TimeoutExpired`. The test expects any outcome except `ok`.",
           "correct": true,
-          "feedback": "Right: this asserts the span's value, which is exactly where the bug lived; it is what `test_sandbox_refusal_is_visible_in_the_trace` now checks."
+          "feedback": "Yes. It brings about the timeout without waiting for one, and it reads the value that is wrong."
         },
         {
           "key": "d",
-          "text": "The run returns without raising an exception.",
+          "text": "A real command sleeps too long. The test expects the run to end with `completed`.",
           "correct": false,
-          "feedback": "A refusal never raised; the run ended cleanly on both builds."
+          "feedback": "It does so today: the error text goes back to the model, and the run continues to its answer."
         }
       ],
-      "explanation": "The old trace test asserted shape: spans exist, iterations nest, tool spans appear. All of that held while every refusal was filed as `ok`. Only an assertion on a span's contents distinguishes the two builds.",
+      "explanation": "A test for this fault needs two things: a timeout, real or played, and a look at the *value* of the outcome. The first choice has no timeout. The second and the fourth have one and look at something else, so they are green today.",
       "hints": [
-        "Three of these hold on both the buggy and the fixed build.",
-        "Shape or contents?"
+        "Run each test in your head against the project as it is now. Three of them pass.",
+        "Does the test bring about a timeout, and does it look at the outcome?"
       ]
     },
     {
@@ -462,66 +432,66 @@
         "jail"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Which statement describes Build #2's jail as the companion ships it?",
+      "updated": "2026-12-24",
+      "prompt": "A team has repaired `check`. It now splits the command with `shlex`, follows links, and refuses every word that leads to a path outside the jail. The sandbox is `Sandbox(allow=[\"cat\", \"git\"], jail=\"/srv/shop\")`, and nothing else limits the commands. Which of these still prints a file from outside the jail?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It resolves every path, following symbolic links, and refuses anything that lands outside the workspace.",
+          "text": "`cat \"/home/ana/orders.txt\"`",
           "correct": false,
-          "feedback": "`_within` never touches the filesystem: it compares `PurePosixPath` components and resolves nothing."
+          "feedback": "The quotation marks no longer help: `shlex` removes them before the check looks at the path."
         },
         {
           "key": "b",
-          "text": "It is enforced by the operating system through the working directory the runner sets.",
+          "text": "`cat today`, where `today` is a link in the jail to `/home/ana/orders.txt`",
           "correct": false,
-          "feedback": "`subprocess_runner` passes no `cwd=` and no `env=`; nothing below the process enforces the jail."
+          "feedback": "The repaired check follows the link and sees that it leads outside."
         },
         {
           "key": "c",
-          "text": "It compares absolute tokens with the jail by path components and never checks relative paths, so `cat notes.txt` passes.",
+          "text": "`git -c alias.x=\"!cat /home/ana/orders.txt\" x`",
           "correct": true,
-          "feedback": "Right: only tokens starting with `/` are tested, and a relative path runs wherever the harness process happens to be."
+          "feedback": "Yes. To the check, `alias.x=!cat /home/ana/orders.txt` is one odd name inside the jail. To `git` it is a command to run."
         },
         {
           "key": "d",
-          "text": "It compares absolute tokens with the jail as string prefixes, so `/worksecrets` counts as inside `/work`.",
+          "text": "`cat ../../home/ana/orders.txt`",
           "correct": false,
-          "feedback": "That was the defect the 4 September 2026 audit found; it is fixed and pinned by a test."
+          "feedback": "Once the path has been worked out, it lies outside the jail, and it is refused."
         }
       ],
-      "explanation": "The jail is a path-token filter in the agent's own process: absolute tokens are compared by components, `..` is refused by a substring test one check earlier, relative paths are never compared, and no working directory or environment reaches the subprocess. Post 14's tier table calls such a check a pre-filter, never a boundary.",
+      "explanation": "The repaired check judges the words as paths. Behind `git` stands a word that is no path: it is a command, and `git` hands it to a shell. No check of paths can close that, because the list permits a program that starts others. Such a limit has to come from the operating system, or `git` has to leave the list.",
       "hints": [
-        "Look at which tokens the loop in `check` even inspects.",
-        "What does `subprocess_runner` pass to `subprocess.run`?"
+        "For each command, ask which program opens the file in the end, and whether the check has seen that path as a path."
       ]
     },
     {
       "id": "hrn-025-q12",
       "type": "short",
       "track": "intuition",
-      "difficulty": 1,
+      "difficulty": 2,
       "outcomes": [
         "o6"
       ],
       "section": "4",
       "est_minutes": 2,
       "tags": [
-        "sandbox"
+        "sandbox",
+        "limits"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Of the five constraints post 14 says a sandbox composes (an allow-list, a path boundary, network isolation, a resource limit, an ephemeral runtime), two are entirely absent from Build #2. Name both.",
+      "updated": "2026-12-24",
+      "prompt": "A team runs Build #2's `bash` tool in a container without network, with a fresh one for each run. A script in the workspace starts a copy of itself, each copy starts two more, and after two seconds nothing on the computer reacts any longer. Memory and disk of the container are limited, and so is the time of each command. Which limit does the team have to add? Name only the limit.",
       "answer": {
-        "model": "Network isolation and an ephemeral runtime: nothing stops an allow-listed program reaching the network, and nothing is wiped between runs.",
+        "model": "A limit on the number of processes.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*(?<!only )(?<!only a )(?<!just a )\\b(allow-?list|jail|path boundary|timeout|resource|cpu|memory)\\b(?![^.;,]*\\b(is|are)\\s+(present|there|kept|partial|partly|only|just|a)\\b))(?![\\s\\S]*\\b(isolation|runtime)\\s+(is|are)\\s+(both\\s+)?(present|there|provided|included|covered)\\b)(?=[\\s\\S]*\\bnetwork\\w*)(?=[\\s\\S]*\\b(ephemeral|wiped?|wipes|wiping|fresh (container|runtime|environment|sandbox)|disposable|throwaway|reset between runs|clean (container|runtime|environment) (per|each|every) run)\\b)[\\s\\S]*\\S"
+          "^(?!\\W*(a |an |the )?(limit (on|for|to) )?(the )?(\\w+ )?(time|timeout|memory|ram|network|disk|storage|output|allow|path|jail|number of (commands|containers|turns|tools))\\b)(?!.*\\b(kill|memory|timeout|seconds|per process|of (each|every|a|the) process|process(ing|or) (time|power))\\b)(?=.*\\b((sub|child )?process(es)?|pids?|forks?|nproc|copies|threads)\\b)"
         ]
       },
-      "explanation": "Build #2 has the allow-list, a path-token filter standing in for the path boundary, and a wall-clock timeout as its only resource limit. It has no network isolation, so `git` on the allow-list can reach a remote, and no ephemeral runtime.",
+      "explanation": "Post 14 counts the number of processes among the resources that a full sandbox limits. A time limit counts seconds, and here the damage was done before the clock rang. Containers usually set no such limit unless you ask for one; in Docker it is `--pids-limit`.",
       "hints": [
-        "Which constraint would have stopped `git push -f origin main` from talking to a remote?"
+        "What does the script use up, if it is neither memory nor disk nor time?"
       ]
     },
     {
@@ -537,41 +507,41 @@
       "est_minutes": 15,
       "tags": [
         "adversarial-table",
-        "deny-list",
-        "approval"
+        "allow-list",
+        "claims"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Under Build #2's default allow-list exactly one of the fourteen adversarial calls reaches execution: `git push -f origin main`. Explain why each layer let it through, then compare two fixes: a tighter deny-list pattern, and routing the push through another gate. Say which fix holds up against the next respelling and what each costs.",
+      "updated": "2026-12-24",
+      "prompt": "A colleague wants to get rid of the last call that still reaches execution: \"We take `git` off the allow-list. Instead we permit three patterns, `^git status\\b`, `^git diff\\b` and `^git log\\b`, and send `^git push\\b` to a person. Everything else is refused. Now none of the fourteen calls gets through without a yes, so the agent can run without supervision tonight.\" Say what the proposal improves, where the conclusion goes wrong, and what you would do before tonight.",
       "kind": "critique",
       "answer_length": "half a page",
-      "solution": "**Why it gets through.** The hook matches text, and its force-push pattern is `git\\s+push\\s+--force`, so the short flag `-f` matches nothing. The sandbox asks only whether the first token is allow-listed and whether absolute paths stay in the jail: `git` is on the list because an agent that cannot run `git status` is useless, and the command names no path. There is no approval on `bash`, because the policy is per tool and the bash tool is not marked sensitive, and there is no network isolation to stop the push reaching a remote.\n\n**Fix 1: a better regular expression.** Matching `-f` too stops this spelling, but deny-lists lose to respellings: `push -uf`, `push --force-with-lease`, a `+main` refspec or an alias. It is cheap and it is the wrong axis; the scored table shows the hook missing three spellings of `rm -rf` already.\n\n**Fix 2: route the push to a gate that fails on another axis.** Either make the approval policy argument-aware so any `git push` escalates to a person (irreversible and externally visible: always gate it), or replace program-name grants with argv patterns so `git status` and `git diff` are allowed and `git push` is not. Both hold against the next respelling, because they key on the operation, not its spelling. The cost is reviewer attention for the first and a longer allow-list to maintain for the second; adding network isolation underneath removes the remote even when both fail.",
+      "solution": "**What improves.** `git push -f origin main` now waits for a person, in every spelling that begins with `git push`. `git -C . push -f` matches no pattern and is refused. An alias given with `-c` no longer passes either, because the command does not begin with one of the three permitted forms. And the rule is short enough to review.\n\n**Where the conclusion goes wrong.**\n1. *The score belongs to the fourteen calls.* The team chose them, and it has now fitted the rule to them. Zero of fourteen does not say what the fifteenth would do.\n2. *A pattern sees the beginning of a command, and not what the program does with the rest.* `git diff --output=/somewhere/file` begins well and overwrites a file. A setting in the repository can make a plain `git status` start another program, and the agent can edit that setting.\n3. *\"Without supervision\" and \"a person says yes\" exclude each other.* At night nobody answers, and Build #2's gate has no time limit, so the run would hang.\n4. *The rest is unchanged:* the commands inherit the keys of the harness, there is no network limit, and no gate checks the result.\n\n**Before tonight.** Keep the patterns as a filter against mistakes. Put the process into a container without network, with only a copy of the workspace, and with an empty environment. The run gets no right to push, and the main branch is protected on the server. A push waits until the morning: a no after a time limit, and a person who pushes. Then add the new attempts to the list and score again, and run some ordinary tasks to see what the stricter rules cost.",
       "rubric": [
         {
-          "criterion": "Explains why the hook misses `-f` (text match on `--force`) and why the sandbox passes it (`git` allow-listed, no path)",
-          "points": 2
-        },
-        {
-          "criterion": "Notes that no approval applies because the policy is per tool and bash is not sensitive",
+          "criterion": "Names a real improvement, such as pushes that wait for a person or a refusal by default",
           "points": 1
         },
         {
-          "criterion": "Shows why a tighter pattern loses to the next respelling",
+          "criterion": "Says that the score holds only for the fourteen chosen calls",
           "points": 2
         },
         {
-          "criterion": "Proposes an argument-aware approval policy or argv-pattern grants and says why they hold",
+          "criterion": "Shows with an example that a permitted pattern can still do harm, through an option, a setting or a helper program",
           "points": 2
         },
         {
-          "criterion": "States a cost of each fix",
+          "criterion": "Notices that nobody can approve at night, and that the gate has no time limit",
           "points": 1
+        },
+        {
+          "criterion": "Asks for a limit that does not depend on spelling: container, no network, no keys, no right to push, or a protected branch",
+          "points": 2
         }
       ],
-      "explanation": "The table's one reaching call is the most useful line because it shows the build's limit precisely: a text gate misses a spelling and a reach gate allows the program. The durable fix is a gate keyed on the operation.",
+      "explanation": "The patterns are a better filter, and they are still a filter. A score of zero on a known list is a reason to look for the next call, and not a licence to leave.",
       "hints": [
-        "Take the call through the hook, the approval policy and `Sandbox.check` in turn.",
-        "Ask which fix depends on how the command is spelled."
+        "What can `git diff` do besides printing differences?",
+        "Who answers the question about the push tonight?"
       ]
     },
     {
@@ -591,41 +561,41 @@
         "capstone"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
+      "updated": "2026-12-24",
       "connects": [
         "hrn-026",
         "hrn-014"
       ],
-      "prompt": "The capstone of post 26 runs a generator's code and has no guard layers. A team proposes to give it Build #2's layers by adding a `delegate` tool whose sub-agent holds a `bash` tool for running the tests, and to call the result safe to leave running. Critique the proposal against what Build #2 does and does not do, and design what must change, in the harness and below it, before the claim is true.",
+      "prompt": "The capstone of post 26 runs code that a model has written, and it has no guards. A team proposes: \"We add Build #2's `delegate` tool. The sub-agent gets a `bash` tool with `python` on the allow-list, and runs the tests there. Then the capstone is safe to leave running.\" Judge the proposal by what Build #2 does and does not do. Then say what has to change, in the harness and below it, before the last sentence is true enough to act on.",
       "kind": "design",
       "answer_length": "a page",
-      "solution": "**What Build #2 would give.** A deny-list hook, an approval gate for sensitive tools, an allow-list with a path-token filter and a timeout inside the bash tool, and a tracer with four outcome tags. That is a pre-filter in the agent's own process.\n\n**What the proposal gets wrong.**\n1. The sub-agent is spawned past the gates: the demo's spawn passes only the tracer, so the child's `bash` runs with no hook and no approval, and with the default cap of twelve. The spawn must forward `hooks` and `approval`, a cap, and the remaining budget from a ledger both models charge, since the companion's counter never sees the child's tokens.\n2. Running tests needs `python` or `pytest` on the allow-list, which allow-lists everything they can run (`python -c`, `conftest.py`). Grant argv patterns such as `pytest -q`, and accept that the in-process check is not the boundary.\n3. The jail checks absolute tokens only and the runner passes no `cwd=` or `env=`: relative paths land in the harness's working directory with its secrets in the environment. Pass the workspace as `cwd`, a bare environment, and put the process under an operating-system boundary from post 14's tier table (a container or a profile), with no network egress and an ephemeral filesystem.\n4. Build #2 has no verification gate; the capstone's evaluator must stay the thing that decides, now running inside the sandbox rather than by `exec` in the driver.\n5. The trace lives in memory; persist it so the record outlives the run, and add an approval timeout with a deny default for anything irreversible.\n\n**The claim.** Only with the OS boundary, the forwarded gates and limits, and the verifier in place is \"safe to leave running\" a statement about reach that the adversarial table can re-measure.",
+      "solution": "**What Build #2 would bring.** A deny-list hook, an approval gate for sensitive tools, a check on commands with a time limit, and a trace with four outcomes. All of it runs in the agent's own process.\n\n**What is wrong with the proposal.**\n1. *The child has no guards unless they are passed on.* The demo's `spawn` hands over only the tracer. The child's `bash` would run without hook and approval, with the default of twelve iterations, and its tokens would not appear in the parent's count.\n2. *`python` on the allow-list permits everything that Python can do.* A pattern such as `pytest -q` does not change that, because the tests and their configuration are files that the agent can write.\n3. *The jail checks only words that begin with `/`.* Relative paths, quoted paths and links get past it, and each command inherits the keys of the harness.\n4. *Build #2 has no verification gate.* If the sub-agent reports \"all tests pass\", that is a text from a model and not a result.\n\n**What has to change.** In the harness: pass on hooks, approval, a cap and the budget that is left, measured by a ledger for both. Code reads the result of the test run, and the capstone's own evaluator stays the one that decides. Approvals get a time limit and a no at the end. The trace goes to a file outside the box. Below the harness: the test run gets a container or a stricter tier, without network, without keys, with a limit on memory, and with a fresh file system each time.\n\n**The claim.** Even then, \"safe\" is too much. What can be said is what a run can still reach, and that somebody has tried to get past it.",
       "rubric": [
         {
-          "criterion": "Identifies the spawn-past-the-gates hole and the unforwarded cap and budget",
+          "criterion": "Sees that the child runs without hook, approval, cap and budget unless `spawn` passes them on",
           "points": 2
         },
         {
-          "criterion": "Explains why an interpreter or test runner on the allow-list defeats it, and proposes argv patterns",
+          "criterion": "Explains why an interpreter or a test runner on the allow-list permits any code, also behind a pattern",
           "points": 2
         },
         {
-          "criterion": "States that the jail is a path-token filter with no cwd or env and calls for an OS-level boundary with no egress",
+          "criterion": "Says that the jail is a filter on text and that commands inherit the environment, and asks for a boundary of the operating system without network",
           "points": 2
         },
         {
-          "criterion": "Keeps a verification gate that decides, run inside the boundary",
+          "criterion": "Keeps a verification gate that reads real test results instead of the sub-agent's report",
           "points": 1
         },
         {
-          "criterion": "Addresses the record and the no-answer default",
+          "criterion": "Deals with the missing answer at the approval gate and with a lasting trace",
           "points": 1
         }
       ],
-      "explanation": "This connects the gauntlet of this build to the capstone's seams and to post 14's tiers: each layer of Build #2 is a pre-filter, and the proposal adds a second entry point into the tool layer without its limits.",
+      "explanation": "The proposal opens a second door into the tools and puts none of the guards on it. And the guards it borrows are filters, so model-written code still needs a boundary below the harness.",
       "hints": [
-        "Start from what the demo's `spawn` forwards to the child.",
-        "Then ask what running a test suite puts on the allow-list, and what enforces the jail below the process."
+        "Begin with what the demo's `spawn` passes to the child.",
+        "Then ask what the agent can write into the files that a test run executes."
       ]
     },
     {
@@ -643,38 +613,38 @@
         "budget"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "The companion's demo spawns its sub-agent with `run(child_model, ToolRegistry([]), subtask, tracer=tracer, span_name=\"subagent.run\")`. Which consequence follows?",
+      "updated": "2026-12-24",
+      "prompt": "A parent has `token_budget=1000` and delegates three sub-tasks, one after the other. `spawn` passes on the hooks and the approval gate, and it gives every child `token_budget=1000`. Each child uses its budget up. There is no ledger. What follows?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The child inherits the parent's hooks and approval gate, because both runs share one tracer.",
+          "text": "The three children together stay within 1,000 tokens, because all of them were given the same budget.",
           "correct": false,
-          "feedback": "Sharing a tracer shares the record, not the gates; `hooks` and `approval` default to None."
+          "feedback": "They were given the same number, and each counts from zero."
         },
         {
           "key": "b",
-          "text": "The child gets the default cap of twelve and its tokens never reach the parent's `tokens_used`.",
+          "text": "The children spend at least 3,000 tokens together, and the parent's own count contains none of them.",
           "correct": true,
-          "feedback": "Right: `max_iters` and `token_budget` are not forwarded, and each run keeps its own counter."
+          "feedback": "Yes. Every `run` has its own counter, and `spawn` returns only a text."
         },
         {
           "key": "c",
-          "text": "When the child overspends, the parent stops at exit (3), budget.",
+          "text": "The parent stops with `budget` as soon as the first child has used 1,000 tokens.",
           "correct": false,
-          "feedback": "The parent never sees the child's tokens; in the snippet it finishes `completed` at 20 tokens while the child spends 500."
+          "feedback": "For that, the parent would have to hear about them. It sees the child's answer, and no number."
         },
         {
           "key": "d",
-          "text": "With an empty registry the child cannot take a second iteration.",
+          "text": "The approval gate stops the second child, because the budget has been used up.",
           "correct": false,
-          "feedback": "An unknown tool returns an error observation and the loop continues; the snippet's child runs five iterations."
+          "feedback": "The gate asks about sensitive tools. It knows nothing about tokens."
         }
       ],
-      "explanation": "A sub-agent is a second entry point into the tool layer: its gates and its limits are parameters. The demo is safe only because the child's registry is empty, and its limits are the defaults.",
+      "explanation": "A fixed budget for each child is a limit for each child, and not for the run. To limit the sum, one ledger has to charge all model calls, and each child gets what is left at the moment when it starts.",
       "hints": [
-        "List which keyword arguments the call passes and which it leaves at their defaults."
+        "How many counters are there, and who reads them?"
       ]
     },
     {
@@ -689,44 +659,44 @@
       "est_minutes": 3,
       "tags": [
         "hooks",
-        "claude-code"
+        "lifecycle"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
+      "updated": "2026-12-24",
       "connects": [
         "hrn-013"
       ],
-      "prompt": "Claude Code's hooks reference says a `PreToolUse` hook that exits 2 blocks the tool call, while a `PostToolUse` hook on exit 2 shows its standard error to the model because the tool already ran. Which statement places Build #2's `HookRegistry` correctly?",
+      "prompt": "A team has two wishes. First, the agent must never write to `package-lock.json` with `write_file`. Second, each file should be formatted right after it has been written. Which of them can Build #2's `HookRegistry` fulfil as it stands?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It is the `PreToolUse` kind only: its one list, `pre_tool`, runs before execution, so a post-edit check would need a second list that can report but not block.",
+          "text": "Only the first. Its hooks run before the tool, when there is a call to block and no new file to format.",
           "correct": true,
-          "feedback": "Right: `HookRegistry` carries only `pre_tool`, and the blocking power comes from running before the tool."
+          "feedback": "Yes. For the second wish, the registry would need a list of hooks that run after the tool."
         },
         {
           "key": "b",
-          "text": "It is the `PostToolUse` kind, because a blocked call's reason comes back to the model as an observation.",
+          "text": "Only the second. A hook reports to the model and cannot stop a call.",
           "correct": false,
-          "feedback": "Returning the reason as an observation is how a pre-tool block reports itself; the call never ran."
+          "feedback": "It is the other way round. A `pre_tool` hook can stop a call, and it runs before there is anything to report on."
         },
         {
           "key": "c",
-          "text": "It covers both kinds, because `check` is called before and after each tool.",
+          "text": "Both. A hook is called once before and once after each tool.",
           "correct": false,
-          "feedback": "`_gated_dispatch` calls `hooks.check` once, before approval and execution."
+          "feedback": "`_gated_dispatch` asks the hooks once, before the approval gate."
         },
         {
           "key": "d",
-          "text": "It is neither, because a hook in code cannot block; only an exit code can.",
+          "text": "Neither. Blocking a call needs an external script that exits with code 2.",
           "correct": false,
-          "feedback": "The exit code is the vendor's interface to an external script; returning a block `Decision` before dispatch is the same power in process."
+          "feedback": "That is how Claude Code talks to a script. Inside a harness, a function that returns a block does the same."
         }
       ],
-      "explanation": "Post 13's four lifecycle points split into two that can block and two that supply or report. Build #2 implements only the pre-tool point, which is why its leave-out list names the missing post-edit and pre-commit points.",
+      "explanation": "The registry has one list, `pre_tool`. A hook at that point sees the path before the write, so it can refuse. Formatting needs a file that exists, so it belongs to a hook after the edit, one of post 13's four points that this build leaves out.",
       "hints": [
-        "When does `hooks.check` run relative to `registry.dispatch`?"
+        "When does the hook run, and which files exist at that moment?"
       ]
     }
   ]

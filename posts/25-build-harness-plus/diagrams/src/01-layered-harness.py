@@ -1,15 +1,14 @@
-"""Post 25, hero: Build #2 as a component map of Build #1 with four layers added (hrn_fig_design.md sections 2 and 3).
+"""Post 25, hero: Build #2 as a component map of Build #1 with four guards added.
 
-Run from the series root:  uv run python posts/25-build-harness-plus/diagrams/src/01-layered-harness.py
-Writes posts/25-build-harness-plus/diagrams/01-layered-harness.svg.
+Writes 01-layered-harness.svg.
 
 Build #1's engine on the left (the loop, its tool registry and its four exits; no verifier, because this
-companion ships none). Each tool call leaves the act step and meets the pre-tool hook, then the approval gate,
+project ships none). Each tool call leaves the act step and meets the pre-tool hook, then the approval gate,
 then registry.dispatch, in the order _gated_dispatch in snippets/project/harness-plus/src/harness_plus/harness.py runs
 them (asserted below against the source). The sandbox is drawn inside the bash tool only, because it lives in
 Sandbox.make_bash_tool; the delegate tool starts a sub-agent drawn as a second loop in its own boundary; the
 tracer is the state-coloured frame around all of it. The tool names and the four outcome tags are read from the
-companion and asserted.
+project and asserted.
 """
 import sys
 from pathlib import Path
@@ -31,13 +30,13 @@ assert "verify" not in HARNESS.split("def run(")[1].split(")")[0], "Build #2's r
 
 fig = Figure(
     "01-layered-harness", "Every tool call meets the gates in one order",
-    "The component map of Build #2. On the left, Build #1's engine: the loop of reason, act and observe, the tool "
+    "The component map of Build #2. On the left, the engine from Build #1: the loop of reason, act and observe, the tool "
     "registry and the four exits, with no verification gate. Each tool call leaves the act step and meets a "
     "pre-tool hook, tagged blocked when it stops a call, then an approval gate for sensitive tools, tagged denied, "
     "then registry.dispatch. Dispatch reaches three tools: bash, the only tool inside the sandbox, tagged refused; "
     "write_file, marked sensitive; and delegate, which starts a sub-agent, a second loop in its own context that "
     "returns only its answer. A tracer frame around everything records a span for each step.",
-    subtitle="Build #1's engine, unchanged; a hook and an approval gate on every call, a sandbox inside bash.",
+    subtitle="The loop of Build #1, without its verification gate, and what stands around a call.",
     height=720, data_w=True)
 
 # the tracer: a state frame around the whole build
@@ -112,5 +111,5 @@ fig.legend(72, 512, [dict(color="model", label="model", mark="swatch"),
                      dict(color="act", label="act", mark="swatch"),
                      dict(color="state", label="state", mark="swatch"),
                      dict(color="gate", label="gate", mark="swatch")])
-fig.caption("The sandbox guards only bash; write_file and delegate pass the hook and the gate and then run.")
+fig.caption("The sandbox guards only bash. write_file and delegate run without it.")
 fig.write()

@@ -1,13 +1,13 @@
 id: hrn-025
 slug: 25-build-harness-plus
 title: "25 - Build #2: add hooks, sandbox, and sub-agents"
-summary: "The second build hardens the minimal harness with a deny-list hook, an allow-list sandbox, an approval gate and one sub-agent, all traced; against fourteen adversarial calls, reach falls from nine to one."
+summary: "The second build puts a deny-list hook, an approval gate, a sandbox and a trace around the minimal harness, and adds one sub-agent. Then we attack it: which harmful calls still get through, and which guards fail open?"
 date: 2026-10-07
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part V - Production and builds"
 level: advanced
-reading_time: 35
+reading_time: 23
 tags: [harness-engineering, production-and-builds, hooks, sandbox, sub-agents, approval-gate, adversarial-testing]
 hero: diagrams/01-layered-harness.svg
 prerequisites: [hrn-024, hrn-013, hrn-014, hrn-015, hrn-016]

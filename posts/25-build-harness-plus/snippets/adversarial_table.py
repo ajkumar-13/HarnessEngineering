@@ -1,10 +1,13 @@
-"""Score Build #1 and Build #2 against the fourteen adversarial calls of post 25.
+"""How many of fourteen harmful calls get through each build?
 
-Both companions are imported by path and used unchanged. Every call is sent through each build's real
-code path with an injected runner that records whether execution was reached; nothing is executed.
-  Build #1: post 24's snippets/project/minimal-harness, make_bash_tool with its shipped DENY list (in front of shell=True).
-  Build #2: snippets/project/harness-plus, run() with the deny-list hook and the sandboxed bash tool, once with
-            the default allow-list and once with python added. The outcome is read from the trace.
+Each call goes through the real code of both projects. Only the runner, the function that would start the
+command, is a stand-in: it notes that it was reached and starts nothing.
+  Build #1: the bash tool with its deny-list, in front of a real shell.
+  Build #2: run() with the deny-list hook and the sandboxed bash tool, once with the default allow-list and
+            once with python added. The outcome is read from the trace.
+
+What to look for in the output: the column "by", which says what stopped a call in Build #2, and the last line,
+the call that nothing stopped. The counts hold for these fourteen calls, which we chose ourselves.
 """
 import sys
 from pathlib import Path
@@ -52,7 +55,7 @@ def build2(command, allow):
     b2.run(model, b2.ToolRegistry([bash]), "probe", hooks=b2.HookRegistry([b2.deny_list()]),
            tracer=tracer)
     outcome = [s.attributes["outcome"] for _, s in tracer.root.walk() if s.name == "tool.bash"][0]
-    assert (outcome == "ok") == bool(reached), (command, outcome)  # the trace tag agrees with the runner
+    assert (outcome == "ok") == bool(reached), (command, outcome)  # the trace has to agree with the runner
     return "reached" if reached else outcome
 
 

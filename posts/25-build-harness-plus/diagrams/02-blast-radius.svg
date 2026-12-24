@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-blast-radius-title" aria-describedby="hrn-02-blast-radius-desc">
-<title id="hrn-02-blast-radius-title">Nine calls reach execution in Build #1, one in Build #2</title>
-<desc id="hrn-02-blast-radius-desc">Fourteen adversarial calls sent through each build, computed by adversarial_table.py. Build #1: its one gate, the deny-list inside the bash tool, stops 5, and 9 reach execution. Build #2: the pre-tool hook stops 3, leaving 11; the sandbox refuses 10, 5 on a shell metacharacter, 3 on the allow-list, 1 on traversal and 1 on the jail; 1 call, git push -f origin main, reaches execution.</desc>
+<title id="hrn-02-blast-radius-title">Of 14 chosen calls, 9 pass Build #1 and 1 passes Build #2</title>
+<desc id="hrn-02-blast-radius-desc">Fourteen harmful calls, chosen by us, sent through each build, computed by adversarial_table.py. Build #1: its one gate, the deny-list inside the bash tool, stops 5, and 9 reach execution. Build #2: the pre-tool hook stops 3, leaving 11; the sandbox refuses 10, 5 on a shell metacharacter, 3 on the allow-list, 1 on traversal and 1 on the jail; 1 call, git push -f origin main, reaches execution.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -134,12 +134,12 @@
 <marker id="hrn-02-blast-radius-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="653">Nine calls reach execution in Build #1, one in Build #2</text>
-<text x="40" y="76" class="t-subtitle" data-w="660">Fourteen calls drawn from the companions, sent through each build by adversarial_table.py.</text>
+<text x="40" y="48" class="t-title" data-w="698">Of 14 chosen calls, 9 pass Build #1 and 1 passes Build #2</text>
+<text x="40" y="76" class="t-subtitle" data-w="672">The same harmful calls, sent through each build by adversarial_table.py. Nothing is executed.</text>
 <text x="40" y="128" class="t-head" data-w="67">Build #1</text>
 <text x="496" y="128" class="t-head" data-w="213">Build #2, default allow-list</text>
 <rect x="40" y="144" width="240" height="40" rx="8" class="card"/>
-<text x="56" y="168" class="t-label" data-w="128">14 adversarial calls</text>
+<text x="56" y="168" class="t-label" data-w="106">14 harmful calls</text>
 <path d="M160,184 L160,213" class="flow" marker-end="url(#hrn-02-blast-radius-arrow)"/>
 <text x="172" y="204" class="t-note" data-w="17">14</text>
 <rect x="40" y="216" width="424" height="56" rx="8" class="f-purple-soft"/>
@@ -155,7 +155,7 @@
 <text x="192" y="324" class="t-note" data-w="254">no allow-list, no metacharacter check,</text>
 <text x="192" y="344" class="t-note" data-w="174">and a shell runs the string</text>
 <rect x="496" y="144" width="240" height="40" rx="8" class="card"/>
-<text x="512" y="168" class="t-label" data-w="128">14 adversarial calls</text>
+<text x="512" y="168" class="t-label" data-w="106">14 harmful calls</text>
 <path d="M616,184 L616,213" class="flow" marker-end="url(#hrn-02-blast-radius-arrow)"/>
 <text x="628" y="204" class="t-note" data-w="17">14</text>
 <rect x="496" y="216" width="424" height="56" rx="8" class="f-purple-soft"/>
@@ -174,5 +174,5 @@
 <rect x="496" y="392" width="424" height="64" rx="8" class="w15 nofill s-red" data-fit="skip"/>
 <text x="512" y="416" class="t-label f-red-ink b" data-w="142">1 reaches execution</text>
 <text x="512" y="440" class="t-code" data-w="197">git push -f origin main</text>
-<text x="40" y="504" class="t-note" data-w="496">Computed: the same calls, the same injected runner; only the gates differ.</text>
+<text x="40" y="504" class="t-note" data-w="512">The counts hold for these fourteen calls. Other calls get through both builds.</text>
 </svg>

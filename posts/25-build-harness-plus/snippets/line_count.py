@@ -1,4 +1,6 @@
-"""Count the lines of snippets/project/harness-plus as `wc -l` counts them (newline characters per file).
+"""How big is Build #2? Count the lines of each file, comments and empty lines included.
+
+What to look for in the output: the four guards together are shorter than the engine that they protect.
 """
 from pathlib import Path
 

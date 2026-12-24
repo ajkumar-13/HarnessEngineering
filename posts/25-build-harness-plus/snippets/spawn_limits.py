@@ -1,12 +1,13 @@
-"""A sub-agent's limits are a parameter list: the demo's spawn against one that forwards them.
+"""What does a sub-agent inherit from its parent? Only what `spawn` passes on.
 
-Imports snippets/project/harness-plus by path, unchanged. The parent has token_budget=100 and delegates once.
-The child is a scripted model that would spend 100 tokens a turn for five turns.
-  1. The demo's spawn passes only the tracer: the child gets the default limits and its tokens never
-     reach the parent's counter.
-  2. The forwarding spawn passes the gates, a cap, and the budget the parent has left, read from a
-     ledger that both models charge (the companion's run() keeps its counter private, so the ledger
-     lives in the caller).
+The parent has a budget of 100 tokens and delegates once. The child is a scripted model that would like to make
+five calls of 100 tokens each.
+  1. The demo's spawn passes on only the tracer. The child gets the default limits, and the parent never hears
+     about its tokens.
+  2. The forwarding spawn passes on the gates, a cap, and what is left of the budget. It reads that from a ledger
+     that both models charge. The ledger lives in the caller, because run() keeps its own counter to itself.
+
+What to look for in the output: the parent reports the same tokens_used both times, and the ledger does not.
 """
 import sys
 from pathlib import Path
@@ -74,7 +75,7 @@ def forwarding_run():
                     hooks=hooks, approval=approval,          # the gates are a parameter
                     max_iters=4, token_budget=BUDGET - ledger.spent,
                     tracer=tracer, span_name="subagent.run")
-        return child.answer or "(no answer)"
+        return child.answer or f"(no answer: {child.stop_reason.value})"
 
     parent = run(ledger.charge(parent_script()), ToolRegistry([make_delegate_tool(spawn)]),
                  "delegate once", hooks=hooks, approval=approval, token_budget=BUDGET, tracer=tracer)

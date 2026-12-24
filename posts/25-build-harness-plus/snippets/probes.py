@@ -1,7 +1,9 @@
-"""Probe Build #2's sandbox and deny-list hook directly, with the returned strings unedited.
+"""Ask Build #2's sandbox and its deny-list hook about single commands, and print their answers unedited.
 
-Imports snippets/project/harness-plus by path and calls Sandbox.check and the deny-list hook as they ship;
-nothing is executed. The demo's allow-list (echo, python, pytest) is the one the first block uses.
+Nothing is executed. The first block uses the demo's allow-list, which contains python.
+
+What to look for in the output: `None` means that the sandbox lets the command through. `python -c` gets one,
+although it can run any code, and so does a relative path. In the last block, compare the spellings of one command.
 """
 import sys
 from pathlib import Path

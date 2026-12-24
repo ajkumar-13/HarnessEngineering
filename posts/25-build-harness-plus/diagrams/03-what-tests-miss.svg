@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-what-tests-miss-title" aria-describedby="hrn-03-what-tests-miss-desc">
 <title id="hrn-03-what-tests-miss-title">Each test passed; each defect sat next door</title>
-<desc id="hrn-03-what-tests-miss-desc">Three rows, one per defect, with four columns: the layer, what the suite asserted and passed, the defect in the neighbouring property, and the gap. Sandbox allow-list, fixed: the tests asserted refusals and allowances; a shell ran the raw string, so one echo ran two commands; expected traffic only. Tracer, fixed: the tests asserted the shape of the span tree; every sandbox refusal was tagged ok; shape, never contents. Deny-list hook, still in the code: the tests sent the phrases the patterns were written from; rm -fr / and git push -f walk past it; its own source.</desc>
+<desc id="hrn-03-what-tests-miss-desc">Four rows, one per defect, with four columns: the layer, what the suite checked, the defect next to it, and the gap. Sandbox allow-list, repaired: commands that should pass and that should fail; a shell ran the raw string, so one echo ran two commands; none tried to get past. Tracer, repaired: the shape of the span tree; every sandbox refusal was tagged ok; shape, not contents. Deny-list hook, still in the code: the phrases the patterns were written from; rm -fr / and git push -f walk past it; the code's own words. Sandbox jail, still in the code: /etc/passwd without quotes; the same path in quotes passes; one spelling of a path.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -134,43 +134,54 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="535">Each test passed; each defect sat next door</text>
-<text x="40" y="76" class="t-subtitle" data-w="444">The three defects of Build #2 that a green suite could not see.</text>
+<text x="40" y="76" class="t-subtitle" data-w="498">Four defects of Build #2 beside a test suite that was green each time.</text>
 <text x="40" y="132" class="t-head" data-w="40">layer</text>
-<text x="232" y="132" class="t-head" data-w="147">the suite asserted</text>
+<text x="232" y="132" class="t-head" data-w="144">the suite checked</text>
 <text x="480" y="132" class="t-head" data-w="160">the defect next to it</text>
 <text x="744" y="132" class="t-head" data-w="61">the gap</text>
-<text x="40" y="184" class="t-label b" data-w="131">sandbox allow-list</text>
-<text x="40" y="208" class="t-note" data-w="33">fixed</text>
-<rect x="232" y="152" width="232" height="80" rx="8" class="f-purple-soft"/>
-<rect x="232" y="152" width="232" height="80" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
-<text x="248" y="184" class="t-label" data-w="160">refusals and allowances</text>
-<text x="248" y="208" class="t-label" data-w="144">it was meant to make</text>
-<rect x="480" y="152" width="248" height="80" rx="8" class="f-red-soft"/>
-<rect x="480" y="152" width="248" height="80" rx="8" class="w1 nofill s-red" data-fit="skip"/>
-<text x="496" y="184" class="t-label" data-w="169">a shell ran the raw string,</text>
-<text x="496" y="208" class="t-label" data-w="214">so one echo ran two commands</text>
-<text x="744" y="196" class="t-label" data-w="136">expected traffic only</text>
-<text x="40" y="288" class="t-label b" data-w="42">tracer</text>
-<text x="40" y="312" class="t-note" data-w="33">fixed</text>
-<rect x="232" y="256" width="232" height="80" rx="8" class="f-purple-soft"/>
-<rect x="232" y="256" width="232" height="80" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
-<text x="248" y="288" class="t-label" data-w="110">the shape of the</text>
-<text x="248" y="312" class="t-label" data-w="64">span tree</text>
-<rect x="480" y="256" width="248" height="80" rx="8" class="f-red-soft"/>
-<rect x="480" y="256" width="248" height="80" rx="8" class="w1 nofill s-red" data-fit="skip"/>
-<text x="496" y="288" class="t-label" data-w="147">every sandbox refusal</text>
-<text x="496" y="312" class="t-label" data-w="98">was tagged ok</text>
-<text x="744" y="300" class="t-label" data-w="149">shape, never contents</text>
-<text x="40" y="392" class="t-label b" data-w="102">deny-list hook</text>
-<text x="40" y="416" class="t-note" data-w="102">still in the code</text>
-<rect x="232" y="360" width="232" height="80" rx="8" class="f-purple-soft"/>
-<rect x="232" y="360" width="232" height="80" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
-<text x="248" y="392" class="t-label" data-w="165">the phrases the patterns</text>
-<text x="248" y="416" class="t-label" data-w="118">were written from</text>
-<rect x="480" y="360" width="248" height="80" rx="8" class="f-red-soft"/>
-<rect x="480" y="360" width="248" height="80" rx="8" class="w1 nofill s-red" data-fit="skip"/>
-<text x="496" y="392" class="t-label" data-w="150">rm -fr / and git push -f</text>
-<text x="496" y="416" class="t-label" data-w="76">walk past it</text>
-<text x="744" y="404" class="t-label" data-w="97">its own source</text>
-<text x="40" y="504" class="t-note" data-w="555">A test written from the same text as the code can only confirm the text was copied.</text>
+<text x="40" y="176" class="t-label b" data-w="131">sandbox allow-list</text>
+<text x="40" y="200" class="t-note" data-w="56">repaired</text>
+<rect x="232" y="148" width="232" height="72" rx="8" class="f-purple-soft"/>
+<rect x="232" y="148" width="232" height="72" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
+<text x="248" y="176" class="t-label" data-w="189">commands that should pass</text>
+<text x="248" y="200" class="t-label" data-w="129">and that should fail</text>
+<rect x="480" y="148" width="248" height="72" rx="8" class="f-red-soft"/>
+<rect x="480" y="148" width="248" height="72" rx="8" class="w1 nofill s-red" data-fit="skip"/>
+<text x="496" y="176" class="t-label" data-w="169">a shell ran the raw string,</text>
+<text x="496" y="200" class="t-label" data-w="214">so one echo ran two commands</text>
+<text x="744" y="192" class="t-label" data-w="145">none tried to get past</text>
+<text x="40" y="264" class="t-label b" data-w="42">tracer</text>
+<text x="40" y="288" class="t-note" data-w="56">repaired</text>
+<rect x="232" y="232" width="232" height="72" rx="8" class="f-purple-soft"/>
+<rect x="232" y="232" width="232" height="72" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
+<text x="248" y="264" class="t-label" data-w="110">the shape of the</text>
+<text x="248" y="288" class="t-label" data-w="64">span tree</text>
+<rect x="480" y="232" width="248" height="72" rx="8" class="f-red-soft"/>
+<rect x="480" y="232" width="248" height="72" rx="8" class="w1 nofill s-red" data-fit="skip"/>
+<text x="496" y="264" class="t-label" data-w="147">every sandbox refusal</text>
+<text x="496" y="288" class="t-label" data-w="98">was tagged ok</text>
+<text x="744" y="272" class="t-label" data-w="133">shape, not contents</text>
+<text x="40" y="344" class="t-label b" data-w="102">deny-list hook</text>
+<text x="40" y="368" class="t-note" data-w="102">still in the code</text>
+<rect x="232" y="316" width="232" height="72" rx="8" class="f-purple-soft"/>
+<rect x="232" y="316" width="232" height="72" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
+<text x="248" y="344" class="t-label" data-w="165">the phrases the patterns</text>
+<text x="248" y="368" class="t-label" data-w="118">were written from</text>
+<rect x="480" y="316" width="248" height="72" rx="8" class="f-red-soft"/>
+<rect x="480" y="316" width="248" height="72" rx="8" class="w1 nofill s-red" data-fit="skip"/>
+<text x="496" y="344" class="t-label" data-w="150">rm -fr / and git push -f</text>
+<text x="496" y="368" class="t-label" data-w="76">walk past it</text>
+<text x="744" y="360" class="t-label" data-w="146">the code's own words</text>
+<text x="40" y="432" class="t-label b" data-w="86">sandbox jail</text>
+<text x="40" y="456" class="t-note" data-w="102">still in the code</text>
+<rect x="232" y="400" width="232" height="72" rx="8" class="f-purple-soft"/>
+<rect x="232" y="400" width="232" height="72" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
+<text x="248" y="432" class="t-label" data-w="137">/etc/passwd, written</text>
+<text x="248" y="456" class="t-label" data-w="100">without quotes</text>
+<rect x="480" y="400" width="248" height="72" rx="8" class="f-red-soft"/>
+<rect x="480" y="400" width="248" height="72" rx="8" class="w1 nofill s-red" data-fit="skip"/>
+<text x="496" y="432" class="t-label" data-w="167">the same path in quotes,</text>
+<text x="496" y="456" class="t-label" data-w="150">"/etc/passwd", passes</text>
+<text x="744" y="440" class="t-label" data-w="145">one spelling of a path</text>
+<text x="40" y="504" class="t-note" data-w="572">The tests asked a true question each time, and the hole was in the question beside it.</text>
 </svg>
