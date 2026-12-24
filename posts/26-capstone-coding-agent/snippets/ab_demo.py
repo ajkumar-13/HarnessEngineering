@@ -1,13 +1,17 @@
-"""Post 26, "Observability and harness A/B": two driver configurations, the model held fixed.
+"""Two versions of the harness, one model: does the ratchet help?
 
-Imports snippets/project/coding-agent/src/coding_agent/ unchanged. Both arms run the demo's two-task spec with the demo's
-scripted generator (this build's "model", from __main__.py) and a fresh workspace, ratchet and cost meter; the
-only knob that moves is learn_after: 1 learns a rule after every failed attempt, 99 never reaches the threshold,
-so no rule is ever learned. The script prints each arm's resolved count, stop reason, spend and cost per completed
-task, how many attempts handed back a candidate identical to the one before it on the same task, the paired
-per-task outcomes, and a two-sided sign test on the discordant pairs (post 22's vocabulary: a difference is
-callable when the test rejects at 0.05). The generator is built to obey any rule that names its task, so the
-lift is designed in: the run shows the mechanism, not evidence about a model. Standard library only.
+Both runs get the project's demo: the same two tasks and the same scripted generator, which plays the model. Only
+learn_after differs. With 1, a rule is learned after every failed attempt. With 99, the threshold is never reached,
+so nothing is learned.
+
+What to look for in the output:
+  - both runs spend the same amount, and only one of them finishes anything;
+  - "repeated candidates": how often the generator handed in exactly the files of the attempt before;
+  - the last lines: a sign test on the discordant pairs, the tasks that one version solved and the other did not.
+    Two pairs are far too few, however they fall.
+
+The generator obeys any rule that names its task and ignores the report. So the result is built in: it shows how such
+a comparison works, and nothing about a real model.
 """
 import sys
 from math import comb
@@ -23,7 +27,7 @@ ARMS = {1: "learn_after=1 (ratchet on)", 99: "learn_after=99 (ratchet off)"}
 
 
 def mkspec():
-    """The two-task spec of the companion's __main__.py."""
+    """The two tasks of the project's demo."""
     return Spec([
         Task("add", python_function_verifier("calc.py", "add", [((2, 3), 5), ((0, 0), 0)])),
         Task("is_even", python_function_verifier("parity.py", "is_even", [((4,), True), ((3,), False)])),
@@ -31,7 +35,7 @@ def mkspec():
 
 
 def watch(gen, seen):
-    """Record each task's candidates, so a repeat of the previous attempt's files can be counted."""
+    """Keep each task's candidates, so that we can count exact repetitions afterwards."""
     def wrapped(task, feedback, memory):
         files = gen(task, feedback, memory)
         seen.setdefault(task.name, []).append(dict(files))
@@ -40,13 +44,13 @@ def watch(gen, seen):
 
 
 def sign_test(wins_a, wins_b):
-    """Two-sided p-value on the discordant pairs."""
+    """How often a fair coin splits the discordant pairs at least this unevenly, in either direction."""
     n, k = wins_a + wins_b, min(wins_a, wins_b)
     return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n) if n else 1.0
 
 
 def arms():
-    """Both arms on the same spec and generator; returns {learn_after: (BuildResult, CostMeter, repeats)}."""
+    """Run both versions; returns {learn_after: (BuildResult, CostMeter, repeats)}."""
     results = {}
     for learn_after in (1, 99):                    # the ratchet on, then off
         cost, seen = CostMeter(budget_usd=1.00), {}

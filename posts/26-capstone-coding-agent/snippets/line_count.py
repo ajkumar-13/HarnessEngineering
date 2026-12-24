@@ -1,9 +1,9 @@
-"""Post 26, "Layout": the companion's modules, their line counts, its tests, and what it imports.
+"""How large is the project, and what does it depend on?
 
-Reads snippets/project/coding-agent/ without importing it. A line count is the number of newline characters in the file,
-which is what `wc -l` prints. Tests are counted as the top-level `def test_` functions. Imports are read with
-ast, and a module counts as standard library when its top-level name is in sys.stdlib_module_names; a relative
-import (from .core import ...) stays inside the package.
+The script reads the project's files without importing them. It counts every line, comments and blank lines included,
+and every test function. Then it reads the import statements with Python's own parser.
+
+What to look for in the output: the last line. The project needs nothing outside Python's standard library.
 """
 import ast
 import sys

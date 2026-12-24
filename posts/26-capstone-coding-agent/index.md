@@ -1,9 +1,33 @@
 # 26 - Capstone: a long-running, trusted coding-agent harness
 
-> **TL;DR.** The capstone assembles the series into one coding agent: a driver that takes a spec of tasks, each with an objective check, runs every task in a fresh context with the planner, generator and evaluator kept apart, turns each failure into a rule, meters its cost against a ceiling and traces every step. The companion project, in the [code panel](codebox), does it offline in 429 lines across seven modules with eight tests, and leaves tools, hooks, permissions and orchestration as named seams rather than drawing them as done. Its one experiment holds the scripted model fixed, moves one knob of the harness, and takes the demo spec from no tasks resolved to both, on a set far too small to call.
+> **TL;DR.** An agent has a list of forty tasks, the list is too long for one context window, and you would like to sleep. In this last post we put the parts of the series together into one small program for that: a driver, an independent check, a memory for mistakes, a meter and a trace. Four parts are missing on purpose, and we say so. Then we give the program some bad nights, and we find that a few of the parts we did build hold less than they promise.
+
+![The component map of post 02 with the capstone placed on it. Seven components are held by a module of the project: 01 loop, 04 context management and 10 long-horizon patterns by driver.py, 03 state and 06 verification by core.py, 05 memory by memory.py, 11 observability by observe.py, with cost.py named on the loop as its budget exit. Four are drawn dashed, because the project does not ship them: 02 tools, 07 hooks, 08 permissions and 09 orchestration.](diagrams/01-capstone-architecture.svg)
+
+*Seven of the eleven components are code in this project. The four dashed ones are open seams: we know where each would be plugged in, and nothing is there yet.*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **The window is disposable, and the state is not.** Each attempt starts fresh with three things: its task, the last failure report and the learned rules. Finished work and rules outlive it.
+- **"Spec complete" means that each task passed once.** Nobody checks the first task again after the last one. In our test it was broken, and the run reported success.
+- **The check runs the agent's code inside the harness.** One line in a generated file ends the driver with exit code 0, and an endless loop holds it for ever.
+- **The rules file is written and never read back.** After a restart the agent makes the same mistakes again.
+- **The meter counts attempts and not tokens.** The driver books the same fixed sizes, whatever a model has used.
+- **Eight green tests noticed three of eight faults** that we planted.
+- **An A/B on two tasks proves nothing,** even when one side wins both.
+
+**Have ten minutes?** Read [Section 3](#3-the-long-horizon-driver) for the driver, [Section 5](#5-the-guards-and-the-seam-where-they-belong) for what is missing, and [Section 11](#11-what-to-ship-next) for the order in which to build your own.
+
+</details>
+
+> **Before you start.** The project is for reading and for offline runs. Do not connect it to a real model: its check runs the model's code inside the harness, with your rights and your keys (Section 5). (The outcomes below, and some printed output, call the project "the companion".)
 >
-> **Prerequisites:** [Post 25 - Build #2: add hooks, sandbox, and sub-agents](hrn-025), the hardened build; [Post 10 - Continual learning and the ratchet: every mistake becomes a rule](hrn-010), the ratchet; [Post 12 - Planner, generator, evaluator: separating the roles](hrn-012), the three roles; [Post 18 - Long-horizon and multi-context execution: Ralph loops and context bridging](hrn-018), the loop that outgrows one window.
-> **Safe to skip?** Skip it if the reader can already run a spec to completion across fresh contexts with an independent evaluator, a ratchet and a cost ceiling, and can say exactly what such a build leaves unguarded.
+> **Prerequisites:** [Post 25 - Build #2: add hooks, sandbox, and sub-agents](hrn-025), the guards; [Post 10 - Continual learning and the ratchet: every mistake becomes a rule](hrn-010), the ratchet; [Post 12 - Planner, generator, evaluator: separating the roles](hrn-012), the three roles; [Post 18 - Long-horizon and multi-context execution: Ralph loops and context bridging](hrn-018), the loop that outgrows one window.
+>
+> **Safe to skip?** You can skip this post if you can already run a spec to completion across fresh contexts with an independent evaluator, a ratchet and a cost ceiling, and can say exactly what such a build leaves unguarded.
 >
 > **After reading, you will be able to:**
 >
@@ -14,43 +38,44 @@
 > - Price a run from the cost meter with and without its cached prefix, and name the cache writes the meter leaves out.
 > - Name every seam the capstone leaves open and where each wires into the driver, describe its deployment shape, and order the work to ship next.
 
-![The component map of post 02 with the capstone placed on it. Seven components are held by a companion module: 01 loop and 04 context management and 10 long-horizon patterns by driver.py, 03 state and 06 verification by core.py, 05 memory by memory.py, 11 observability by observe.py, with cost.py named on the loop as its budget exit. Four are dashed seams the companion does not ship: 02 tools, 07 hooks, 08 permissions and 09 orchestration.](diagrams/01-capstone-architecture.svg)
-
-*Seven of the eleven components are code in the capstone; the four drawn dashed are seams, named where they would wire in rather than drawn as done.*
-
-The series began with an equation, `Agent = Model + Harness`, which Trivedy set out in ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain blog, 10 March 2026) and [post 01](hrn-001) opens on. Twenty-five posts later the harness has a name for every part, and this capstone puts the parts together.
-
 ---
 
 ## 1. The question: what does the whole series look like as one machine?
 
-How do the components of the series assemble into one coding agent that runs across many contexts, verifies itself, learns, meters its cost and records everything? The target is a harness that accepts a **spec** (an ordered list of tasks, each with an objective check) and drives it to completion or stops for a nameable reason. It must outgrow one context window, verify its own work, guard its tools, remember its mistakes, stay inside a budget and leave a trace; each requirement is a component the series has built.
+Far out on the ocean, an alarm clock rings in the cabin of a small boat. The sailor is alone and has slept for twenty minutes. Head out of the hatch, once round the horizon: no ship. The self-steering gear has held the course. Then a look into the logbook, because a head that has not had a whole night's sleep for two weeks should not be trusted with the level of the water tank. One new line, alarm set, back to the bunk.
 
-The companion keeps the whole thing offline and deterministic so the *architecture* is legible: a scripted generator stands in for a model, and the eight tests pass with no application programming interface (API) key and no network. The price of legibility is that the guard layer is a named seam rather than code. The figure at the top places the eleven components of [post 02](hrn-002) and marks which ones the companion holds.
+Nobody on this boat is ever properly awake, and it crosses the ocean. The arrangement does it: a gear, an alarm, a book, a ration of water.
+
+We want the same for a coding agent. It gets a **spec**, an ordered list of tasks, each with a check that code can decide. It works through the list, longer than one context window lasts, and it either finishes or stops for a reason that has a name. The series began with `Agent = Model + Harness` ([Trivedy, 2026](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness); [post 01](hrn-001)). This is the right-hand side, or most of it, in one program.
 
 ### Where the components physically live
 
-The capstone is five working modules plus a package surface and a demo, and each working module is a post already read:
+Five modules do the work. Here they are, on the map of [post 02](hrn-002):
 
 | Module | What it holds | Component | Posts |
 |---|---|---|---|
-| [`core.py`](codebox) | the spec, the workspace, the verifier | 03 state, 06 verification | [08](hrn-008), [11](hrn-011), [18](hrn-018) |
-| [`driver.py`](codebox) | `plan()` and `build()`: the per-task reset, the roles, the stop reasons | 01 loop, 04 context management, 10 long-horizon patterns | [03](hrn-003), [12](hrn-012), [18](hrn-018), [19](hrn-019) |
-| [`memory.py`](codebox) | the ratchet: a failure becomes a rule later attempts read | 05 memory | [10](hrn-010), [13](hrn-013) |
-| [`observe.py`](codebox) | nested spans; the whole build as one trace tree | 11 observability | [21](hrn-021), [22](hrn-022) |
-| [`cost.py`](codebox) | the meter, the cache discount, the budget ceiling | the budget exit of 01 loop | [05](hrn-005), [19](hrn-019), [23](hrn-023) |
+| [`core.py`](codebox) | the spec, the workspace, the verifier | 03 state, 06 verification | [08](hrn-008), [11](hrn-011) |
+| [`driver.py`](codebox) | `plan()` and `build()`: a fresh context for each attempt, the roles, the stop reasons | 01 loop, 04 context management, 10 long-horizon patterns | [03](hrn-003), [12](hrn-012), [18](hrn-018) |
+| [`memory.py`](codebox) | the ratchet: a failure becomes a rule that later attempts read | 05 memory | [10](hrn-010) |
+| [`observe.py`](codebox) | the trace, one tree for the whole build | 11 observability | [21](hrn-021) |
+| [`cost.py`](codebox) | the meter and its ceiling | the budget exit of 01 loop | [19](hrn-019), [23](hrn-023) |
 
-Four components have no module: 02 tools, because the generator returns a dictionary of files and makes no tool calls; 07 hooks and 08 permissions, because there is then no tool call to stand in front of; and 09 orchestration, because the capstone is one agent.
+Four components have no module: 02 tools, because the generator returns a dictionary of files and makes no tool calls; 07 hooks and 08 permissions, because there is then no call to stand in front of; and 09 orchestration, because this is one agent.
 
-Two of the rows are not obvious. **[Post 05](hrn-005) against `cost.py`**: a doom loop is stopped not by a better model but by something outside the loop that counts. The budget ceiling bounds what a doom loop can cost; the fix the series names for it is exit (4), no progress, which this companion lacks (the driver's stop reasons, below, show the gap). **[Post 13](hrn-013) against `memory.py`**: [post 10](hrn-010) gives the ratchet three teeth, a line in a memory file, a hook that enforces the rule and a reviewer check that catches the regression, and this companion ships only the first. Its absence is the same absence as the missing guards, because a rule that suggests is not a rule that enforces.
+So the project lacks one of the four conditions of post 02, the tools. By that strict definition it is not even a harness yet. Build #1 had tools and a check, but no context management. None of our three builds has everything, and joining them is left to you.
 
-The roles of [post 12](hrn-012) live inside `driver.py` rather than in a module of their own, because the separation of planner, generator and evaluator is a property of *how the driver calls them*, not a thing that can be put in a file.
+A scripted function plays the model, so everything runs offline and gives the same result each time. That makes the *arrangement* easy to read. It says nothing about how well a real model would do in it.
 
 ---
 
 ## 2. The layout
 
-[`line_count.py`](codebox) reads the companion without importing it and prints its layout, counting lines as `wc -l` does:
+The source has 429 lines in seven files, comments included, and imports only Python's standard library. The driver is the longest file, with 135 lines, because the other parts meet there. [`__main__.py`](codebox) is a demo with a spec of two tasks.
+
+<details>
+<summary>Show every file with its size</summary>
+
+[`line_count.py`](codebox) reads the project without importing it:
 
 ```text
 coding-agent/
@@ -68,40 +93,19 @@ source: 429 lines across 7 modules; tests: 104 lines
 imports from outside the standard library: none
 ```
 
-The last line is checked, not asserted: the snippet parses every import with `ast`. A reader checking whether the series' argument survived contact with code can do so without resolving a dependency tree. The driver is the largest file because it is the only place the components meet, and [`__main__.py`](codebox) is the demo: a two-task spec, a scripted generator, and a printout of the commits, the learned rules, the cost line and the trace tree.
+</details>
 
 ---
 
 ## 3. The long-horizon driver
 
-The engine is a Ralph loop: start each iteration from a fresh context against a written spec and do one task (Huntley, ["Ralph Wiggum as a 'software engineer'"](https://ghuntley.com/ralph/), 14 July 2025), treated at length in [post 18](hrn-018). Each task gets plan, generate, evaluate, and on success a commit; on failure, a lesson and a retry. Only two durable stores carry the thread from one task to the next: the workspace, committed task by task, and the ratchet's rules.
+The engine is a **Ralph loop** ([Huntley, 2025](https://ghuntley.com/ralph/); [post 18](hrn-018)): start with an empty window, do one task from the written spec, keep the result, begin again.
 
-In this companion a "context" is concrete: it is the three arguments the driver hands each generator call, the task, the last failure report on that task, and the rendered rules. Nothing else reaches the generator, so every call starts from those three and nothing the previous call saw. The whole loop is one function, short enough to read in full, from [`driver.py`](codebox):
+Why throw the window away? For two reasons that are easily confused. As a window fills, the work tends to get worse, which is **context rot**. And some models wrap up early because they *believe* that the window is nearly full, which is **context anxiety** ([post 05](hrn-005)). A window that is new for every attempt gives both little room. The price is that everything worth keeping has to be written down.
+
+What is a "fresh context" here? Exactly three arguments: the task, the last failure report on *this* task, and the learned rules. This is the heart of `build()` in [`driver.py`](codebox):
 
 ```python
-def build(spec: Spec, generator: Generator, *,
-          workspace: Optional[Workspace] = None,
-          ratchet: Optional[Ratchet] = None,
-          cost: Optional[CostMeter] = None,
-          tracer: Optional[Tracer] = None,
-          max_attempts: int = 3,
-          learn_after: int = 1,
-          rule_from: Callable[[Task, str], str] = _default_rule,
-          tokens_per_attempt: tuple = (2000, 1500, 300),  # (input, cached, output)
-          seconds_per_attempt: float = 1.5) -> BuildResult:
-    workspace = workspace if workspace is not None else Workspace()
-    ratchet = ratchet if ratchet is not None else Ratchet()
-    cost = cost if cost is not None else CostMeter()
-    commits: List[Commit] = []
-    completed: List[str] = []
-    in_tok, cached_tok, out_tok = tokens_per_attempt
-
-    with _maybe_span(tracer, "build.run", spec_tasks=len(spec.tasks)) as run_span:
-        for task in plan(spec):
-            with _maybe_span(tracer, "task", task=task.name) as task_span:
-                feedback: Optional[str] = None
-                passed = False
-
                 for attempt in range(1, max_attempts + 1):
                     # budget is an economic stop condition, checked before spend
                     if cost.over_budget():
@@ -131,6 +135,41 @@ def build(spec: Spec, generator: Generator, *,
                         feedback = verdict.report
                         if attempt >= learn_after:
                             ratchet.learn(rule_from(task, verdict.report))
+```
+
+Do not copy this into anything live. Several of its lines have faults, and we will come to them one after the other.
+
+Around it runs a second loop, over the tasks of the spec. It sets `feedback = None` at the start of each one. So a report stays with its task, and a rule goes everywhere.
+
+<details>
+<summary>Show the whole function (the same warning holds)</summary>
+
+```python
+def build(spec: Spec, generator: Generator, *,
+          workspace: Optional[Workspace] = None,
+          ratchet: Optional[Ratchet] = None,
+          cost: Optional[CostMeter] = None,
+          tracer: Optional[Tracer] = None,
+          max_attempts: int = 3,
+          learn_after: int = 1,
+          rule_from: Callable[[Task, str], str] = _default_rule,
+          tokens_per_attempt: tuple = (2000, 1500, 300),  # (input, cached, output)
+          seconds_per_attempt: float = 1.5) -> BuildResult:
+    workspace = workspace if workspace is not None else Workspace()
+    ratchet = ratchet if ratchet is not None else Ratchet()
+    cost = cost if cost is not None else CostMeter()
+    commits: List[Commit] = []
+    completed: List[str] = []
+    in_tok, cached_tok, out_tok = tokens_per_attempt
+
+    with _maybe_span(tracer, "build.run", spec_tasks=len(spec.tasks)) as run_span:
+        for task in plan(spec):
+            with _maybe_span(tracer, "task", task=task.name) as task_span:
+                feedback: Optional[str] = None
+                passed = False
+
+                for attempt in range(1, max_attempts + 1):
+                    ...                              # the block above
 
                 task_span.set("passed", passed)
                 if not passed:
@@ -144,51 +183,72 @@ def build(spec: Spec, generator: Generator, *,
                        "spec_complete", None, tracer.root if tracer else None)
 ```
 
-Two loops, nested: the outer one walks the spec's tasks, and the inner one is the verify-and-retry loop of [post 11](hrn-011), bounded by `max_attempts`, the composition [post 19](hrn-019) describes. Note `feedback = None` at the top of each task: the failure report crosses attempts of one task and never crosses tasks, while the rules cross both.
+</details>
 
-[`spec_run.py`](codebox) runs the demo's spec through `build()` unchanged, with a wrapper that records what each generator call was handed:
+The demo asks for two functions, `add` and `is_even`. The scripted model gets `add` wrong until a rule about it is in front of it. [`spec_run.py`](codebox) prints what each call was handed:
 
 ```text
-Part 1: the demo's spec, one line per generator call
   call 1: task add      handed no report, 0 rule(s); wrote calc.py; verdict fail; commits 0
   call 2: task add      handed last report, 1 rule(s); wrote calc.py; verdict pass; commits 1
   call 3: task is_even  handed no report, 1 rule(s); wrote parity.py; verdict pass; commits 2
-rules learned: ['[add] previously failed: add(2, 3) == -1, expected 5']
-commits: ['add', 'is_even']; files in the last commit: ['calc.py', 'parity.py']
-cost: $0.0193, 6000 in (4500 cached), 900 out, 4.5 s
-stop reason: spec_complete -> exit (1), completed
 ```
 
-![Three generator calls left to right, each a fresh context showing what the driver handed it: call 1 on task add with no report and 0 rules, verdict fail in red; call 2 on add with the last report and 1 rule, verdict pass; call 3 on is_even with no report and 1 rule, verdict pass. Below, the state after each call: the ratchet holds 1 rule after each call, commits rise 0, 1, 2, and the cost meter reads 0.00645, 0.01290 and 0.01935 dollars. Unlike post 18's figure, which plots a Ralph window's tokens, this one shows what each call of the capstone's driver is handed.](diagrams/02-multi-context-run.svg)
+![Three generator calls left to right, each a fresh context showing what the driver handed it: call 1 on task add with no report and 0 rules, verdict fail in red; call 2 on add with the last report and 1 rule, verdict pass; call 3 on is_even with no report and 1 rule, verdict pass. Below, the state after each call: the ratchet holds 1 rule after each call, commits rise 0, 1, 2, and the cost meter reads 0.00645, 0.01290 and 0.01935 dollars.](diagrams/02-multi-context-run.svg)
 
-*The failure report crosses attempts and stops at the task boundary; the rule, the workspace and the meter cross everything.*
+*Three short contexts, one build. The report stays with its task. The rule, the commits and the meter go on.*
 
-The figure draws that run call by call. In call 3 the report is gone, because it belonged to `add`, but the rule is still there. That is how a build outgrows one window: the spec is the source of truth, the workspace is versioned state ([post 08](hrn-008)), and the ratchet is the learning that survives a reset.
+A "commit" here is a copy of the workspace, which is a dictionary in memory. Nothing in the project rolls back.
+
+> **Predict first.** We change the script. In the second task, the model writes a correct `is_even`, and in passing it also replaces `calc.py` with the old, wrong `add`. What does the driver report?
+>
+> - **A.** `task_failed`, because the check of `add` fails now.
+> - **B.** `spec_complete`, with only `is_even` completed.
+> - **C.** `spec_complete`, with both tasks completed.
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** Each task is checked once, on its turn. After that nobody looks at it again. The last commit contains a broken `add`, and the report lists it as completed.
+
+</details>
+
+[`awkward_runs.py`](codebox) does this and prints both sides:
+
+```text
+  task 2 also overwrites the file of task 1    spec_complete; completed ['add', 'is_even']
+    the check of task 1, on the last commit    ok=False: add(2, 3) == -1, expected 5
+```
+
+![Two commits side by side. After task 1, commit 1 holds calc.py with a correct add, and the check of add passes. After task 2, commit 2 holds a correct parity.py and a calc.py overwritten with the wrong add; the check of is_even passes, and the check of add was not run. Run now, it fails with add(2, 3) == -1, expected 5. Below, the driver's report: spec_complete, completed add and is_even.](diagrams/04-checked-once.svg)
+
+*The pass of task 1 describes commit 1. The report uses it for commit 2.*
+
+The repair is an old custom of software teams: before each commit, run the checks of *all* finished tasks. A rejected attempt leaves traces too. Its files stay in the workspace, and the next successful commit takes them along. Put back the last good snapshot before you try again.
 
 ### What actually stops it
 
-The series argues, from which failures have been named rather than from a measurement, that stop conditions are the loop's main design surface ([post 03](hrn-003)), so a capstone owes the reader an exit list rather than a gesture at one. The companion has three stop reasons, and they map onto the four exits like this:
+Every loop of this series has four exits ([post 03](hrn-003)). How many does this one have?
 
-| Stop reason | What fires it | The exit it maps to |
+| Stop reason | What fires it | The exit |
 |---|---|---|
-| `spec_complete` | every task's verifier passed | exit (1), `completed`, and the only success; gated by the verifier, never by the generator's word |
-| `task_failed` | one task used all `max_attempts` attempts | exit (2), `max_iters`, but per task: there is no run-wide iteration cap |
-| `budget` | `cost.over_budget()` at the top of an attempt | exit (3), `budget` |
-| none | nothing; not implemented | exit (4), `no_progress`, absent |
+| `spec_complete` | every task has passed its check, once | (1), `completed` |
+| `task_failed` | one task has used up its `max_attempts` | (2), `max_iters`, but counted per task |
+| `budget` | the ceiling has been reached when an attempt is about to start | (3), `budget` |
+| none | nothing; it is not implemented | (4), `no_progress` |
 
-The second row hides a scale. The cap counts attempts per task, so a spec of fifty tasks at `max_attempts=3` may run up to $50 \times 3 = 150$ attempts before any exit fires, and only the budget bounds the whole run.
+Two rows need a second look. The cap in row two starts again with each task. A spec of fifty tasks with three attempts each may run $50 \times 3 = 150$ attempts, and only the budget limits the whole. If you pass no meter, `build()` makes one without a ceiling.
 
-The fourth row is the honest one. `max_attempts=3` is an iteration cap, not a no-progress detector: a generator that returns the identical wrong file three times burns all three attempts, and the harness never notices. The A/B later in this post counts it: with the ratchet off, attempts 2 and 3 on `add` repeat attempt 1 byte for byte, and a check comparing each candidate with the one before would have stopped the run an attempt sooner.
+And there is no exit (4), the one that ends a **doom loop**. A model that hands in the same wrong file three times uses up all three attempts, and the driver does not notice the repetition. Comparing each candidate with the one before it would save the third.
 
-When a task exhausts its attempts, `build()` returns at once with `succeeded=False`: it does not skip the task, escalate it, or carry on. It does return `completed` and `commits` intact, so the verified work is in hand and the run has a resumable position, as [post 19](hrn-019) argues every guard exit should. A production driver adds skip-and-continue for tasks nothing depends on and escalate-to-human for the rest ([post 15](hrn-015)).
+At `task_failed` the whole build stops, even if the other tasks have nothing to do with this one. It does hand back its commits. But a second call to `build()` starts at task 1 again, so to go on, *you* have to pass it the last commit and the rest of the list. An exception is worse. If the model call fails in task 2, `build()` ends without a result, and the list of commits is gone.
 
 ---
 
 ## 4. Planner, generator, evaluator
 
-Inside each task the roles are separated ([post 12](hrn-012)). A **planner** sequences the work, a **generator** proposes code, and an **independent evaluator** judges it against the task's objective check. The separation is the reliability argument: an agent grading its own output skews positive, so the evaluator is a different component with its own ground truth ([post 11](hrn-011)). In the capstone the evaluator is the task's verifier, and only a candidate it passes is committed.
+The three roles of [post 12](hrn-012) are not a module. They are the order in which the driver calls things. The **generator** proposes files, and an independent **evaluator** judges them, here the task's own check. The generator's opinion of its work is never asked for, so a cheerful "done" counts for nothing. That was the victory declaration of post 05.
 
-The planner is the role to be honest about, because in the companion it does nothing:
+And the **planner**? This is all of it:
 
 ```python
 def plan(spec: Spec) -> List[Task]:
@@ -197,20 +257,11 @@ def plan(spec: Spec) -> List[Task]:
     return list(spec.tasks)
 ```
 
-An identity function is a stand-in, not a planner. It is also the least bad role to leave hollow, because the planner is the one role with no independent check on it ([post 12](hrn-012)): an evaluator catches a bad generation, but only a person reading the spec catches a bad decomposition. A stub that visibly does nothing is easier to notice than a planner that quietly decomposes badly.
+It copies the list. A person has planned here, by writing the spec. That is a sensible place to begin, because nothing in this program could check a planner: a bad list of tasks can pass every one of its own checks.
 
-The evaluator is the opposite case, and it is where the companion earns its keep. From [`core.py`](codebox):
+The evaluator has more to say. [`core.py`](codebox) builds it from pairs of arguments and expected results. (Do not copy this one either, for the reason in Section 5.)
 
 ```python
-def python_function_verifier(path: str, fn_name: str, cases) -> Verifier:
-    """Build a verifier that execs a workspace file and runs cases against a
-    function it defines. Exceptions are reported, never propagated."""
-    cases = list(cases)
-
-    def verify(ws: Workspace) -> VerifyResult:
-        source = ws.files.get(path)
-        if source is None:
-            return VerifyResult(False, f"no file at {path!r}")
         ns: dict = {}
         try:
             exec(compile(source, path, "exec"), ns)
@@ -227,45 +278,48 @@ def python_function_verifier(path: str, fn_name: str, cases) -> Verifier:
             if got != expected:
                 return VerifyResult(False, f"{fn_name}{args!r} == {got!r}, expected {expected!r}")
         return VerifyResult(True)
-
-    return verify
 ```
 
-Count the `VerifyResult(False, ...)` branches: five, each naming a different reason, and the last carrying the actual value beside the expected one. That verbosity is load-bearing. On the demo's first attempt the verifier returns `VerifyResult(False, "add(2, 3) == -1, expected 5")`; that exact string becomes `feedback` on the next attempt, and the ratchet renders it into the rule `[add] previously failed: add(2, 3) == -1, expected 5`. A verifier that returned a bare boolean, or a report reading "test failed", would produce a rule that teaches nothing, and the ratchet would climb on noise. "Success is silent, failures are verbose" ([post 11](hrn-011)) is usually presented as a courtesy to the generator; here it is the precondition for learning at all.
+With the test for a missing file, just above this block, there are five ways to fail, and each has a sentence of its own. That matters twice here. In the demo, `add(2, 3) == -1, expected 5` goes back to the generator as the report. The same text then becomes the rule. A check that only says "wrong" would leave you with a rule that says "wrong".
 
-Note also what the verifier never does: raise. Every exception in the model-written code is caught and turned into a report, because an evaluator that propagates the generator's exception kills the run at the moment it had something useful to say.
+> **Good to know.** The last comparison asks the *result* whether it differs from 5. In `awkward_runs.py`, a generated `add` returns a number that claims to be equal to everything, and it passes. Nobody writes that by accident. But a check that runs the agent's code also runs the agent's idea of what "equal" means.
 
 ---
 
 ## 5. The guards, and the seam where they belong
 
-In the target architecture, every tool call the generator makes runs the gauntlet of [post 25](hrn-025): a deterministic **hook** can block it ([post 13](hrn-013)), a **sandbox** bounds what it can reach ([post 14](hrn-014)), and an **approval gate** escalates the irreversible to a person ([post 15](hrn-015)). A long-running agent is a long-running attack surface, so the guards are what make "leave it running" a defensible sentence.
+[Post 25](hrn-025) built a deterministic hook, a sandbox and an approval gate. **This project ships none of them.** Here is where each would go in `build()`:
 
-**The companion ships none of them.** The generator it takes is typed `Callable[[Task, Optional[str], str], dict]`: it returns a dictionary of files and makes no tool calls, so there is nothing for a gauntlet to stand in front of. The gauntlet lives in [post 25](hrn-025)'s Build #2; this build is where it would be wired in, and the wiring points are concrete:
-
-| Gate | Where it wires into `build()` | What it stops | From |
+| Guard | Where it belongs | What it is for | From |
 |---|---|---|---|
-| pre-tool hook | before `workspace.files.update(files)` | a generated write to a path the run may not touch | [post 13](hrn-013) |
-| sandbox | around `task.verify(workspace)` | the evaluator's own execution of model-written code | [post 14](hrn-014) |
-| approval gate | before `commits.append(...)` | an irreversible commit nobody looked at | [post 15](hrn-015) |
+| hook | before `workspace.files.update(files)` | a file that this task has no business writing | [post 13](hrn-013) |
+| sandbox | around `task.verify(workspace)` | the agent's code, while the check runs it | [post 14](hrn-014) |
+| approval gate | before `commits.append(...)` | work that a person has to see first | [post 15](hrn-015) |
 
-The middle row is the alarming one, and it should be said plainly. `python_function_verifier` runs `exec(compile(source, path, "exec"), ns)` on generator-written source, in the driver's own process, with no jail, no timeout and no allow-list. Build #1's verifier does the same, and [post 24](hrn-024) names it among what that build leaves out. Build #2 does not fix it: its `Sandbox` checks the command strings of a `bash` tool (shell control characters, a first-token allow-list, `..`, absolute paths outside the jail), and the module's own note warns that allow-listing an interpreter allow-lists everything it can run. So the sandbox row is not "wrap the verifier in Build #2's sandbox"; it is "run the verifier out of process, under a timeout, inside one of the isolation tiers of [post 14](hrn-014)". The `exec` is safe here only because the generator is a scripted stand-in whose output is a literal in [`__main__.py`](codebox); swap in a model and it stops being safe in the same instant, which makes it the capstone's most dangerous line and the first seam to fill.
+The middle row is the urgent one. `exec` runs the generated file inside the driver's own process, with the driver's rights. As with the gate of [post 24](hrn-024), its `except Exception` sounds safer than it is:
 
-Build #2's own history says this is urgent rather than tidy. Its companion shipped guardrail bugs that a passing suite missed and probing found ([post 25](hrn-025)), among them an allow-list that let `echo hi; curl http://evil.example` through a shell, and a sandbox refusal that landed in the trace tagged `ok`. A gate that cannot be seen to fire cannot be trusted ([post 14](hrn-014)), and a gate never written is not improved by a diagram that draws it.
+```text
+  the generated file calls sys.exit(0)         SystemExit with code 0, no BuildResult
+  the generated file never ends                still running after 3 s; we killed it
+```
+
+In the first case the whole program ends, and it tells the operating system that all went well. In the second no exit helps, because the driver looks at its exits only *between* attempts. And while such a file runs, it can read whatever the driver can read, keys included. Today that is harmless only because the "model" is a few fixed lines.
+
+> **Watch out.** Build #2's sandbox does not repair this. It checks the text of shell commands, and `exec` is not a shell command. The check has to move into a process of its own, with a time limit, inside a container or a stricter box, without your keys. The driver then reads the verdict from outside. An exit code of 0 is not a verdict ([post 18](hrn-018)).
+
+### What the guards buy you
+
+Would all three together make it safe to leave the agent alone? No. They lower the damage. Post 25 got past its own sandbox in several ways, its approval gate says yes to everything unless you give it a decider, and the whole is no security boundary.
+
+An unattended run also needs isolation by the operating system or a container, as few rights as possible, and work that counts only after a person has looked at it. Even then something can go wrong, and you have decided beforehand how much. The sailor wears a lifejacket. It is not the reason for going to sleep.
 
 ---
 
 ## 6. Memory and the ratchet
 
-The capstone's defining feature is that it *improves within a run*. When a task fails, the driver asks the **ratchet** to learn a rule ([post 10](hrn-010)). The rule is appended to a list and injected into the generator's context on every later attempt and every later task. The store and its write path, from [`memory.py`](codebox):
+The logbook of this harness is the **ratchet** of [post 10](hrn-010): each mistake becomes a rule. After a failed attempt the driver makes a rule from the report, here `[add] previously failed: add(2, 3) == -1, expected 5`. Every later attempt reads it, in every task. This is how a rule gets into the book, from [`memory.py`](codebox):
 
 ```python
-@dataclass
-class Ratchet:
-    """An append-only list of learned rules, optionally mirrored to a file."""
-    rules: List[str] = field(default_factory=list)
-    path: Optional[str] = None
-
     def learn(self, rule: str) -> bool:
         """Record a rule if it is new. Returns True if it was added."""
         if rule in self.rules:
@@ -277,17 +331,15 @@ class Ratchet:
         return True
 ```
 
-The read path is `as_context()`, which renders the list under "Learned rules (do not repeat past mistakes):" for the generator. A mistake becomes a constraint with no model update at all. Three properties matter before it runs past a handful of tasks, and all three say the class is the mechanism, not the discipline.
+Post 10 gave the ratchet three teeth: a line that the model reads, a hook that enforces it, and a check by a reviewer. Only the first is here. A line in a prompt is a request. The model may follow it or not.
 
-**There is no "worth remembering" filter.** `build()` ships `learn_after=1`, so a rule is recorded after *every* failed attempt, and the only de-duplication is `learn()`'s exact-string match: two failures whose reports differ by one integer produce two rules. Raising `learn_after` is the crude version of post 10's "earn each line"; the real filter is a person deciding which failures generalise beyond the task that produced them.
+The class is also less choosy than a person would be. It keeps a rule after *every* failure, and two reports that differ in one number become two rules. It never throws one away. Fifty tasks with one failure each (an illustrative number) leave the last task with fifty rules to read, most of them about work that is finished. Drop a rule when its task is committed, unless a person finds that it holds for other tasks too.
 
-**There is no pruning and no size bound.** Every rule ever learned is rendered by `as_context()` into every generator call for the rest of the run. On an illustrative fifty-task build with one failure apiece, that is fifty rules injected into every later attempt, most of them about tasks already committed and verified, which is the memory file turning into the clutter it was meant to prevent ([post 10](hrn-010)). A production ratchet drops a rule when its task is committed, or promotes it into a hook and deletes the line.
-
-**Rules are volatile, and the spec is not.** The rules block grows on every failure, while the spec is byte-identical on every task, so a context that puts the rules above the spec breaks the cached prefix whenever a rule is added. Stable first, volatile last ([post 18](hrn-018)). The companion leaves that order to the generator, which receives the rules as a separate argument.
+> **Tip.** Put the rules *behind* the spec in your prompt. For a prompt cache, a change loses what stands behind it ([post 09](hrn-009)). The spec stays the same all night, and the rules grow. The project leaves the order to the generator, which gets the rules as a separate argument.
 
 ### What the rules file survives
 
-`Ratchet(path=...)` mirrors every rule to a file as it is learned, and it is tempting to read that as learning that survives a restart. It is not, because nothing in the companion reads the file back: a new `Ratchet(path=...)` starts with an empty list and keeps appending. Part 2 of [`spec_run.py`](codebox) runs the demo three times against one rules file, as three processes would:
+If you give the ratchet a path, it writes each rule to a file. That looks like a memory that survives a restart. Part 2 of [`spec_run.py`](codebox) runs the demo three times on one file, as three processes would:
 
 ```text
 Part 2: one rules file, three processes
@@ -296,15 +348,25 @@ Part 2: one rules file, three processes
   restart, rules read back    rules at start 1; failed attempts 0; lines in the file 2 (1 distinct)
 ```
 
-The restart repeats the mistake the first process already paid for, and appends the same rule a second time, because `learn()` de-duplicates against the list in memory, not against the file. Only a caller that reads the file back into `Ratchet(rules=..., path=...)`, as post 10's snippet does, gets a restart that passes first time; part 2 also de-duplicates, which repairs a file an earlier restart has already doubled. The file is a durable record a later run can reload, not a restore, and the difference is the difference between a run that improves and a fleet that does ([post 08](hrn-008)).
+The second process makes the old mistake again and writes the old rule a second time. Look at `learn()`: the file is only ever opened with `"a"`, for appending. No line in the project reads it. And "is this rule new?" is asked of the list in memory, which is empty after a restart.
+
+In the third row the *caller* has read the file, removed the duplicates and handed over the rules. A logbook helps only a sailor who opens it after waking up.
 
 ---
 
 ## 7. Observability and harness A/B
 
-The whole run is wrapped in a tracer ([post 21](hrn-021)), so it renders as one span tree: the build, each task, each attempt, and the generate and evaluate pair inside each attempt. [`spec_run.py`](codebox) prints the demo's tree unabridged:
+With a tracer, the run leaves a tree ([post 21](hrn-021)): the build, its tasks, their attempts, and in each attempt one `generate` and one `evaluate`.
+
+<details>
+<summary>Show the rest of the script's output, with the tree</summary>
 
 ```text
+rules learned: ['[add] previously failed: add(2, 3) == -1, expected 5']
+commits: ['add', 'is_even']; files in the last commit: ['calc.py', 'parity.py']
+cost: $0.0193, 6000 in (4500 cached), 900 out, 4.5 s
+stop reason: spec_complete -> exit (1), completed
+
 build.run  [spec_tasks=2 stop.reason=spec_complete]
   task  [task=add passed=True]
     attempt  [index=1 outcome=fail]
@@ -319,11 +381,51 @@ build.run  [spec_tasks=2 stop.reason=spec_complete]
       evaluate  [ok=True]
 ```
 
-Twelve lines, and the run's story is in the nesting: `add` took two attempts, `is_even` one, and the run ended on exit (1). A fifty-task build is read the same way, by scanning for `outcome=fail` and descending only there. The trace is also the raw material of evaluation ([post 22](hrn-022)): score whole trajectories on a fixed spec set, and A/B two driver configurations with the model held fixed.
+</details>
+
+For a build of fifty tasks you would search it for `outcome=fail` and open only those branches. The tree does not contain the report, so you learn *where* it failed and not *why*. It also lives in memory and has no times. Write it to a file while the run is going on, as post 21 does.
 
 ### Running the A/B
 
-The companion exposes the knobs an A/B would vary: `max_attempts`, `learn_after`, `rule_from` and `tokens_per_attempt`. [`ab_demo.py`](codebox) varies one, holds the scripted generator (this build's "model") and the spec fixed, and runs both arms:
+Does the ratchet earn its place? The method is that of [post 22](hrn-022): keep the model and the tasks fixed, change one thing in the harness, and compare task by task. [`ab_demo.py`](codebox) runs the demo's spec with learning on, and again with `learn_after=99`, a threshold that is never reached. Both runs may make three attempts per task.
+
+> **Predict first.** With learning on, the run needs three attempts for the two tasks and costs $0.0193. What does the run without learning cost?
+>
+> - **A.** Less, because it stops at the first task.
+> - **B.** The same.
+> - **C.** Twice as much, because both tasks use up their attempts.
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** It hands in the same wrong `add` three times, and the cap ends the build. Three attempts, $0.0193, nothing finished. It never gets to `is_even`. Seen on the bill alone, the two harnesses are twins.
+
+</details>
+
+```text
+  learn_after=1 (ratchet on)    resolved 2 of 2; spec_complete; completed ['add', 'is_even']; spend $0.0193; per completed task $0.0097; repeated candidates 0
+  learn_after=99 (ratchet off)  resolved 0 of 2; task_failed; completed []; spend $0.0193; per completed task none completed; repeated candidates 2
+```
+
+Two to nothing, at the same price. It looks like a triumph, and it proves nothing, for three reasons:
+
+- **Two tasks are too few.** If both versions were equally good, a fair coin would still give two wins out of two to one side half of the time: $p = 2 \times (1/2)^2 = 0.50$. That is the **sign test** of post 22. Even a clean sweep needs six tasks to fall below 0.05.
+- **They are not even two.** `is_even` was lost because `add` had failed before it and the driver stopped.
+- **The result was built in.** Our script obeys any rule about its task and ignores the report. A real model reads the report and might repair `add` without any rule.
+
+Do not reach for the interval of post 22 here. Both differences are exactly 1, so their spread is 0, and the 95% interval shrinks to a single point. It looks like certainty, and it comes from having two numbers. Post 22 needed about 312 tasks, with three runs each, to find a gain of 5.4 points four times out of five.
+
+<details>
+<summary>Show the rest of the script's output</summary>
+
+```text
+the model is held fixed; only learn_after moves
+per task, resolved (on/off): add 1/0, is_even 1/0 (never attempted when off)
+discordant pairs 2: 2 for the ratchet, 0 against; sign test p = 0.50: not callable
+the fewest discordant pairs, all one way, that reach p < 0.05: 6
+```
+
+A **discordant pair** is a task that one version solved and the other did not. This is the loop that runs both versions:
 
 ```python
     for learn_after in (1, 99):                    # the ratchet on, then off
@@ -334,32 +436,26 @@ The companion exposes the knobs an A/B would vary: `max_attempts`, `learn_after`
         results[learn_after] = (res, cost, repeats)
 ```
 
-`learn_after=99` is the ratchet switched off: no attempt reaches the threshold, so no rule is learned and the generator never sees the lesson. `watch` records each candidate so that repeats can be counted. The snippet prints:
+</details>
 
-```text
-the model is held fixed; only learn_after moves
-  learn_after=1 (ratchet on)    resolved 2 of 2; spec_complete; completed ['add', 'is_even']; spend $0.0193; per completed task $0.0097; repeated candidates 0
-  learn_after=99 (ratchet off)  resolved 0 of 2; task_failed; completed []; spend $0.0193; per completed task none completed; repeated candidates 2
-per task, resolved (on/off): add 1/0, is_even 1/0 (never attempted when off)
-discordant pairs 2: 2 for the ratchet, 0 against; sign test p = 0.50: not callable
-the fewest discordant pairs, all one way, that reach p < 0.05: 6
-```
+For evidence with a real model, look elsewhere. LangChain moved its agent from 52.8% to 66.5%, a gain of 13.7 points, on [Terminal-Bench 2.0](https://www.tbench.ai/) with the model kept at `gpt-5.2-codex` ([Trivedy, 2026](https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering)). In our grades that is *firm*, with the doubts about its reasoning settings that [post 04](hrn-004) lists.
 
-Both arms spend the same money on the same three attempts. One finishes the spec; the other finishes nothing, because it retries the same wrong file until the per-task cap fires, and it never reaches `is_even` at all. Read in post 22's vocabulary, the paired result is two discordant tasks, both favouring the ratchet, and a two-sided sign test gives $p = 2 \times (1/2)^2 = 0.50$: **not callable**. A two-task set cannot call anything, however large the lift, because even a clean sweep needs six discordant pairs before $2 \times (1/2)^6 = 0.031$ falls under 0.05.
+![A four-stage cycle of cards: the harness run emits a trace; the trace localises a failure to attempt 1 of add, at evaluate, ok=False; an A/B with the model held fixed decides whether a change helps, here 2 of 2 resolved against 0 of 2 at the same 0.0193 dollars, p = 0.50, not callable; the fix is kept as a rule, which the project does, and as a task in a fixed set, which is left to you; and the changed harness runs again.](diagrams/03-eval-observability-loop.svg)
 
-There is a second caveat, and it is the more important one. The scripted generator is built to obey any rule that names its task, so the lift is designed in: the demo shows the mechanism of a harness A/B, one component moved with the model held fixed and judged on resolved rate against cost, not evidence about any model. The evidence at production scale is someone else's. LangChain moved `deepagents-cli` from 52.8% to 66.5% on [Terminal-Bench 2.0](https://www.tbench.ai/), a gain of 13.7 points, with the model held fixed at `gpt-5.2-codex`, in leaderboard terms from just outside the top 30 into the top 5 (Trivedy, ["Improving Deep Agents with harness engineering"](https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering), LangChain blog, 17 February 2026). That result is graded firm in this series: one model, one benchmark, a harness change in between.
-
-![A four-stage cycle of cards: the harness run emits a trace; the trace localises a failure to attempt 1 of add, at evaluate, ok=False; an A/B with the model held fixed decides whether a change helps, here 2 of 2 resolved against 0 of 2 at the same 0.0193 dollars, p = 0.50, not callable; the ratchet keeps the fix as a rule in memory and as a task in the fixed set; and the changed harness runs again.](diagrams/03-eval-observability-loop.svg)
-
-*Trace to localise, A/B to decide, ratchet to keep: the model stays fixed and the harness is what changes.*
-
-The figure draws the loop the trace and the A/B form together, and its last arrow is a mechanism. When a trace exposes a failure, the spec that produced it becomes a task in the fixed set, and from then on it guards against the regression's return ([post 22](hrn-022), [post 21](hrn-021)). That is the ratchet applied to the harness rather than to the run: a failure that is only fixed can come back, and one that is also in the set cannot come back quietly.
+*The trace finds the place, the A/B decides, the ratchet keeps the fix. The project does the first and half of the last. The fixed set of tasks is yours to build.*
 
 ---
 
 ## 8. Cost guardrails
 
-Loops multiply cost, so the driver carries a **cost meter** ([post 23](hrn-023)) that sums tokens and seconds across every attempt, prices them with a discount for the cached re-read of the stable prefix, and enforces a budget ceiling. The ceiling is both an economic control and a stop condition ([post 19](hrn-019)). The meter's defaults are the Claude Sonnet 4.6 rates, $3 per million input tokens and $15 per million output tokens with a cache read at 0.1 times the input rate (Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing), consulted October 2026). [`cost_table.py`](codebox) takes the demo's cost line apart with the companion's own `CostMeter`:
+Water is rationed on the boat, and tokens in the harness. The **meter** in [`cost.py`](codebox) adds up tokens, turns them into dollars and compares the sum with a ceiling.
+
+Its default prices are those of Claude Sonnet 4.6: 3 dollars per million input tokens, 15 for output, and a tenth of the input price for what is read from the cache ([Pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 24 December 2026). Put in the prices of your own model, with its own cache discount. On Sonnet 5.6 all three are lower, and a cache read costs a twentieth of the input price.
+
+[`cost_table.py`](codebox) takes the demo's 1.9 cents apart. With 4,500 of its 6,000 input tokens from the cache, the run costs $0.0193, and without a cache $(6{,}000 \times 3 + 900 \times 15) / 10^6 = \$0.0315$, or 1.63 times as much. The more a run reads, the wider that gap: 2.17 times for the longest one in the script. The output is 13% of the tokens and 70% of the money, so an answer without padding saves more than it seems to.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 the demo, as the meter prices it: $0.0193 for 6000 in (4500 cached), 900 out
@@ -371,13 +467,22 @@ run shape (3 attempts)          input : output       75% cached   no cache   pen
   a long-horizon re-read        24,000 : 1,200  (20.0 to 1)   $0.0414     $0.0900    2.17x
 ```
 
-The token counts are the driver's defaults, `tokens_per_attempt=(2000, 1500, 300)`, not a measured run, and the two larger shapes are illustrative. With that said, three things follow.
+All token counts here are illustrative. The demo's are the defaults of `build()`.
 
-**Three quarters of the input is the cached prefix, and caching is worth less than that suggests.** Each task re-reads the spec, which need not cost full price because the spec sits in a byte-stable prefix ([post 18](hrn-018); the single-call economics are [the economics of context](ctx-005) in *Context Engineering*). Removing the cache gives $(6{,}000 \times 3 + 900 \times 15) / 10^6 = \$0.0315$ against $0.0193$, a factor of 1.63. The penalty grows with how input-heavy the run is, because caching discounts only the input side.
+</details>
 
-**Output is 13% of the tokens and 70% of the money.** At $15 against $3 per million, the 900 output tokens cost $0.0135 of the $0.0193. That asymmetry is why "keep generations tight" is a cost control and not a style preference.
+> **Find the mistake.** "We went live with `CostMeter(budget_usd=2.00)`," says a colleague. "The agent writes long files now, but we are safe. The run stopped on `budget`, and the meter showed $2.01." Look at the call of `cost.add` in Section 3. What is wrong?
 
-**The meter prices reads and never writes.** A cache read is charged at 0.1 times the input rate, but a prefix has to be written before it can be read, at 1.25 times on the five-minute tier and 2 times on the one-hour tier, and an entry not read inside its lifetime expires and is written again (Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), consulted October 2026). [`cost.py`](codebox) has no write term at all, so it bills even the first attempt as a cache hit. The same script prices the demo's three attempts with the writes put back:
+<details>
+<summary>Show the mistake</summary>
+
+**The meter never saw the long files.** `in_tok`, `cached_tok` and `out_tok` come from the parameter `tokens_per_attempt`, by default 2,000, 1,500 and 300. The driver books them for every attempt, whatever the model has used. The run stopped after 311 attempts, and the real bill can be any size. This is an attempt counter with a dollar sign. Feed the meter with the usage figures from the provider's answers.
+
+</details>
+
+Suppose that you do. Two gaps are left, both named in [post 23](hrn-023).
+
+**The meter has no price for storing.** A text has to be written to the cache before it can be read, at 1.25 times the input price for five minutes, or twice for an hour. The driver even books the *first* attempt as a cache read. The script puts the writes back:
 
 ```text
 the write side the meter omits (the demo's attempts, five-minute tier)
@@ -386,156 +491,253 @@ the write side the meter omits (the demo's attempts, five-minute tier)
   a write every attempt, each more than five minutes apart  $0.0349  (+11% against no cache, $0.0315)
 ```
 
-The last row bites a Ralph driver specifically: an attempt that writes a feature and runs a test suite can take longer than five minutes, and then every attempt pays the write premium for a read that never comes, 11% *more* than not caching at all, the trap [post 18](hrn-018) prices on its own grid. The metered figure is the most caching can buy.
+In the last row each attempt starts so late that the stored text has expired. The prefix then costs 25% more than without a cache, as in [post 18](hrn-018), and the whole attempt 11% more. An attempt is a single call here. A real one makes many, and usually only the first of them comes too late.
 
-**The ceiling is checked at the top of each attempt, before that attempt spends.** No attempt begins once the budget is gone, but nothing is reserved for the attempt about to run: the check is `spent >= ceiling`, so the attempt that crosses the line still completes, and the overshoot is bounded by one attempt, as in [Build #1](hrn-024). [Post 19](hrn-019) has the four-line check that reserves an estimate for the next call and so never crosses; on its illustrative run an arrears check overran a 200,000-token ceiling by about 18%.
-
-The meter is also what makes the A/B quantitative: almost any harness change can buy reliability by spending more, so a comparison without a cost per completed task prefers the expensive option.
+**The ceiling is checked after the money is spent.** `over_budget()` asks whether the ceiling *has been* reached, so the attempt that crosses it still runs. The overshoot is at most one attempt. If you need a ceiling that holds, reserve the next attempt before you start it ([post 19](hrn-019)).
 
 ---
 
 ## 9. The tests
 
-Eight tests in 104 lines, no network and no API key; all eight pass in well under a second, fast enough to run on every edit. The ratchet's test carries the comment "it took a second attempt: the fix used the learned rule", and no assertion checks it. What each of the eight pins down, and what it leaves open:
+Eight tests, 104 lines, no network, and on our machine all of them together took a few milliseconds. Each pins down one promise:
 
-| Test | What it pins | What it leaves open |
+<details>
+<summary>Show the eight tests, and what each leaves open</summary>
+
+| Test | What it pins down | What it leaves open |
 |---|---|---|
-| `test_build_completes_a_passing_spec` | one task, one commit, `spec_complete` | failure handling |
-| `test_ratchet_learns_from_failure_then_the_fix_lands` | a failure produces a rule, and the run then succeeds | *how many* attempts, so a regression to three would pass |
-| `test_unfixable_task_stops_the_build` | exit (2), per task: attempts exhaust, nothing completed | whether the run is resumable |
-| `test_budget_ceiling_stops_the_run` | exit (3) fires at a pre-attempt check | the one-attempt overshoot |
-| `test_ratchet_is_append_only_and_dedupes` | `learn()` ignores an exact repeat | near-duplicates, and the file across a restart |
-| `test_cost_meter_prices_and_discounts_cache` | the pricing arithmetic, cached and fresh separately | the write premium, which the meter omits |
-| `test_trace_tree_has_the_expected_shape` | one span of each kind, `stop.reason` on the root | the values inside the tree |
-| `test_commits_snapshot_growing_workspace` | state accumulates: commit two carries both files | rollback, because there is none |
+| `test_build_completes_a_passing_spec` | one task, one commit, `spec_complete` | whether earlier tasks still pass at the end |
+| `test_ratchet_learns_from_failure_then_the_fix_lands` | a failure leaves a rule, and the run succeeds | how many attempts it took: the comment says two, and no line checks it |
+| `test_unfixable_task_stops_the_build` | exit (2): the attempts run out, nothing is completed | what a caller would need to go on |
+| `test_budget_ceiling_stops_the_run` | exit (3) fires before an attempt | the attempt that overshoots |
+| `test_ratchet_is_append_only_and_dedupes` | the same rule is not added twice | nearly equal rules, and the file |
+| `test_cost_meter_prices_and_discounts_cache` | the sum for fresh, cached and output tokens | the price of writing, and where the tokens come from |
+| `test_trace_tree_has_the_expected_shape` | the number of spans, and the stop reason on the root | the other values in the tree |
+| `test_commits_snapshot_growing_workspace` | the second commit holds the files of both tasks | whether the first commit stays as it was |
+
+</details>
+
+> **Predict first.** We damage a copy of the project. The trace now records every verdict the wrong way round, `ok=True` for a failure and `ok=False` for a pass. How many of the eight tests fail?
+>
+> - **A.** None
+> - **B.** One, the test of the trace
+> - **C.** Every test in which a check runs
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** The test counts the `evaluate` spans and does not read them. One span is there, so all is well. Build #2 had the same blind spot, and there a sandbox refusal was filed as `ok`.
+
+</details>
+
+We did this with eight faults, one at a time:
+
+```text
+  no budget check                              caught by test_budget_ceiling_stops_the_run
+  a commit holds only its own task's files     caught by test_commits_snapshot_growing_workspace
+  the same rule is stored twice                caught by test_ratchet_is_append_only_and_dedupes
+  the trace records ok the wrong way round     all eight tests pass
+  a rule arrives one attempt late              all eight tests pass
+  the report never reaches the generator       all eight tests pass
+  the report says only 'wrong'                 all eight tests pass
+  all commits share one dictionary             all eight tests pass
+  caught: 3 of 8
+```
+
+We chose the faults ourselves, so 3 of 8 is no measure of quality. But look at which ones got through. Three of them damage the wire that this whole build is about, from the check back to the model, and the suite stays green.
 
 ### What the suite structurally cannot see
 
-A suite is blind in the shape of the questions it asks ([post 25](hrn-025)), and three blind spots here are structural.
+Every generator in the tests returns harmless text at once. None hangs, raises, exits, or writes a file that it should not. So the suite says nothing about Section 5, and it cannot: it never asks.
 
-**Every generator in the suite is a pure function of its arguments.** Nothing exercises a generator that calls a tool, writes outside the workspace, or runs for an unbounded time, so the missing gates cost the suite nothing.
-
-**The verifier's `exec` is never given hostile input.** Every source string the tests hand it is a well-formed function written by the test author. A generator that emitted `import os` followed by a system call would have it executed, and all eight tests would still pass. That is the shape of Build #2's allow-list bug: a boundary tested only with the traffic its author anticipated is tested for correctness, not for safety.
-
-**The trace test asserts shape, not content.** `tracer.count("evaluate") == 1` passes whether the span says `ok=True` or `ok=False`. That is the bug post 25 records as the gate that could not be seen to fire, and this suite repeats it.
+> **Tip.** Plant a fault on purpose now and then. If no test turns red, you have found your next test.
 
 ---
 
 ## 10. Deployment shape
 
-In production the harness is a service. What changes is where each durable thing lives, what starts a run, and where a person sits.
+The boat has to leave the harbour some time. In production three questions get new answers: where things are kept, what starts a run, and where the person stands.
 
-| Store | In the companion | In production |
+| | In the project | In production |
 |---|---|---|
-| the spec | `Spec`, built in [`__main__.py`](codebox) | a versioned file in the repository, which is what makes it a source of truth rather than a prompt ([post 18](hrn-018)) |
-| the workspace | `Workspace.files`, a dictionary | a git branch; real worktrees and merges are [post 17](hrn-017) |
-| the ratchet | `Ratchet()`, in memory | a rules file in the repository, read back at start: reviewable, diffable, prunable ([post 10](hrn-010)) |
+| the spec | an object, built in [`__main__.py`](codebox) | a file with a history, which the agent cannot write to |
+| the workspace | a dictionary | a branch in a clone of its own ([post 17](hrn-017)) |
+| the rules | a list, and a file that nobody reads | a file that is read at the start and changed by review |
+| the result | returned at the end, or lost with an exception | written down after each task |
 
-The first row carries a design decision worth copying. Anthropic's long-running harness keeps its spec as `feature_list.json`, over 200 features each starting as failing, and prompts the coding agent to edit that file "only by changing the status of a passes field" (Young, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), Anthropic Engineering, 26 November 2025). Constraining *how* the agent may write to the spec is what stops a struggling agent from lowering the bar ([post 18](hrn-018)). The third row is not the one-line change it looks like: a path alone only records, and the read-back at start is the part that carries learning across a restart.
+**The spec** needs protection, because an agent that cannot meet a criterion may change it. Anthropic's harness for long runs only *asks*: agents are to edit the list of over 200 features "only by changing the status of a passes field" ([Young, 2025](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)). A lock is stronger (post 18).
+
+**The clone** matters when you add a rollback. Going back to the last good commit also throws away whatever was not committed, and in a shared folder that may be a colleague's afternoon ([post 08](hrn-008)).
 
 ### What starts a run, and where the person sits
 
-A timer that restarts a long-horizon build from zero every hour throws away the resumable position the driver keeps. A trigger that hands the driver a position (the spec, the branch, the rules file, the last stop reason) resumes rather than restarts, which turns a stop into a handoff ([post 19](hrn-019)); whether the trigger is a timer or a repository event is a preference. The service surface is small: an endpoint that accepts a spec and returns a run identifier, one that reports status and stop reason, and a stream of spans to an observability backend ([post 21](hrn-021)).
+A trigger that only calls `build()` throws away what earlier runs have done. Let it hand over a *position*: the spec, the branch, the rules, the finished tasks and the last stop reason ([post 19](hrn-019)). Then a stop is a handoff.
 
-The approval gate becomes a pull request (PR), the deployment-shaped version of [post 15](hrn-015): the agent commits to a branch of its own and opens a PR, and a person approves the merge. It is a good gate because it is the review interface engineering teams already use, and because it is asynchronous, which post 15 argues for over a blocking prompt.
+Around it you need an address, behind a login, that takes a spec and returns a run's number, one that reports its state, and a stream of spans to your trace store.
+
+The natural place for the person is the **pull request** (PR). The agent works on its branch and opens a PR, and a person decides whether it is merged. Nobody has to be awake when the agent finishes, and your team knows the form already.
 
 ### Does this shape actually ship
 
-Two accounts from model providers describing their own systems, both graded reported. Anthropic's long-running harness splits the driver in two: an **initialiser agent** whose first session sets up the environment (an `init.sh` script, a `claude-progress.txt` log and an initial git commit), and a **coding agent** that makes incremental progress in every later session, committing "with descriptive commit messages" so that git can "revert bad code changes and recover working states" (Young, 2025). That is this capstone's driver with the setup step factored out, and the factoring is worth copying, because setup happens once and has nothing to do with any one feature.
+Two providers have described systems of their own. Both accounts are *reported*, by our grades.
 
-OpenAI's account is about throughput: an internal beta of roughly a million lines, none of it written by hand, across roughly 1,500 pull requests opened and merged (Lopopolo, ["Harness engineering: leveraging Codex in an agent-first world"](https://openai.com/index/harness-engineering/), OpenAI blog, 11 February 2026; InfoQ, 21 February 2026, reports the same experiment as five months long). Nothing was held fixed in it, so it says that the shape ships, not that the harness beats the model.
+Anthropic's harness, just quoted, has an **initialiser agent** for the first session, which writes the feature list, a start script and a progress file. A **coding agent** then does one feature per session and commits it "with descriptive commit messages". (The two differ only in their first prompt.) That is our driver with the preparation taken out, and it is worth copying. Its successor dropped the resets, though, because newer models could work through one long session ([Rajasekaran, 2026](https://www.anthropic.com/engineering/harness-design-long-running-apps)). So test whether *your* model needs a fresh window for every task.
 
-The build-against-rent choice of [post 23](hrn-023) applies to all of it: the same architecture can run on a team's own infrastructure or on a Harness-as-a-Service (HaaS) runtime, Trivedy's name for a harness API that returns a customisable runtime rather than a completion ("The Claude Code SDK and the Birth of HaaS", 23 September 2025). What does not change is the shape on the component map; only where it runs, and who is on call when it stops.
+OpenAI built an internal product of about a million lines in five months, none of them written by hand, with roughly 1,500 merged PRs ([Lopopolo, 2026](https://openai.com/index/harness-engineering/); [InfoQ's summary](https://www.infoq.com/news/2026/02/openai-harness-engineering-codex)). There, people *may* review a PR and do not have to, and agents often merge their own. OpenAI adds that this "should not be assumed to generalize without similar investment". Rajasekaran sets one run of the harness beside one run of a single agent, which is an example and no measurement. So these accounts show that such harnesses are in use, and not what the harness contributes.
+
+You can run all this on your own machines or rent it as **Harness-as-a-Service** (HaaS), [Trivedy's name](https://www.vtrivedy.com/posts/claude-code-sdk-haas-harness-as-a-service) for a running agent that you buy. [Post 23](hrn-023) has the sums.
 
 ---
 
 ## 11. What to ship next
 
-Four seams take the companion from legible to live: the scripted generator becomes a model call (the [Build #1](hrn-024) loop dropped into `generator`); the evaluator moves out of process, under a timeout, inside an isolation tier; risky commits route through the approval gate, the PR of the deployment shape; and two driver configurations are A/B tested on a spec set large enough to call. None changes the architecture, and the eight offline tests stay green throughout as the contract.
+To make this project live, repair it in five places first. The check moves out of the driver's process, into a box with a clock. The meter gets the real usage. Finished work and rules are saved after each task and read at the start. The files of a rejected attempt are put back. And before every commit, all finished checks run again. Only then replace the script with a model, inside the same box. If you use the loop of [post 24](hrn-024), its shell belongs in there too. Send the work into a PR.
 
 ### The order to build it in
 
-Nobody should build the capstone in the order this post presents it. Assembled all at once it is ten moving parts that cannot be debugged together (the eight steps below, with the three guards of step 5 counted one apiece). Built in this order, each step is testable and earns the next:
+If you put ten new parts together and the result does nothing, you have ten suspects. This order lets you test each step before the next one leans on it. Use a scripted model up to step 5:
 
-1. **The loop, with a hard iteration cap.** Nothing else works until the thing terminates ([post 03](hrn-003)).
-2. **The verification gate.** Until "done" means "verified", every later component is polishing an agent that misreports finishing ([post 11](hrn-011)).
-3. **The remaining exits: budget and no progress.** Now the loop stops for a nameable reason every time ([post 19](hrn-019)).
-4. **The trace.** Everything after this is easier to debug; everything before it was small enough not to need it ([post 21](hrn-021)).
-5. **The guards: hook, sandbox, approval.** In that order, cheapest and most certain first ([post 13](hrn-013), [post 14](hrn-014), [post 15](hrn-015)).
-6. **Durable state and the reset.** Only now is a run worth resuming, which is what makes long-horizon work possible ([post 08](hrn-008), [post 18](hrn-018)).
-7. **The ratchet, with its file read back.** It needs failures to learn from, and steps 1 to 6 produce failures legible enough to learn the right lesson from ([post 10](hrn-010)).
-8. **Evaluation and A/B.** Last, because it measures everything above it, and measuring a system with no exits and no traces measures noise ([post 22](hrn-022)).
+1. **The loop, with a hard cap.** First of all, it has to end ([post 03](hrn-003)).
+2. **The check.** From now on, "done" means "checked" ([post 11](hrn-011)).
+3. **The other exits,** budget and no progress. Now every stop has a name ([post 19](hrn-019)).
+4. **The trace.** All that follows is easier to repair with it ([post 21](hrn-021)).
+5. **The guards.** The box first, then hook and approval (posts [14](hrn-014), [13](hrn-013) and [15](hrn-015)). Now you can try a real model on short runs, inside the box.
+6. **State that lasts, and the reset.** Now a run is worth resuming ([post 08](hrn-008), [post 18](hrn-018)).
+7. **The ratchet, with its file read back.** By now you have failures worth learning from ([post 10](hrn-010)).
+8. **Evaluation and A/B.** It measures everything above, so it comes last ([post 22](hrn-022)).
 
-One rule sits behind the ordering: **each component should be observable before it is relied upon.** That is why the trace comes before the guards and the evaluation comes last, and it is the difference between a harness that was built and a harness that can be reasoned about.
+One rule stands behind the list: **you should be able to observe a part before you rely on it.** It is our experience and not a measurement. If your agent runs for five minutes while you watch, you may never need steps 6 to 8.
 
 ---
 
 ## 12. What this build teaches, and what it cannot do
 
-What it teaches is one claim in three currencies. The A/B states it in resolved rate: one knob moved, zero tasks to two, model unchanged, on a set too small to call. The cost table states it in money: the same attempts 1.63 times apart with and without a cached prefix. The driver states it in control flow: a build larger than a window finishes because state is durable and the window is disposable. None needed a better model, and all three reproduce offline in under a second.
+It teaches one thing in three ways. A job longer than a window can be finished, if the state lasts and the window does not. A failure is worth something, if its report says what was wrong. And a part does what its code does, whatever its name promises: `completed`, `budget` and `rules.txt` have all shown us that.
 
-What it cannot do is a longer list, and a capstone that hides it is a brochure:
+What you can build now, with the repairs of Section 11, is a harness that works through a written list, stops for a reason you can name, and leaves a record. What is still missing from this one:
 
-- **It ships no guards.** No hook, no sandbox, no approval gate, and no tools for them to guard; the evaluator's in-process `exec` on model-written source is why the sandbox comes first among them.
-- **It has no no-progress detector.** Three stop reasons, not four exits: a generator returning the identical wrong file three times burns three attempts and is never told it is thrashing.
-- **The workspace is versioned, not git, and the planner is an identity function.** Commits are snapshots of a dictionary, with no rollback, and `plan()` preserves the spec's order and nothing else.
-- **The ratchet never forgets and never reloads.** Append-only, unpruned, without provenance, injected in full into every later attempt, and mirrored to a file that nothing reads back.
-- **It is one agent, which is a small regression.** [Build #2](hrn-025) ships a `delegate` sub-agent and the capstone does not carry it forward, because a Ralph driver already gets its context isolation from the per-task reset; carried forward, it would arrive as a tool of the loop dropped into `generator`, where Build #2 registers it. Orchestration proper stays out on the usual grounds ([post 16](hrn-016)).
-- **The evaluator is a verifier, not a judge.** Objective ground truth wherever it reaches; the model-as-judge machinery of [post 12](hrn-012) is what gets added when the check needs judgement, and it brings four hazards with it: three biases the paper that named the method examined (position, verbosity, self-enhancement; Zheng et al., NeurIPS 2023, who judged their self-enhancement data too limited to establish it) and rubric drift, which that paper does not measure.
-- **Nothing here is multi-tenant.** One spec, one workspace, one budget. Fleets are a control-plane problem ([post 14](hrn-014)).
+- **Guards and tools,** from Section 5.
+- **Exit (4),** a check of finished tasks, and a way round a failed one.
+- **A memory that reloads and forgets.**
+- **Sub-agents.** Build #2 has a `delegate` tool. This build does without it, because every attempt has a fresh window anyway ([post 16](hrn-016)).
+- **A judge.** Where no code can decide, a second model can grade the work. It brings habits along. In one study GPT-4 stuck to its verdict in 65% of the cases when two very similar answers changed places, and two of three judges fell for padded lists in 91% of 23 cases ([Zheng et al., 2023](https://arxiv.org/abs/2306.05685)). The authors could not settle whether a judge prefers its own answers. Its standard may also drift, which that paper does not measure ([post 12](hrn-012)).
+- **Room for many users.** One spec, one workspace, one budget.
 
-That is the closing claim of the series. The model is a fixed, powerful component that a harness builder mostly does not control; everything that *is* controlled is the harness, and this capstone is what it looks like with most of the parts present and the missing ones named rather than drawn.
+### What still needs a person
+
+Some of it does, however many parts you add. Somebody has to decide what is worth building and what "done" means. Somebody has to look at the work before others depend on it, notice that a check asks the wrong question, and answer for the result. A harness makes these jobs smaller. It does not take them over.
+
+Twenty days out, land comes into sight. The sailor has not slept through one night, has lost the course twice, and found both places in the logbook. That is about what you can ask of an arrangement. A person still chose the harbour, checked the boat before casting off, and looked at the horizon each time the alarm rang.
 
 ---
 
 ## 13. Make it run
 
-The companion's eight tests and its demo run offline. The demo prints the commits, the learned rule, the cost line and the trace tree. The four snippets, in the [code panel](codebox), are [`spec_run.py`](codebox), [`ab_demo.py`](codebox), [`cost_table.py`](codebox) and [`line_count.py`](codebox). They use the standard library, importing the companion unchanged where they need it.
+The [code panel](codebox) holds the project and five scripts. None calls a model or needs a key. Begin with [`spec_run.py`](codebox) and find the line in which the report is gone and the rule is still there. Then read [`awkward_runs.py`](codebox).
 
-[`spec_run.py`](codebox) is this post's exercise: the two-task spec run to completion across fresh contexts, then the rules file across three processes. [`ab_demo.py`](codebox) is the A/B with the model held fixed, [`cost_table.py`](codebox) the cost tables, and [`line_count.py`](codebox) the layout; each prints the outputs quoted above in well under a second. To try a variation, change `max_attempts=3` to `max_attempts=1` in `ab_demo.py` and watch the ratchet-on arm fail too, because a rule learned after the only attempt has no attempt left to help; then, in `spec_run.py`, drop the `dict.fromkeys` from the read-back and watch the restart start with two copies of one rule.
+<details>
+<summary>Show the rest of its first part</summary>
 
----
+```text
+  a rejected attempt also wrote draft.py       spec_complete; in the commit ['calc.py', 'draft.py']
+  add() returns a number equal to everything   spec_complete
+  the model call fails in task 2               ConnectionError, no BuildResult
+  a ceiling of $2.00, on 1,000 tasks           budget after 311 attempts, $2.0059
+  two tasks, build() called twice              4 generator calls
+```
 
-## 14. What can go wrong?
+</details>
 
-These are the mistakes that applying this post's ideas actually produces.
+## Case file: the waltz that tore at bar twelve
 
-- **A model wired in before the evaluator moves out of process.** The first candidate that writes `import os` and a system call runs inside the driver, with the driver's permissions, during what the trace calls `evaluate`.
-- **A rules file trusted to restore learning.** The service restarts, the agent repeats a mistake fixed last week, and the rules file shows the same line twice.
-- **Rules rendered above the spec.** Every failure adds a rule, the cached prefix breaks at the first differing byte, and the bill per attempt climbs while the meter, which only prices reads, keeps reporting the discount.
-- **The per-task cap read as a run cap.** A fifty-task spec at `max_attempts=3` may run a hundred and fifty attempts before any exit but the budget fires, and the ceiling was sized for fifty.
-- **A two-task A/B shipped as a result.** The lift is 100 points, the sign test says $p = 0.50$, and the change goes out on a difference no set that size could have called.
-- **A green suite taken as a safety review.** Eight tests pass while the verifier executes anything handed to it and the trace test would pass with every `ok` it records inverted.
+This workshop is invented, and so are its tunes and its numbers. The rules come from this post.
 
----
+Some barrel organs play from a book: a long strip of cardboard, folded like a concertina, with a hole for every note. You run a workshop that punches such books. At night, a harness built from this post works through a list of 40 tunes, with a real model, and with its checks in a container without a network.
+
+For each tune the agent writes a small file that turns the melody into holes. All these files use a shared one, `layout.py`, which says how much cardboard one beat takes: 24 mm. The check measures the result. There must be at least 5 mm between two holes of the same pipe, or the cardboard tears, and no book may be longer than nine metres.
+
+On Monday morning the report says `spec_complete`, 40 of 40. You punch the first eight books from the last commit. On the organ, all eight run a third too fast. The waltz, tune 7, tears at bar twelve, between two holes that are 4.5 mm apart.
+
+In the commits you find the reason. Tune 31 is a long march and would have needed ten and a half metres. So the agent changed `layout.py` from 24 mm to 18.
+
+> **Case question 1.** What do you do before the next book is punched?
+>
+> - **A.** Go back to the commit made after tune 30, and punch the tunes 1 to 30 from there.
+> - **B.** Put the 24 back into `layout.py`, run all 40 checks again, and punch what passes.
+> - **C.** Put the 24 back into `layout.py`, and go on punching.
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** It takes seconds, and it tells you which tunes pass *now*, all with the same layout. Each check has run only once, so the 40 passes belong to 40 different moments. A is probably fine for its 30 tunes, and "probably" costs cardboard: another shared file may have changed at tune 12. C makes the march too long again, and tunes 32 to 40 have only ever been checked with 18 mm.
+
+</details>
+
+> **Case question 2.** What keeps this from happening again tonight?
+>
+> - **A.** A rule in the rules file: "Never change `layout.py`."
+> - **B.** Ten attempts instead of three, so that the agent finds a better way.
+> - **C.** Code that refuses any file except the tune's own, and all finished checks once more before each commit.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** The first half stands before `workspace.files.update(files)`, where a hook belongs. The second half finds the damage that you did not think of. A is a request, and in this project it would be forgotten after the next restart as well. B gives an agent with a bad idea more chances to have it.
+
+</details>
+
+The second night has a new list of 40. In the morning, the run has stopped at ten past ten with `task_failed`. Tune 3, a polka, has a trill whose holes cannot be 5 mm apart at any price. The other 37 tunes were never tried, and the fair is on Saturday.
+
+> **Case question 3.** What do you change in the driver?
+>
+> - **A.** Put back the files of the last commit, note the polka for the morning, and go on with tune 4.
+> - **B.** Let the agent use 4 mm for trills.
+> - **C.** Give the polka thirty attempts instead of three.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** No tune needs another one, so one failure need not stop the rest. Put the files back first, because the rejected polka is still in the workspace. B lets the agent decide what cardboard can bear. C pays for thirty tries at something that cannot be done, and the other tunes still wait.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+With 24 mm, two tunes turn red: the march, and tune 36, which is nearly as long. You split both into two books and run all the checks once more. A new check asks for the 24 mm as well, because none had ever asked about the speed. From now on the agent can write only the file of its own tune.
+
+The polka waits for you, because no check can say what a trill may lose and still be a trill. You take out every second note and play it to your oldest customer, who asks what has changed. On Saturday the organ has more new tunes than the fair has hours, and somebody has listened to a sample of them. It plays, as always, slightly too loud.
+
+</details>
 
 ## Common pitfalls
 
-1. **Building it in the order this post presents it.** Assembled all at once it is ten moving parts that cannot be debugged; each should be observable before it is relied upon.
-2. **Reading the component map as an inventory.** Four components are seams, and the verifier the capstone does ship execs model-written code in the driver's own process: the shortest path from a reference implementation to a remote-execution hole.
-3. **An iteration cap mistaken for a no-progress detector.** `max_attempts` bounds work per task, not thrashing; the same wrong file three times is a stall the companion cannot see.
-4. **Learning that does not persist, or never stops accumulating.** A rules file nobody reads back is a record, not memory, and fifty unpruned rules in every attempt are the clutter the memory file was meant to prevent.
-5. **Treating the cache discount as a guarantee.** The meter bills every attempt as a cache read; the write premium and the five-minute expiry can make a slow driver pay more than no cache at all.
-6. **Comparing harness changes without a paired test or a cost per completed task.** A two-task set cannot call a difference, and a comparison that ignores the bill prefers whichever change spends more.
+A last look at the traps, each of which you have now met:
+
+1. Reading "complete" as "everything works now", when each task was checked once.
+2. Running the agent's code inside the harness, or leaving the harness alone because it has guards.
+3. A memory file that nobody reads back, or that never loses a line.
+4. A budget that counts fixed sizes, leaves out the cache writes, and looks only after the money is spent.
+5. Taking a cap on attempts for a detector of repetition.
+6. Calling a winner after two tasks.
+7. Building all the parts at once.
 
 ---
 
 ## Further reading
 
-- Justin Young, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (Anthropic Engineering, 26 November 2025): the initialiser and coding-agent split, `feature_list.json` and its `passes` field, and the per-session artefacts the deployment shape borrows.
-- Ryan Lopopolo, ["Harness engineering: leveraging Codex in an agent-first world"](https://openai.com/index/harness-engineering/) (OpenAI blog, 11 February 2026), with InfoQ's summary of 21 February 2026: the internal beta of roughly a million lines, reported.
-- Vivek Trivedy, ["Improving Deep Agents with harness engineering"](https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering) (LangChain blog, 17 February 2026): the harness-only [Terminal-Bench 2.0](https://www.tbench.ai/) result, graded firm.
-- Vivek Trivedy, ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain blog, 10 March 2026): the equation this series and this capstone are built on.
-- Vivek Trivedy, ["The Claude Code SDK and the Birth of HaaS (Harness as a Service)"](https://www.vtrivedy.com/posts/claude-code-sdk-haas-harness-as-a-service) (vtrivedy.com, 23 September 2025): where the name Harness-as-a-Service comes from.
-- Geoffrey Huntley, ["Ralph Wiggum as a 'software engineer'"](https://ghuntley.com/ralph/) (personal blog, 14 July 2025): the plain loop against a spec that the driver hardens.
-- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) (Claude documentation, consulted October 2026): the read discount, the write premium and the cache lifetime behind the cost tables, at the Claude Sonnet 4.6 rates.
-- Zheng et al., ["Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"](https://arxiv.org/abs/2306.05685) (NeurIPS 2023): the judge biases the evaluator seam inherits once a judge replaces the verifier.
-- [The economics of context](ctx-005) in *Context Engineering*: prompt caching and the stable prefix at the level of one call.
-- The companion project, in the [code panel](codebox): offline, 429 lines across seven modules, eight tests.
-
----
+- Justin Young, ["Effective harnesses for long-running agents"](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) (Anthropic, 26 November 2025), and Prithvi Rajasekaran, ["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps) (Anthropic, 24 March 2026): the feature list and the resets, and the successor that dropped them.
+- Ryan Lopopolo, ["Harness engineering: leveraging Codex in an agent-first world"](https://openai.com/index/harness-engineering/) (OpenAI, 11 February 2026), with [InfoQ's summary](https://www.infoq.com/news/2026/02/openai-harness-engineering-codex) (21 February 2026): a million lines, reported.
+- Vivek Trivedy, ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain, 10 March 2026) and ["Improving Deep Agents with harness engineering"](https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering) (17 February 2026): the equation of this series, and a comparison with a fixed model.
+- Vivek Trivedy, ["The Claude Code SDK and the Birth of HaaS (Harness as a Service)"](https://www.vtrivedy.com/posts/claude-code-sdk-haas-harness-as-a-service) (23 September 2025): where the name comes from.
+- Geoffrey Huntley, ["Ralph Wiggum as a 'software engineer'"](https://ghuntley.com/ralph/) (14 July 2025): the plain loop that our driver tidies up.
+- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) (checked on 24 December 2026): the prices of reading and writing, and the lifetimes.
+- L. Zheng et al., ["Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"](https://arxiv.org/abs/2306.05685) (NeurIPS 2023): the habits of a judge.
+- [The economics of context](ctx-005) in *Context Engineering*: the stable prefix of a single call.
 
 ## What to read next
 
-- **[Post 01 - From context to harness: the third era](hrn-001):** the opening equation reads differently once every term in it has a module, a test and a seam.
-- **[Post 02 - The anatomy of a harness](hrn-002):** the component map this capstone fills in, now with seven of its eleven boxes in working code and four named as the work still to do.
+This is the end of the series, so both ways on lead back into it. For the box around the agent, seen from the attacker's side, go to [sandboxing and permissions](sec-022) in *AI Security*.
+
+- **[Post 02 - The anatomy of a harness](hrn-002):** read the map once more, and mark which of the eleven parts your own agent has.
+- **[Post 14 - Permissions, sandboxes, and security: the AI control plane](hrn-014):** before you connect any of these builds to a real model.

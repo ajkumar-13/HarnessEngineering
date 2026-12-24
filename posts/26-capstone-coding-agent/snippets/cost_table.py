@@ -1,12 +1,14 @@
-"""Post 26, "Cost guardrails": what the demo's cost line is made of, and what the meter leaves out.
+"""What the demo's bill consists of, and what the project's meter leaves out.
 
-Imports CostMeter from snippets/project/coding-agent/src/coding_agent/cost.py unchanged. The rates are the Claude Sonnet 4.6
-rates of Anthropic's pricing page (consulted October 2026): $3 per million input tokens, $15 per million output
-tokens, a cache read at 0.1 times the input rate, a five-minute cache write at 1.25 times; the meter's defaults
-are the same three numbers it uses (input, output, cache read) and it has no write term. The demo spends three
-attempts of 2,000 input tokens (1,500 of them the cached prefix) and 300 output tokens each, the driver's default
-tokens_per_attempt. The two larger run shapes (4,000 and 8,000 input tokens and 400 output tokens per attempt) keep
-three attempts and a 75% cached prefix and are illustrative.
+The prices are those of Claude Sonnet 4.6 (Anthropic's pricing page, checked on 24 December 2026): 3 dollars per
+million input tokens, 15 for output, 0.1 times the input price for a cache read, 1.25 times for a cache write that
+lasts five minutes. CostMeter uses the first three and has no price for a write.
+
+An attempt sends 2,000 input tokens, 1,500 of them a prefix that can be cached, and gets 300 back. These are the
+default sizes in the project's driver, and they are illustrative, as are the two larger runs.
+
+What to look for in the output: the last row. If every attempt comes too late for the cache, caching costs more than
+no cache at all.
 """
 import sys
 from pathlib import Path
@@ -21,7 +23,7 @@ ATTEMPTS = 3
 
 
 def meter(inp, cached, out, attempts=ATTEMPTS):
-    """The companion's meter, fed `attempts` attempts of one shape."""
+    """The project's own meter, fed with `attempts` attempts of the same size."""
     m = CostMeter(input_price=RATES["input"], output_price=RATES["output"], cache_discount=RATES["cache_read"])
     for _ in range(attempts):
         m.add(input_tokens=inp, cached_tokens=cached, output_tokens=out)
@@ -33,7 +35,7 @@ def uncached(inp, out, attempts=ATTEMPTS):
 
 
 def with_writes(inp, cached, out, writes, attempts=ATTEMPTS):
-    """The same attempts priced with `writes` of them writing the prefix at 1.25x and the rest reading it."""
+    """The same attempts, but `writes` of them store the prefix at 1.25 times the price, and the rest read it."""
     fresh = (inp - cached) * RATES["input"]
     write = cached * RATES["input"] * RATES["cache_write_5m"]
     read = cached * RATES["input"] * RATES["cache_read"]

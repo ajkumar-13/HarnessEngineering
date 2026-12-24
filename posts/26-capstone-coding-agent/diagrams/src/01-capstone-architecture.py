@@ -9,7 +9,7 @@ scale in the band below, all inside one frame. Each card adds the companion modu
 "not shipped" when the companion leaves it as a seam; a seam is drawn with a dashed outline and no fill. The
 module-to-component mapping is read from the module table of the post's first section and asserted, and the four
 seams from the sentence under that table, so the figure and the body cannot drift. The module files are checked
-to exist in snippets/project/coding-agent/. Roles as post 02: tools act; state, memory and observability state;
+to exist in the project. Roles as post 02: tools act; state, memory and observability state;
 verification, hooks and permissions gate; context management, orchestration and long-horizon patterns neutral.
 """
 import re
@@ -48,15 +48,15 @@ for module in set(HOLDS.values()) | {"cost.py"}:
     assert (PKG / module).exists(), module
 
 fig = Figure(
-    "01-capstone-architecture", "The whole series in one machine, seams marked",
+    "01-capstone-architecture", "Seven parts in place, four still open",
     "The component map of a harness with the capstone placed on it. At the centre, component 01, the loop, held by "
     "driver.py, its three steps reason, act and observe, and cost.py as its budget exit. On the left the four "
     "components that feed the model: 02 tools, not shipped; 03 state, held by core.py; 04 context management, held "
     "by driver.py; 05 memory, held by memory.py. On the right the four that govern it: 06 verification, held by "
     "core.py; 07 hooks and 08 permissions, not shipped; 11 observability, held by observe.py. Below, at a larger "
     "scale: 09 orchestration, not shipped, and 10 long-horizon patterns, held by driver.py. Seven components are "
-    "held; the four seams are drawn dashed with no fill.",
-    subtitle="Seven of the eleven components are a module of the companion; four are seams it names.",
+    "held; the four that are not shipped are drawn dashed with no fill.",
+    subtitle="The map of post 02. A file name says which module holds the part; dashed parts are not shipped.",
     height=720, data_w=True)
 
 frame = Box(40, 104, 880, 520)
@@ -128,7 +128,7 @@ fig.legend(RIGHT, 528, [dict(color="model", label="model", mark="swatch"),
                         dict(color="state", label="state", mark="swatch")], step=32)
 fig.legend(RIGHT + 128, 528, [dict(color="act", label="act", mark="swatch"),
                               dict(color="gate", label="gate", mark="swatch")], step=32)
-fig.legend(RIGHT, 592, [dict(color="ink-muted", label="seam: not shipped", mark="dashed-outline")])
+fig.legend(RIGHT, 592, [dict(color="ink-muted", label="open seam: not shipped", mark="dashed-outline")])
 
-fig.caption("The dashed four are seams: the post says where each wires in, rather than drawing it done.")
+fig.caption("The dashed four are missing: hooks and permissions guard tool calls, and here there are none.")
 fig.write()

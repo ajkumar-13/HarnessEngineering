@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-eval-observability-loop-title" aria-describedby="hrn-03-eval-observability-loop-desc">
-<title id="hrn-03-eval-observability-loop-title">The model stays fixed; the harness goes round</title>
-<desc id="hrn-03-eval-observability-loop-desc">Four cards in a clockwise cycle. The harness runs with the model held fixed and emits a trace. The trace localises the failure to attempt 1 of add, at evaluate, ok=False. An A/B with the model held fixed decides whether a change helps: ratchet on 2 of 2 tasks resolved, ratchet off 0 of 2, both at 0.0193 dollars; a sign test gives p = 0.50, not callable on two tasks. The ratchet keeps the fix: a rule in memory and the failing spec added to the fixed set. An arrow returns to the run with the changed harness.</desc>
+<title id="hrn-03-eval-observability-loop-title">The model stays fixed; the harness changes</title>
+<desc id="hrn-03-eval-observability-loop-desc">Four cards in a clockwise cycle. The harness runs with the model held fixed and emits a trace. The trace localises the failure to attempt 1 of add, at evaluate, ok=False. An A/B with the model held fixed decides whether a change helps: ratchet on 2 of 2 tasks resolved, ratchet off 0 of 2, both at 0.0193 dollars; a sign test gives p = 0.50, not callable on two tasks. The fix is kept: as a rule, which the project does, and as a task in a fixed set, which is left to you. An arrow returns to the run with the changed harness.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -135,7 +135,7 @@
 <marker id="hrn-03-eval-observability-loop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="571">The model stays fixed; the harness goes round</text>
+<text x="40" y="48" class="t-title" data-w="536">The model stays fixed; the harness changes</text>
 <text x="40" y="76" class="t-subtitle" data-w="546">Computed from spec_run.py and ab_demo.py on the demo's two-task spec.</text>
 <rect x="40" y="128" width="400" height="112" rx="8" class="f-neutral-soft"/>
 <rect x="40" y="128" width="400" height="112" rx="8" class="w1 nofill s-border" data-fit="skip"/>
@@ -154,14 +154,14 @@
 <text x="536" y="424" class="t-label" data-w="214">p = 0.50: not callable on 2 tasks</text>
 <rect x="40" y="336" width="400" height="112" rx="8" class="f-green-soft"/>
 <rect x="40" y="336" width="400" height="112" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
-<text x="56" y="368" class="t-head" data-w="132">4. Ratchet: keep</text>
-<text x="56" y="400" class="t-label" data-w="113">a rule in memory</text>
-<text x="56" y="424" class="t-label" data-w="205">the failing spec in the fixed set</text>
+<text x="56" y="368" class="t-head" data-w="117">4. Keep the fix</text>
+<text x="56" y="400" class="t-label" data-w="209">as a rule (the project does this)</text>
+<text x="56" y="424" class="t-label" data-w="231">as a task in a fixed set (left to you)</text>
 <path d="M440,184 L517,184" class="flow" marker-end="url(#hrn-03-eval-observability-loop-arrow)"/>
 <path d="M720,240 L720,333" class="flow" marker-end="url(#hrn-03-eval-observability-loop-arrow)"/>
 <text x="732" y="292" class="t-note" data-w="108">a located failure</text>
 <path d="M520,392 L443,392" class="flow" marker-end="url(#hrn-03-eval-observability-loop-arrow)"/>
 <path d="M240,336 L240,243" class="flow" marker-end="url(#hrn-03-eval-observability-loop-arrow)"/>
 <text x="252" y="292" class="t-note" data-w="127">a changed harness</text>
-<text x="40" y="504" class="t-note" data-w="541">Trace to localise, A/B to decide, ratchet to keep; no step asks for a better model.</text>
+<text x="40" y="504" class="t-note" data-w="324">Trace to localise, A/B to decide, ratchet to keep.</text>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-01-capstone-architecture-title" aria-describedby="hrn-01-capstone-architecture-desc">
-<title id="hrn-01-capstone-architecture-title">The whole series in one machine, seams marked</title>
-<desc id="hrn-01-capstone-architecture-desc">The component map of a harness with the capstone placed on it. At the centre, component 01, the loop, held by driver.py, its three steps reason, act and observe, and cost.py as its budget exit. On the left the four components that feed the model: 02 tools, not shipped; 03 state, held by core.py; 04 context management, held by driver.py; 05 memory, held by memory.py. On the right the four that govern it: 06 verification, held by core.py; 07 hooks and 08 permissions, not shipped; 11 observability, held by observe.py. Below, at a larger scale: 09 orchestration, not shipped, and 10 long-horizon patterns, held by driver.py. Seven components are held; the four seams are drawn dashed with no fill.</desc>
+<title id="hrn-01-capstone-architecture-title">Seven parts in place, four still open</title>
+<desc id="hrn-01-capstone-architecture-desc">The component map of a harness with the capstone placed on it. At the centre, component 01, the loop, held by driver.py, its three steps reason, act and observe, and cost.py as its budget exit. On the left the four components that feed the model: 02 tools, not shipped; 03 state, held by core.py; 04 context management, held by driver.py; 05 memory, held by memory.py. On the right the four that govern it: 06 verification, held by core.py; 07 hooks and 08 permissions, not shipped; 11 observability, held by observe.py. Below, at a larger scale: 09 orchestration, not shipped, and 10 long-horizon patterns, held by driver.py. Seven components are held; the four that are not shipped are drawn dashed with no fill.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -152,8 +152,8 @@
 <marker id="hrn-01-capstone-architecture-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
-<text x="40" y="48" class="t-title" data-w="587">The whole series in one machine, seams marked</text>
-<text x="40" y="76" class="t-subtitle" data-w="650">Seven of the eleven components are a module of the companion; four are seams it names.</text>
+<text x="40" y="48" class="t-title" data-w="431">Seven parts in place, four still open</text>
+<text x="40" y="76" class="t-subtitle" data-w="698">The map of post 02. A file name says which module holds the part; dashed parts are not shipped.</text>
 <rect x="40" y="104" width="880" height="520" rx="8" class="w15 nofill s-rule" data-fit="skip"/>
 <text x="64" y="144" class="t-head" data-w="125">Feed the model</text>
 <text x="648" y="144" class="t-head" data-w="75">Govern it</text>
@@ -238,6 +238,6 @@
 <rect x="776" y="548" width="16" height="16" class="f-purple s-purple w1"/>
 <text x="808" y="560" class="t-label" data-w="30">gate</text>
 <rect x="648" y="580" width="16" height="16" class="s-ink-muted w15 nofill d-lead"/>
-<text x="680" y="592" class="t-label" data-w="124">seam: not shipped</text>
-<text x="40" y="684" class="t-note" data-w="610">The dashed four are seams: the post says where each wires in, rather than drawing it done.</text>
+<text x="680" y="592" class="t-label" data-w="162">open seam: not shipped</text>
+<text x="40" y="684" class="t-note" data-w="634">The dashed four are missing: hooks and permissions guard tool calls, and here there are none.</text>
 </svg>

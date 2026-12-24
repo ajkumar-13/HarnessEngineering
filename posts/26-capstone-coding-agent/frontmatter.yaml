@@ -1,13 +1,13 @@
 id: hrn-026
 slug: 26-capstone-coding-agent
 title: "26 - Capstone: a long-running, trusted coding-agent harness"
-summary: "The series assembled into one coding agent: a driver that runs a spec across fresh contexts with an independent evaluator, a ratchet, a cost ceiling and a trace, and names every seam it leaves open."
+summary: "The parts of the series in one coding agent for long runs: a driver with fresh contexts, an independent check, a ratchet, a meter and a trace. We test it on bad nights, and say what is missing."
 date: 2026-10-14
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part V - Production and builds"
 level: advanced
-reading_time: 36
+reading_time: 23
 tags: [harness-engineering, production-and-builds, capstone, coding-agent, long-horizon, ratchet, harness-ab]
 hero: diagrams/01-capstone-architecture.svg
 prerequisites: [hrn-025, hrn-010, hrn-012, hrn-018]

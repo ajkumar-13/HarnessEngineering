@@ -145,7 +145,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="505">Each call starts fresh; the stores carry on</text>
-<text x="40" y="76" class="t-subtitle" data-w="646">Computed by spec_run.py: the companion's build() on its demo spec, stopping on exit (1).</text>
+<text x="40" y="76" class="t-subtitle" data-w="634">Computed by spec_run.py: the project's build() on its demo spec, which ends on exit (1).</text>
 <rect x="168" y="120" width="200" height="128" rx="8" class="f-neutral-soft"/>
 <rect x="168" y="120" width="200" height="128" rx="8" class="w1 nofill s-border" data-fit="skip"/>
 <text x="184" y="148" class="t-head" data-w="83">call 1: add</text>

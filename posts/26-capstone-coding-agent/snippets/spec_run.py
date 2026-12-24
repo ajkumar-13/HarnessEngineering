@@ -1,12 +1,12 @@
-"""Post 26, "Make it run": the capstone's two-task spec, run to completion across fresh contexts.
+"""The project's two-task demo, call by call, and then one rules file across three processes.
 
-Imports snippets/project/coding-agent/src/coding_agent/ unchanged: build(), Ratchet, CostMeter, Tracer, and the demo's
-scripted generator from __main__.py, which writes a buggy add() until a rule about add is in the context the
-driver hands it. Part 1 runs the demo's spec and prints one line per generator call (what the call was handed,
-the evaluator's verdict, the commit), the rules learned, the cost meter and the stop reason with the series exit
-it maps to, then the trace tree. Part 2 runs the build three times against one rules file in a temporary
-directory: a first process, a restart that constructs Ratchet(path=...) again, and a restart that reads the file
-back into Ratchet(rules=..., path=...). Standard library only; no network, no model.
+No model is called. A scripted generator plays the model. It writes a wrong add() until a rule about add is in front
+of it.
+
+What to look for in the output:
+  - Part 1, call 3: the failure report is gone, because it belonged to the first task, and the rule is still there;
+  - Part 2, second line: after a restart the same mistake is made again, and the file holds the same rule twice;
+  - Part 2, third line: here the caller has read the file and handed over the rules.
 """
 import sys
 import tempfile
@@ -23,7 +23,7 @@ EXIT = {"spec_complete": "exit (1), completed", "task_failed": "exit (2), the pe
 
 
 def demo_spec():
-    """The two-task spec of the companion's __main__.py, case for case."""
+    """The two tasks of the project's demo."""
     return Spec([
         Task("add", python_function_verifier("calc.py", "add", [((2, 3), 5), ((0, 0), 0)])),
         Task("is_even", python_function_verifier("parity.py", "is_even", [((4,), True), ((3,), False)])),
@@ -31,7 +31,7 @@ def demo_spec():
 
 
 def recording(gen, calls):
-    """Wrap a generator to record what each call was handed: the driver builds every call's context afresh."""
+    """Wrap a generator and note what the driver hands to each call. There is nothing else in its context."""
     def wrapped(task, feedback, memory):
         rules = [line for line in memory.splitlines() if line.startswith("- ")]
         files = gen(task, feedback, memory)

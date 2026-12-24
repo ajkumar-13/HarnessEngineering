@@ -60,12 +60,12 @@ for phrase in ["localises a failure to attempt 1 of add, at evaluate, ok=False",
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "03-eval-observability-loop", "The model stays fixed; the harness goes round",
+    "03-eval-observability-loop", "The model stays fixed; the harness changes",
     "Four cards in a clockwise cycle. The harness runs with the model held fixed and emits a trace. The trace "
     "localises the failure to attempt 1 of add, at evaluate, ok=False. An A/B with the model held fixed decides "
     "whether a change helps: ratchet on 2 of 2 tasks resolved, ratchet off 0 of 2, both at 0.0193 dollars; a sign "
-    "test gives p = 0.50, not callable on two tasks. The ratchet keeps the fix: a rule in memory and the failing "
-    "spec added to the fixed set. An arrow returns to the run with the changed harness.",
+    "test gives p = 0.50, not callable on two tasks. The fix is kept: as a rule, which the project does, and as a "
+    "task in a fixed set, which is left to you. An arrow returns to the run with the changed harness.",
     subtitle="Computed from spec_run.py and ab_demo.py on the demo's two-task spec.",
     data_w=True)
 
@@ -89,13 +89,13 @@ card(R, TOP, "state", "2. Trace: localise", [(f"attempt {failing[1]} of {failing
 card(R, BOT, "gate", "3. A/B: decide", [(f"ratchet on {len(on_res.completed)} of {n_tasks}, "
                                          f"off {len(off_res.completed)} of {n_tasks}, ${on_cost.cost():.4f} each", "label"),
                                         (f"p = {p:.2f}: not callable on {n_tasks} tasks", "label")])
-card(L, BOT, "state", "4. Ratchet: keep", [("a rule in memory", "label"),
-                                          ("the failing spec in the fixed set", "label")])
+card(L, BOT, "state", "4. Keep the fix", [("as a rule (the project does this)", "label"),
+                                          ("as a task in a fixed set (left to you)", "label")])
 
 fig.arrow((L + W, TOP + H / 2), (R, TOP + H / 2))
 fig.arrow((R + W / 2, TOP + H), (R + W / 2, BOT), label="a located failure", side="right")
 fig.arrow((R, BOT + H / 2), (L + W, BOT + H / 2))
 fig.arrow((L + W / 2, BOT), (L + W / 2, TOP + H), label="a changed harness", side="right")
 
-fig.caption("Trace to localise, A/B to decide, ratchet to keep; no step asks for a better model.")
+fig.caption("Trace to localise, A/B to decide, ratchet to keep.")
 fig.write()

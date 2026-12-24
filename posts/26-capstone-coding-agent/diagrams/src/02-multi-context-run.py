@@ -68,7 +68,7 @@ fig = Figure(
     "pass. Call 3, task is_even: no report, because the report stays with its task, and 1 rule; parity.py, verdict "
     "pass. Below, the state after each call: commits 0, 1, 2; rules held 1, 1, 1; the cost meter at 0.00645, "
     "0.01290 and 0.01935 dollars. The run stops on exit (1), spec complete.",
-    subtitle="Computed by spec_run.py: the companion's build() on its demo spec, stopping on exit (1).",
+    subtitle="Computed by spec_run.py: the project's build() on its demo spec, which ends on exit (1).",
     height=720, data_w=True)
 
 LABEL_X = 40
