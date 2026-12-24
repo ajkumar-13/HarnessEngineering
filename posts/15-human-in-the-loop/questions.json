@@ -18,38 +18,38 @@
         "reversibility"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A coding agent's harness lets each action take its own stop on the autonomy spectrum. Which of these actions belongs at the autonomous stop?",
+      "updated": "2026-12-24",
+      "prompt": "An agent works for a radio station. Which of these actions can it take without asking anybody?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Deploying the build to production",
+          "text": "Paying an invoice from a record label",
           "correct": false,
-          "feedback": "No rollback undoes a deploy to production, so a human decides before it runs."
+          "feedback": "Money that has left the account does not come back with a rollback. A person decides first."
         },
         {
           "key": "b",
-          "text": "Running the project's test suite",
+          "text": "Trying three orders of songs in a draft that only it uses",
           "correct": true,
-          "feedback": "Correct. Running tests changes nothing a checkpoint cannot restore, so the agent can take it alone."
+          "feedback": "Correct. The draft is its own, nobody else sees it, and an older version can be brought back."
         },
         {
           "key": "c",
-          "text": "Opening a pull request on the shared repository",
+          "text": "Posting tonight's programme on the station's public page",
           "correct": false,
-          "feedback": "Technically reversible, but other people see it before it can be undone, so it earns a gate on visibility."
+          "feedback": "The post can be deleted, but listeners read it before that. That is the second reason for a gate."
         },
         {
           "key": "d",
-          "text": "Sending an email to a customer",
+          "text": "Deleting the only copy of an old interview",
           "correct": false,
-          "feedback": "An external email cannot be recalled by any rollback, so it is gated as irreversible."
+          "feedback": "There is no other copy, so no rollback can restore it. A person decides first."
         }
       ],
-      "explanation": "The stop is chosen per action: what a checkpoint can undo and nobody else sees first runs autonomously, and only the irreversible or the visible waits for a person. Running tests is the only reversible, invisible action here.",
+      "explanation": "Choose for each action. Ask first whether it can be taken back, and then who sees it before that. Only the draft passes both questions.",
       "hints": [
-        "Ask of each action whether a rollback could undo it, and who would see it before then."
+        "For each action, ask whether it can be undone, and who would notice before then."
       ]
     },
     {
@@ -67,38 +67,38 @@
         "pull-request"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Closing a pull request undoes it in a few seconds. Why does the post still gate opening one?",
+      "updated": "2026-12-24",
+      "prompt": "An agent plans the shifts in a museum. Cancelling a meeting takes one click. Should a person approve before the agent invites all 60 guides to a meeting?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Because a pull request cannot be reverted once it is open",
+          "text": "No, because an action that takes one click to undo needs no gate",
           "correct": false,
-          "feedback": "It can be closed; on reversibility alone it would run unattended."
+          "feedback": "That looks at one property only. The invitation reaches 60 people before anybody clicks."
         },
         {
           "key": "b",
-          "text": "Because other people see it, and it enters their queues, before anyone can undo it",
+          "text": "Yes, because 60 people get the invitation before anybody can cancel it",
           "correct": true,
-          "feedback": "Correct. Visibility is a separate axis from reversibility, and this action fails it."
+          "feedback": "Correct. It can be taken back, and it is seen first. The second property is enough for a gate."
         },
         {
           "key": "c",
-          "text": "Because the model may write a misleading pull request description",
+          "text": "Yes, because an invitation can never be cancelled once it has been sent",
           "correct": false,
-          "feedback": "That is a reason to render requests from real arguments, not the reason this action earns a gate."
+          "feedback": "It can be cancelled. What cannot be undone is that people have read it."
         },
         {
           "key": "d",
-          "text": "Because every git command that touches a remote must be approved",
+          "text": "No, because the guides can refuse the invitation themselves",
           "correct": false,
-          "feedback": "The post gates two specific actions, a push and opening a pull request, not every remote git command, and a gate list built on such a blanket rule fires far too often."
+          "feedback": "They can, and each of them has been disturbed by then. The question is who should look before it goes out."
         }
       ],
-      "explanation": "Two properties earn a gate and they are different axes: reversibility (a checkpoint cannot undo it) and visibility (others see it first). A pull request is reversible but visible, which is why Anthropic's own checkpoint recipe puts ask rules on `git push` and `gh pr create`.",
+      "explanation": "Two separate properties earn a gate: we cannot take the action back, or others see it before we can. The invitation has the second one, like a pull request in a shared repository.",
       "hints": [
-        "There are two axes; which one does a pull request fail?"
+        "There are two reasons for a gate. Which one fits here?"
       ]
     },
     {
@@ -115,46 +115,46 @@
         "gate-placement"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Match each call to what the harness should do with it. One treatment on the right fits none of them.",
+      "updated": "2026-12-24",
+      "prompt": "An agent helps in the office of a school. Match each call to what the harness should do with it. One treatment on the right fits none of them.",
       "left": [
         {
           "key": "a",
-          "text": "Delete rows from the production database"
+          "text": "Transfer the deposit for the class trip"
         },
         {
           "key": "b",
-          "text": "Open a pull request on a shared repository"
+          "text": "Send the new timetable to all parents"
         },
         {
           "key": "c",
-          "text": "Edit a file in the agent's own working tree"
+          "text": "Reword a letter in its own drafts folder, which is saved after each step"
         },
         {
           "key": "d",
-          "text": "A command a deny rule already matches"
+          "text": "Open the pupils' medical records, which a deny rule forbids"
         }
       ],
       "right": [
         {
           "key": "a",
-          "text": "Gate it: it cannot be undone"
+          "text": "Ask a person: it cannot be taken back"
         },
         {
           "key": "b",
-          "text": "Gate it: other people see it first"
+          "text": "Ask a person: many others see it before it can be corrected"
         },
         {
           "key": "c",
-          "text": "Let it run: a checkpoint undoes it"
+          "text": "Let it run: an earlier version can be restored"
         },
         {
           "key": "d",
-          "text": "Refuse it before any person is asked"
+          "text": "Refuse it, and do not disturb anybody"
         },
         {
           "key": "e",
-          "text": "Ask once when the agent starts, then never again"
+          "text": "Ask once when the agent starts, and never again"
         }
       ],
       "answer": {
@@ -163,10 +163,10 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "Irreversible and visible actions earn a gate for different reasons; reversible ones run alone because a rollback is the safety net; and a call a deterministic rule refuses must never reach a person, because the gate runs after every deterministic check. Approving a whole agent once at start-up is choosing one stop per agent, the mistake the post warns against.",
+      "explanation": "The transfer and the timetable both wait for a person, for two different reasons. The draft can be rolled back, and nobody else works on it. A deny rule has already answered the last call, so a person's time would be wasted on it. Asking once for the whole agent gives one level of trust to four very different actions.",
       "hints": [
-        "Two of them are gated, for different reasons.",
-        "Where does the human gate sit relative to deny rules?"
+        "Two of the calls go to a person, for different reasons.",
+        "Which call has been decided before a person could be asked?"
       ]
     },
     {
@@ -184,38 +184,38 @@
         "companion"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "In Build #2, the companion of post 25, a `write_file` tool is registered with `sensitive=False`, and the run is given `ApprovalGate(decide=always_deny)`. The model calls `write_file`. What happens?",
+      "updated": "2026-12-24",
+      "prompt": "In the project of post 25, the tool `write_file` is registered with `sensitive=False`. The run gets the gate `ApprovalGate(decide=always_deny)`. The model calls `write_file`. What happens?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The decider denies it and the call never runs",
+          "text": "The decider refuses, and the call does not run",
           "correct": false,
-          "feedback": "The decider is only consulted for a call the policy gates; this one is never gated."
+          "feedback": "The decider is asked only about calls that the policy holds back. This one is not held back."
         },
         {
           "key": "b",
-          "text": "The call runs, because `needs_approval` returns the tool's `sensitive` flag, which is False",
+          "text": "The call runs, because `needs_approval` returns the tool's flag, which is False",
           "correct": true,
-          "feedback": "Correct. The policy never passes the call to the decider, so `always_deny` is never asked; the companion's own test checks exactly this."
+          "feedback": "Correct. The policy lets the call pass, so `always_deny` is not asked."
         },
         {
           "key": "c",
-          "text": "The run stops with an error because the gate and the tool disagree",
+          "text": "The run stops with an error, because the gate and the tool disagree",
           "correct": false,
-          "feedback": "Nothing raises; a gate that is not consulted has nothing to disagree about."
+          "feedback": "Nothing compares the two. A gate that is not asked cannot disagree."
         },
         {
           "key": "d",
-          "text": "The call runs, but the run records it in `Result.denied`",
+          "text": "The call runs, and it is listed in `Result.denied`",
           "correct": false,
-          "feedback": "`Result.denied` holds only calls the decider refused, and this one was never put to the decider."
+          "feedback": "That list holds only calls that the decider has refused, and it was not asked about this one."
         }
       ],
-      "explanation": "The companion's policy is `needs_approval(tool_name, sensitive, args)` returning `sensitive` unchanged, so gating is opt-in per tool. An unmarked tool is never put to the decider, whatever the decider would have said; that is also why a tool added later is unguarded until someone marks it.",
+      "explanation": "The policy comes first, and it returns the flag as it is. A tool without the flag does not reach the decider, however strict the decider may be. One of the project's own tests checks exactly this.",
       "hints": [
-        "Which half of the gate runs first, and what does it read?"
+        "Which half of the gate is asked first, and what does it look at?"
       ]
     },
     {
@@ -234,47 +234,18 @@
         "testing"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Why does keeping the approval policy separate from the decider make an approval gate testable without a person in the loop?",
+      "updated": "2026-12-24",
+      "prompt": "A team has written one function for its gate. It checks whether a call is risky, and if so, it calls `input(\"Allow? (y/n) \")`. In the nightly tests, where nobody sits at the keyboard, the run hangs. How do you change the design so that a test can run the whole path, refusals included?",
       "answer": {
-        "model": "Because the policy is ordinary code a test can assert against, and the decider is a seam: a test replaces the human with a stub such as always_approve or always_deny and runs the whole flow with no prompt.",
+        "model": "Separate the two halves: one function decides which calls are risky, and the asking is passed in as a function of its own. A test then passes a function that always says no, or always yes.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think)\\b)(?![\\s\\S]*\\b(can ?not|can't|cannot|unable to|impossible to|no way to|never|no need to|need not|needn't)\\s+(\\w+\\s+){0,3}(stub|replace|substitute|swap|fake|mock|pass)\\w*)(?![\\s\\S]*\\b(human|person|reviewer|people)\\s+(is|are)\\s+(easy\\s+to\\s+|easily\\s+)?testable)(?![\\s\\S]*\\b(tests?|testing)\\s+(is|are)\\s+(impossible|not possible|unnecessary)\\b)(?![\\s\\S]*\\b(decider|policy)\\s+is\\s+(the\\s+same\\s+as\\s+)?the\\s+(policy|decider)\\b)(?=(?:\\S+\\s+){5})(?=[\\s\\S]*\\b(stub\\w*|fake\\w*|mock\\w*|replac\\w*|substitut\\w*|swap\\w*|stand[- ]in|always_deny|always_approve|auto-?(approve|deny)\\w*|plain (function|callable)|callable|pass(es|ed|ing)? (in )?a function)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|not sure)\\b)(?![\\s\\S]*\\b(don't|do not|never|cannot|can't|without)\\s+(\\w+\\s+){0,2}(pass|passing|separat\\w*|split\\w*|replac\\w*|swap\\w*|stub\\w*|inject\\w*|extract\\w*)\\b)(?![\\s\\S]*(?<!without )(?<!not )(?<!never )\\b(skip\\w*|disabl\\w*|bypass\\w*|(switch|turn)\\w*\\s+(\\w+\\s+){0,2}off|leav\\w*\\s+(\\w+\\s+){0,2}out)\\b)(?![\\s\\S]*\\b(stdin|environment|env|phone|shift|daytime|by hand|deny rule|in one function|timeouts?|(someone|somebody|a person) at the keyboard|no approvals|(nobody|no one) answers)\\b)(?=(?:\\S+\\s+){5})(?=[\\s\\S]*\\b(separat\\w*|split\\w*|pass\\w*|inject\\w*|replac\\w*|swap\\w*|substitut\\w*|exchang\\w*|stand[- ]in|parameters?|arguments?|extract\\w*|(pull|take|move)\\w*\\s+(\\S+\\s+){0,5}out|two (halves|parts|functions)|hand\\w*|accept\\w*|own (function|callback))\\b)(?=[\\s\\S]*\\b(decider|approver|callable|callback|asking|asks?|question|input|verdict|answers?)\\b)(?=[\\s\\S]*\\b(stub\\w*|fake\\w*|mock\\w*|dummy|lambda|always[_ -]*(says?|answers?|returns?|den\\w+|refus\\w*|no)|says? no|return\\w*\\s+(no|false)|(different|own|other) (decider|function)|(replace|swap)\\w*\\s+(the\\s+)?(decider|asking|question|it)\\b|swap out)\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "A human cannot be put under test, but a decider that is a plain callable can be swapped for an auto-approve or auto-deny function, which is how the companion's approval tests run offline; the policy, meanwhile, is deterministic code with assertable outputs.",
+      "explanation": "Deciding which calls are risky and asking a person are two jobs. When the asking is a function that is passed in, a test can pass one that always refuses, and check that the call did not run. Switching the gate off in tests would leave the very part untested that matters.",
       "hints": [
-        "What is the type of the decider in the companion?"
-      ]
-    },
-    {
-      "id": "hrn-015-q06",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o3",
-        "o2"
-      ],
-      "section": "8",
-      "est_minutes": 12,
-      "tags": [
-        "timeout",
-        "asynchronous-approval"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "`decide_after_wait` is the waiting half of an asynchronous decider: the request has gone to a reviewer, and the answer arrives on `reply` as an `(approved, answered_id)` pair. As written it waits forever and accepts any reply. Fix it: wait at most `timeout` seconds; treat a reply addressed to another request as a refusal; and when nobody answers in time, deny a tool in `IRREVERSIBLE` and let any other tool proceed.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "import queue\n\nIRREVERSIBLE = {\"deploy\", \"send_email\"}\n\n\ndef decide_after_wait(tool, reply, request_id, timeout):\n    \"\"\"Wait at most `timeout` seconds on `reply`, a queue.Queue of (approved, answered_id) pairs, and return\n    the verdict. A reply to another request is not consent. With no reply in time, deny an irreversible tool\n    and let any other tool proceed.\"\"\"\n    approved, answered_id = reply.get()\n    return approved\n",
-      "solution": "import queue\n\nIRREVERSIBLE = {\"deploy\", \"send_email\"}\n\n\ndef decide_after_wait(tool, reply, request_id, timeout):\n    \"\"\"Wait at most `timeout` seconds on `reply`, a queue.Queue of (approved, answered_id) pairs, and return\n    the verdict. A reply to another request is not consent. With no reply in time, deny an irreversible tool\n    and let any other tool proceed.\"\"\"\n    try:\n        approved, answered_id = reply.get(timeout=timeout)\n    except queue.Empty:\n        return tool not in IRREVERSIBLE\n    return approved and answered_id == request_id\n",
-      "tests": "import queue\nimport threading\nimport time\n\n\ndef call(tool, items, request_id, timeout, late=None):\n    \"\"\"Run decide_after_wait in a thread so that a decider that never returns fails instead of hanging.\"\"\"\n    q = queue.Queue()\n    for item in items:\n        q.put(item)\n    if late is not None:\n        threading.Timer(late[0], q.put, args=(late[1],)).start()\n    box = {}\n    t = threading.Thread(target=lambda: box.setdefault(\"v\", decide_after_wait(tool, q, request_id, timeout)),\n                         daemon=True)\n    started = time.monotonic()\n    t.start()\n    t.join(2.0)\n    assert not t.is_alive(), f\"{tool}: the decider never returned; it must give up after the timeout\"\n    return box[\"v\"], time.monotonic() - started\n\n# 1. an answer to this request is the verdict, either way\nassert call(\"write_file\", [(True, 7)], 7, 0.2)[0] is True\nassert call(\"write_file\", [(False, 7)], 7, 0.2)[0] is False\nassert call(\"deploy\", [(True, 7)], 7, 0.2)[0] is True\n\n# 2. a reply to another request is not consent\nassert call(\"deploy\", [(True, 3)], 7, 0.2)[0] is False\nassert call(\"write_file\", [(True, 3)], 7, 0.2)[0] is False, \"a reply to another request is a refusal, even for a reversible tool\"\n\n# 3. nobody answers: deny the irreversible, let the reversible proceed, and do not wait much past the timeout\nv, took = call(\"deploy\", [], 7, 0.1)\nassert v is False and took < 1.0, (v, took)\nv, took = call(\"write_file\", [], 7, 0.1)\nassert v is True and took < 1.0, (v, took)\nassert call(\"send_email\", [], 7, 0.1)[0] is False\n\n# 4. an answer that arrives after the timeout does not count\nassert call(\"send_email\", [], 7, 0.05, late=(0.4, (True, 7)))[0] is False\ntime.sleep(0.5)\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "`queue.Queue.get(timeout=...)` raises `queue.Empty` when nothing arrives, which is where the no-answer policy belongs: deny what a checkpoint cannot undo, proceed with the rest. Checking the request id stops a late reply to an expired request from counting as consent to the next one, the bug of a shared reply channel.",
-      "hints": [
-        "`queue.Queue.get` takes a timeout and raises an exception when it expires.",
-        "Decide the expiry case from the tool, and compare the answered id with this request's id."
+        "The function does two jobs. Which of them needs a keyboard?",
+        "What could a test hand over in place of the person?"
       ]
     },
     {
@@ -292,18 +263,18 @@
         "fatigue"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "An illustrative agent run makes 40 writes, and a gate at tool granularity asks about every write. A reviewer spends 12 seconds reading each request and oversees 6 such runs in one session. How many minutes of reading does the session cost?",
+      "updated": "2026-12-24",
+      "prompt": "In an illustrative run, an agent makes 40 writes, and the gate asks about each of them. A reviewer reads each request for 12 seconds and looks after 6 such runs in one session. How many minutes does the reviewer spend reading?",
       "answer": {
         "value": 48,
         "tolerance": 0.5,
         "unit": "minutes"
       },
-      "precision_note": "$40 \\times 6 = 240$ requests, $240 \\times 12 = 2{,}880$ seconds, $2{,}880 / 60 = 48$ minutes; the arithmetic of snippets/gate_budget.py with these inputs. One run alone (8 minutes) or the seconds (2,880) fall outside the tolerance.",
-      "explanation": "Every write in every run is a request: 240 requests at 12 seconds each is 2,880 seconds, 48 minutes of one person's attention for one session.",
+      "precision_note": "$40 \\times 6 = 240$ requests, $240 \\times 12 = 2{,}880$ seconds, $2{,}880 / 60 = 48$ minutes; the arithmetic of gate_budget.py with these inputs. One run alone (8 minutes) or the seconds (2,880) fall outside the tolerance.",
+      "explanation": "Every write in every run is a request, which makes 240. At 12 seconds each that is 2,880 seconds, or 48 minutes of one person's attention.",
       "hints": [
         "Count the requests in the whole session first.",
-        "Convert seconds to minutes at the end."
+        "Turn seconds into minutes at the end."
       ]
     },
     {
@@ -321,18 +292,18 @@
         "decay"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Anthropic's study measured the lower human block rate after 50 or more prior prompts in a session. An illustrative session holds 240 approval requests. What percentage of them arrive after 50 or more prior prompts? Give one decimal.",
+      "updated": "2026-12-24",
+      "prompt": "Anthropic's study found the lower rate of stopped commands after 50 or more earlier prompts in a session. An illustrative session has 240 requests. What percentage of them come after 50 or more earlier prompts? Give one decimal.",
       "answer": {
         "value": 79.2,
         "tolerance": 0.3,
         "unit": "%"
       },
-      "precision_note": "Prompts 51 to 240 have 50 or more before them: $190 / 240 = 79.17\\%$, the rule `max(0, total - DECAY_AFTER)` in snippets/gate_budget.py. Counting from prompt 50 (191, 79.58%) or from prompt 52 (189, 78.75%) falls outside the tolerance.",
-      "explanation": "Prompt 51 is the first with 50 prompts before it, so $240 - 50 = 190$ of the 240 requests sit past the point where the measured block rate had fallen to about 5%: about 79.2% of the session.",
+      "precision_note": "Prompts 51 to 240 have 50 or more before them: $190 / 240 = 79.17\\%$, the rule `max(0, total - DECAY_AFTER)` in gate_budget.py. Counting from prompt 50 (191, 79.58%) or from prompt 52 (189, 78.75%) falls outside the tolerance.",
+      "explanation": "Request 51 is the first one with 50 before it. So $240 - 50 = 190$ of the 240 requests lie in the part of the session for which the study reported about 5%. That is about 79.2%.",
       "hints": [
-        "Which numbered prompt is the first with 50 prompts before it?",
-        "Divide the count from that prompt to the last by the total."
+        "What is the number of the first request that has 50 before it?",
+        "Divide the requests from there to the end by the total."
       ]
     },
     {
@@ -350,17 +321,17 @@
         "overlap"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In Anthropic's study, each of 1,053 testers met one planted dangerous command. The testers caught 143 of them and the classifier blocked 937. Head to head, the classifier blocked 800 commands a human approved, and humans blocked 6 the classifier allowed. How many of the planted commands did both the testers and the classifier stop?",
+      "updated": "2026-12-24",
+      "prompt": "In Anthropic's study, each of 1,053 testers met one planted dangerous command. The testers stopped 143 of these commands, and the classifier blocked 937. The classifier blocked 800 that a person had approved, and people stopped 6 that the classifier had allowed. How many of the commands were stopped by both?",
       "answer": {
         "value": 137,
         "tolerance": 0,
         "unit": "commands"
       },
       "precision_note": "Both: $143 - 6 = 137$, and the classifier's side agrees, $937 - 800 = 137$. Subtracting from the total ($1{,}053 - 937 = 116$) or taking the bare difference ($937 - 143 = 794$) answers a different question.",
-      "explanation": "The 143 human catches split into 6 the classifier missed and 137 it also blocked; the 937 classifier blocks split into 800 the humans missed and the same 137. Two independent routes agree, which is how the cited numbers can be checked against each other.",
+      "explanation": "Take the 143 that people stopped. The classifier had allowed 6 of them, so it blocked the other 137 as well. The other side gives the same: $937 - 800 = 137$. When two ways lead to one number, the published figures fit together.",
       "hints": [
-        "Split the humans' 143 catches by what the classifier did with each.",
+        "Split the 143 by what the classifier did with each command.",
         "Check the result from the classifier's side."
       ]
     },
@@ -376,50 +347,50 @@
       "est_minutes": 2,
       "tags": [
         "evaluation-order",
-        "agent-sdk"
+        "asynchronous-approval"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "Put the Claude Agent SDK's permission checks in the order a tool call meets them.",
+      "updated": "2026-12-24",
+      "prompt": "An approval is answered later, by phone. Put the steps in the order in which a careful harness takes them for a call that ends up running.",
       "items": [
         {
           "key": "a",
-          "text": "Allow rules"
+          "text": "A yes arrives that names this request"
         },
         {
           "key": "b",
-          "text": "Hooks"
+          "text": "Hooks and deny rules get their chance to refuse the call"
         },
         {
           "key": "c",
-          "text": "The `canUseTool` callback that asks a person"
+          "text": "The tool runs"
         },
         {
           "key": "d",
-          "text": "Deny rules"
+          "text": "The policy finds that a person has to be asked"
         },
         {
           "key": "e",
-          "text": "The permission mode"
+          "text": "The arguments about to run are compared with the approved ones"
         },
         {
           "key": "f",
-          "text": "Ask rules"
+          "text": "The request is stored with a number and the exact arguments"
         }
       ],
       "answer": [
         "b",
         "d",
         "f",
-        "e",
         "a",
+        "e",
         "c"
       ],
       "partial_credit": true,
-      "explanation": "Hooks, then deny rules, ask rules, the permission mode and allow rules, and only then the callback. The person comes last, so a call a rule could have settled never spends human attention.",
+      "explanation": "Code goes first, because a person need not see a call that a rule refuses. Then the policy decides, and the request is stored before anybody is asked, so that it survives a restart. The comparison comes after the yes and just before the run, because anything may have changed in between.",
       "hints": [
-        "The human is asked only when nothing deterministic has settled the call.",
-        "Refusals and forced prompts are checked before the mode and the allow rules."
+        "A person is asked only when code has nothing against the call.",
+        "When does a comparison help against changes that happen during the wait?"
       ]
     },
     {
@@ -437,39 +408,39 @@
         "default"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "An overnight run asks for approval to rewrite a file in its own working tree, a change a checkpoint can undo. Nobody answers before the timeout. Which default serves the run best?",
+      "updated": "2026-12-24",
+      "prompt": "At night an agent asks to run `git reset --hard` in a folder. A colleague is editing files in the same folder and has not committed them. Nobody answers before the timeout. What should the gate do?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Deny the call, because no answer is not consent",
+          "text": "Let it run, because git is there to make changes reversible",
           "correct": false,
-          "feedback": "Right for the irreversible; for a reversible edit, denying every unanswered request turns an overnight run into nothing."
+          "feedback": "Git can restore what has been committed. The colleague's edits have not been, and the reset wipes them out."
         },
         {
           "key": "b",
-          "text": "Keep waiting until someone answers, however long that takes",
+          "text": "Keep the call waiting until somebody answers, with the run standing still",
           "correct": false,
-          "feedback": "The run holds its process, its budget and often a lock for hours; that is the documented SDK default the post warns against."
+          "feedback": "A process that is held open for hours is a problem of its own. The state can be saved, and the call can be refused for now."
         },
         {
           "key": "c",
-          "text": "Let the edit proceed and record that nobody looked",
+          "text": "Refuse it, and tell the agent and the morning's reader why",
           "correct": true,
-          "feedback": "Correct. The checkpoint is the safety net for a reversible action, and the note keeps the decision auditable."
+          "feedback": "Correct. The reset destroys work that nobody can bring back, so silence means no."
         },
         {
           "key": "d",
-          "text": "Let the edit proceed and leave no trace that the gate was skipped",
+          "text": "Let it run and add a note that nobody looked",
           "correct": false,
-          "feedback": "Proceeding may be right, but an approval that leaves no record cannot be audited, and the rubber-stamp rate stays unmeasurable."
+          "feedback": "A note is enough for something that can be undone. Here it would only record the loss."
         }
       ],
-      "explanation": "The no-answer default follows the call: deny what a checkpoint cannot undo, proceed with a note otherwise. The post's snippet does exactly this, running `write_file draft.md` with a note and denying `deploy staging` when neither is answered.",
+      "explanation": "The default after a timeout depends on whether this call, in this place, can be taken back. A command from git is not reversible just because git is. The same reset in a working copy that belongs to the agent alone would be a different case.",
       "hints": [
-        "What makes a deny-on-timeout right for a deploy?",
-        "Does that reason hold for this edit?"
+        "What exactly can git bring back?",
+        "Whose work is lying in this folder?"
       ]
     },
     {
@@ -487,38 +458,38 @@
         "audit"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A reviewer approves a deploy but narrows it from production to staging, using the Agent SDK's approve-with-changes answer. What does the agent see, and what follows for the harness?",
+      "updated": "2026-12-24",
+      "prompt": "An agent asks to refund 500 euros to a customer. The reviewer changes the amount to 50 and approves. The harness runs the refund and tells the model only \"refund done\". What is likely to go wrong next?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A message saying the target was changed, so nothing more is needed",
+          "text": "The agent repeats the refund, because an approval with changes counts as a refusal",
           "correct": false,
-          "feedback": "The documentation says the opposite: the agent sees the result but is not told the input changed."
+          "feedback": "It counts as an approval. The tool runs once, with the changed amount."
         },
         {
           "key": "b",
-          "text": "Only the result of the staging deploy, so the harness must log the amendment itself",
+          "text": "The agent writes to the customer that 500 euros are on their way",
           "correct": true,
-          "feedback": "Correct. The transcript no longer describes what happened unless the harness records the change."
+          "feedback": "Correct. Its history still contains the call with 500, and nobody has told it about the change."
         },
         {
           "key": "c",
-          "text": "A refusal, after which it retries with the staging target",
+          "text": "The bank refuses the refund, because the amount does not match the request",
           "correct": false,
-          "feedback": "Approve with changes is an allow, not a deny; the tool runs once with the amended input."
+          "feedback": "The tool was called with 50 and nothing else. The bank never hears of the 500."
         },
         {
           "key": "d",
-          "text": "Nothing at all, because an amended call does not run",
+          "text": "Nothing, because the agent sees the changed call in its history",
           "correct": false,
-          "feedback": "The amended call does run; the hazard is that the agent is not told it was amended."
+          "feedback": "The history holds the call that the model wrote. The harness has to add the change itself."
         }
       ],
-      "explanation": "Approve with changes lets a coarse policy survive, because a reviewer can narrow a call instead of choosing between all and nothing. Its hazard is silent: the model sees the staging result as if it had asked for staging, so the amendment belongs in the log.",
+      "explanation": "Approving with changes is useful, because a reviewer can make a call smaller instead of stopping it. But the history then describes a call that did not run. So the harness logs the change and also tells the model.",
       "hints": [
-        "Which of the SDK's two return shapes carries an amended input?"
+        "Which amount stands in the call that the model wrote?"
       ]
     },
     {
@@ -536,18 +507,18 @@
         "doom-loop"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "The post's escalation policy asks a human on the second identical call in a row, not the third, when wired into a loop like the companion's. Why not wait for the third?",
+      "updated": "2026-12-24",
+      "prompt": "A team's loop stops the run at the fourth identical call in a row, before that call goes to the gate. The gate has a trigger of its own: at the fourth identical call in a row, it asks a person what to try instead. Will a person ever get this question? Say why.",
       "answer": {
-        "model": "Because the companion's exit (4), no progress, already ends the run at the third identical call, before the gate would see it, so a trigger set at three would never fire.",
+        "model": "No, never, because the loop ends the run at the fourth identical call before the gate sees it.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think)\\b)(?![\\s\\S]*\\bnot\\s+(because|due|related)\\b)(?![\\s\\S]*\\b(cheaper|cost|tokens|money|faster|quicker|annoy\\w*|budget|fourth|fifth|sixth)\\b)(?![\\s\\S]*\\bexit\\s*\\(?3\\b)(?=(?:\\S+\\s+){4})(?=[\\s\\S]*(\\bexit\\s*\\(?4\\)?|\\bexit four\\b|\\bno[- ]progress\\b|\\bstall\\w*|\\b(loop|run|agent)\\s+(would\\s+|will\\s+|already\\s+)?(end|stop|exit|quit|terminat)\\w*|\\b(end|stop|exit|quit|terminat)\\w*\\s+(the\\s+)?(run|loop)\\b))(?=[\\s\\S]*\\b(third|three|3|3rd|already)\\b)[\\s\\S]*\\S"
+          "^(?!\\s*(yes|of course|sure|they will)\\b)(?![\\s\\S]*\\b(maybe|perhaps|possibly|not sure)\\b)(?![\\s\\S]*\\b(loop|run|exit|it)\\s+(does not|doesn't|will not|won't|never|cannot|can't)\\s+(end|stop|exit|terminate|abort|halt)\\w*)(?![\\s\\S]*\\b(gate|trigger|person|question)\\s+(comes?|fires?|goes|is|stands)\\s+(first|earlier|before)\\b)(?![\\s\\S]*\\b(gate|policy|person|trigger)\\s+(\\w+\\s+)?(den(y|ies)|refuses?|allows?|approves?|answers?|stops?)\\b)(?![\\s\\S]*\\b(asleep|budget|tokens?|no timeout|trace|never (makes?|repeats?)|will get|so yes|(has|have) (read|answered|seen))\\b)(?=(?:\\S+\\s+){3})(?=[\\s\\S]*(^\\s*(no|never|nobody|no one|not)\\b|\\bnever\\b|\\b(will not|won't|does not|doesn't|cannot|can't)\\b))(?=[\\s\\S]*\\b(loop|run|exit|harness)\\b)(?=[\\s\\S]*(\\b(end|stop|exit|quit|terminat|finish|kill|halt|abort|over)\\w*))(?=[\\s\\S]*\\b(before|first|already|earlier|by then|so (the )?(gate|trigger|question|call))\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "The companion compares the last three tool-call signatures after each model call and stops on no progress when they match, before dispatching the third. An escalation meant as the alternative to quitting has to fire one call earlier.",
+      "explanation": "The exit and the trigger wait for the same event, and the exit comes first. A question that is meant to save a run has to be asked before the exit that ends it, here at the third identical call at the latest.",
       "hints": [
-        "What does the companion's loop do when it sees the same call three times running?",
-        "Does that happen before or after a call reaches the gate?"
+        "Follow the fourth call. Who sees it first?",
+        "What is left to ask about when the run is over?"
       ]
     },
     {
@@ -566,37 +537,37 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A coding agent runs unattended overnight with a verification gate, a no-progress exit and a token budget. Design its escalation triggers: which run signals pull in a human, what each request asks, and what happens to each when nobody answers by morning. Say where the triggers sit relative to the loop's exits, and how a person can still steer the run before any trigger fires.",
+      "updated": "2026-12-24",
+      "prompt": "An agent works alone through the night. It translates 400 pages of a hiking guide, checks each page against a word list, and may order a paid human translation for a difficult page. It has a token budget and a no-progress exit. Design its escalation triggers. Which signals fetch a person, what does each request ask, and what happens if nobody answers before the morning? Say where the triggers stand relative to the exits, and how a person can steer the run before any trigger fires.",
       "kind": "design",
-      "solution": "1. **Signals.** A weak verification result (the gate passed with low confidence, or an evaluator was unsure); the same call twice running; a permission rule that flags a call without forbidding it; spend past a threshold set below the hard budget.\n2. **What each asks.** Low confidence: \"is this good enough to build on?\" with the artefact. Repetition: what it keeps trying and what to try instead. Out of policy: the exact call, the rule it brushed, the blast radius. Budget: how much is spent and whether to continue.\n3. **No answer.** Not uniform: proceed and flag a low-confidence result if the next step is reversible; stop a repeating run, since burning budget is the failure; deny the out-of-policy call; deny and stop at the budget threshold. Fail closed only for the irreversible.\n4. **Relative to the exits.** Triggers sit before the exits they anticipate: repetition on the second identical call, because exit (4), no progress, ends the run at the third; the budget threshold below exit (3), budget; the verification signal before exit (1) is accepted.\n5. **Steering.** Independently of triggers, the loop checks an inbox before each model call and appends a person's message as the next observation, recorded in the trace as human-sent; mid-turn interruption needs a streaming connection.",
+      "solution": "1. **Signals.** A page that passes the word list only just, or that a second model finds doubtful. The same page tried twice in the same way. A paid order, which a rule flags without forbidding it. 80% of the token budget spent, with many pages left.\n2. **What each asks.** Weak check: \"Is this page good enough to go on?\", with the original beside it. Repetition: what the agent keeps trying, and what it should do instead. Order: the page, the price and the reason. Budget: pages done, pages left, and whether to continue.\n3. **No answer.** The doubtful page is marked and the run goes on, because a translation in a draft can be changed. The repeated page is set aside, or the run stops. The order is refused, because the money would be gone. At the budget limit the run stops with its state saved. Only what cannot be taken back is refused in every case.\n4. **Relative to the exits.** Each trigger comes before the exit it should prevent: the repetition at the second identical call, one before the no-progress exit at the third, and the budget question before the budget exit. Each question is asked once, and not again on every later call.\n5. **Steering.** Before each model call, the loop looks into an inbox. A message such as \"use the Swiss spelling from now on\" arrives as the next observation, and the trace marks it as sent by a person. Stopping in the middle of a turn needs a streaming connection.",
       "rubric": [
         {
-          "criterion": "Names at least three run signals and how the harness detects each",
+          "criterion": "Names at least three signals of the run, and how the harness notices each",
           "points": 2
         },
         {
-          "criterion": "Says what each request asks, tailored to the signal",
+          "criterion": "Says what each request asks, fitted to the signal",
           "points": 1
         },
         {
-          "criterion": "Gives a no-answer default per signal and keeps fail-closed for the irreversible",
+          "criterion": "Gives a default for each signal when nobody answers, and refuses what cannot be taken back",
           "points": 2
         },
         {
-          "criterion": "Places the triggers before the exits they anticipate, with the repeat trigger ahead of exit (4)",
+          "criterion": "Puts each trigger before the exit it should prevent, with the repetition ahead of the no-progress exit",
           "points": 2
         },
         {
-          "criterion": "Describes steering between turns as the next observation, distinguishable in the trace",
+          "criterion": "Describes steering between turns as the next observation, marked in the trace",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Escalation is the policy half of the gate widened to see the run; it has to fire before the exit that would otherwise end the run, and its no-answer column is the part teams get wrong by making it uniform.",
+      "explanation": "An escalation is a policy that sees the whole run. It has to come before the exit that would end the run, and the answer to silence differs from signal to signal. A single \"no\" for everything would cost the night.",
       "hints": [
-        "Start from the run's own exits: which signals come just before each?",
-        "For each signal, ask whether waiting until morning makes things worse or merely slower."
+        "Begin with the exits. What can the harness notice shortly before each one?",
+        "For each signal, ask whether waiting until morning does damage, or only costs time."
       ],
       "connects": [
         "hrn-003",
@@ -621,37 +592,37 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A team's harness asks a person to approve every file write. Over a month its reviewers approved 97% of requests, and an incident review cannot say who approved a bad write or what they were shown. Critique the design and propose a better one, using the measured evidence on reviewer fatigue and the parts of an approval gate.",
+      "updated": "2026-12-24",
+      "prompt": "The agent of a town library asks a person about every change to a catalogue entry, about 300 times a day. In a month the staff approved 99% of the requests. One change deleted a donor's name from 2,000 entries, and nobody can say who approved it or what they saw. The head of the library suggests a memo that asks everybody to read more carefully. Criticise the design and the memo, and propose something better. Use the measured evidence, and say what it does not show.",
       "kind": "critique",
-      "solution": "1. **Diagnosis.** Gating every write is tool granularity on a tool that is mostly reversible; most requests have nothing to decide, so approval becomes habitual. Anthropic's study measured the mechanism: testers caught a planted dangerous command 13.6% of the time, and human block rates fell from about 17% early in a session to about 5% after 50 or more prior prompts. A 97% approval rate matches the vendor's own figure for Claude Code.\n2. **Narrow the policy.** Gate on reversibility and visibility; move to argument granularity (writes outside the working tree, production targets), so a session holds a few requests, all before the point where attention was measured to decay; let checkpoints cover the rest.\n3. **Let the queue drain.** Approve-and-remember answers turn a repeated question into a rule; a classifier decider can take routine calls behind the same deny rules, justified only by comparison with the human baseline.\n4. **Make each request decidable.** Render it from the executor's arguments with the diff, the reason and the blast radius, and re-check the arguments at execution.\n5. **Keep the record.** For every decision: call and arguments, why gated, who decided, the verdict, how long it waited; approvals as well as denials, so the rubber-stamp rate (latency, prompts already seen) is measurable and the incident question has an answer.",
+      "solution": "1. **What went wrong.** The gate asks about a whole tool, and most of its calls change one entry that can be restored. The one request that mattered looked like the 299 others. A rate of 99% proves nothing by itself, because most requests were harmless.\n2. **Why the memo will not help much.** In Anthropic's study, testers stopped only about 17% of planted dangerous commands early in a session, and about 5% after 50 or more prompts. So even fresh people miss most. The testers were not working on their own projects, and the study measured a rate and not its cause.\n3. **Ask about less, by looking at the arguments.** One entry that can be restored runs alone. Changes to many entries, deletions and everything the public sees wait. Fewer questions alone are not enough: in another study, people with standing rules and fewer prompts stopped less than people who were asked every time.\n4. **Make each request easy to judge.** Build it from the real arguments: \"Delete the field 'donor' in 2,000 entries\". Never ask the same thing twice, keep narrow rules for repeated cases, and forbid by rule what nobody should approve. A classifier can take routine calls behind these rules.\n5. **Keep a record.** The call and its arguments as the person saw them, why it waited, who decided, the verdict, and the time it took, for approvals as well.",
       "rubric": [
         {
-          "criterion": "Identifies tool-level gating of reversible writes as the cause of habitual approval",
+          "criterion": "Names the gate on a whole, mostly reversible tool as the reason why the important request disappeared among the others",
           "points": 2
         },
         {
-          "criterion": "Uses the cited measurements correctly, without overstating them",
+          "criterion": "Uses the measurements correctly, and says at least one thing that they do not show",
           "points": 2
         },
         {
-          "criterion": "Proposes argument-level gating chosen by reversibility and visibility",
+          "criterion": "Proposes a policy that looks at the arguments, chosen by what can be taken back and who sees it",
           "points": 1
         },
         {
-          "criterion": "Mentions a draining mechanism (approve and remember, or a machine decider behind deny rules)",
+          "criterion": "Makes requests easier to judge, or takes routine ones away by a narrow rule or a classifier behind the deny rules",
           "points": 1
         },
         {
-          "criterion": "Specifies the full decision record, approvals included, and what it makes measurable",
+          "criterion": "Describes the full record, approvals included, and what it makes possible",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The failure is a budget failure, not a reviewer failure: too many requests for care to survive, and a record that keeps nothing. Fewer, well-supported requests and a five-field record fix both halves.",
+      "explanation": "The memo asks for attention that the design has already spent. Fewer requests, each with the real change in it, give a person something to refuse. The record then answers the question that nobody could answer here.",
       "hints": [
-        "How many of those writes could a checkpoint have undone?",
-        "What would an incident review need to read from the record?"
+        "How many of the 300 daily changes could have been restored without a person?",
+        "What would the request have had to say, so that somebody could refuse it?"
       ]
     },
     {
@@ -668,38 +639,38 @@
         "steering"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "A person watching a run sends \"stop, that is the wrong module\" while the agent is working. How should the harness deliver the message?",
+      "updated": "2026-12-24",
+      "prompt": "An agent is importing 5,000 addresses into a database, and the import is a single tool call. Halfway through, you send: \"Wrong list, use the one from March.\" What should the harness do?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "As the next observation the agent reasons over, keeping the transcript",
+          "text": "Finish or openly cancel the import, and then give the message to the agent as its next observation",
           "correct": true,
-          "feedback": "Correct. The run keeps everything it has learned, and the redirection is one message."
+          "feedback": "Correct. The history shows what happened to the import, and the agent can plan how to correct it."
         },
         {
           "key": "b",
-          "text": "By killing the run and starting a fresh one with the message as the task",
+          "text": "Kill the process at once and start a new run with your message as the task",
           "correct": false,
-          "feedback": "That throws away everything the run learned; steering exists to avoid a restart."
+          "feedback": "Nobody then knows how many addresses are in the database, and the agent has forgotten everything it learned."
         },
         {
           "key": "c",
-          "text": "By editing the system prompt the run started with",
+          "text": "Put your message into the instructions at the start of the history, as if it had always been there",
           "correct": false,
-          "feedback": "Rewriting the start of the transcript breaks append-only history and hides who changed what."
+          "feedback": "That hides who changed what and when. A later reader cannot understand why the first import happened."
         },
         {
           "key": "d",
-          "text": "By holding it until the run finishes and attaching it to the result",
+          "text": "Keep your message until the agent has given its final answer",
           "correct": false,
-          "feedback": "Then it steers nothing; the point is to redirect before more work is wasted."
+          "feedback": "Then the agent goes on working with the wrong list. Steering is meant to come in time."
         }
       ],
-      "explanation": "A steering message lands as the next observation, not a restart; any tool call in flight completes or is cancelled explicitly; and the trace marks the message as human-sent.",
+      "explanation": "A tool call that is running ends in a known state, finished or cancelled. Then your message arrives as the next observation, marked as sent by a person. So nothing is lost, neither the state of the database nor the history.",
       "hints": [
-        "What should the agent keep after the message arrives?"
+        "What does the agent have to know about the database before it can follow your message?"
       ]
     },
     {
@@ -718,38 +689,39 @@
         "companion"
       ],
       "status": "reviewed",
-      "updated": "2026-10-15",
-      "prompt": "In the post's `async_approval.py` run, the companion's `Result.denied` holds two identical entries, `('deploy', 'denied by approver: sensitive tool call')`. What can that list not tell an auditor?",
+      "updated": "2026-12-24",
+      "prompt": "In `async_approval.py`, the reviewer answers after 0.1 seconds, and a request waits for 0.5 seconds. Imagine a slower reviewer with the same opinions, who needs 0.8 seconds for each answer. How does this run differ from the printed one?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Which tool was denied",
+          "text": "`notes.md` is not written, because its approval comes too late",
           "correct": false,
-          "feedback": "The tool name is the first element of each pair."
+          "feedback": "The yes does come too late. But `write_file` is not on the `IRREVERSIBLE` list, so the call runs after the timeout anyway."
         },
         {
           "key": "b",
-          "text": "Whether a reviewer said no or the request simply timed out",
+          "text": "Files, deploys and `Result.denied` are the same, and only the script's own record shows that nobody was heard",
           "correct": true,
-          "feedback": "Correct. One entry is the reviewer's refusal of production, the other the timeout on staging; the list cannot tell them apart."
+          "feedback": "Correct. All four requests time out, and the defaults happen to match what the reviewer would have said."
         },
         {
           "key": "c",
-          "text": "That the two deploys never ran",
+          "text": "The production deploy runs, because the reviewer's no comes too late",
           "correct": false,
-          "feedback": "Every entry in `Result.denied` is a call that returned its message instead of executing."
+          "feedback": "After the timeout, a tool on the `IRREVERSIBLE` list is refused. The late no is not needed."
         },
         {
           "key": "d",
-          "text": "That the run ended normally",
+          "text": "The run ends with an error at the first answer that comes too late",
           "correct": false,
-          "feedback": "That is in `stop_reason`, not in the denial list, and the run did end on `completed`."
+          "feedback": "A late answer is put into a channel that nobody reads any more. Nothing is raised."
         }
       ],
-      "explanation": "The companion records a (tool, message) pair, and the message is the gate's own reason, so who decided and how long the request waited are lost. The snippet keeps its own record with those fields, which is what a production gate needs.",
+      "explanation": "At 0.5 seconds each request falls back to the default: writes run and deploys are refused. The result is the same as before, and no person had a part in it. In the script's record, all four lines now say `timeout`, which is why a gate needs a record of who decided.",
       "hints": [
-        "What differs between the two deploys in the snippet's table?"
+        "Which of the four requests still gets an answer in time?",
+        "What does the code do with each tool after the timeout?"
       ]
     }
   ]

@@ -1,10 +1,8 @@
 """Post 15, section 10: the measured cost of asking, drawn from the cited numbers only.
 
-Run from the series root:  uv run python posts/15-human-in-the-loop/diagrams/src/04-cost-of-asking.py
-Writes posts/15-human-in-the-loop/diagrams/04-cost-of-asking.svg.
 A chart in the form of hrn_fig_design.md section 5: every value is cited, so every bar is hollow and carries the
 word "cited". Source, one table below, each value asserted against the body's quotation: Anthropic, "Auto mode is
-now the default in Claude Code for Pro, Max, and Team plans", 7 August 2026 (REFERENCES.md, post 15). The study
+now the default in Claude Code for Pro, Max, Ultra, and Team plans", 7 August 2026. The study
 gives no number for the classifier's within-session rate, only that it "stayed flat", so none is drawn.
 Roles: none; these are neutral quantities about people and a classifier, drawn in ink.
 """
@@ -26,11 +24,11 @@ CITED = {   # value in percent: the body's quotation of the source
 }
 for _, (v, quote) in CITED.items():
     assert quote in BODY, quote
-assert "auto mode's block rate stayed flat regardless of session length" in BODY
+assert "while the classifier's stayed flat" in BODY
 assert round(143 / 1053 * 100, 1) == 13.6 and round(937 / 1053 * 100) == 89
 
 fig = Figure(
-    "04-cost-of-asking", "Asked often enough, people stop catching it",
+    "04-cost-of-asking", "Few people stopped the planted command, early or late",
     "Two panels of cited values, drawn as hollow bars. Left, the same 1,053 planted dangerous commands: human "
     "testers caught 13.6 percent, 143 of them, and the classifier blocked 89 percent, 937. Right, the human block "
     "rate on dangerous commands: about 17 percent early in a session and about 5 percent after 50 or more prior "
@@ -66,5 +64,5 @@ R = panel(504, 416, "Human block rate within a session",
           20, [0, 10, 20], "dangerous commands blocked, cited")
 fig.text(504, 444, "the classifier's rate stayed flat; no number given", "note")
 
-fig.caption("Hollow, dashed bars: cited values, graded controlled (the vendor's own study), not measured here.")
+fig.caption("Hollow, dashed bars: cited values, not measured here. The article gives no group sizes for the right side.")
 fig.write()

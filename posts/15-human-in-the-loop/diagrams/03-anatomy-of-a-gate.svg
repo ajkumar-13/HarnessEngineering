@@ -142,7 +142,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="474">Two halves, four outcomes, one record</text>
-<text x="40" y="76" class="t-subtitle" data-w="587">The policy is code a test can assert against; the decider is a seam a test can stub.</text>
+<text x="40" y="76" class="t-subtitle" data-w="544">The policy is code that a test can check. A test can also replace the decider.</text>
 <rect x="40" y="128" width="160" height="64" rx="8" class="f-orange-soft s-orange-line w1"/>
 <text x="56" y="156" class="t-head f-orange-ink" data-w="79">a tool call</text>
 <text x="56" y="180" class="t-label" data-w="122">deploy production</text>
@@ -176,5 +176,5 @@
 <rect x="40" y="400" width="880" height="72" rx="8" class="f-green-soft s-green-line w1"/>
 <text x="56" y="428" class="t-head f-green-ink" data-w="227">the record of every decision</text>
 <text x="56" y="452" class="t-label" data-w="596">the call and its arguments, why it was gated, who decided, the verdict, how long it waited</text>
-<text x="40" y="504" class="t-note" data-w="568">The companion's Result keeps only a (tool, message) pair, and only for refused calls.</text>
+<text x="40" y="504" class="t-note" data-w="597">The project's own Result keeps only the tool and the message, and only for refused calls.</text>
 </svg>

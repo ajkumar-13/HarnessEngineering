@@ -1,12 +1,15 @@
-"""Post 15, Make it run: the companion's approval gate, answered asynchronously, with one call timing out.
+"""An approval gate that is answered later, with a clock.
 
-The gate is `ApprovalGate` from post 25's snippets/project/harness-plus/src, imported unchanged, and the loop is that companion's
-`run()`. The companion's gate is synchronous: `review` calls the decider and waits for a bool. What this snippet
-adds is a decider. It puts each request on a queue that a reviewer thread drains, waits on a reply channel of its
-own for at most TIMEOUT seconds, and when nobody answers it applies the when-nobody-answers policy: deny what a
-checkpoint cannot undo, proceed with a note otherwise. It also keeps the record the companion does not keep (who
-decided, what they decided, and how the wait ended). The model is the companion's ScriptedModel, so nothing
-leaves the machine. Standard library only.
+The gate and the loop come from the project of post 25 and are imported unchanged. That gate calls its decider and
+waits for true or false. What we add is a decider. It puts each request into a queue, waits for the reply on a
+channel of its own, and gives up after a timeout. Then it refuses a tool that is on the IRREVERSIBLE list and lets
+any other tool run. That is a fault, kept here so that you can see what it does: a tool that nobody has put on the
+list runs without an answer. Your own version should list what is safe. The decider also keeps a record, which the
+project does not: who decided, what, and after how long.
+
+An agent makes five calls. The reviewer, a second thread, answers two requests and never sees two others. Look at
+the third column, and then at Result.denied: the reviewer's no and the timeout look the same there. The model
+follows a fixed script, so nothing leaves the machine.
 """
 import queue
 import sys

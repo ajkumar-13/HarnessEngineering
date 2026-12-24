@@ -1,9 +1,9 @@
-"""Post 15: the arithmetic of a gate budget, at tool granularity and at argument granularity.
+"""How many questions does a gate ask, and how many of them come late in the day?
 
-Every input is illustrative (a run of 180 tool calls, 34 of them writes, 3 of those outside the working tree,
-15 seconds of reading per request, six runs in one reviewer's session). The one cited number is the point after
-which Anthropic's study measured the lower human block rate: 50 or more prior prompts in a session ("Auto mode is
-now the default in Claude Code", Anthropic, 7 August 2026). Standard library only.
+All inputs are illustrative: a run of 180 tool calls, 34 of them writes, 3 of those outside the agent's own folder,
+15 seconds of reading for each request, and six runs in one reviewer's session. One number is cited. Anthropic's
+study found the lower rate of stopped commands after 50 or more earlier prompts in a session ("Auto mode is now the
+default in Claude Code for Pro, Max, Ultra, and Team plans", 7 August 2026). Compare the last number of each pair.
 """
 CALLS, WRITES, OUTSIDE_TREE = 180, 34, 3     # illustrative run
 SECONDS_PER_REQUEST, RUNS = 15, 6            # illustrative reviewer

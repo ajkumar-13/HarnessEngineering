@@ -1,7 +1,5 @@
 """Post 15, section 8: the snippet's run, drawn as the time each call spent at the approval gate.
 
-Run from the series root:  uv run python posts/15-human-in-the-loop/diagrams/src/02-approval-gate.py
-Writes posts/15-human-in-the-loop/diagrams/02-approval-gate.svg.
 A timeline in the form of hrn_fig_design.md section 4, computed: the script imports
 async_approval.py, runs its simulate() (the companion's run() and ApprovalGate
 with the queued decider), and asserts each call's outcome against the record and the result. The bar lengths are
@@ -47,7 +45,7 @@ fig = Figure(
     "it runs. Deploying to production waits 0.1 seconds and the reviewer denies it. Writing draft.md waits the full "
     "0.5 seconds with no answer; it is reversible, so it runs with a note. Deploying to staging waits 0.5 seconds "
     "with no answer; it is irreversible, so it is denied.",
-    subtitle="Computed: the companion's gate with the snippet's queued decider; replies take 0.1 s, the timeout is 0.5 s.",
+    subtitle="Computed by the script: replies take 0.1 s, and the timeout is 0.5 s.",
     data_w=True)
 
 X0, PX = 304, 800            # 0 s at x = 304, 800 units per second, so 0.5 s at x = 704
@@ -81,5 +79,5 @@ for k in range(6):
     fig.text(x(s), 424, "0" if k == 0 else f"{s:.1f}", "tick", anchor="middle")
 fig.text((X0 + x(T)) // 2, 452, "seconds the call waited at the gate; dashed: the timeout", "note", anchor="middle")
 
-fig.caption("On expiry the default follows the call: deny what a checkpoint cannot undo, run the rest with a note.")
+fig.caption("At the timeout, this script refuses what its list calls irreversible and runs the rest with a note.")
 fig.write()

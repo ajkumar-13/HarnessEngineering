@@ -1,7 +1,5 @@
 """Post 15, section 3: the anatomy of an approval gate, two halves, four outcomes, one record.
 
-Run from the series root:  uv run python posts/15-human-in-the-loop/diagrams/src/03-anatomy-of-a-gate.py
-Writes posts/15-human-in-the-loop/diagrams/03-anatomy-of-a-gate.svg.
 A boundary-and-gate form (hrn_fig_design.md section 3). The policy and the decider are the companion's
 ApprovalGate.needs_approval and its Decider (post 25's snippets/project/harness-plus/src/harness_plus/approval.py, read here and
 asserted); the no-answer defaults are section 8's and the snippet's; the five record fields are section 10's.
@@ -24,13 +22,12 @@ for phrase in ("def needs_approval(self, tool_name: str, sensitive: bool, args: 
                'return False, f"denied by approver: {reason}"'):
     assert phrase in APPROVAL, phrase
 for phrase in (
-    "`needs_approval` is a **policy**: code that decides which calls are gated",
-    "The **decider** returns the verdict: a human, or something standing in for one",
-    "For anything irreversible the default on expiry is **deny**",
-    "For a reversible action the default can be to proceed and note that nobody looked",
-    "Every decision should record the call and its arguments, why it was gated, who decided, what they decided, "
-    "and how long the request sat",
-    "`Result.denied` is a list of tool-and-message pairs",
+    "The **policy** decides which calls have to wait",
+    "The **decider** gives the verdict: a person, or something that stands in for one",
+    "For anything irreversible, silence means **no**",
+    "For a reversible action, the run can go on and note that nobody looked",
+    "the call with its arguments, why it had to wait, who decided, what they decided, and how long it took",
+    "`Result.denied` keeps only the tool and the message, and only for refusals",
 ):
     assert phrase in BODY, phrase
 
@@ -42,7 +39,7 @@ fig = Figure(
     "observation; no answer, the call is denied if it is irreversible and runs with a note if it is reversible. "
     "Under all of it, the record each decision leaves: the call and its arguments, why it was gated, who decided, "
     "the verdict, and how long it waited.",
-    subtitle="The policy is code a test can assert against; the decider is a seam a test can stub.",
+    subtitle="The policy is code that a test can check. A test can also replace the decider.",
     data_w=True)
 
 # the call
@@ -86,5 +83,5 @@ fig.text(56, 428, "the record of every decision", "head", color="state")
 fig.text(56, 452, "the call and its arguments, why it was gated, who decided, the verdict, how long it waited",
          "label")
 
-fig.caption("The companion's Result keeps only a (tool, message) pair, and only for refused calls.")
+fig.caption("The project's own Result keeps only the tool and the message, and only for refused calls.")
 fig.write()

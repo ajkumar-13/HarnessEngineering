@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-01-autonomy-spectrum-title" aria-describedby="hrn-01-autonomy-spectrum-desc">
 <title id="hrn-01-autonomy-spectrum-title">Choose the stop per action, not per agent</title>
-<desc id="hrn-01-autonomy-spectrum-desc">Four cards on an axis from less autonomy to more. Suggest: the agent proposes and does not act; the human is the operator. Approve, drawn as a gate: the agent acts after a decision on each action; the human is the approver. Act and notify: the agent acts and only the irreversible is gated; the human is the supervisor. Autonomous: the agent acts and the work is reviewed afterwards; the human is the observer. Below, a table of one coding agent's five actions: read the logs, run the tests and edit the working tree are autonomous because a checkpoint undoes them; open a pull request needs approval because others see it first; deploy to production needs approval because it cannot be undone.</desc>
+<desc id="hrn-01-autonomy-spectrum-desc">Four cards on an axis from less autonomy to more. Suggest: the agent proposes and does not act; the human is the operator. Approve, drawn as a gate: the agent acts after a decision on each action; the human is the approver. Act and notify: the agent acts and only risky calls wait; the human is the supervisor. Autonomous: the agent acts and the work is reviewed afterwards; the human is the observer. Below, a table of one coding agent's five actions: read the logs and run the tests are autonomous because they leave nothing behind, and editing its own working copy because a checkpoint undoes it; open a pull request needs approval because others see it first; deploy to production needs approval because users meet it at once.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -151,8 +151,8 @@
 <text x="336" y="236" class="t-label b" data-w="91">the approver</text>
 <rect x="488" y="128" width="208" height="128" rx="8" class="card"/>
 <text x="504" y="156" class="t-head" data-w="115">Act and notify</text>
-<text x="504" y="184" class="t-label" data-w="90">acts; only the</text>
-<text x="504" y="204" class="t-label" data-w="132">irreversible is gated</text>
+<text x="504" y="184" class="t-label" data-w="99">acts; only risky</text>
+<text x="504" y="204" class="t-label" data-w="62">calls wait</text>
 <text x="504" y="236" class="t-note" data-w="50">human:</text>
 <text x="560" y="236" class="t-label b" data-w="103">the supervisor</text>
 <rect x="712" y="128" width="208" height="128" rx="8" class="card"/>
@@ -189,11 +189,11 @@
 <text x="496" y="324" class="t-head" data-w="33">why</text>
 <text x="48" y="352" class="t-label" data-w="88">read the logs</text>
 <text x="320" y="352" class="t-label" data-w="84">autonomous</text>
-<text x="496" y="352" class="t-label" data-w="66">reversible</text>
+<text x="496" y="352" class="t-label" data-w="112">changes nothing</text>
 <text x="48" y="380" class="t-label" data-w="85">run the tests</text>
 <text x="320" y="380" class="t-label" data-w="84">autonomous</text>
-<text x="496" y="380" class="t-label" data-w="66">reversible</text>
-<text x="48" y="408" class="t-label" data-w="138">edit the working tree</text>
+<text x="496" y="380" class="t-label" data-w="253">changes nothing outside its own copy</text>
+<text x="48" y="408" class="t-label" data-w="170">edit its own working copy</text>
 <text x="320" y="408" class="t-label" data-w="84">autonomous</text>
 <text x="496" y="408" class="t-label" data-w="225">reversible: a checkpoint undoes it</text>
 <text x="48" y="436" class="t-label" data-w="130">open a pull request</text>
@@ -201,6 +201,6 @@
 <text x="496" y="436" class="t-label" data-w="297">visible: others see it before it can be undone</text>
 <text x="48" y="464" class="t-label" data-w="139">deploy to production</text>
 <text x="320" y="464" class="t-label" data-w="55">approve</text>
-<text x="496" y="464" class="t-label" data-w="222">irreversible: no rollback undoes it</text>
-<text x="40" y="504" class="t-note" data-w="687">Pinning a whole agent to one stop wastes attention on safe actions or gives away the dangerous ones.</text>
+<text x="496" y="464" class="t-label" data-w="251">irreversible: users have met it already</text>
+<text x="40" y="504" class="t-note" data-w="665">One stop for the whole agent wastes attention on safe actions, or lets the dangerous ones through.</text>
 </svg>

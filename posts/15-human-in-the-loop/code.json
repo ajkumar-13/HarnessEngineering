@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-015",
+  "questions": [
+    {
+      "id": "hrn-015-q06",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3",
+        "o2"
+      ],
+      "section": "8",
+      "est_minutes": 12,
+      "tags": [
+        "timeout",
+        "asynchronous-approval"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`decide_after_wait` is the part of a gate that waits for a person. The request is a dictionary with `id`, `tool` and `args`. Answers arrive on `reply` as pairs `(approved, answered_id)`. `current_args` is a function that returns the arguments with which the tool would run at this moment. As written, the function takes the first answer it sees. Fix it. An answer to another request is ignored, and the function goes on waiting, but for no longer than `timeout` seconds in total. If no answer to this request arrives in time, only a tool in `MAY_RUN_UNANSWERED` may run. And in every case, the call may run only if the arguments, looked at *after* the wait, are still those of the request.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "import queue\nimport time\n\nMAY_RUN_UNANSWERED = {\"write_draft\", \"read_page\"}\n\n\ndef decide_after_wait(request, current_args, reply, timeout):\n    \"\"\"True if the call may run: approved in time, or harmless without an answer, and unchanged since the request.\"\"\"\n    approved, answered_id = reply.get()\n    return approved\n",
+      "solution": "import queue\nimport time\n\nMAY_RUN_UNANSWERED = {\"write_draft\", \"read_page\"}\n\n\ndef decide_after_wait(request, current_args, reply, timeout):\n    \"\"\"True if the call may run: approved in time, or harmless without an answer, and unchanged since the request.\"\"\"\n    deadline = time.monotonic() + timeout\n    approved = None\n    while approved is None:\n        try:\n            verdict, answered_id = reply.get(timeout=max(0, deadline - time.monotonic()))\n        except queue.Empty:\n            approved = request[\"tool\"] in MAY_RUN_UNANSWERED\n        else:\n            if answered_id == request[\"id\"]:\n                approved = verdict\n    return approved and current_args() == request[\"args\"]\n",
+      "tests": "import queue\nimport threading\nimport time\n\n\ndef call(tool, answers=(), timeout=0.3, change_at=None):\n    \"\"\"Run decide_after_wait in a thread. `answers` holds (after seconds, approved, id); the request has id 7.\"\"\"\n    reply, live = queue.Queue(), {\"page\": 1}\n    request = {\"id\": 7, \"tool\": tool, \"args\": {\"page\": 1}}\n    timers = [threading.Timer(after, reply.put, args=((ok, number),)) for after, ok, number in answers if after]\n    if change_at is not None:\n        timers.append(threading.Timer(change_at, live.update, kwargs={\"page\": 2}))\n    for after, ok, number in answers:\n        if not after:\n            reply.put((ok, number))\n    box = {}\n    worker = threading.Thread(target=lambda: box.setdefault(\"v\", decide_after_wait(request, lambda: dict(live), reply, timeout)),\n                              daemon=True)\n    started = time.monotonic()\n    worker.start()\n    for timer in timers:\n        timer.start()\n    worker.join(3.0)\n    took = time.monotonic() - started\n    for timer in timers:\n        timer.cancel()\n    assert not worker.is_alive(), f\"{tool}: the function did not return after its timeout\"\n    assert \"v\" in box, f\"{tool}: the function raised an error\"\n    return box[\"v\"], took\n\n\n# 1. an answer to this request counts, either way\nassert call(\"deploy\", [(0, True, 7)])[0] is True\nassert call(\"write_draft\", [(0, False, 7)])[0] is False\n\n# 2. an answer to another request is ignored, and the wait goes on\nassert call(\"deploy\", [(0, True, 3)])[0] is False, \"a yes to request 3 is no yes to request 7\"\nassert call(\"deploy\", [(0, False, 3), (0.05, True, 7)])[0] is True, \"the right answer came later, and in time\"\nassert call(\"write_draft\", [(0, True, 3), (0.05, False, 7)])[0] is False, \"the right answer was a no\"\n\n# 3. nobody answers: only the listed tools run, and an unknown one does not\nassert call(\"write_draft\")[0] is True\nassert call(\"deploy\")[0] is False\nassert call(\"send_invoice\")[0] is False, \"a tool that is on no list must not run unanswered\"\n\n# 4. the timeout is for the whole wait, and other people's answers do not extend it\nvalue, took = call(\"deploy\", [(0.1 * k, True, 3) for k in range(1, 15)], timeout=0.3)\nassert value is False and took < 1.0, (value, took)\nassert call(\"deploy\", [(0.8, True, 7)], timeout=0.2)[0] is False, \"a late yes does not count\"\n\n# 5. the arguments are compared after the wait\nassert call(\"deploy\", [(0.2, True, 7)], change_at=0.05, timeout=1.0)[0] is False, \"the call changed before the yes\"\nassert call(\"write_draft\", timeout=0.3, change_at=0.05)[0] is False, \"an unanswered call that has changed must not run\"\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "A deadline keeps the whole wait within its limit, however many other answers come in between. Without an answer, the list decides, and it names what is safe, so a new tool is refused until somebody adds it. The comparison stands at the end, because a check before the wait would miss everything that changes during it. It still cannot notice when the same arguments mean something new, such as \"the current build\".",
+      "hints": [
+        "Work out one moment at which the waiting ends, and compute the time that is left before each `get`.",
+        "`queue.Queue.get` takes a timeout and raises `queue.Empty` when it expires.",
+        "Where in the function does a comparison of the arguments cover all cases?"
+      ]
+    }
+  ]
+}

@@ -3,11 +3,11 @@ slug: 15-human-in-the-loop
 title: "15 - Human-in-the-loop: approvals, interventions, async feedback"
 summary: "A harness gates what a checkpoint cannot undo or others will see first, separates the policy from the decider, lets a human steer a run in flight, and makes approval asynchronous, bounded and rare."
 date: 2026-08-13
-updated: 2026-10-15
+updated: 2026-12-24
 status: complete
 part: "Part III - Control and reliability"
 level: intermediate
-reading_time: 27
+reading_time: 22
 tags: [harness-engineering, control, human-in-the-loop, approvals, oversight, reviewer-fatigue]
 hero: diagrams/01-autonomy-spectrum.svg
 prerequisites: [hrn-013]

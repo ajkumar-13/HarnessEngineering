@@ -1,9 +1,9 @@
-"""Post 15: escalation triggers, the companion's approval policy widened until it can see the run.
+"""Reasons to fetch a person: an approval policy that sees the whole run.
 
-The companion's policy, `ApprovalGate.needs_approval(tool_name, sensitive, args)` in post 25's snippets/project/harness-plus, sees one
-call and returns a bool. This version also sees the run, and returns the reason a human is needed (or None),
-because what the request should ask differs by signal. The thresholds (0.6 confidence, 80% of the budget) are
-illustrative. Standard library only.
+The policy of the project in post 25 looks at one call and returns true or false. This one also looks at the state
+of the run, and it returns the reason why a person is needed, or None. The reason matters, because each one leads
+to a different question. Only the first match is returned, so the strictest reasons stand first. The limits (0.6 for confidence, 80% of the budget) are illustrative. The output shows six
+states of a run: one for each reason, and one in which nothing is wrong.
 """
 import json
 from dataclasses import dataclass, field
@@ -35,14 +35,14 @@ def needs_approval(tool_name, sensitive, args, run_state):
     """The reason this call needs a human, or None when the run may go on alone."""
     if sensitive:
         return "sensitive tool"
+    if run_state.permission_flagged(tool_name, args):    # post 14: flagged, not forbidden
+        return "out-of-policy action"
     if run_state.verifier_confidence < 0.6:              # post 11: a check passed weakly
         return "low verifier confidence"
     if run_state.repeat_count(tool_name, args) >= 1:     # post 05: twice running, before exit (4)
         return "repeated call"
     if run_state.tokens_used > 0.8 * run_state.token_budget:
         return "budget threshold"
-    if run_state.permission_flagged(tool_name, args):    # post 14: flagged, not forbidden
-        return "out-of-policy action"
     return None
 
 

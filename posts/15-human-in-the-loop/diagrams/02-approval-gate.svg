@@ -138,7 +138,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="613">Only the flagged calls wait, never past the timeout</text>
-<text x="40" y="76" class="t-subtitle" data-w="766">Computed: the companion's gate with the snippet's queued decider; replies take 0.1 s, the timeout is 0.5 s.</text>
+<text x="40" y="76" class="t-subtitle" data-w="481">Computed by the script: replies take 0.1 s, and the timeout is 0.5 s.</text>
 <text x="40" y="112" class="t-head" data-w="29">call</text>
 <text x="304" y="112" class="t-head" data-w="128">time at the gate</text>
 <text x="736" y="112" class="t-head" data-w="72">outcome</text>
@@ -188,5 +188,5 @@
 <path d="M704,400 L704,404" class="s-ink-muted w1 nofill"/>
 <text x="704" y="424" text-anchor="middle" class="t-tick" data-w="19">0.5</text>
 <text x="504" y="452" text-anchor="middle" class="t-note" data-w="376">seconds the call waited at the gate; dashed: the timeout</text>
-<text x="40" y="504" class="t-note" data-w="665">On expiry the default follows the call: deny what a checkpoint cannot undo, run the rest with a note.</text>
+<text x="40" y="504" class="t-note" data-w="614">At the timeout, this script refuses what its list calls irreversible and runs the rest with a note.</text>
 </svg>

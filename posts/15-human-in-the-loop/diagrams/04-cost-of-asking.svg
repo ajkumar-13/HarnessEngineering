@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-04-cost-of-asking-title" aria-describedby="hrn-04-cost-of-asking-desc">
-<title id="hrn-04-cost-of-asking-title">Asked often enough, people stop catching it</title>
+<title id="hrn-04-cost-of-asking-title">Few people stopped the planted command, early or late</title>
 <desc id="hrn-04-cost-of-asking-desc">Two panels of cited values, drawn as hollow bars. Left, the same 1,053 planted dangerous commands: human testers caught 13.6 percent, 143 of them, and the classifier blocked 89 percent, 937. Right, the human block rate on dangerous commands: about 17 percent early in a session and about 5 percent after 50 or more prior prompts; the classifier's rate stayed flat, and the study gives no number for it.</desc>
 <style>
   :root {
@@ -132,7 +132,7 @@
 <marker id="hrn-04-cost-of-asking-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="540">Asked often enough, people stop catching it</text>
+<text x="40" y="48" class="t-title" data-w="676">Few people stopped the planted command, early or late</text>
 <text x="40" y="76" class="t-subtitle" data-w="756">Cited: Anthropic, "Auto mode is now the default in Claude Code", 7 August 2026; the vendor's own study.</text>
 <text x="40" y="120" class="t-head" data-w="287">The same 1,053 planted commands</text>
 <text x="40" y="188" class="t-label" data-w="104">humans caught</text>
@@ -185,5 +185,5 @@
 <text x="848" y="384" text-anchor="middle" class="t-tick" data-w="28">20%</text>
 <text x="504" y="416" class="t-note" data-w="247">dangerous commands blocked, cited</text>
 <text x="504" y="444" class="t-note" data-w="321">the classifier's rate stayed flat; no number given</text>
-<text x="40" y="504" class="t-note" data-w="659">Hollow, dashed bars: cited values, graded controlled (the vendor's own study), not measured here.</text>
+<text x="40" y="504" class="t-note" data-w="698">Hollow, dashed bars: cited values, not measured here. The article gives no group sizes for the right side.</text>
 </svg>
