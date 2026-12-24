@@ -1,11 +1,10 @@
-"""Post 24: the live wiring of Build #1, and the request it would send, recorded offline.
+"""Build #1 connected to a real model and a real shell, without starting it.
 
-Builds the live configuration from snippets/project/minimal-harness unchanged: AnthropicModel, the real subprocess_runner
-behind the deny-listed bash tool, the write_file tool and the palindrome gate. It never goes live. Instead of the
-Anthropic client it hands AnthropicModel a recorder (through the adapter's own _client field), makes one respond()
-call, and prints the keyword arguments the adapter would pass to messages.create. go_live() is the one call that
-would spend money; nothing here calls it. To call it, install the companion's `anthropic` extra and set
-ANTHROPIC_API_KEY.
+The script puts the live parts together and then makes one request with a recorder in place of Anthropic's client.
+The recorder notes what the project's adapter would send, and sends nothing.
+
+What to look for: the model name and the token limit, two defaults that age badly. go_live() is the call that would
+cost money and give a model a shell with your user's rights. Nothing here calls it.
 """
 import sys
 from pathlib import Path

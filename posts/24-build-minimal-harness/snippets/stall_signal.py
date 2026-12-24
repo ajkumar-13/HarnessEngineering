@@ -1,11 +1,10 @@
-"""Post 24: what Build #1's no-progress check compares, and the three runs that show its limits.
+"""What exit (4), no progress, compares, and three runs that show its limits.
 
-Imports run() from snippets/project/minimal-harness unchanged. The check fingerprints each turn's tool calls (name and
-arguments) and stops when the last no_progress_window=3 fingerprints are identical; it never looks at what the
-tools returned. Three scripted runs, with a runner that executes nothing:
-  1. a poll: the same command every turn while its output changes (a false positive);
-  2. busywork: a different command every turn, none of which helps (a false negative);
-  3. a correction: the same check re-run after each rejection by the gate, which resets the detector.
+After each turn the harness writes the names and arguments of the tool calls into one string, and it stops when the
+last three strings are equal. It never looks at the results. Three scripted runs, in which no command is executed:
+  1. an agent that waits for a build: always the same request, and the answers change (a false alarm);
+  2. an agent that keeps busy: always a new request, and nothing is achieved (a miss);
+  3. an agent whose answer is rejected twice: each rejection empties the detector's memory, and the run gets through.
 """
 import itertools
 import sys

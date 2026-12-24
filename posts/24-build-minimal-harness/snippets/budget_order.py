@@ -1,10 +1,12 @@
-"""Post 24, the exercise: where the budget check sits in Build #1's loop, and what it lets through.
+"""Where the budget check of Build #1 sits, and what it lets through.
 
-Imports run() from snippets/project/minimal-harness unchanged and drives it with ScriptedModel, whose per-response token
-counts are set by hand, so every number below is computed from the companion and illustrative of the mechanism,
-not a measured price. It prints, in order: where the checks sit inside run(); the budget exit on the tool-call path;
-the budget exit on the gate-rejection path at three turn sizes (the table in the post); and the one path with no
-budget check, a final answer that passes the gate.
+The script drives the project's run() with a scripted model. The token counts are set by hand, so the numbers show
+the mechanism and are no measurement. No model is called.
+
+What to look for in the output:
+  - the line numbers: the gate comes before both budget checks, and the tools come last;
+  - the run stops after the call that crossed the ceiling, at most one call too late;
+  - an answer that passes the gate completes the run, although it has crossed the ceiling.
 """
 import inspect
 import sys

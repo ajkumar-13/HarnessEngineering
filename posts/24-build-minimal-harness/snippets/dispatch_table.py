@@ -1,11 +1,11 @@
-"""Post 24: what Build #1's registry returns for each kind of failed call, and what its deny list lets through.
+"""What the agent reads when a tool call goes wrong, and which commands the deny-list does not know.
 
-Imports ToolRegistry, make_bash_tool, subprocess_runner and DENY from snippets/project/minimal-harness unchanged. The first
-three calls use a runner that only records the command, so nothing executes. The timeout (with a 0.5 s limit) and the
-non-zero exit (with the companion's default 10 s limit, so a slow interpreter start cannot turn it into a timeout) go
-through the companion's real subprocess_runner (shell=True) with two harmless Python one-liners; `python` is the
-interpreter `uv run` puts on PATH. The last block checks four payloads against the deny list with the recording
-runner: a payload that reaches the runner would have executed under subprocess_runner.
+The first three calls use a runner that only takes notes, so nothing is executed. The timeout and the failing
+command go through the project's real runner, with two harmless lines of Python. The time limit is 0.5 seconds for
+the first and 10 seconds for the second, so that a slow start of Python does not look like a timeout.
+
+At the end, four harmful commands meet the deny-list, again with the runner that only takes notes. "Reached the
+runner: True" means that the real runner would have executed the command. Do not run them in a shell.
 """
 import sys
 from pathlib import Path
@@ -27,7 +27,7 @@ def main():
 
     fake = ToolRegistry([make_bash_tool(runner=recording_runner)])
     hasty = ToolRegistry([make_bash_tool(runner=subprocess_runner, timeout=0.5)])
-    real = ToolRegistry([make_bash_tool(runner=subprocess_runner)])   # the companion's default, 10 s
+    real = ToolRegistry([make_bash_tool(runner=subprocess_runner)])   # the project's default, 10 s
     calls = [
         ("an unknown tool name", fake, "grep_files", {"command": "echo hi"}),
         ("an invented argument", fake, "bash", {"cmd": "echo hi"}),

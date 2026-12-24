@@ -1,9 +1,10 @@
-"""Post 24: the companion's demo, one line per iteration, then the same script with the gate taken out.
+"""The demo of Build #1, one line for each step, and then the same script without the gate.
 
-Runs main() of snippets/project/minimal-harness/src/minimal_harness/__main__.py unchanged, with its own printing
-captured, and keeps the Result that main() gets back from run(). The demo's scripted model, task, tools and
-verifier are the companion's. A second run passes the same script through run() with verify=None, so only the
-harness changes. Token counts are the ones the demo sets by hand on each scripted response, not a live model's.
+The first run is the project's own demo, which the output calls "the companion's demo". The second run gives the same
+scripted model, task and tools to a harness without a verifier. The token counts are set by hand in the demo.
+
+What to look for: iteration 2, where the model says "done" and the harness disagrees, and the word "verified" in the
+run that nobody has verified.
 """
 import contextlib
 import io

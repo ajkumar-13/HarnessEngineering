@@ -1,9 +1,9 @@
-"""Post 24: how big Build #1 is, counted rather than estimated.
+"""How big Build #1 is, counted and not estimated.
 
-Two measures, both stated on each line. "wc -l" counts newline characters, so comments, docstrings and blank
-lines are included (the measure post 20's build_cost.py uses for the same files). "code lines" leaves out blank
-lines, lines that are only a comment, and docstrings. The companion under snippets/project/minimal-harness is read and
-imported unchanged; nothing is written.
+Two numbers for each file. "wc -l" counts every line, with comments and blank lines, and post 20 counts the same way.
+"code lines" leaves out blank lines, lines that hold only a comment, and docstrings.
+
+What to look for: run(), the function that drives the whole harness, and the thirteen lines of the gate.
 """
 import inspect
 import io

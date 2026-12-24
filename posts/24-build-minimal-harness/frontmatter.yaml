@@ -1,13 +1,13 @@
 id: hrn-024
 slug: 24-build-minimal-harness
 title: "24 - Build #1: a minimal agent harness from scratch"
-summary: "The series' first build assembles a loop, a schema-validated tool registry, a verification gate and four layered exits into 520 lines that run offline, accept only verified work and stop for a reason they can name."
+summary: "The smallest harness that can take a coding task: a loop, checked tool calls, a gate on the final answer and four exits, in 520 lines that run offline. Then we treat it badly, and see which of its brakes hold."
 date: 2026-09-30
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part V - Production and builds"
 level: intermediate
-reading_time: 34
+reading_time: 24
 tags: [harness-engineering, production-and-builds, builds, from-scratch, verification, stop-conditions, testing]
 hero: diagrams/01-minimal-architecture.svg
 prerequisites: [hrn-003, hrn-006, hrn-011, hrn-019]

@@ -140,7 +140,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="599">Build #2 adds its gates to the same tool-call path</text>
-<text x="40" y="76" class="t-subtitle" data-w="571">Top, Build #1 as shipped; below, Build #2, hook and approval in checking order.</text>
+<text x="40" y="76" class="t-subtitle" data-w="726">Top, Build #1; below, Build #2, with the hook and the approval in the order in which they are checked.</text>
 <text x="40" y="128" class="t-head" data-w="137">Build #1, post 24</text>
 <rect x="40" y="144" width="96" height="56" rx="8" class="f-neutral-soft"/>
 <rect x="40" y="144" width="96" height="56" rx="8" class="w1 nofill s-border" data-fit="skip"/>

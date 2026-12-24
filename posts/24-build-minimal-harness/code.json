@@ -1,0 +1,35 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-024",
+  "questions": [
+    {
+      "id": "hrn-024-q12",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o3"
+      ],
+      "section": "6",
+      "est_minutes": 12,
+      "tags": [
+        "budget",
+        "check-order"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`run_loop` is a small model of a harness whose gate is a judge, a second language model that grades each final answer. As it stands, a run can use far more tokens than `token_budget` allows, and the counter does not even show it. Repair it so that the rules in its docstring hold.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def run_loop(turns, judge, token_budget=None, max_iters=12):\n    \"\"\"Drive a scripted run. turns: one dict per model call, {\"final\": bool, \"tokens\": int}.\n    judge(step) -> (ok, tokens) grades the final answer given on call `step` (counted from 1).\n    The judge is a model as well, so its tokens count towards token_budget.\n    Return (stop_reason, iterations, tokens_used), with stop_reason \"completed\", \"budget\" or \"max_iters\".\n    An accepted answer completes the run whatever it cost. After everything else, the run ends\n    with \"budget\" if tokens_used has reached token_budget.\"\"\"\n    tokens_used = 0\n    for step in range(1, max_iters + 1):\n        turn = turns[step - 1]\n        tokens_used += turn[\"tokens\"]\n        if turn[\"final\"]:\n            ok, judge_tokens = judge(step)\n            if ok:\n                return \"completed\", step, tokens_used\n            continue\n        if token_budget is not None and tokens_used >= token_budget:\n            return \"budget\", step, tokens_used\n    return \"max_iters\", max_iters, tokens_used\n",
+      "solution": "def run_loop(turns, judge, token_budget=None, max_iters=12):\n    \"\"\"Drive a scripted run. turns: one dict per model call, {\"final\": bool, \"tokens\": int}.\n    judge(step) -> (ok, tokens) grades the final answer given on call `step` (counted from 1).\n    The judge is a model as well, so its tokens count towards token_budget.\n    Return (stop_reason, iterations, tokens_used), with stop_reason \"completed\", \"budget\" or \"max_iters\".\n    An accepted answer completes the run whatever it cost. After everything else, the run ends\n    with \"budget\" if tokens_used has reached token_budget.\"\"\"\n    tokens_used = 0\n    for step in range(1, max_iters + 1):\n        turn = turns[step - 1]\n        tokens_used += turn[\"tokens\"]\n        if turn[\"final\"]:\n            ok, judge_tokens = judge(step)\n            tokens_used += judge_tokens\n            if ok:\n                return \"completed\", step, tokens_used\n        if token_budget is not None and tokens_used >= token_budget:\n            return \"budget\", step, tokens_used\n    return \"max_iters\", max_iters, tokens_used\n",
+      "tests": "reject = lambda step: (False, 400)\naccept = lambda step: (True, 400)\nfinals = [{\"final\": True, \"tokens\": 600}] * 50\n\n# every answer is rejected: 600 for the model and 400 for the judge on each turn\nassert run_loop(finals, reject, token_budget=2500, max_iters=40) == (\"budget\", 3, 3000)\n# reaching the ceiling exactly is enough\nassert run_loop(finals, reject, token_budget=2000, max_iters=40) == (\"budget\", 2, 2000)\n# the judge's tokens alone can carry the run over the line\nassert run_loop(finals, reject, token_budget=900, max_iters=40) == (\"budget\", 1, 1000)\n\n# turns with tool calls use no judge\ntools = [{\"final\": False, \"tokens\": 50}] * 50\nassert run_loop(tools, accept, token_budget=120, max_iters=40) == (\"budget\", 3, 150)\n\n# an accepted answer completes the run, also over the ceiling, and its judge is counted\nover = [{\"final\": False, \"tokens\": 1500}, {\"final\": True, \"tokens\": 600}]\nassert run_loop(over, accept, token_budget=2000) == (\"completed\", 2, 2500)\n\n# without a budget, the cap ends the run\nassert run_loop(finals, reject, max_iters=6) == (\"max_iters\", 6, 6000)\n# tool calls and rejected answers in turn\nmixed = [{\"final\": False, \"tokens\": 300}, {\"final\": True, \"tokens\": 300}] * 20\nassert run_loop(mixed, reject, token_budget=1500, max_iters=40) == (\"budget\", 4, 2000)\nassert run_loop(mixed, lambda step: (step == 6, 0), token_budget=5000) == (\"completed\", 6, 1800)\n# a budget of 0 is a budget\nassert run_loop(finals, reject, token_budget=0) == (\"budget\", 1, 1000)\n# on the last turn the budget is checked as well\nassert run_loop(finals, reject, token_budget=3000, max_iters=3) == (\"budget\", 3, 3000)\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "There are two faults. The judge's tokens are thrown away, so the counter is too low. And `continue` jumps over the budget check, so a run whose answers are always rejected never meets it. The order matters as well: an accepted answer returns before the check, because the work is paid for and graded.",
+      "hints": [
+        "Follow a run in which every answer is rejected. Which line looks at the budget?",
+        "Two models are working here. Whose tokens are added up?"
+      ]
+    }
+  ]
+}

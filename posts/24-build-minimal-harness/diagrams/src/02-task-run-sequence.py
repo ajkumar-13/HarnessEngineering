@@ -44,14 +44,14 @@ assert EXTRA == (2, 26)
 
 fig = Figure(
     "02-task-run-sequence", "The gate overrules the first claim of done",
-    "Two runs of the companion's demo, one column per iteration. Top, with the palindrome gate: iteration 1, the "
+    "Two runs of the project's demo, one column per iteration. Top, with the palindrome gate: iteration 1, the "
     f"model writes solution.py with {BUG.split('  #')[0]} and the harness reports {WROTE[0]}; iteration 2, the "
     f"model gives a final answer and the gate fails it with the report {REPORT}, which goes back to the model; "
     f"iteration 3, the model writes {FIX} and the harness reports {WROTE[1]}; iteration 4, a final answer the gate "
     f"passes, exit (1) completed, verified, {gated.iterations} iterations, {gated.tokens_used} tokens. Bottom, the "
     f"same script with verify=None: iteration 1 the same; iteration 2 the final answer ends the run as completed "
     f"and reported verified after {bare.iterations} iterations and {bare.tokens_used} tokens, and the bug ships.",
-    subtitle="Computed by task_run.py from the companion's demo; its token counts are set by hand.",
+    subtitle="Computed by task_run.py from the demo of the post's project; the token counts are set by hand.",
     height=720, data_w=True)
 
 X0, CW, GAP = 120, 184, 16
@@ -79,7 +79,7 @@ def lane(top, heading, n):
 
 
 # top lane: the demo with the gate
-MY, HY = lane(128, "With the palindrome gate: the companion's demo", gated.iterations)
+MY, HY = lane(128, "The demo, with the palindrome gate", gated.iterations)
 cell(0, MY, "model", "write_file", BUG.split("  #")[0], mono_second=True)
 cell(1, MY, "model", "final answer", "claims done")
 cell(2, MY, "model", "write_file", FIX, mono_second=True)

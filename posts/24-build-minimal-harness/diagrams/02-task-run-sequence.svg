@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-02-task-run-sequence-title" aria-describedby="hrn-02-task-run-sequence-desc">
 <title id="hrn-02-task-run-sequence-title">The gate overrules the first claim of done</title>
-<desc id="hrn-02-task-run-sequence-desc">Two runs of the companion's demo, one column per iteration. Top, with the palindrome gate: iteration 1, the model writes solution.py with return s == s and the harness reports wrote 60 bytes to solution.py; iteration 2, the model gives a final answer and the gate fails it with the report is_palindrome('abc',) == True, expected False, which goes back to the model; iteration 3, the model writes return s == s[::-1] and the harness reports wrote 46 bytes to solution.py; iteration 4, a final answer the gate passes, exit (1) completed, verified, 4 iterations, 54 tokens. Bottom, the same script with verify=None: iteration 1 the same; iteration 2 the final answer ends the run as completed and reported verified after 2 iterations and 28 tokens, and the bug ships.</desc>
+<desc id="hrn-02-task-run-sequence-desc">Two runs of the project's demo, one column per iteration. Top, with the palindrome gate: iteration 1, the model writes solution.py with return s == s and the harness reports wrote 60 bytes to solution.py; iteration 2, the model gives a final answer and the gate fails it with the report is_palindrome('abc',) == True, expected False, which goes back to the model; iteration 3, the model writes return s == s[::-1] and the harness reports wrote 46 bytes to solution.py; iteration 4, a final answer the gate passes, exit (1) completed, verified, 4 iterations, 54 tokens. Bottom, the same script with verify=None: iteration 1 the same; iteration 2 the final answer ends the run as completed and reported verified after 2 iterations and 28 tokens, and the bug ships.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -145,8 +145,8 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="720"/>
 <text x="40" y="48" class="t-title" data-w="503">The gate overrules the first claim of done</text>
-<text x="40" y="76" class="t-subtitle" data-w="634">Computed by task_run.py from the companion's demo; its token counts are set by hand.</text>
-<text x="40" y="128" class="t-head" data-w="402">With the palindrome gate: the companion's demo</text>
+<text x="40" y="76" class="t-subtitle" data-w="692">Computed by task_run.py from the demo of the post's project; the token counts are set by hand.</text>
+<text x="40" y="128" class="t-head" data-w="292">The demo, with the palindrome gate</text>
 <text x="132" y="156" class="t-note" data-w="68">iteration 1</text>
 <text x="332" y="156" class="t-note" data-w="68">iteration 2</text>
 <text x="532" y="156" class="t-note" data-w="68">iteration 3</text>

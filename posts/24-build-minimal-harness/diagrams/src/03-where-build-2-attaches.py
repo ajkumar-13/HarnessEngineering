@@ -49,7 +49,7 @@ fig = Figure(
     "frame around the bash tool, whose allow-list is echo, ls, cat and git, and a runner that executes an argument "
     "list without a shell; 4, a delegate tool in the registry that runs a sub-agent in its own loop; and a brace "
     "under the lane for the tracer, one span per run, iteration and call.",
-    subtitle="Top, Build #1 as shipped; below, Build #2, hook and approval in checking order.",
+    subtitle="Top, Build #1; below, Build #2, with the hook and the approval in the order in which they are checked.",
     data_w=True)
 
 XS = {"model": (40, 96), "loop": (168, 96), "registry": (440, 136), "bash": (624, 128), "runner": (784, 124)}

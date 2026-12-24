@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-01-minimal-architecture-title" aria-describedby="hrn-01-minimal-architecture-desc">
-<title id="hrn-01-minimal-architecture-title">Build #1 is four primitives in 451 lines</title>
-<desc id="hrn-01-minimal-architecture-desc">The engine of Build #1 as a component map. At the centre, component 01, the loop, in harness.py (108 lines): reason, act, observe, joined clockwise. On the left, the model seam, models.py (108 lines), a scripted model in tests and the Anthropic adapter live, answers each call; below it, component 06, verification, verify.py (75 lines), receives every final answer and sends a failure report back into the loop. On the right, component 02, tools, tools.py (160 lines), validates each call before dispatch to bash, with 8 deny patterns, or write_file, and returns an observation. Along the bottom the loop's four exits: (1) completed, when the gate passes; (2) max_iters, 12 by default; (3) budget, token_budget reached; (4) no_progress, 3 identical turns of tool calls.</desc>
+<title id="hrn-01-minimal-architecture-title">Build #1: four parts in 451 lines</title>
+<desc id="hrn-01-minimal-architecture-desc">The engine of Build #1 as a component map. At the centre, component 01, the loop, in harness.py (108 lines): reason, act, observe, joined clockwise. On the left, the model seam, models.py (108 lines), a scripted model in tests and the Anthropic adapter live, answers each call; below it, component 06, verification, verify.py (75 lines), receives every final answer and sends a failure report back into the loop. On the right, component 02, tools, tools.py (160 lines), validates each call before dispatch to bash, with 8 deny patterns, or write_file, and returns an observation. Along the bottom the loop's four exits: (1) completed, when the gate passes; (2) max_iters, 12 by default; (3) budget, token_budget reached; (4) no_progress, 3 identical turns of tool calls. An exception from the model call or the gate has no exit.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -155,8 +155,8 @@
 <marker id="hrn-01-minimal-architecture-arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="f-purple"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="460">Build #1 is four primitives in 451 lines</text>
-<text x="40" y="76" class="t-subtitle" data-w="608">Module sizes by wc -l, counted by line_count.py; the four exits are the only ways out.</text>
+<text x="40" y="48" class="t-title" data-w="382">Build #1: four parts in 451 lines</text>
+<text x="40" y="76" class="t-subtitle" data-w="731">Sizes are lines of each file, comments included. An error in the model call or the gate has no exit here.</text>
 <rect x="336" y="120" width="288" height="232" rx="8" class="f-surface"/>
 <rect x="336" y="120" width="288" height="232" rx="8" class="w15 nofill s-ink-muted" data-fit="skip"/>
 <text x="352" y="148" class="t-value f-ink-muted" data-w="17">01</text>
@@ -231,5 +231,5 @@
 <path d="M368,352 L368,397" class="s-purple w15 nofill" marker-end="url(#hrn-01-minimal-architecture-arrow-purple)"/>
 <path d="M592,352 L592,397" class="s-purple w15 nofill" marker-end="url(#hrn-01-minimal-architecture-arrow-purple)"/>
 <path d="M608,352 L608,376 L816,376 L816,397" class="s-purple w15 nofill" marker-end="url(#hrn-01-minimal-architecture-arrow-purple)"/>
-<text x="40" y="504" class="t-note" data-w="600">A rejected answer goes back into the loop as a report; only a pass leaves through exit (1).</text>
+<text x="40" y="504" class="t-note" data-w="682">A rejected answer goes back into the loop as a report; with a gate, only a pass leaves through exit (1).</text>
 </svg>

@@ -1,4 +1,4 @@
-"""Post 24, the hero: Build #1 as the component map of hrn_fig_design.md section 2, cut down to its four primitives.
+"""Post 24, the hero: Build #1 as the component map of hrn_fig_design.md section 2, cut down to its four parts.
 
 Run from the series root:  uv run python posts/24-build-minimal-harness/diagrams/src/01-minimal-architecture.py
 Writes posts/24-build-minimal-harness/diagrams/01-minimal-architecture.svg.
@@ -39,7 +39,7 @@ assert (MAX_ITERS, WINDOW, defaults["token_budget"].default) == (12, 3, None)
 assert "451 of them engine" in BODY and "max_iters=12" in BODY
 
 fig = Figure(
-    "01-minimal-architecture", f"Build #1 is four primitives in {n['engine']} lines",
+    "01-minimal-architecture", f"Build #1: four parts in {n['engine']} lines",
     f"The engine of Build #1 as a component map. At the centre, component 01, the loop, in harness.py "
     f"({SIZE['harness.py']} lines): reason, act, observe, joined clockwise. On the left, the model seam, "
     f"models.py ({SIZE['models.py']} lines), a scripted model in tests and the Anthropic adapter live, answers "
@@ -48,8 +48,8 @@ fig = Figure(
     f"({SIZE['tools.py']} lines), validates each call before dispatch to bash, with {n['deny']} deny patterns, or "
     f"write_file, and returns an observation. Along the bottom the loop's four exits: (1) completed, when "
     f"the gate passes; (2) max_iters, {MAX_ITERS} by default; (3) budget, token_budget reached; (4) no_progress, "
-    f"{WINDOW} identical turns of tool calls.",
-    subtitle="Module sizes by wc -l, counted by line_count.py; the four exits are the only ways out.",
+    f"{WINDOW} identical turns of tool calls. An exception from the model call or the gate has no exit.",
+    subtitle="Sizes are lines of each file, comments included. An error in the model call or the gate has no exit here.",
     data_w=True)
 
 # the loop, centre
@@ -119,5 +119,5 @@ fig.arrow((144, GATE.y + GATE.h), (144, EY), label="pass", color="gate", side="b
 fig.arrow((368, LOOP.y + LOOP.h), (368, EY), color="gate")
 fig.arrow((592, LOOP.y + LOOP.h), (592, EY), color="gate")
 fig.arrow((608, LOOP.y + LOOP.h), (816, EY), via=((608, 376), (816, 376)), color="gate")
-fig.caption("A rejected answer goes back into the loop as a report; only a pass leaves through exit (1).")
+fig.caption("A rejected answer goes back into the loop as a report; with a gate, only a pass leaves through exit (1).")
 fig.write()
