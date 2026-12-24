@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-llm-api-vs-haas-title" aria-describedby="hrn-02-llm-api-vs-haas-desc">
 <title id="hrn-02-llm-api-vs-haas-title">Renting the loop moves it inside the vendor's boundary</title>
-<desc id="hrn-02-llm-api-vs-haas-desc">Three columns, each with the vendor's boundary drawn as a purple frame. Model API: only the model is inside; the team builds the loop, tools, hooks, context management and state; it bills tokens. SDK the team hosts: only the model is inside; the team runs the vendor's SDK, which supplies the loop, tools, hooks and context management; it bills tokens plus the team's own compute. Hosted runtime: the model, the loop, tools, hooks, context management and state are all inside; the team sends a task in and gets an agent run out; it bills tokens plus runtime.</desc>
+<desc id="hrn-02-llm-api-vs-haas-desc">Three columns, each with the vendor's boundary drawn as a purple frame. Model API: only the model is inside; you build and run the loop, tools, context management and state, and pay for tokens. SDK that you host: only the model is inside; you run the vendor's SDK, which supplies the loop, tools and context management, and keep the state; you pay for tokens and your own compute. Hosted harness: the model, the loop, the sandbox, context management and state are all inside; you keep your instructions, your own tools and the ceiling for the month; you pay for tokens and runtime.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -134,41 +134,41 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="676">Renting the loop moves it inside the vendor's boundary</text>
-<text x="40" y="76" class="t-subtitle" data-w="551">What sits behind the vendor's boundary in each tier, and what each one bills.</text>
+<text x="40" y="76" class="t-subtitle" data-w="562">What the vendor runs in each case, what stays with you, and what you pay for.</text>
 <text x="40" y="120" class="t-head" data-w="85">Model API</text>
 <rect x="40" y="136" width="272" height="176" rx="8" class="w15 nofill s-purple" data-fit="skip"/>
 <text x="56" y="160" class="t-label f-purple-ink" data-w="47">vendor</text>
 <rect x="56" y="172" width="240" height="48" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="72" y="204" class="t-label" data-w="42">model</text>
-<text x="40" y="336" class="t-note" data-w="104">the team builds</text>
+<text x="40" y="336" class="t-note" data-w="117">you build and run</text>
 <rect x="40" y="348" width="272" height="100" rx="8" class="card"/>
-<text x="56" y="380" class="t-label" data-w="120">loop, tools, hooks</text>
+<text x="56" y="380" class="t-label" data-w="71">loop, tools</text>
 <text x="56" y="404" class="t-label" data-w="143">context management</text>
 <text x="56" y="428" class="t-label" data-w="34">state</text>
-<text x="40" y="476" class="t-label b" data-w="83">bills tokens</text>
-<text x="344" y="120" class="t-head" data-w="163">SDK the team hosts</text>
+<text x="40" y="476" class="t-label b" data-w="113">you pay: tokens</text>
+<text x="344" y="120" class="t-head" data-w="149">SDK that you host</text>
 <rect x="344" y="136" width="272" height="176" rx="8" class="w15 nofill s-purple" data-fit="skip"/>
 <text x="360" y="160" class="t-label f-purple-ink" data-w="47">vendor</text>
 <rect x="360" y="172" width="240" height="48" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="376" y="204" class="t-label" data-w="42">model</text>
-<text x="344" y="336" class="t-note" data-w="93">the team runs</text>
+<text x="344" y="336" class="t-note" data-w="51">you run</text>
 <rect x="344" y="348" width="272" height="100" rx="8" class="card"/>
 <text x="360" y="380" class="t-label" data-w="159">the vendor's SDK: loop,</text>
-<text x="360" y="404" class="t-label" data-w="140">tools, hooks, context</text>
-<text x="360" y="428" class="t-label" data-w="89">management</text>
-<text x="344" y="476" class="t-label b" data-w="198">bills tokens + own compute</text>
-<text x="648" y="120" class="t-head" data-w="127">Hosted runtime</text>
+<text x="360" y="404" class="t-label" data-w="92">tools, context</text>
+<text x="360" y="428" class="t-label" data-w="131">management; state</text>
+<text x="344" y="476" class="t-label b" data-w="231">you pay: tokens + your compute</text>
+<text x="648" y="120" class="t-head" data-w="128">Hosted harness</text>
 <rect x="648" y="136" width="272" height="176" rx="8" class="w15 nofill s-purple" data-fit="skip"/>
 <text x="664" y="160" class="t-label f-purple-ink" data-w="47">vendor</text>
 <rect x="664" y="172" width="240" height="48" rx="8" class="f-blue-soft s-blue-line w1"/>
 <text x="680" y="204" class="t-label" data-w="42">model</text>
 <rect x="664" y="228" width="240" height="76" rx="8" class="card"/>
-<text x="680" y="260" class="t-label" data-w="120">loop, tools, hooks</text>
-<text x="680" y="284" class="t-label" data-w="184">context management, state</text>
-<text x="648" y="336" class="t-note" data-w="104">the team sends</text>
+<text x="680" y="260" class="t-label" data-w="137">loop, sandbox, state</text>
+<text x="680" y="284" class="t-label" data-w="143">context management</text>
+<text x="648" y="336" class="t-note" data-w="61">you keep</text>
 <rect x="648" y="348" width="272" height="76" rx="8" class="card"/>
-<text x="664" y="380" class="t-label" data-w="57">a task in</text>
-<text x="664" y="404" class="t-label" data-w="111">an agent run out</text>
-<text x="648" y="476" class="t-label b" data-w="157">bills tokens + runtime</text>
-<text x="40" y="504" class="t-note" data-w="497">Every tier bills tokens; renting the loop adds a runtime meter beside them.</text>
+<text x="664" y="380" class="t-label" data-w="151">instructions, own tools</text>
+<text x="664" y="404" class="t-label" data-w="146">ceilings for the month</text>
+<text x="648" y="476" class="t-label b" data-w="187">you pay: tokens + runtime</text>
+<text x="40" y="504" class="t-note" data-w="487">You pay for tokens in every case. Renting the loop adds a second meter.</text>
 </svg>

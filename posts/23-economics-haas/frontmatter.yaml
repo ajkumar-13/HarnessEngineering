@@ -1,13 +1,13 @@
 id: hrn-023
 slug: 23-economics-haas
 title: "23 - The economics of a harness and Harness-as-a-Service"
-summary: "An agent run re-reads a growing context every iteration, so its cost grows with the square of its length until a rolling cache breakpoint flattens it; shipping turns on cost per successful run, and renting the loop adds a runtime meter."
+summary: "An agent pays for its history again at every turn. This post prices one run with and without a cache, sets a ceiling from what the task is worth, and counts what a successful result and a rented harness really cost."
 date: 2026-09-23
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part V - Production and builds"
 level: intermediate
-reading_time: 28
+reading_time: 21
 tags: [harness-engineering, economics, cost, prompt-caching, budget-ceilings, harness-as-a-service, build-versus-rent]
 hero: diagrams/01-loop-cost.svg
 prerequisites: [hrn-003]

@@ -17,38 +17,39 @@
         "quadratic-cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A run with no prompt caching re-sends its whole history on every iteration, and each turn appends a roughly fixed number of tokens. Why does doubling the number of iterations roughly quadruple the run's input bill?",
+      "updated": "2026-12-24",
+      "prompt": "A run without a prompt cache makes 10 calls. The first request sends 2,000 input tokens, and each later one sends 2,000 more than the one before. You raise the cap, and the same agent now makes 30 calls. How much more input does it pay for?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Twice as many requests are sent, and the average request is also about twice as large.",
+          "text": "About 8 to 9 times as much, because there are three times as many requests and the average one is almost three times as large.",
           "correct": true,
-          "feedback": "Correct: both factors double, so their product, the total input, roughly quadruples."
+          "feedback": "Correct: 930,000 tokens against 110,000. Both factors grow, and they multiply."
         },
         {
           "key": "b",
-          "text": "Output tokens cost five times input, so every extra iteration costs five times more than the last.",
+          "text": "Three times as much, because there are three times as many calls.",
           "correct": false,
-          "feedback": "The output premium is a fixed ratio per token; it does not make the input bill grow with the square of the count."
+          "feedback": "That would be right if every request had the same size. Here each one carries the whole history."
         },
         {
           "key": "c",
-          "text": "The provider charges a higher per-token rate once a request passes a size threshold.",
+          "text": "About 27 times as much, because three requests, three histories and three replies multiply.",
           "correct": false,
-          "feedback": "The rate per input token is flat in this arithmetic; the growth comes from re-sending a longer history."
+          "feedback": "Only two things grow here, the number of requests and their average size."
         },
         {
           "key": "d",
-          "text": "Each iteration adds twice as many tokens as the one before it.",
+          "text": "About 5 to 6 times as much, because the last request is that much larger than the average one was before.",
           "correct": false,
-          "feedback": "In the running example each turn adds a fixed 3,100 tokens; constant growth per turn is already enough for a quadratic sum."
+          "feedback": "The last request does send 60,000 tokens, against an old average of 11,000. But you pay for all requests and not only for the last one."
         }
       ],
-      "explanation": "Section 1: input cost is the iteration count times the average request, and the average request grows with the count, so the sum grows with the square of the count.",
+      "explanation": "Section 1: the input is the number of requests times the average request. The number triples, from 10 to 30. The average rises from 11,000 to 31,000 tokens. So the total goes from 110,000 to 930,000 tokens, about 8.5 times as much. With a longer first request the factor would be a little smaller.",
       "hints": [
-        "Write the input bill as a number of requests times the size of an average request."
+        "Work out the average request for 10 calls, and then for 30.",
+        "The total is the number of requests times the average request."
       ]
     },
     {
@@ -66,39 +67,39 @@
         "static-head"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "On the twelve-iteration running example, caching a 5,000-token static head of tool schemas and system prompt saves 15% of the uncached bill, while a breakpoint that moves with the conversation saves 65%. What explains the gap?",
+      "updated": "2026-12-24",
+      "prompt": "You cache only the fixed head of each request, meaning the tools and the system prompt. In which of these runs does that save almost as much as a breakpoint that moves with the conversation?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The static head is written at 2.0x, which cancels most of its saving.",
+          "text": "40 calls, a head of 5,000 tokens, and 3,000 new tokens per call",
           "correct": false,
-          "feedback": "The head here is written once on the five-minute tier at 1.25x; one write does not cancel eleven reads at 0.1x."
+          "feedback": "Here the history grows to more than 100,000 tokens, and a cached head does not touch it."
         },
         {
           "key": "b",
-          "text": "Most of the input is the growing history, which only the rolling breakpoint reads from cache.",
+          "text": "4 calls, a head of 20,000 tokens, and 500 new tokens per call",
           "correct": true,
-          "feedback": "Correct: by iteration 12 the request is 40,100 tokens, only 5,000 of them the head, and the static head leaves the other 35,100 at full price."
+          "feedback": "Correct: nearly every token is head, so nearly every token that is sent again is cached in both cases."
         },
         {
           "key": "c",
-          "text": "The rolling breakpoint also discounts output tokens.",
+          "text": "12 calls, a head of 1,000 tokens, and one tool result of 12,000 tokens at call 2",
           "correct": false,
-          "feedback": "Caching discounts input only; the 7,200 output tokens cost the same 0.108 dollars in every way of paying."
+          "feedback": "The large result is sent again on ten calls, and it is not part of the head."
         },
         {
           "key": "d",
-          "text": "A static head expires after five minutes, while a rolling breakpoint never expires.",
+          "text": "40 calls, a head of 20,000 tokens, and 3,000 new tokens per call",
           "correct": false,
-          "feedback": "Both entries live five minutes from their last use and are refreshed by every read; the gap is about which tokens are cached."
+          "feedback": "The head is large, but by the last call the history is almost six times as large."
         }
       ],
-      "explanation": "Section 5: the static head is a fixed 5,000 tokens per request, while the rest of the request grows to 35,100 tokens by iteration 12. Only the rolling breakpoint bills that growing part at 0.1x, so only it touches the term that grows with the square of the iteration count.",
+      "explanation": "Section 5: a cached head helps with the part of the request that does not grow. In the run of four calls, 20,000 of at most 21,500 tokens are head, so hardly anything is left for a moving breakpoint to save. As soon as the history is larger than the head, the moving breakpoint wins clearly.",
       "hints": [
-        "Ask which part of each request is growing.",
-        "Compare 5,000 tokens with what the history holds by iteration 12."
+        "Ask what share of the input is the head, added up over all requests.",
+        "In a long run, which part of the request grows?"
       ]
     },
     {
@@ -115,18 +116,18 @@
         "run-cost"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A run with no prompt caching makes 10 model calls. The first request sends 4,000 input tokens and each later request sends 2,000 more than the one before it; every call produces 500 output tokens. At 3 dollars per million input tokens and 15 per million output tokens, what does the run cost, in dollars?",
+      "updated": "2026-12-24",
+      "prompt": "A run without a prompt cache makes 10 model calls. The first request sends 4,000 input tokens, and each later one sends 2,000 more than the one before. Every call produces 500 output tokens. A million input tokens cost 3 dollars and a million output tokens 15. What does the run cost, in dollars?",
       "answer": {
         "value": 0.465,
         "tolerance": 0.002,
         "unit": "dollars"
       },
       "precision_note": "Closed form: (10 x 4,000 + 2,000 x 45) x 3/1e6 + 10 x 500 x 15/1e6 = 0.39 + 0.075 = 0.465. Pricing only the last request (22,000 tokens) gives 0.141 and is rejected by the tolerance.",
-      "explanation": "Input is $10 \\times 4{,}000 + 2{,}000 \\times (0 + 1 + \\dots + 9) = 40{,}000 + 90{,}000 = 130{,}000$ tokens, 0.39 dollars; output is 5,000 tokens, 0.075 dollars; the run costs 0.465 dollars. Section 5 prices the running example the same way.",
+      "explanation": "The requests send $10 \\times 4{,}000 + 2{,}000 \\times (0 + 1 + \\dots + 9) = 130{,}000$ input tokens, which cost 0.39 dollars. The 5,000 output tokens cost 0.075 dollars. Together that is 0.465 dollars. Section 5 prices the running example in the same way.",
       "hints": [
-        "Sum the ten request sizes before multiplying by the rate.",
-        "The sizes form an arithmetic series: 4,000, 6,000, ..., 22,000."
+        "Add up the ten requests before you multiply by the price.",
+        "The requests are 4,000, 6,000, and so on up to 22,000 tokens."
       ]
     },
     {
@@ -144,18 +145,18 @@
         "rolling-breakpoint"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "The same 10-call run (requests of 4,000, 6,000, ..., 22,000 input tokens, 500 output tokens per call) now carries a breakpoint on the last block of every request, five-minute tier. Everything the previous request sent is read from cache at 0.1x the 3-dollar input rate, the new tokens of each request are written at 1.25x, and output costs 15 dollars per million. What does the run cost, in dollars?",
+      "updated": "2026-12-24",
+      "prompt": "The same run makes 10 calls with requests of 4,000, 6,000, and so on up to 22,000 input tokens, and 500 output tokens per call. Now it keeps a cache breakpoint at the end of every request. What the previous request sent is read from the cache at 0.1 times the input price of 3 dollars per million. The new tokens are written at 1.25 times that price. A million output tokens cost 15 dollars. What does the run cost, in dollars?",
       "answer": {
         "value": 0.1899,
         "tolerance": 0.0015,
         "unit": "dollars"
       },
       "precision_note": "Same arithmetic as snippets/loop_cost.py's rolling mode: 108,000 x 0.3/1e6 + 22,000 x 3.75/1e6 + 5,000 x 15/1e6 = 0.0324 + 0.0825 + 0.075 = 0.1899. Writing all 130,000 input tokens at 1.25x gives 0.5625 and is rejected.",
-      "explanation": "Reads are the first nine requests' sizes, $36{,}000 + 2{,}000 \\times 36 = 108{,}000$ tokens at 0.30 dollars per million, 0.0324 dollars. Writes are the other $130{,}000 - 108{,}000 = 22{,}000$ tokens at 3.75 per million, 0.0825 dollars. Output is 0.075 dollars. Total 0.1899 dollars, about 41% of the uncached bill.",
+      "explanation": "Each request reads what the one before it sent, so the reads are the first nine requests: 108,000 tokens at 0.30 dollars per million, 0.0324 dollars. The other 22,000 tokens are written at 3.75 dollars per million, 0.0825 dollars. The output costs 0.075 dollars. Together that is 0.1899 dollars, about 41% of the bill without a cache.",
       "hints": [
         "Each request reads what the request before it sent.",
-        "Writes are the total input minus the reads; there are only 22,000 of them."
+        "The writes are all input tokens minus the reads."
       ]
     },
     {
@@ -173,18 +174,18 @@
         "cache-invalidation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Midway through a run that keeps a rolling cache breakpoint, a hook starts writing the current time into the system prompt on every request. Every response still looks normal. What happens to the run's bill, and why?",
+      "updated": "2026-12-24",
+      "prompt": "A harness writes \"Turn 7 of at most 40\" into the first line of its system prompt and updates the number before every call. It keeps a cache breakpoint at the end of each request. All answers look normal. What happens to the bill of the run, and why?",
       "answer": {
-        "model": "It rises by a large multiple: the changed timestamp sits in the system prompt, before the history, so every request misses the cache from there on and the whole history is written again at 1.25x instead of read at 0.1x.",
+        "model": "It rises by a large multiple. The number stands near the front and changes on every call, so everything behind it, the whole history included, is written to the cache again instead of being read from it.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|might|not sure|i think|i guess)\\b)(?![\\s\\S]*(?:^|[.;,:]\\s*|\\b(?:and|but|so|because|since|though)\\s+)(?:(?!respons|outputs?\\b|text\\b|looks?\\b)[^.;,:])*?(\\b(no|nothing|not|never)\\b|n't\\b)(?:(?!respons|outputs?\\b|text\\b)[^.;]){0,24}\\b(change|changes|rise|rises|increase|increases|more|higher|go(es)?\\s+up|climb\\w*|miss|misses|invalidat\\w*|break|breaks|affect\\w*|happen\\w*)\\b(?!\\s+(\\w+\\s+){0,2}(respons\\w*|outputs?|text|answers?)\\b))(?![\\s\\S]*\\b(still|keeps?)\\s+(hit|hits|hitting|read|reads|reading|cached|cache hits?|warm)\\b)(?![\\s\\S]*\\bonly\\s+(the\\s+)?(timestamp|time|new|few|extra|added)\\b)(?=[\\s\\S]*\\b(miss|misses|missed|invalidat\\w*|break|breaks|breaking|broken|busts?|busted|cold|no longer (match|matches|hits?|reads?|cached)|re-?writ\\w*|written again|written to the cache|cache writes?|write premium|full write|1\\.25)\\b)(?=[\\s\\S]*\\b(rise|rises|rising|grow|grows|jump|jumps|more|higher|increase\\w*|multipl\\w*|ten|tenfold|twelve|twelvefold|1\\.25|expensive|dearer|costlier|go(es|ing)?\\s+up|went\\s+up|climb\\w*|soar\\w*|spik\\w*|balloon\\w*)\\b)[\\s\\S]*\\S"
+          "^(?!.*(\\bexpir|\\btrack\\b|\\b(five|5) min|\\banswers? (get|are|is|become)|\\bonly (for |on |in )?(the |a )?(first|few|little)|\\bstill (hit|read|cached|valid|warm)))(?!.*\\b(bill|costs?|price|it|run) (\\w+ )?(falls?|drops?|decreases?|shrinks?|stays?|remains?|is (lower|cheaper|unchanged)))(?!.*(\\bnot|n't|\\bnever|\\bhardly) (\\w+ )?(rise|increase|change|go up|grow|miss|break|affect|more|matter))(?=.*(\\bris|increas|\\bgo(es)? up|\\bgrow|\\bjump|\\bclimb|\\bswell|\\bexplod|\\bsoar|\\bhigher|\\blarger|\\bmore\\b|expensive|dearer|multipl|\\btimes|doubl))(?=.*(\\bmiss(es|ed)?\\b|\\bbr(eak|oke)|invalid|\\brewr|\\bre-?(stor|cach)|\\b(wr\\w+|stor\\w+|cach\\w+)\\b.*\\b(again|anew|every|each)\\b|(again|every|each)\\b.*\\b(wr\\w+|stored?|cache)\\b|\\blost\\b|\\bloses? (the |its |all|every)|reads? nothing|useless|no longer (match|valid|read)|\\b(no|nothing|never|not|cannot|can't)\\b.*\\b(read|hit|cached|reused?|match)|full price)).+$"
         ]
       },
-      "explanation": "Section 4: caching matches an exact prefix in the order tools, system, messages, so a byte that changes in the system prompt misses every entry after it. The history that was being read at 0.1x is written again at 1.25x on every request, more than twelve times the price on the largest part of the bill, and only the provider's cache-read count shows it.",
+      "explanation": "Section 4: a change loses what stands behind it, and the system prompt stands in front of the whole conversation. So each request is written again at 1.25 times the input price, where most of it would have been read for a tenth or less. The answers look the same. Only the usage fields show it: writes where you expected reads.",
       "hints": [
-        "Where does the system prompt sit in the prefix the cache matches?",
-        "Compare the price of a cache read with the price of a cache write."
+        "Where in the request does this line stand, and what comes behind it?",
+        "Compare the price of a cache read with that of a cache write."
       ]
     },
     {
@@ -201,39 +202,39 @@
         "cache-lifetime"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "An agent's loop runs a full test suite that takes about eight minutes between one model call and the next, on the five-minute cache tier. The history is 90,000 tokens. Which change keeps that history billed at the read price on the call after the suite?",
+      "updated": "2026-12-24",
+      "prompt": "Before every second step, an agent waits for a person to approve. That takes 20 to 40 minutes. It uses the five-minute cache, and its history has 90,000 tokens. Which change lets the call after each wait read the history from the cache?",
       "select": "single",
       "options": [
         {
           "key": "a",
           "text": "Move the breakpoint to the end of the system prompt.",
           "correct": false,
-          "feedback": "That caches only the head; the 90,000-token history would then be billed at full price on every call, not just after the suite."
+          "feedback": "Then only the head is cached, and the 90,000 tokens of history cost the full price on every call."
         },
         {
           "key": "b",
-          "text": "Write the history on the one-hour tier, at 2.0x instead of 1.25x.",
+          "text": "Write the history to the one-hour cache.",
           "correct": true,
-          "feedback": "Correct: an hour outlasts the eight-minute gap, and one extra 0.75x premium costs less than one cold rewrite at 1.25x where a read at 0.1x was due."
+          "feedback": "Correct: an hour outlasts the longest wait, and the higher write price is paid once for each new piece."
         },
         {
           "key": "c",
-          "text": "Stream the model's response so the suite starts sooner.",
+          "text": "Stream the answer, so that the person sees the question sooner.",
           "correct": false,
-          "feedback": "Streaming can start a tool slightly earlier but does not shorten an eight-minute suite below five minutes."
+          "feedback": "That saves seconds, and the person still needs 20 to 40 minutes."
         },
         {
           "key": "d",
-          "text": "Nothing: every read refreshes the entry, so it never expires during a run.",
+          "text": "Nothing, because each read renews the entry for free.",
           "correct": false,
-          "feedback": "A read refreshes the entry, but no read happens during the suite; the gap between requests is what expires it."
+          "feedback": "A read does renew the entry. During the wait, nobody reads it."
         }
       ],
-      "explanation": "Section 4: the lifetime is measured from the start of the last request that wrote or read the entry, and the suite's eight-minute gap outlasts five minutes, so the next call writes the history again. The one-hour tier pays 2.0x once on the write and keeps the entry warm across the gap.",
+      "explanation": "Section 4: an entry of the five-minute cache is gone after five minutes without a use, counted from the start of the last request that used it. An entry of the one-hour cache survives a wait of 40 minutes. It costs 2 times the input price to write instead of 1.25, and here it saves writing 90,000 tokens again after each wait.",
       "hints": [
-        "Measure the gap against the entry's lifetime.",
-        "Which tier's lifetime is longer than eight minutes?"
+        "Compare the longest wait with the lifetime of the entry.",
+        "Which lifetime is longer than 40 minutes?"
       ]
     },
     {
@@ -250,17 +251,17 @@
         "budget-ceiling"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A resolved task is worth 3.00 dollars to the business, and the harness resolves 40% of the tasks it attempts. Failed runs are billed in full. Above what spend per run, in dollars, does a run started cost more than runs return on average?",
+      "updated": "2026-12-24",
+      "prompt": "A solved task is worth 3.00 dollars to a business, and its agent solves 40% of the tasks that it tries. Failed runs are billed in full. How much may a run cost on average, in dollars, before the agent loses money?",
       "answer": {
         "value": 1.2,
         "tolerance": 0.01,
         "unit": "dollars"
       },
       "precision_note": "3.00 x 0.40 = 1.20. Using the value of a success, 3.00, is the error the question targets.",
-      "explanation": "Section 3: a run started is worth the value of a success times the success rate, $3.00 \\times 0.40 = 1.20$ dollars. A ceiling priced at the 3.00-dollar value of a success funds the failures out of the margin.",
+      "explanation": "Section 3: a run that you start is worth the value of a success times the success rate, $3.00 \\times 0.40 = 1.20$ dollars. With 3.00 dollars per run, each success would also have to pay for the failures, and could not.",
       "hints": [
-        "What is a run worth before anyone knows whether it will succeed?"
+        "What is a run worth before anybody knows whether it will succeed?"
       ]
     },
     {
@@ -278,39 +279,39 @@
         "enforcement"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A harness checks its spend ceiling after each model call returns and stops the run if the total has passed it. On an uncached run whose requests grow every turn, why is the overshoot worse than one average iteration?",
+      "updated": "2026-12-24",
+      "prompt": "Two harnesses check their ceiling only after each call has been paid for. Harness X uses no cache. Harness Y keeps a rolling cache breakpoint. In both, every turn adds the same number of tokens to the request. Which one can overshoot a ceiling by more when it is reached late in a long run, and why?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The crossing call is a late one, and late calls carry the largest context.",
+          "text": "Harness X, because its late calls pay for the whole long history at the full price.",
           "correct": true,
-          "feedback": "Correct: the overshoot is up to one call, and on a growing context that call is among the most expensive of the run."
+          "feedback": "Correct: the call that crosses the line is a late one, and without a cache late calls are the dearest."
         },
         {
           "key": "b",
-          "text": "The provider bills the whole run again when a ceiling is crossed.",
+          "text": "Harness Y, because cache writes cost more than normal input.",
           "correct": false,
-          "feedback": "Nothing is re-billed; the overshoot is the one call that ran after the spend had nearly reached the ceiling."
+          "feedback": "Writes cost 1.25 times the price, but only the few new tokens are written. The rest is read cheaply."
         },
         {
           "key": "c",
-          "text": "Output tokens are counted only at the end of the run.",
+          "text": "Both by the same amount, because each lets exactly one call too many through.",
           "correct": false,
-          "feedback": "Each response reports its own usage; the issue is when the check runs, not when tokens are counted."
+          "feedback": "It is one call in both cases, but these two calls have very different prices."
         },
         {
           "key": "d",
-          "text": "Checking after the call disables prompt caching for that call.",
+          "text": "Neither, because the ceiling is checked on every turn.",
           "correct": false,
-          "feedback": "When the check runs has no effect on the cache; it only decides whether the crossing call is made."
+          "feedback": "The check comes after the payment. By then the crossing call has been made."
         }
       ],
-      "explanation": "Section 3: a check after the call lets the call that crosses the line complete, and that call is a late one carrying the largest context; in the running example the twelfth iteration costs 0.129 dollars against 0.027 for the first. Reserving the next call's estimated cost and refusing it before it is made removes the overshoot.",
+      "explanation": "Sections 3 and 5: a check after the call lets the crossing call go through, so the overshoot is at most the price of that one call. Without a cache, a late call pays for the whole long history. With a rolling breakpoint, it pays the full write price only for what is new, so late calls cost only a little more than early ones. Reserving before the call removes the overshoot in both.",
       "hints": [
-        "Which iteration is the one that crosses the line?",
-        "Compare the cost of a late iteration with an early one."
+        "The overshoot is at most one call. What does a late call cost in each harness?",
+        "Which part of a late request does harness Y pay for in full?"
       ]
     },
     {
@@ -327,38 +328,38 @@
         "latency-budget"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Match each way an agent run is waited on to the latency budget that fits it, using the illustrative ranges for the three modes.",
+      "updated": "2026-12-24",
+      "prompt": "Match each job to the time budget that fits it, using the three modes of the post.",
       "left": [
         {
           "key": "a",
-          "text": "A person waiting at a prompt"
+          "text": "A clerk at a counter asks which form a customer needs, while the customer stands there"
         },
         {
           "key": "b",
-          "text": "A job dispatched to a queue"
+          "text": "An accountant drops 60 invoices into a folder before lunch and wants them sorted afterwards"
         },
         {
           "key": "c",
-          "text": "A scheduled long-horizon run across many contexts"
+          "text": "An archive has 40,000 scanned letters described, a few hundred each night"
         }
       ],
       "right": [
         {
           "key": "x",
-          "text": "seconds to about a minute, roughly 5 to 15 iterations"
+          "text": "seconds to about a minute, about 5 to 15 turns"
         },
         {
           "key": "y",
-          "text": "minutes to hours, tens to low hundreds of iterations"
+          "text": "minutes to hours, tens to low hundreds of turns"
         },
         {
           "key": "z",
-          "text": "hours to days, thousands of iterations with resets"
+          "text": "hours to days, thousands of turns with resets"
         },
         {
           "key": "w",
-          "text": "no budget at all, since the run stops at its first final answer"
+          "text": "no budget at all, because the run ends with its first answer"
         }
       ],
       "answer": {
@@ -366,9 +367,9 @@
         "b": "y",
         "c": "z"
       },
-      "explanation": "Section 2: who is waiting sets the budget. A person at a prompt allows seconds to about a minute; a queue allows minutes to hours; a schedule allows hours to days across many contexts. A harness serving two modes needs a ceiling for each.",
+      "explanation": "Section 2: ask who is waiting. The clerk has a customer in front of them. The accountant's invoices only have to be ready after lunch. Nobody waits for the archive, which is worked through night after night. A harness that does two of these jobs needs a ceiling for each.",
       "hints": [
-        "Start from who is waiting for the result."
+        "Ask who is waiting for the result, and for how long they can."
       ]
     },
     {
@@ -385,8 +386,8 @@
         "cost-per-success"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Ten runs of an agent cost, in dollars: 0.18, 0.22, 0.31, 0.19, 0.31, 0.25, 0.20, 0.31, 0.24 and 0.29. The third, fifth, eighth and ninth failed; the rest passed. Report the cost per run and the cost per successful run, both in dollars.",
+      "updated": "2026-12-24",
+      "prompt": "Ten runs of an agent cost 0.18, 0.22, 0.31, 0.19, 0.31, 0.25, 0.20, 0.31, 0.24 and 0.29 dollars. The third, fifth, eighth and ninth failed, and the others passed. What is the cost per run, and what is the cost per successful run, both in dollars?",
       "answer": {
         "parts": [
           {
@@ -404,40 +405,10 @@
         ]
       },
       "precision_note": "Sum 2.50; 2.50 / 10 = 0.250; 2.50 / 6 = 0.4167. Averaging only the successful runs gives 0.2217 and is rejected for the second part.",
-      "explanation": "Section 7: the ten runs cost 2.50 dollars in all, 0.25 per run. Six passed, so each success carries $2.50 / 6 \\approx 0.417$ dollars, failures included. The six successful runs alone average about 0.222 dollars, which is the number that hides the failures.",
+      "explanation": "Section 7: the ten runs cost 2.50 dollars together, 0.25 per run. Six passed, so each success carries $2.50 / 6 \\approx 0.417$ dollars. The six successful runs alone average about 0.222 dollars, and that number hides the failures.",
       "hints": [
-        "Total the spend first; the failed runs are billed too.",
-        "Divide the total by the number of runs, then by the number of successes."
-      ]
-    },
-    {
-      "id": "hrn-023-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o1",
-        "o3"
-      ],
-      "section": "10",
-      "est_minutes": 15,
-      "tags": [
-        "metering",
-        "budget-ceiling"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "`meter` should price a run from the provider's usage fields and refuse, before making it, the call that would take spend above the ceiling. The provider reports `input_tokens` as the tokens after the last cache breakpoint, so a request's input is the sum of three fields. As written it treats `input_tokens` as the whole request, ignores the cache-write premium, and checks the ceiling only after spending. Fix it.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def meter(calls, ceiling=None, base=3.0, out=15.0, read=0.1, write=1.25):\n    \"\"\"calls: one usage dict per model call, with the provider's fields input_tokens (tokens after the last\n    cache breakpoint), cache_creation_input_tokens, cache_read_input_tokens and output_tokens. Prices are\n    dollars per million tokens; read and write are multipliers of base. Return (dollars, status), where status\n    is \"completed\", or \"budget: refused call N\" when making call N (counted from 1) would take the total above\n    ceiling; a refused call is not made and adds nothing to the total.\"\"\"\n    total = 0.0\n    for n, u in enumerate(calls, 1):\n        fresh = u[\"input_tokens\"] - u[\"cache_read_input_tokens\"]\n        step = (fresh * base + u[\"cache_read_input_tokens\"] * base * read + u[\"output_tokens\"] * out) / 1e6\n        total += step\n        if ceiling is not None and total > ceiling:\n            return total, f\"budget: refused call {n}\"\n    return total, \"completed\"\n",
-      "solution": "def meter(calls, ceiling=None, base=3.0, out=15.0, read=0.1, write=1.25):\n    \"\"\"calls: one usage dict per model call, with the provider's fields input_tokens (tokens after the last\n    cache breakpoint), cache_creation_input_tokens, cache_read_input_tokens and output_tokens. Prices are\n    dollars per million tokens; read and write are multipliers of base. Return (dollars, status), where status\n    is \"completed\", or \"budget: refused call N\" when making call N (counted from 1) would take the total above\n    ceiling; a refused call is not made and adds nothing to the total.\"\"\"\n    total = 0.0\n    for n, u in enumerate(calls, 1):\n        step = (u[\"input_tokens\"] * base\n                + u[\"cache_creation_input_tokens\"] * base * write\n                + u[\"cache_read_input_tokens\"] * base * read\n                + u[\"output_tokens\"] * out) / 1e6\n        if ceiling is not None and total + step > ceiling:\n            return total, f\"budget: refused call {n}\"\n        total += step\n    return total, \"completed\"\n",
-      "tests": "def close(a, b):\n    return abs(a - b) < 1e-9\n\n\ndef usage(fresh, write, read, out):\n    return {\"input_tokens\": fresh, \"cache_creation_input_tokens\": write,\n            \"cache_read_input_tokens\": read, \"output_tokens\": out}\n\n\nrun = [usage(0, 1000, 0, 100), usage(0, 500, 1000, 100), usage(0, 500, 1500, 100)]\ntotal, status = meter(run)\nassert close(total, 0.01275) and status == \"completed\", (total, status)\n\ntotal, status = meter([usage(2000, 0, 0, 0)])\nassert close(total, 0.006) and status == \"completed\", (total, status)\n\ntotal, status = meter(run, ceiling=0.009)\nassert close(total, 0.008925) and status == \"budget: refused call 3\", (total, status)\n\ntotal, status = meter(run, ceiling=0.004)\nassert close(total, 0.0) and status == \"budget: refused call 1\", (total, status)\n\ntotal, status = meter([usage(10, 0, 4000, 50)] * 4, ceiling=0.01)\nassert close(total, 4 * (10 * 3 + 4000 * 0.3 + 50 * 15) / 1e6) and status == \"completed\", (total, status)\n\ntotal, status = meter(run, base=1.0, out=5.0, write=2.0)\nassert close(total, (2000 * 2.0 + 2500 * 0.1 + 300 * 5.0) / 1e6), total\n\ntotal, status = meter([usage(0, 0, 0, 0)], ceiling=0.0)\nassert close(total, 0.0) and status == \"completed\", (total, status)\nprint(\"all tests passed\")\n",
-      "expected_output": "all tests passed\n",
-      "explanation": "Section 10: the three input fields are priced separately (uncached at 1.0x, writes at the write multiplier, reads at the read multiplier), and the ceiling test compares spend plus the next call's cost with the ceiling before the call, so a refused call adds nothing. A meter that subtracts the reads from `input_tokens` under-counts every cached run.",
-      "hints": [
-        "Price `input_tokens`, `cache_creation_input_tokens` and `cache_read_input_tokens` each at its own rate.",
-        "Compute the step first, test `total + step` against the ceiling, and only then add it."
+        "Add up all ten runs first. The failed ones are billed too.",
+        "Divide the total by the number of runs, and then by the number of successes."
       ]
     },
     {
@@ -455,33 +426,33 @@
         "verification"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Two harnesses run the same model on the same work. Harness A has no verification gate: 0.33 dollars per run, 48% first-pass success, 18 minutes of review per accepted result, 14% defect escape. Harness B gates every step: 0.47 dollars per run, 84% first-pass success, 6 minutes of review, 4% escape. A manager proposes A because it is cheaper per run. Critique the proposal with the arithmetic, at an illustrative review rate of 90 dollars an hour, and say what would have to change for A to win.",
+      "updated": "2026-12-24",
+      "prompt": "An insurance office compares two harnesses that sort claims with the same model. Harness A costs 0.20 dollars per run, 60% of its results are accepted at the first attempt, and a person needs 10 minutes to review an accepted one. Later, 10% of the accepted results turn out to be wrong. Harness B checks itself after each step. It costs 0.50 dollars per run, 75% are accepted, the review takes 4 minutes, and 5% turn out to be wrong. An hour of review costs 60 dollars. The office manager wants A, \"because it costs less than half\". Judge this proposal with numbers, and say what would have to be different for A to win.",
       "kind": "critique",
-      "solution": "Cost per run is the wrong ranking because failed runs are billed and a person reviews every accepted result.\n\n1. Per accepted result: A costs 0.33 / 0.48 = 0.69 dollars of tokens, B costs 0.47 / 0.84 = 0.56.\n2. Review per accepted result at 90 dollars an hour: A 18 minutes = 27.00 dollars, B 6 minutes = 9.00.\n3. Per unit shipped, dividing by one minus the escape rate: A (0.69 + 27.00) / 0.86 = 32.19 dollars; B (0.56 + 9.00) / 0.96 = 9.96 dollars.\n\nB costs about 42% more per run and about a third as much per unit shipped, so the proposal ranks the harnesses in the wrong order. The tokens are under a dollar in either case; review time is the term that dominates. A would win only if review per accepted result fell to near zero (for example a cheap automated check replacing the person) or if B's gate let more defects through, raising its escape rate, or if B's extra iterations cost far more than here; the decision belongs to the full ledger, not to the per-run bill.",
+      "solution": "The manager compares the cost per run. Failed runs are billed too, and a person reviews every accepted result, so the office should compare the cost per result that holds.\n\n1. Tokens per accepted result: A costs 0.20 / 0.60 = 0.33 dollars, and B costs 0.50 / 0.75 = 0.67.\n2. Review per accepted result at 60 dollars an hour: A costs 10.00 dollars, and B costs 4.00.\n3. Per result that holds: A costs (0.33 + 10.00) / 0.90 = 11.48 dollars, and B costs (0.67 + 4.00) / 0.95 = 4.91.\n\nB costs 2.5 times as much per run and less than half as much per result that holds. In both cases the tokens cost less than a dollar, and the review is the large item.\n\nA would win if its results were as quick to review as B's. With 4 minutes for both, A would cost (0.33 + 4.00) / 0.90 = 4.81 dollars, a little less than B. It could also win if B's self-check let many more wrong results through. The sum leaves out what a wrong claim costs later, and that speaks for B as well.",
       "rubric": [
         {
-          "criterion": "Divides cost per run by first-pass success to get cost per accepted result",
+          "criterion": "Divides the cost per run by the share accepted at the first attempt",
           "points": 2
         },
         {
-          "criterion": "Adds review time at the stated rate and corrects for defect escape",
+          "criterion": "Adds the review time at the given rate and corrects for results that turn out to be wrong",
           "points": 2
         },
         {
-          "criterion": "Reaches about 32 dollars for A and about 10 for B and states the reversal",
+          "criterion": "Reaches about 11.5 dollars for A and about 4.9 for B, and says that the order is reversed",
           "points": 2
         },
         {
-          "criterion": "Names review as the dominant term and a condition under which A would win",
+          "criterion": "Names the review as the largest item, and a condition under which A would win",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 7: cost per run ignores failures and review. Dividing by first-pass success and adding review, then correcting for escapes, gives about 32.19 dollars per unit shipped for A against about 9.96 for B. The model bill is a small term beside review, so A wins only if review becomes cheap or B's escape rate climbs, which is the case post 22 works.",
+      "explanation": "Section 7: the cost per run ignores failures and review. With both, a result that holds costs about 11.48 dollars with A and about 4.91 with B. The tokens are the small item. A wins only if its review becomes much shorter, or if B lets many more errors through.",
       "hints": [
-        "Convert each per-run cost to a per-accepted cost first.",
-        "Add the review cost per accepted result, then divide by one minus the escape rate."
+        "Turn each cost per run into a cost per accepted result first.",
+        "Add the review, and then divide by one minus the share that turns out to be wrong."
       ]
     },
     {
@@ -498,38 +469,38 @@
         "harness-as-a-service"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team moves from an SDK it hosts to a hosted agent runtime. What moves inside the vendor's boundary that was on the team's side before?",
+      "updated": "2026-12-24",
+      "prompt": "A team runs its agent with an SDK on its own server. Now it moves to a harness that the vendor hosts in its cloud, sandbox included. The data protection officer asks: \"What lies with the vendor from now on that used to lie with us?\" Which answer is right?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "The model itself, which an SDK runs locally.",
+          "text": "The model, which the SDK used to run on our server.",
           "correct": false,
-          "feedback": "An SDK calls the vendor's model through its API; the model was inside the vendor's boundary already."
+          "feedback": "The SDK called the vendor's model over the network, so the model was there already."
         },
         {
           "key": "b",
-          "text": "The token bill, which the runtime fee replaces.",
+          "text": "Nothing new, because only the invoice changes.",
           "correct": false,
-          "feedback": "Model tokens are still billed per token; the runtime fee is added beside them."
+          "feedback": "The invoice gets a second meter, and much more than the invoice has moved."
         },
         {
           "key": "c",
-          "text": "The loop and the session state, which now run on the vendor's machines.",
+          "text": "The stored sessions: the history of each run, and the working files in its sandbox.",
           "correct": true,
-          "feedback": "Correct: a hosted runtime runs the loop and keeps the session, isolation and tool plumbing inside the service."
+          "feedback": "Correct: the loop and its state now live in the vendor's service."
         },
         {
           "key": "d",
-          "text": "The tool functions, which the vendor rewrites for its runtime.",
+          "text": "Our instructions, which the vendor's model could not see before.",
           "correct": false,
-          "feedback": "The team's tools are still the team's; what moves is where the loop that calls them runs."
+          "feedback": "The model received the instructions with every request before the move as well."
         }
       ],
-      "explanation": "Section 8: an SDK the team hosts is the vendor's code running on the team's machines; a hosted runtime runs the loop, the session state, the isolation and the tool plumbing on the vendor's side. The model was already inside the boundary, and the token bill stays with the team.",
+      "explanation": "Section 8: with an SDK that you host, the loop and the state run on your machines, and only the model is on the vendor's side. A hosted harness takes over the loop, the sandbox and the state of the session. So the history and the working files stay there until somebody deletes them. The model was on the vendor's side before.",
       "hints": [
-        "Ask where the loop runs in each case."
+        "Go through the parts of a harness, and ask on whose machine each one was before the move."
       ]
     },
     {
@@ -547,18 +518,18 @@
         "crossover"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Owning a harness costs a team an illustrative 20,000 dollars a month in engineering, mostly fixed. A hosted runtime would charge 0.04 dollars of runtime fee per run, and running the harness on the team's own machines costs 0.015 dollars of compute per run. Token costs are the same either way. At how many runs a month does owning start to cost less than renting?",
+      "updated": "2026-12-24",
+      "prompt": "A harness of its own costs a team an illustrative 20,000 dollars a month for people, whatever the number of runs. A hosted runtime would charge 0.04 dollars per run. On the team's own machines, a run needs computing time for 0.015 dollars. The tokens cost the same in both cases. From how many runs a month is its own harness cheaper?",
       "answer": {
         "value": 800000,
         "tolerance": 5000,
         "unit": "runs per month"
       },
       "precision_note": "20,000 / 0.025 = 800,000. Ignoring the team's own compute gives 20,000 / 0.04 = 500,000 and is rejected.",
-      "explanation": "Section 9: rented cost grows with runs while owned cost is mostly fixed, so the crossover is the owned monthly cost over the per-run difference: $20{,}000 / (0.04 - 0.015) = 800{,}000$ runs a month. Token costs cancel because both sides pay them.",
+      "explanation": "Section 9: the fixed cost has to be earned back by what each run saves. A run on its own machines saves $0.04 - 0.015 = 0.025$ dollars, so the crossover is $20{,}000 / 0.025 = 800{,}000$ runs a month. The tokens cancel out, because both sides pay for them.",
       "hints": [
-        "Only the costs that differ between the two choices matter.",
-        "Divide the fixed cost by the per-run margin that renting adds."
+        "Only costs that differ between the two choices matter.",
+        "How much does the team save on each run?"
       ]
     },
     {
@@ -576,17 +547,17 @@
         "budget-ceiling"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team moves its agent from an SDK it hosts to a hosted agent runtime billed per session-hour. Which cost of the run is unchanged by the move, and what does that mean for the team's budget ceilings?",
+      "updated": "2026-12-24",
+      "prompt": "A manager compares two hosted harnesses. The first charges 0.08 dollars per session-hour, the second 0.16. Both would run the same agent with the same model, for ten minutes per task. \"The first one halves our costs,\" says the manager. Which large cost is missing from this comparison?",
       "answer": {
-        "model": "The model token bill: tokens are still billed per token, with the runtime fee added on top, so the team still has to set and enforce its own budget ceilings.",
+        "model": "The model's tokens. They are billed separately at the normal prices, and the session fee comes on top.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|might|not sure|i think|i guess)\\b)(?![\\s\\S]*\\b(token\\w*|model)\\b(?:(?!\\bnot\\b|n't|\\bnever\\b)[^.;]){0,30}\\b(go(es)? away|disappear\\w*|vanish\\w*|included|free|covered|absorbed|replaced|eliminated|no longer)\\b)(?![\\s\\S]*\\b(runtime|session|vendor|fee)\\b[^.;]{0,30}\\b(replaces|replace|covers|cover|includes|include|absorbs|absorb|pays for)\\b(?:(?!\\bnot\\b|n't)[^.;]){0,20}\\b(token\\w*|spend|bill|bills|cost|costs)\\b)(?![\\s\\S]*(\\b(not|no longer|never)\\b|n't\\b)\\s+(be\\s+|being\\s+)?(billed|charged|paid)\\b)(?![\\s\\S]*\\b(ceilings?|budgets?)\\b[^.;]{0,40}\\b(become|becomes|are now|is now)\\b[^.;]{0,20}\\b(the )?vendor)(?![\\s\\S]*\\bno (need|longer)\\b[^.;]{0,30}\\b(ceiling|budget)s?\\b)(?=[\\s\\S]*\\btokens?\\b)(?=[\\s\\S]*\\b(still|stays?|remains?|continues?|unchanged|same|separate\\w*|on top|in addition|as well|beside|alongside|added|adds|second meter|two meters|not replaced|does not go away|doesn't go away|outside)\\b)(?=[\\s\\S]*\\b(ceilings?|budgets?|limits?|caps?|spend|team|own|enforce\\w*)\\b)[\\s\\S]*\\S"
+          "^(?!\\W*(no|not|nothing)\\b)(?!.*\\b(access|api|auth\\w*) tokens?)(?!.*\\btokens? (limit|count|(\\w+ )?(is|are) (\\w+ )?(included|free|covered|part of)|costs? (nothing|no)))(?!.*(\\bnot|n't) (the |model |for )*tokens?)(?=.*(\\btokens?\\b|\\bmodel('s)? (\\w+ )?(usage|calls?|bill|costs?|price|fees?|charges?|inference)|\\b(cost|price|bill|fee|calls?|use|usage)s? (\\w+ )?(for|of|to|by) (running |calling )?(the |an? )?(\\w+ )?(model|llm)\\b|\\binference\\b|\\bllm (usage|calls?|bill|costs?))).+$"
         ]
       },
-      "explanation": "Section 8: the loop, the isolation and the session state cross into the service, but model tokens are still billed per token at standard rates; the runtime fee is a second meter added beside them. Budget ceilings on token spend therefore stay the team's to set and enforce.",
+      "explanation": "Section 8: a hosted harness has two meters. The runtime fee pays for the loop, the sandbox and the session. The model's tokens are billed beside it, and here they are the same with both. For a run of ten minutes the fee is one or three cents, so halving it hardly changes the total.",
       "hints": [
-        "Look at the last column of the tier table."
+        "The vendor's bill has two lines. The manager has read one of them."
       ]
     },
     {
@@ -604,37 +575,37 @@
         "cost-meter"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "The capstone's `CostMeter` checks `cost() >= budget_usd` at the top of each iteration and charges cache writes at the base input rate. Post 19 reserves an estimate of the next call's cost before making it. Using the running example on a rolling breakpoint and a 0.25-dollar ceiling, compare where each approach stops and what the run spends, and propose the change that makes the capstone's meter a true ceiling.",
+      "updated": "2026-12-24",
+      "prompt": "The project of post 26 has a meter, `CostMeter`. Before each turn it asks whether `cost() >= budget_usd`, and it charges cache writes at the normal input price instead of 1.25 times that. Post 19 reserves the next call before it is made. Take the twelve-turn example with a rolling breakpoint and a ceiling of 0.20 dollars. A meter with the right prices reads 0.180 dollars after 7 calls, 0.208 after 8 and 0.237 after 9. `CostMeter` reads 0.187 after 8 calls and 0.214 after 9. Where does each approach stop, what has really been spent by then, and how would you turn `CostMeter` into a real ceiling?",
       "kind": "connect",
       "connects": [
         "hrn-019",
         "hrn-026"
       ],
-      "solution": "Post 19's reserve estimates the next call and refuses it when spend plus the estimate would pass the ceiling, so the ceiling is never crossed. On the running example at Claude Sonnet 4.6 rates with a rolling breakpoint, the reserving meter of this post's snippet refuses iteration 10 having spent 0.2369 dollars.\n\nThe capstone's `CostMeter` (post 26) asks only whether spend has already reached the ceiling at the top of an iteration. After nine iterations it has spent less than 0.25 dollars, so iteration 10 runs; after ten it reads 0.2414 dollars, still under the ceiling by its own count, because it prices the 3,100 written tokens of each turn at 1.0x instead of 1.25x, so iteration 11 runs as well, and it stops at 0.2698 dollars by its own count, 8% over the ceiling; at the write price those eleven calls cost 0.2976 dollars, 19% over.\n\nThe fix has two parts: price `cache_creation_input_tokens` at the write multiplier, and test `cost + estimate_of_next_call > budget_usd` before the call, refusing it rather than reporting the crossing. With both, the meter is a ceiling, and exit (3), budget, fires before the money is spent.",
+      "solution": "A meter that reserves asks before call 8 whether 0.180 dollars plus the next call still fit under 0.20. They do not, because the total would be 0.208. So it refuses call 8 and has spent 0.180 dollars.\n\n`CostMeter` asks whether the ceiling has already been reached. After 8 calls it reads 0.187, so it lets call 9 begin. After 9 calls it reads 0.214 and stops. By its own count that is 7% over the ceiling. The provider bills 0.237, which is 18% over.\n\nThere are two separate faults. The question comes too late, because it looks at what has been spent and not at what the next call will cost. And the count is too low, because cache writes cost 1.25 times the input price.\n\nThe repair has two parts as well. Charge writes at their own price. Before each call, estimate the request plus the longest reply that is allowed, and refuse the call if the spend plus this estimate is above the ceiling. A live meter does not know the exact price of the next call, so the estimate has to be on the high side.",
       "rubric": [
         {
-          "criterion": "States where each check sits: before the next call (reserve) against after spend has reached the ceiling",
+          "criterion": "Says what each check asks: whether the next call still fits, or whether the ceiling has already been reached",
           "points": 2
         },
         {
-          "criterion": "Uses the stopping points and spends: refused at iteration 10 at about 0.237 against about 0.270 by its own count (0.298 at the write price) after iteration 11",
+          "criterion": "Gives the stopping points and the real spend: call 8 refused at 0.180, against a stop after call 9 at 0.237",
           "points": 2
         },
         {
-          "criterion": "Identifies the missing write premium as a second source of under-counting",
+          "criterion": "Names the missing write premium as a second, separate fault",
           "points": 2
         },
         {
-          "criterion": "Proposes a reserve-before-spend check with write pricing, tied to exit (3), budget",
+          "criterion": "Proposes a reserve with an estimate that includes the reply, and the right write price",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Section 10 runs both on the same calls: the reserving meter refuses iteration 10 at 0.2369 dollars, while the companion lets iteration 11 start and stops at 0.2698 by its own count, 0.2976 at the write price, and its 1.0x write pricing makes the full run read 0.2993 instead of 0.3293. Post 19's reserve and post 26's driver are the two ends of that comparison.",
+      "explanation": "Sections 3 and 10: reserving stops at 0.180 dollars, before call 8. `CostMeter` stops after call 9, at 0.214 by its own count and 0.237 on the bill. The question comes too late, and the count is too low. A real ceiling needs a repair for both.",
       "hints": [
-        "Where does each check sit relative to the spend of the next call?",
-        "Look at what each meter prints for the same run and the same ceiling."
+        "What does each check compare with the ceiling, and when?",
+        "Why does `CostMeter` read less than the meter with the right prices after the same number of calls?"
       ]
     },
     {
@@ -645,43 +616,43 @@
       "outcomes": [
         "o1"
       ],
-      "section": "10",
+      "section": "5",
       "est_minutes": 3,
       "tags": [
         "run-cost",
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Order these ways of paying for the twelve-iteration running example from cheapest to dearest, at Claude Sonnet 4.6 rates.",
+      "updated": "2026-12-24",
+      "prompt": "A slow machine makes an agent wait eight minutes between any two of its calls. The run has ten calls. The requests grow from 4,000 to 22,000 tokens, and the first 3,000 tokens are always the same head. Order these four ways of paying for the run from the cheapest to the dearest, at the prices of Claude Sonnet 4.6.",
       "items": [
         {
           "key": "a",
-          "text": "no caching"
+          "text": "no cache"
         },
         {
           "key": "b",
-          "text": "a cached static head of 5,000 tokens"
+          "text": "a cached head, five-minute cache"
         },
         {
           "key": "c",
-          "text": "a rolling breakpoint, one-hour tier"
+          "text": "a rolling breakpoint, one-hour cache"
         },
         {
           "key": "d",
-          "text": "a rolling breakpoint, five-minute tier"
+          "text": "a rolling breakpoint, five-minute cache"
         }
       ],
       "answer": [
-        "d",
         "c",
+        "a",
         "b",
-        "a"
+        "d"
       ],
-      "explanation": "Sections 5 and 10 price them: a rolling breakpoint on the five-minute tier 0.329 dollars, the same breakpoint on the one-hour tier 0.420 (every write at 2.0x), a cached static head 0.793, and no caching 0.938.",
+      "explanation": "Sections 4 and 5: after eight minutes, every entry of the five-minute cache is gone. So each call writes again and never reads. With a rolling breakpoint that is 1.25 times the price for all of the input, 0.56 dollars with the output. With a cached head it is the premium on 3,000 tokens per call, 0.49. Without a cache the run costs 0.47. Only the one-hour cache is still there when the next call comes, and it brings the run down to 0.24 dollars.",
       "hints": [
-        "Which part of the request does each option bill at the read price?",
-        "The one-hour tier reads the same tokens but writes at 2.0x instead of 1.25x."
+        "Which entries are still in the cache after eight minutes?",
+        "A write that nobody reads costs more than no cache at all. How many tokens does each way write in vain?"
       ]
     }
   ]

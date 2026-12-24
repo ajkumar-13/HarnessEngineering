@@ -1,18 +1,21 @@
-"""Post 23: what one run of the agent loop costs, uncached, with a cached static head, and with a rolling breakpoint.
+"""What one run of the agent loop costs, paid for in three ways.
 
-The run is the series' running example, illustrative rather than measured: the first request sends 6,000 input
-tokens, and each turn appends about 600 tokens of model output and 2,500 of tool result, so request n sends
-6,000 + 3,100 (n - 1) tokens; every iteration emits 600 output tokens. Rates are Anthropic's for Claude Sonnet 4.6
-and Claude Haiku 4.5 (pricing and prompt-caching pages, consulted October 2026); re-derive them before use.
-Three ways of paying for the same requests:
-  uncached     every input token at the base rate;
-  static head  a 5,000-token head of tool schemas and system prompt written once at 1.25x and read at 0.1x on
-               every later request, everything else at the base rate;
-  rolling      a breakpoint on the last block of each request, so everything the previous request sent is read
-               at 0.1x and only the tokens new since then are written, at 1.25x (the five-minute tier).
-Standard library only.
+The run is the running example of the series. Its sizes are illustrative: the first request sends 6,000 input tokens,
+and each turn adds about 600 tokens of output and 2,500 of tool result. So request n sends 6,000 + 3,100 (n - 1)
+tokens. Prices are Anthropic's for Claude Sonnet 4.6 and Claude Haiku 4.5, checked on 24 December 2026.
+
+  uncached     every input token at the normal price
+  static head  5,000 tokens of tools and system prompt are stored once at 1.25 times the price and then read at 0.1;
+               the rest of each request costs the normal price
+  rolling      the cache breakpoint moves to the end of each request, so everything that the previous request sent is
+               read at 0.1 times the price, and only what is new is stored, at 1.25
+
+What to look for: from 12 to 40 turns the uncached bill grows far faster than the number of turns, and the rolling one
+does not. The last lines price single things: one long explanation, one large log, and four turns on another model. The
+line about the other model compares whole turns. The script price_by_model.py also counts what the main model must
+still store, and so it finds a larger difference.
 """
-RATES = {  # dollars per million tokens, and multipliers of base input (Anthropic pricing page, October 2026)
+RATES = {  # dollars per million tokens, and multiples of the input price (pricing page, 24 December 2026)
     "sonnet-4.6": {"input": 3.00, "output": 15.00},
     "haiku-4.5": {"input": 1.00, "output": 5.00},
     "write_5m": 1.25, "write_1h": 2.0, "read": 0.1,
@@ -50,7 +53,7 @@ def run_cost(n, mode, model="sonnet-4.6"):
 
 
 def cumulative(n, mode):
-    """Cumulative dollars after each iteration: the series the post's hero chart is drawn from."""
+    """Dollars spent after each iteration. The first figure of the post draws these values."""
     total, out = 0.0, []
     for c in iteration_costs(n, mode):
         total += c
@@ -96,7 +99,7 @@ def main():
           f"{GROWTH:,} of {sent[-1]:,} tokens to prefill")
 
     if (FIRST, GROWTH, OUTPUT, HEAD) != (6_000, 3_100, 600, 5_000):
-        return                                  # a variation: the post's values no longer apply
+        return                                  # other sizes: the values below do not apply
     assert [round(run_cost(12, m), 3) for m in ("uncached", "static head", "rolling")] == [0.938, 0.793, 0.329]
     assert (round(u40, 2), round(r40, 2)) == (8.33, 1.60)
 

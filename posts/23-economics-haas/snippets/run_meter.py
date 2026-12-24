@@ -1,13 +1,16 @@
-"""Post 23: a per-run cost and latency meter over one captured run, priced three ways, and cost per successful run.
+"""A meter for the cost and the time of one recorded run, and the cost per successful run.
 
-The captured run is the series' running example (illustrative): twelve requests of 6,000 + 3,100 (n - 1) input
-tokens and 600 output tokens each, two seconds of model time and one of tool time per iteration. It is written as
-one JSON line per model call, each carrying the `usage` fields the Anthropic Messages API reports (`input_tokens`,
-`cache_creation_input_tokens`, `cache_read_input_tokens`, `output_tokens`; the three input fields sum to the
-request's input, per the prompt-caching page), to a temporary file, and read back before it is metered. Rates are
-Claude Sonnet 4.6's (Anthropic pricing and prompt-caching pages, consulted October 2026). The companion meter
-`CostMeter` is imported unchanged from post 26's snippets/project/coding-agent/src/coding_agent/cost.py and run on the same calls.
-The ten-run set and the two harnesses of the last block are illustrative. Standard library only.
+The recorded run is the running example of the series, with illustrative sizes: twelve requests of 6,000 + 3,100 (n - 1)
+input tokens and 600 output tokens each, two seconds for the model and one for the tool per turn. The script writes it
+to a temporary file, one line of JSON per call with the `usage` fields of the Anthropic Messages API, and reads it
+back, as you would read the log of a harness. Prices are those of Claude Sonnet 4.6, checked on 24 December 2026.
+
+What to look for:
+  - The three input fields have three prices. `input_tokens` alone is not the whole request.
+  - The meter knows the usage of each call in advance, because the run is recorded. A live guard has to estimate it.
+  - `CostMeter` is the meter of the project in post 26, here called the companion. It runs on the same calls,
+    unchanged. It leaves out the extra price of cache writes, and it stops only when the ceiling has been reached.
+  - In the last table, the harness with the dearer run has the cheaper result. Both harnesses are illustrative.
 """
 import json
 import sys
@@ -21,9 +24,9 @@ from coding_agent.cost import CostMeter  # noqa: E402
 
 FIRST, GROWTH, OUTPUT = 6_000, 3_100, 600   # the running example's sizes, illustrative
 
-# Per-run cost and latency meter at Claude Sonnet 4.6's rates (Anthropic, "Pricing", consulted October 2026).
+# Prices of Claude Sonnet 4.6 (Anthropic's pricing page, checked on 24 December 2026).
 IN_PRICE, OUT_PRICE = 3.00 / 1e6, 15.00 / 1e6   # dollars per input and per output token
-READ, WRITE = 0.1, {"5m": 1.25, "1h": 2.0}        # multipliers of base input
+READ, WRITE = 0.1, {"5m": 1.25, "1h": 2.0}        # multiples of the input price
 
 
 def meter_run(calls, budget_usd=None, ttl="5m"):
@@ -40,7 +43,7 @@ def meter_run(calls, budget_usd=None, ttl="5m"):
 
 
 def capture(n, cached=True):
-    """The usage records of an n-iteration run: with a breakpoint on the last block of every request, or none."""
+    """The usage of each call in a run of n turns, with a breakpoint at the end of every request or without a cache."""
     calls, prev = [], 0
     for i in range(n):
         sent = FIRST + GROWTH * i
@@ -53,7 +56,7 @@ def capture(n, cached=True):
 
 
 def round_trip(calls):
-    """Write the calls as JSON lines and read them back, as a harness's run log would be."""
+    """Write the calls to a file, one line of JSON each, and read them back."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "run.jsonl"
         path.write_text("".join(json.dumps(c) + "\n" for c in calls), encoding="utf-8")
@@ -61,8 +64,8 @@ def round_trip(calls):
 
 
 def companion(calls, budget_usd=None):
-    """The capstone's CostMeter on the same calls: it is told total input and the cached part, and stops at the
-    top of an iteration once spend has reached the ceiling."""
+    """The CostMeter of post 26 on the same calls. It gets the whole input and the part read from the cache, and it
+    asks before each turn whether the ceiling has been reached."""
     m = CostMeter(budget_usd=budget_usd)
     done = 0
     for u in calls:
@@ -78,11 +81,11 @@ def companion(calls, budget_usd=None):
 TEN_RUNS = [(7, True), (9, True), (12, False), (8, True), (12, False),
             (10, True), (6, True), (12, False), (11, True), (9, True)]   # (iterations, passed), illustrative
 
-HARNESSES = {  # illustrative: B's verification gate adds four iterations to every run
+HARNESSES = {  # illustrative: checking every step costs B four more turns per run
     "A, no gate": {"iterations": 12, "first_pass": 0.48, "review_minutes": 18, "escape": 0.14},
     "B, gate on every step": {"iterations": 16, "first_pass": 0.84, "review_minutes": 6, "escape": 0.04},
 }
-REVIEW_PER_HOUR = 90.0   # a placeholder loaded rate
+REVIEW_PER_HOUR = 90.0   # an assumption: what an hour of review costs
 
 
 def shipped(h):

@@ -1,0 +1,37 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-023",
+  "questions": [
+    {
+      "id": "hrn-023-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o1",
+        "o3"
+      ],
+      "section": "10",
+      "est_minutes": 15,
+      "tags": [
+        "metering",
+        "budget-ceiling"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "`next_call_fits` guards a live loop that keeps its cache breakpoint at the end of each request. Before a call, it should work out the highest price that this call can have. As written, it takes too little for the history, forgets the reply, and trusts a cache that may have expired. Repair it.\n\n- The history is everything that the previous request sent. Its usage fields are `input_tokens`, `cache_creation_input_tokens` and `cache_read_input_tokens`.\n- If the gap is shorter than `ttl_seconds`, the history is read from the cache and the new tokens are written. Otherwise, both are written.\n- The reply may use all of `max_tokens`.\n- The call fits if `spent` plus this price is at most `ceiling`.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def next_call_fits(spent, last, new_tokens, max_tokens, ceiling, gap_seconds,\n                   ttl_seconds=300, base=3.0, out=15.0, read=0.1, write=1.25):\n    \"\"\"Decide BEFORE a call whether it still fits under the ceiling. Return (fits, dollars),\n    where dollars is the highest price that the call can have.\n\n    spent, ceiling: dollars. last: the usage fields of the previous call.\n    new_tokens: tokens added since then. max_tokens: the longest reply allowed.\n    gap_seconds: time from the start of the previous call to the start of this one.\n    base, out: dollars per million tokens. read, write: multiples of base.\"\"\"\n    history = last[\"input_tokens\"]\n    dollars = (history * base * read + new_tokens * base * write) / 1e6\n    return spent + dollars <= ceiling, dollars\n",
+      "solution": "def next_call_fits(spent, last, new_tokens, max_tokens, ceiling, gap_seconds,\n                   ttl_seconds=300, base=3.0, out=15.0, read=0.1, write=1.25):\n    \"\"\"Decide BEFORE a call whether it still fits under the ceiling. Return (fits, dollars),\n    where dollars is the highest price that the call can have.\n\n    spent, ceiling: dollars. last: the usage fields of the previous call.\n    new_tokens: tokens added since then. max_tokens: the longest reply allowed.\n    gap_seconds: time from the start of the previous call to the start of this one.\n    base, out: dollars per million tokens. read, write: multiples of base.\"\"\"\n    history = (last[\"input_tokens\"] + last[\"cache_creation_input_tokens\"]\n               + last[\"cache_read_input_tokens\"])\n    history_rate = read if gap_seconds < ttl_seconds else write\n    dollars = (history * base * history_rate + new_tokens * base * write + max_tokens * out) / 1e6\n    return spent + dollars <= ceiling, dollars\n",
+      "tests": "def usage(fresh, write, read):\n    return {\"input_tokens\": fresh, \"cache_creation_input_tokens\": write,\n            \"cache_read_input_tokens\": read, \"output_tokens\": 600}\n\n\ndef check(got, fits, dollars):\n    assert got[0] is fits and abs(got[1] - dollars) < 1e-9, (got, fits, dollars)\n\n\nlast = usage(0, 3_000, 27_000)\nbefore = dict(last)\ncheck(next_call_fits(0.10, last, 4_000, 2_000, 0.25, 20), True, 0.054)\ncheck(next_call_fits(0.20, last, 4_000, 2_000, 0.25, 20), False, 0.054)\ncheck(next_call_fits(0.10, last, 4_000, 2_000, 0.25, 480), False, 0.1575)\ncheck(next_call_fits(0.10, last, 4_000, 2_000, 0.25, 300), False, 0.1575)\ncheck(next_call_fits(0.10, last, 4_000, 2_000, 0.25, 480, ttl_seconds=3600, write=2.0), True, 0.063)\ncheck(next_call_fits(0.0, usage(500, 0, 1_500), 0, 0, 1.0, 1), True, 0.0006)\ncheck(next_call_fits(0.0, last, 4_000, 2_000, 0.05, 20, base=2.0, out=10.0, read=0.05), True, 0.033)\nassert last == before, \"the usage of the previous call must not change\"\nprint(\"all tests passed\")\n",
+      "expected_output": "all tests passed\n",
+      "explanation": "Section 10: a live guard cannot know the usage of a call that has not been made. It has to assume the worst that is still possible: the longest reply, and a cold cache if the pause was too long. The history is the sum of the three input fields, because with caching `input_tokens` holds only what stands after the last breakpoint. Token counts for the new part are estimates too, so a real guard adds a margin.",
+      "hints": [
+        "Add the three input fields of the previous call. That is the history that the next request sends again.",
+        "The price of the history depends on the gap: `read` while the entry is alive, `write` once it has expired.",
+        "Add `max_tokens` at the output price before you compare with the ceiling."
+      ]
+    }
+  ]
+}

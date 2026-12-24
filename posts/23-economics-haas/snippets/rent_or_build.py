@@ -1,20 +1,20 @@
-"""Post 23: what a hosted agent runtime adds to the token bill, and where renting stops being cheaper than owning.
+"""What a hosted runtime adds to the token bill, and from how many runs a harness of your own is cheaper.
 
-Runtime rates as the vendors' pages stated them when consulted in October 2026:
-  Claude Managed Agents (Anthropic, "Pricing"): $0.08 per session-hour, accruing only while the session's status is
-    `running`; tokens are billed on top at the standard rates.
-  Amazon Bedrock AgentCore Runtime (AWS, "Amazon Bedrock AgentCore pricing"), v2 consumption rates: $0.1276
-    per vCPU-hour and $0.0169 per GB-hour, billed per second; CPU is not billed during I/O wait ("waiting for
-    LLM responses, tool / API calls, or database queries"); the page prices no model inference, which the
-    agent's model service bills.
-The runs are illustrative: the running example's 36 seconds (24 s waiting on the model, 12 s running tools
-inside the microVM, so CPU is counted for the tool time only), and a long-horizon run of eight hours with the same one-third CPU share, at one
-vCPU and 2 GB. The owned cost of $30,000 a month is a placeholder. Standard library only.
+Prices from the vendors' pages, checked on 24 December 2026:
+  Claude Managed Agents: 0.08 dollars per session-hour, counted only while the session is `running`. Tokens are extra.
+  Amazon Bedrock AgentCore Runtime, version 2 on Arm: 0.1276 dollars per vCPU-hour (a vCPU is a virtual processor)
+    and 0.0169 per GB-hour, billed per second. The processor costs nothing while it waits. The model is extra.
+
+The runs are illustrative. The short one takes 36 seconds: 24 of waiting for the model and 12 of running tools, so the
+processor is busy for a third of the time. The long one takes eight hours with the same share, on one vCPU and 2 GB.
+The 30,000 dollars a month for the people who look after a harness of your own are an assumption.
+
+What to look for: how small the second meter is for the short run, and how far away the crossover lies.
 """
 SESSION_HOUR = 0.08                       # Claude Managed Agents, dollars per running session-hour
-VCPU_HOUR, GB_HOUR = 0.1276, 0.0169       # AgentCore Runtime consumption rates, dollars
-VCPU, GB, CPU_SHARE = 1, 2, 1 / 3         # illustrative sizing; CPU busy only during tool time
-OWNED_MONTHLY = 30_000                    # placeholder: the people who would own the harness
+VCPU_HOUR, GB_HOUR = 0.1276, 0.0169       # AgentCore Runtime, dollars
+VCPU, GB, CPU_SHARE = 1, 2, 1 / 3         # illustrative; the processor is busy only while tools run
+OWNED_MONTHLY = 30_000                    # an assumption: the people who look after your own harness
 
 
 def session_metered(seconds):
@@ -27,7 +27,7 @@ def resource_metered(seconds, cpu_share=CPU_SHARE):
 
 
 def crossover(rented_per_run, own_per_run=0.0):
-    """Monthly runs at which a fixed owned cost equals the rented margin."""
+    """Runs per month at which your own harness and the rented one cost the same."""
     return OWNED_MONTHLY / (rented_per_run - own_per_run)
 
 

@@ -137,7 +137,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="695">Uncached, a run's bill grows with the square of its length</text>
-<text x="40" y="76" class="t-subtitle" data-w="700">Computed by loop_cost.py, illustrative sizes; Claude Sonnet 4.6, $3 and $15 per million, Oct 2026</text>
+<text x="40" y="76" class="t-subtitle" data-w="703">Computed by loop_cost.py, illustrative sizes; Claude Sonnet 4.6, $3 and $15 per million, Dec 2026</text>
 <g data-grid="skip">
 <path d="M96,428H760M96,328H760M96,228H760M96,128H760" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick" data-w="16">$0</text>

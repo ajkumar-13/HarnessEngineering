@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/23-economics-haas/diagrams/src/04
 Writes posts/23-economics-haas/diagrams/04-cost-per-shipped.svg.
 Every bar is shipped() of run_meter.py for its two harnesses (iterations, first-pass rate, review minutes
 and escape rate all illustrative; review at a placeholder 90 dollars an hour; tokens at Claude Sonnet 4.6's rates,
-October 2026), asserted against the table the post prints. A segment is the per-accepted figure divided by one
+December 2026), asserted against the table the post prints. A segment is the per-accepted figure divided by one
 minus the escape rate, so the two segments sum to the per-shipped total. Values are printed to one decimal so the
 segments add up on the figure. Roles: model tokens are the model's output, blue; a person's review time is
 neutral (the human is ink in this series).
@@ -34,7 +34,7 @@ for phrase in ("0.8 dollars of model tokens and 31.4 of review", "0.6 and 9.4", 
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "04-cost-per-shipped", "Per unit shipped, the tokens are the thin part",
+    "04-cost-per-shipped", "Here, the tokens are the thin part of a shipped result",
     "A computed stacked bar chart of dollars per unit of work shipped for two illustrative harnesses. Harness A, "
     "with no verification gate: 0.8 dollars of model tokens and 31.4 of a person's review, 32.2 in all. Harness B, "
     "with a gate on every step: 0.6 of model tokens and 9.4 of review, 10.0 in all.",

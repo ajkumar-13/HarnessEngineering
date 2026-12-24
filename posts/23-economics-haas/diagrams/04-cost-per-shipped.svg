@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-04-cost-per-shipped-title" aria-describedby="hrn-04-cost-per-shipped-desc">
-<title id="hrn-04-cost-per-shipped-title">Per unit shipped, the tokens are the thin part</title>
+<title id="hrn-04-cost-per-shipped-title">Here, the tokens are the thin part of a shipped result</title>
 <desc id="hrn-04-cost-per-shipped-desc">A computed stacked bar chart of dollars per unit of work shipped for two illustrative harnesses. Harness A, with no verification gate: 0.8 dollars of model tokens and 31.4 of a person's review, 32.2 in all. Harness B, with a gate on every step: 0.6 of model tokens and 9.4 of review, 10.0 in all.</desc>
 <style>
   :root {
@@ -136,7 +136,7 @@
 <clipPath id="hrn-04-cost-per-shipped-clip-1"><rect x="232" y="104" width="528" height="248"/></clipPath>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="546">Per unit shipped, the tokens are the thin part</text>
+<text x="40" y="48" class="t-title" data-w="638">Here, the tokens are the thin part of a shipped result</text>
 <text x="40" y="76" class="t-subtitle" data-w="646">Computed by run_meter.py; illustrative inputs, review priced at a placeholder $90 an hour.</text>
 <g data-grid="skip">
 <path d="M232,104V352M382.86,104V352M533.71,104V352M684.57,104V352" class="gridline"/>

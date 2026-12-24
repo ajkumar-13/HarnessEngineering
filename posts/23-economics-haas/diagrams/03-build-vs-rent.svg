@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-build-vs-rent-title" aria-describedby="hrn-03-build-vs-rent-desc">
-<title id="hrn-03-build-vs-rent-title">Each rung buys more of the harness and costs more to leave</title>
-<desc id="hrn-03-build-vs-rent-desc">Three cards climbing from bottom left to top right on two axes: more of the harness bought, across, and a higher cost to leave, upward. Build: the team owns all of it; this series' two builds are 803 lines with no compaction. Adopt an SDK: the loop, tools and hooks are bought; the tie is a dependency. Rent a runtime: the session and state are bought too; the tie is the loop, the hook interface and the trace format. A note gives the runtime-fee crossover: 30,000 dollars a month over 0.02 dollars for a fifteen-minute session is 1.5 million runs a month.</desc>
+<title id="hrn-03-build-vs-rent-title">Each step buys more of the harness and costs more to leave</title>
+<desc id="hrn-03-build-vs-rent-desc">Three cards climbing from bottom left to top right on two axes: more of the harness bought, across, and a higher cost to leave, upward. Build: you own all of it; this series' two builds are 803 lines with no compaction. Adopt an SDK: the loop and tools are bought; the tie is a dependency. Rent the service: the sandbox and state are bought too; the tie is the session format, permissions and traces. A note gives the runtime-fee crossover: 30,000 dollars a month over 0.02 dollars for a fifteen-minute session is 1.5 million runs a month.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -129,26 +129,26 @@
 <marker id="hrn-03-build-vs-rent-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="740">Each rung buys more of the harness and costs more to leave</text>
-<text x="40" y="76" class="t-subtitle" data-w="663">Rungs placed by category, not measured; the crossover is illustrative, from rent_or_build.py.</text>
+<text x="40" y="48" class="t-title" data-w="737">Each step buys more of the harness and costs more to leave</text>
+<text x="40" y="76" class="t-subtitle" data-w="656">Placed by our judgement, not measured; the crossover is illustrative, from rent_or_build.py.</text>
 <path d="M72,448 L917,448" class="flow" marker-end="url(#hrn-03-build-vs-rent-arrow)"/>
 <text x="496" y="472" text-anchor="middle" class="t-note" data-w="186">more of the harness bought</text>
 <path d="M72,448 L72,115" class="flow" marker-end="url(#hrn-03-build-vs-rent-arrow)"/>
 <text x="88" y="124" class="t-note" data-w="132">higher cost to leave</text>
 <rect x="104" y="328" width="264" height="108" rx="8" class="card"/>
 <text x="120" y="360" class="t-head" data-w="43">Build</text>
-<text x="120" y="392" class="t-label" data-w="148">the team owns all of it</text>
+<text x="120" y="392" class="t-label" data-w="106">you own all of it</text>
 <text x="120" y="416" class="t-label" data-w="168">803 lines, no compaction</text>
 <rect x="376" y="228" width="264" height="108" rx="8" class="card"/>
 <text x="392" y="260" class="t-head" data-w="115">Adopt an SDK</text>
-<text x="392" y="292" class="t-label" data-w="171">loop, tools, hooks bought</text>
+<text x="392" y="292" class="t-label" data-w="148">loop and tools bought</text>
 <text x="392" y="316" class="t-label" data-w="119">tie: a dependency</text>
 <rect x="648" y="128" width="264" height="108" rx="8" class="card"/>
-<text x="664" y="160" class="t-head" data-w="121">Rent a runtime</text>
-<text x="664" y="192" class="t-label" data-w="196">session and state bought too</text>
-<text x="664" y="216" class="t-label" data-w="153">tie: loop, hooks, traces</text>
+<text x="664" y="160" class="t-head" data-w="132">Rent the service</text>
+<text x="664" y="192" class="t-label" data-w="151">sandbox and state too</text>
+<text x="664" y="216" class="t-label" data-w="133">tie: sessions, traces</text>
 <text x="648" y="304" class="t-note" data-w="238">Crossover, fifteen-minute sessions:</text>
 <text x="648" y="328" class="t-label" data-w="231">$30,000 a month / $0.02 a session</text>
 <text x="648" y="352" class="t-label b" data-w="187">= 1.5 million runs a month</text>
-<text x="40" y="504" class="t-note" data-w="563">A few thousand runs a month sits far below the crossover, so volume rarely decides.</text>
+<text x="40" y="504" class="t-note" data-w="474">The $30,000 a month for the people who look after it is an assumption.</text>
 </svg>
