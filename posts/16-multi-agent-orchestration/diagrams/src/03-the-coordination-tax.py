@@ -51,7 +51,7 @@ fig = Figure(
     f"{num(cached[3])}, the prefix written once and read five times. Right, simulated seconds on one axis. One "
     f"agent does pieces of 10, 10, 10 and 90 seconds in turn, 120 seconds. The lead plans for 5 seconds, four "
     f"workers run in parallel for 10, 10, 10 and 90, and the lead merges for 5: 100 seconds.",
-    subtitle="Read fan-out, computed by fan_out.py at Claude Sonnet 4.6 rates (Anthropic, October 2026); "
+    subtitle="Read fan-out, computed by fan_out.py at Claude Sonnet 4.6 rates (December 2026); "
              "illustrative.",
     data_w=True)
 
@@ -102,5 +102,5 @@ for t in (0, 30, 60, 90, 120):
 fig.edge((T0, 144), (T0, 400), color="ink-muted", width=1)
 fig.text(T0, 452, "seconds; one agent runs the four pieces in turn", "note")
 
-fig.caption("Caching shrinks the repeated prefix; it never shrinks the wait for the slowest worker.")
+fig.caption("Caching shrinks the repeated prefix. The slowest worker still sets the clock.")
 fig.write()

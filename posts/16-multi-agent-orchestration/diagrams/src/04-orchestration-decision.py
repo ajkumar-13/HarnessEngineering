@@ -17,12 +17,12 @@ from figkit import Box, Figure  # noqa: E402
 
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
-for phrase in ("the subtasks are genuinely independent, the context fragmentation is acceptable, and the gain covers "
-               "the coordination cost",
-               "A \"no\" to any one of them sends the design back to one agent with sub-tasks",
-               "Keep writes single-threaded unless the machinery of",
-               "settle the partial-failure policy in the same design session that chooses the topology",
-               "Isolation is the one exception that skips the gates entirely"):
+for phrase in ("the subtasks are independent, each worker can do without the rest of the context, and the gain covers "
+               "the coordination tax",
+               "One \"no\" sends you back to a single agent with sub-tasks",
+               "Keep one writer, unless you have the machinery of",
+               "settle the failure policy before the first worker starts",
+               "Isolation skips the gates"):
     assert phrase in BODY, phrase
 
 fig = Figure(

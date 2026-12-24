@@ -137,7 +137,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="695">The prefix is paid per call; the clock waits for the slowest</text>
-<text x="40" y="76" class="t-subtitle" data-w="753">Read fan-out, computed by fan_out.py at Claude Sonnet 4.6 rates (Anthropic, October 2026); illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="690">Read fan-out, computed by fan_out.py at Claude Sonnet 4.6 rates (December 2026); illustrative.</text>
 <text x="40" y="128" class="t-head" data-w="213">Input, in input-rate tokens</text>
 <g data-grid="skip">
 <rect x="200" y="160" width="13.42" height="32" class="f-rule" data-fit="skip"/>
@@ -214,5 +214,5 @@
 <text x="872" y="424" text-anchor="middle" class="t-tick" data-w="23">120</text>
 <path d="M600,144 L600,400" class="s-ink-muted w1 nofill"/>
 <text x="600" y="452" class="t-note" data-w="316">seconds; one agent runs the four pieces in turn</text>
-<text x="40" y="504" class="t-note" data-w="560">Caching shrinks the repeated prefix; it never shrinks the wait for the slowest worker.</text>
+<text x="40" y="504" class="t-note" data-w="503">Caching shrinks the repeated prefix. The slowest worker still sets the clock.</text>
 </svg>

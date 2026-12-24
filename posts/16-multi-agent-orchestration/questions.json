@@ -17,38 +17,38 @@
         "harness-vs-orchestrator"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Which of these arrangements is orchestration rather than a single harness?",
+      "updated": "2026-12-24",
+      "prompt": "Four systems in one company. Which one is orchestration, and not a single harness?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A planner, a generator and an evaluator, each with its own context, working towards one task's definition of done",
+          "text": "A translation agent asks a second model to mark its draft, and revises until the draft passes",
           "correct": false,
-          "feedback": "Three roles serving one owning loop and one definition of done are still one harness, however many contexts they use."
+          "feedback": "Two models, one task: the second call serves the same translation, so this is a harness with a judge."
         },
         {
           "key": "b",
-          "text": "One agent that calls a second model to grade its own draft",
+          "text": "A support agent lets a helper search the manual, and then writes the reply itself",
           "correct": false,
-          "feedback": "An extra model call in service of one task is still a harness; the grader owns no task of its own."
+          "feedback": "One loop owns the task. A helper that returns a result does not change that."
         },
         {
           "key": "c",
-          "text": "Several agents that each own a different task and coordinate through files in one repository",
+          "text": "Five agents take tickets of their own from one folder and put the finished ones into another",
           "correct": true,
-          "feedback": "Correct. Agents that own their own tasks and are coordinated as units are orchestration."
+          "feedback": "Correct. Each agent owns a task, and the folder coordinates them."
         },
         {
           "key": "d",
-          "text": "One agent that spawns a research helper and uses the helper's structured result",
+          "text": "One agent designs a form, one builds it, and one tests it against the same list of requirements",
           "correct": false,
-          "feedback": "A sub-agent inside one harness is still the single-agent shape, because one loop owns the task."
+          "feedback": "Three roles with one definition of done are still one harness."
         }
       ],
-      "explanation": "The line is ownership: extra model calls or helpers in service of one task are a harness, and agents that own their own tasks, coordinated one level up, are orchestration.",
+      "explanation": "Ask who owns a task. In three of the systems, everything serves one task, however many models take part. Only the agents with tickets of their own have to be coordinated as units.",
       "hints": [
-        "Ask who owns the task in each arrangement."
+        "Count the tasks, not the models."
       ]
     },
     {
@@ -66,46 +66,46 @@
         "control-flow"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Match each topology to who writes its control flow. One description on the right fits none of them.",
+      "updated": "2026-12-24",
+      "prompt": "Who writes the control flow in each of these systems? One answer on the right fits none of them.",
       "left": [
         {
           "key": "a",
-          "text": "Single agent"
+          "text": "An agent gets a broken build and works out for itself what to look at next"
         },
         {
           "key": "b",
-          "text": "Pipeline"
+          "text": "One agent reads an invoice, a second checks it and a third books it, always in this order"
         },
         {
           "key": "c",
-          "text": "Orchestrator-worker whose lead chooses the split"
+          "text": "Code asks a model to divide a research question, starts one worker for each part, and merges the answers"
         },
         {
           "key": "d",
-          "text": "Swarm"
+          "text": "Six equal agents pick up work from a shared folder"
         }
       ],
       "right": [
         {
           "key": "a",
-          "text": "The model, inside one owning loop"
+          "text": "A model, one step at a time"
         },
         {
           "key": "b",
-          "text": "The engineer, fixed at design time"
+          "text": "The engineer, completely, before the run"
         },
         {
           "key": "c",
-          "text": "The engineer writes dispatch and merge; the lead model chooses the split"
+          "text": "The engineer, except for how the work is divided"
         },
         {
           "key": "d",
-          "text": "Nobody centrally; the shared repository coordinates"
+          "text": "Nobody in particular; the shared files coordinate"
         },
         {
           "key": "e",
-          "text": "A human approver, who picks every next step"
+          "text": "A person, who approves each next step"
         }
       ],
       "answer": {
@@ -114,10 +114,10 @@
         "c": "c",
         "d": "d"
       },
-      "explanation": "A single agent's model chooses each next step inside its own loop; a pipeline's order is fixed by the engineer; an orchestrator-worker with a splitting lead mixes the two, fixed dispatch and merge code around a split the model picks; a swarm has no central author at all. No topology hands every step to a human approver.",
+      "explanation": "The first system is a single agent whose model picks each step. The second is a pipeline, and its order was fixed before it ran. In the third, the code around the split is fixed and only the split comes from a model. The fourth is a swarm. In none of them does a person choose every step.",
       "hints": [
-        "Separate the code paths someone wrote in advance from the choices made at run time.",
-        "In which shape is there no central author at all?"
+        "What was decided before the run started, and what during it?",
+        "In which system is nobody in charge?"
       ]
     },
     {
@@ -135,39 +135,39 @@
         "building-effective-agents"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "In Anthropic's \"Building effective agents\" (December 2024), how is the orchestrator-workers pattern classified, and why?",
+      "updated": "2026-12-24",
+      "prompt": "A lead model divides each question into parts. Fixed code starts one worker for each part, waits, and merges once. In the terms of \"Building effective agents\", this is a workflow. Which change would turn it into an agent?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "As an agent, because a model decides at run time how the task is split among the workers",
+          "text": "The workers run on a stronger model than before, and think for longer",
           "correct": false,
-          "feedback": "The article lists orchestrator-workers among its workflows; a model choosing the split does not by itself hand over the control flow."
+          "feedback": "The path through the code stays the same. A stronger model does each step better, and does not choose the steps."
         },
         {
           "key": "b",
-          "text": "As a workflow whose subtasks are not pre-defined but determined by the orchestrator from the input",
+          "text": "The lead reads the answers and decides whether to send out more workers, and when to stop",
           "correct": true,
-          "feedback": "Correct. The dispatch and merge are fixed code paths; what varies is the split, which the orchestrator decides per input."
+          "feedback": "Correct. Now a model directs the process itself, and the number of rounds is no longer written in code."
         },
         {
           "key": "c",
-          "text": "As the same pattern as parallelization, since both run subtasks at once",
+          "text": "The number of workers rises from four to forty",
           "correct": false,
-          "feedback": "The article separates them: parallelization's subtasks are pre-defined, orchestrator-workers' are decided at run time."
+          "feedback": "More workers on the same path are still a workflow."
         },
         {
           "key": "d",
-          "text": "As a swarm, because the workers coordinate with one another rather than through a central model",
+          "text": "The workers run one after another instead of at the same time",
           "correct": false,
-          "feedback": "In orchestrator-workers the workers report to a central model; the article has no swarm pattern."
+          "feedback": "That changes the timing. The code still decides what runs next."
         }
       ],
-      "explanation": "The article files orchestrator-workers among workflows and names its difference from parallelization: subtasks \"aren't pre-defined, but determined by the orchestrator based on the specific input\". A lead that also decides, round after round, whether to re-plan has taken over the control flow, which is the article's definition of an agent.",
+      "explanation": "The article separates predefined code paths from a model that directs its own process. As long as the code runs the same path, the system is a workflow, even if a model chooses the split. It becomes an agent when a model decides whether and how to go on.",
       "hints": [
-        "The article has two categories, workflows and agents, and lists five workflow patterns.",
-        "What differs between parallelization and orchestrator-workers?"
+        "What is fixed in this system, and what is not?",
+        "A better model or a larger team still follows the same path."
       ]
     },
     {
@@ -181,21 +181,21 @@
       "section": "3",
       "est_minutes": 2,
       "tags": [
-        "implicit-decisions",
-        "flappy-bird"
+        "implicit-decisions"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "In Cognition's Flappy Bird example, a clone of the game is split between two subagents, one building the background and one the bird. Even when each is also given the original task, the two pieces can come back in completely different visual styles. Why?",
+      "updated": "2026-12-24",
+      "prompt": "Two agents write for the same museum, one the wall panels and one the audio guide. Both have the complete brief, and both texts are good. On the wall a ship is \"c. 1720\", and in the headphones it is \"from the early eighteenth century\". The wall says \"you\", and the audio guide says \"the visitor\". What do we call choices of this kind, and why did neither agent avoid the clash?",
       "answer": {
-        "model": "Every action carries implicit decisions, such as an art style, that the subtasks never stated; the two subagents made those decisions independently, without seeing each other's work, so the pieces conflicted only when they were combined.",
+        "model": "They are implicit decisions, choices that nobody had written down. Each agent made them on its own and could not see what the other had chosen.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(random\\w*|chance|luck|mario)\\b)(?![\\s\\S]*\\b(mistook|misread|misunderstood|misinterpreted)\\s+(its|the|their|a|his|her)\\s+(sub-?)?task)(?![\\s\\S]*\\b(decision|choice|style)s?\\s+(was|were)\\s+(\\w+\\s+){0,1}shared\\b)(?![\\s\\S]*\\bnot\\s+(because\\s+of|due\\s+to|caused\\s+by)\\s+((any|a|the|their)\\s+)?(\\w+\\s+){0,1}(decision|choice)s?\\b)(?![\\s\\S]*\\bsame\\s+(\\w+\\s+){0,1}(decision|choice)s?\\b)(?!\\s*[\\w.-]+(\\s*,\\s*[\\w.-]+)+\\s*\\.?\\s*$)(?=(?:\\S+\\s+){4})(?![\\s\\S]*\\b(no|nothing|never|did ?n[o']t|do ?n[o']t|does ?n[o']t|were ?n[o']t|was ?n[o']t|not)\\s+(\\w+\\s+){0,2}(conflict|clash|contradict|differ|disagree|mismatch)\\w*)(?![\\s\\S]*\\b(were|was|are|is)\\s+(fully\\s+|perfectly\\s+)?(compatible|consistent)\\b)(?=[\\s\\S]*\\b(decision|decided|decide|choice|chose|choose|assum\\w*|style|convention|look|art|design)\\w*)(?=[\\s\\S]*\\b(conflict\\w*|incompatib\\w*|inconsisten\\w*|clash\\w*|mismatch\\w*|disagree\\w*|differ\\w*|contradict\\w*|did ?n[o']t (fit|match)|do ?n[o']t (fit|match)|not (fit|match)\\w*)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=(?:\\S+\\s+){4})(?![\\s\\S]*\\b(not|no|never|isn['’]?t|aren['’]?t|weren['’]?t|wasn['’]?t)\\s+(an?\\s+|any\\s+|the\\s+|really\\s+)*(implicit|implied|unwritten|unstated|unspoken|undocumented|tacit|hidden|silent)\\b)(?![\\s\\S]*(?<!not )(?<!not an )(?<!than )(?<!never )\\bexplicit(ly)?\\s+(made\\s+)?(decisions?|choices?|assumptions?|conventions?|preferences?)\\b)(?![\\s\\S]*\\b(random\\w*|luck|careless\\w*|lazy|misread|misunder\\w*|hallucinat\\w*|bugs?|weak|older|bad|good english|instructions?|too (weak|small|stupid))\\b)(?![\\s\\S]*\\b(both|each|they|agents)\\s+(agents\\s+)?(could|can|did)\\s+(clearly\\s+)?(see|read|know|talk|agree)\\b)(?![\\s\\S]*\\b(both|each|they|agents)\\s+(agents?\\s+)?(saw|knew|read|had seen|had read)\\s+(each other|what|the other))(?![\\s\\S]*\\b(not|n['’]?t|never|without|neither)\\s+(\\w+\\s+){0,3}(read|reading|see|seen|know|knew|knowing|told|given|get|got|have|had)\\s+(about\\s+)?(the\\s+|their\\s+|its\\s+|a\\s+)*((full|complete|whole)\\s+)?(brief|tasks?|subject|dates?|ship|job)\\b(?!\\s+(was|left|had|did|does|said|format)))(?![\\s\\S]*\\bbrief\\s+(was|is|were)\\s+(incomplete|wrong|missing|not complete|too short|unclear)\\b)(?![\\s\\S]*\\b(no one|nobody|neither|not)\\s+(\\w+\\s+)?(have|has)\\s+avoid\\w*)(?![\\s\\S]*\\b(could|can)\\s+(never|not)\\s+(have\\s+)?(be|been)\\s+avoid\\w*)(?![\\s\\S]*\\bnever\\s+(made|took|happen|occur|arise)\\w*\\b)(?=[\\s\\S]*\\b(implicit|implied|unwritten|unstated|unspoken|undocumented|tacit|hidden|silent)\\b)(?=[\\s\\S]*\\b(decisions?|choices?|assumptions?|conventions?|preferences?)\\b|[\\s\\S]*\\b(are|were|is|was|be|re)\\s+(implicit|implied|unwritten|unstated|unspoken|undocumented|tacit|hidden|silent)\\b)(?=[\\s\\S]*(\\b(not|cannot|never|neither|nobody|none|without|no one|no)\\b|n['’]?t\\b)\\s+(\\w+['’]?\\w*\\s+){0,5}?(see|saw|seeing|seen|know|knew|knows|knowing|knowledge|aware|told|agreed?|agreeing|talk\\w*|ask\\w*|compar\\w*|notic\\w*|realis\\w*|realiz\\w*|shar\\w*|coordinat\\w*|check\\w*|discuss\\w*|communicat\\w*)\\b|[\\s\\S]*\\b(alone|independently|separate|separately|in isolation|isolated|on (its|their|her|his) own|by (itself|themselves)|for (itself|themselves)|unaware|only its own|own (context|window))\\b|[\\s\\S]*(\\b(not|never|nobody|no one|nowhere|neither|none)\\b|n['’]?t\\b)\\s+(\\w+\\s+){0,5}?(written|wrote|write|writes|stated|state|mention\\w*|say|said|says|specif\\w*|cover\\w*|record\\w*|settled?|fixed|define\\w*|spelled|spelt)\\b|[\\s\\S]*\\bbrief\\s+(\\w+\\s+){0,3}(silent|open|nothing|gap)\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "Sharing the task fixes a misread subtask, not the unwritten choices: each subagent made reasonable decisions about style without seeing the other's, and the incompatibility surfaced only when the pieces met. \"Actions carry implicit decisions, and conflicting decisions carry bad results.\"",
+      "explanation": "These are implicit decisions. The brief did not mention them, so each agent made them alone and sensibly, and could not see what the other had chosen. A complete brief prevents misunderstandings about the task. It does not cover a choice that nobody foresaw.",
       "hints": [
-        "What did each subagent decide that its subtask never mentioned?"
+        "Did the brief say anything about dates or about how to address the visitor?",
+        "What did each agent know about the other's text?"
       ]
     },
     {
@@ -213,38 +213,38 @@
         "cognition-2026"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Walden Yan's April 2026 revision of \"Don't Build Multi-Agents\" narrows the single-agent default rather than retracting it. Which design does the revision permit?",
+      "updated": "2026-12-24",
+      "prompt": "A team has to change a large program and wants to follow the position that Walden Yan published in April 2026. Which plan fits it?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "A manager splits the work, children execute, the manager synthesises, and one agent writes",
+          "text": "One agent makes all the changes; two others read the code and tell it what they find",
           "correct": true,
-          "feedback": "Correct. Map-reduce-and-manage with one writer is the shape the revision says works today."
+          "feedback": "Correct. The others contribute intelligence, and one agent writes."
         },
         {
           "key": "b",
-          "text": "An unstructured swarm of agents negotiating with each other over a shared codebase",
+          "text": "Four agents change the code at the same time, and a vote settles their conflicts",
           "correct": false,
-          "feedback": "The revision calls the unstructured-swarm approach \"mostly a distraction\"."
+          "feedback": "That is parallel writing, and a vote sees only the conflicts that somebody has noticed."
         },
         {
           "key": "c",
-          "text": "Several agents writing the same files in parallel, reconciled by a merge at the end",
+          "text": "Ten agents without a lead agree among themselves who changes what",
           "correct": false,
-          "feedback": "Parallel writers are exactly what the revision still refuses; writes stay single-threaded."
+          "feedback": "This is close to what the article calls \"mostly a distraction\": agents that negotiate with each other."
         },
         {
           "key": "d",
-          "text": "Nothing beyond a single agent, because the 2025 argument against multi-agent systems stands unchanged",
+          "text": "One agent does everything, and no second agent may even read the code",
           "correct": false,
-          "feedback": "The revision was written after Cognition deployed multi-agent systems, and it narrows the rule to one writer rather than one agent."
+          "feedback": "That is stricter than the 2026 position, which welcomes reviewers and advisers."
         }
       ],
-      "explanation": "The revised rule is one writer always, not one agent always: additional agents may \"contribute intelligence rather than actions\", a clean-context reviewer or a stronger model consulted for a second opinion, while writes stay single-threaded.",
+      "explanation": "The 2026 position is one writer, and not one agent. Others may read, review and advise, as long as the changes come from one place.",
       "hints": [
-        "The revision distinguishes agents that contribute intelligence from agents that act."
+        "What may the additional agents contribute?"
       ]
     },
     {
@@ -262,38 +262,38 @@
         "write-fan-out"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Which of these fan-outs is nearly free to parallelise?",
+      "updated": "2026-12-24",
+      "prompt": "Five agents share a job. In which case can you simply put their results together?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Four agents each counting the error codes in a different log file",
+          "text": "Each counts the spelling mistakes in a different chapter",
           "correct": true,
-          "feedback": "Correct. Each reads its own slice and returns an independent result; there is nothing to reconcile."
+          "feedback": "Correct. Each result is about its own chapter, and the total is a sum."
         },
         {
           "key": "b",
-          "text": "Four agents each adding a feature's settings to one shared configuration file",
+          "text": "Each rewrites a different chapter of one novel in a livelier style",
           "correct": false,
-          "feedback": "Each writer makes decisions the others may contradict, so their edits must be reconciled."
+          "feedback": "Five writers will find five different styles, and the reader notices at every chapter."
         },
         {
           "key": "c",
-          "text": "Four agents each refactoring a different function of one module that shares helpers",
+          "text": "Each renames the functions in a different folder of one program",
           "correct": false,
-          "feedback": "Writes to code that shares helpers and conventions have to agree, so this is a write fan-out."
+          "feedback": "The folders call each other's functions, so the new names have to agree."
         },
         {
           "key": "d",
-          "text": "Four agents each editing a different section of one design document",
+          "text": "Each reads the same three reports and decides whether the supplier can stay",
           "correct": false,
-          "feedback": "One artefact edited by several writers needs consistent terms and decisions across sections."
+          "feedback": "They only read, but all five judge the same question and can come to different verdicts."
         }
       ],
-      "explanation": "Agents that only read make no decisions that have to agree with each other: their outputs are independent by construction. Every fan-out that writes to shared material is a design problem.",
+      "explanation": "The spelling mistakes of one chapter have nothing to do with those of another. The other jobs need agreement: on a style, on names, or on one verdict. The last one shows that reading alone does not make a job independent.",
       "hints": [
-        "Which task produces results that never have to agree with each other?"
+        "In which case could two results never contradict each other?"
       ]
     },
     {
@@ -311,18 +311,18 @@
         "merge"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A write fan-out finishes and the lead's key-level merge of the workers' edits reports zero conflicts. Why is that not evidence that the workers agreed?",
+      "updated": "2026-12-24",
+      "prompt": "Two agents plan a wedding in one shared table. One writes `dinner_starts = 19:00`, the other `kitchen_ready_by = 20:30`. The merge compares entries by name and reports no conflict. Why does it miss this one?",
       "answer": {
-        "model": "A key-level merge only catches one key written twice with different values. Workers can encode the same decision under different keys or in different units, such as one session lifetime in seconds and another in minutes; those edits merge cleanly and still disagree in meaning.",
+        "model": "The two entries have different names, so the merge never compares them. It does not know what they mean, and that dinner would start before the kitchen is ready.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(can ?not|can't|cannot|never|could ?n[o']t)\\s+(\\w+\\s+){0,2}(disagree|contradict|conflict)\\w*)(?![\\s\\S]*\\b(there\\s+is|there's|there\\s+was|is|was)\\s+no\\s+(real\\s+|actual\\s+)?(disagreement|contradiction)\\b)(?!\\s*[\\w.-]+(\\s*,\\s*[\\w.-]+)+\\s*\\.?\\s*$)(?=(?:\\S+\\s+){4})(?![\\s\\S]*\\b(it|this|that|zero conflicts?|the merge|a clean merge)\\s+(proves|shows|means|guarantees|confirms)\\s+(that\\s+)?(they|the workers|the agents|everyone|all)\\s+(all\\s+)?agree)(?![\\s\\S]*\\b(always|definitely)\\s+agreed?\\b)(?=[\\s\\S]*\\b(different|separate|two|another|other|own|distinct|renamed)\\s+(\\w+\\s+){0,2}(keys?|names?|fields?|units?|settings?|places?|files?|entries)\\b|[\\s\\S]*\\bsame\\s+(\\w+\\s+){0,2}(decision|concept|setting|meaning|thing|value|choice|idea|quantity)\\b)(?=[\\s\\S]*\\b(meaning\\w*|means?|semantic\\w*|disagree\\w*|contradict\\w*|inconsisten\\w*|incompatib\\w*|conflict\\w*|units?|differ(s|ed)?|different\\s+(\\w+\\s+){0,2}(things?|values?|meanings?|numbers?|durations?|lifetimes?))\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=(?:\\S+\\s+){3})(?![\\s\\S]*\\b(there\\s+is|there['’]?s|there\\s+was|is|was|has|have|had)\\s+(no|not a|not any)\\s+(real\\s+|actual\\s+|true\\s+)?(disagreement|contradiction|conflict|clash|problem)\\b(?!\\s+(of|between|in|on|for)?\\s*(the\\s+)?(names?|keys?|labels?)))(?![\\s\\S]*\\b(entries|agents|times|plans|they|two|both|values)\\s+(do\\s+|really\\s+|actually\\s+|all\\s+)*(agree|match|fit together|are (compatible|consistent))\\b)(?![\\s\\S]*\\b(entries|times|plans|they|values|names)\\s+(do not|don['’]?t|did not|never)\\s+(really\\s+|actually\\s+)?(contradict|conflict|clash|disagree)\\b)(?![\\s\\S]*\\bmean (two )?different things\\b)(?![\\s\\S]*\\b(?<!not )(?<!never )(compares?|checks?|looks? at|reads?|understands?|knows?)\\s+(only\\s+|just\\s+)?(the\\s+)?(meanings?|sense)\\b)(?![\\s\\S]*\\b(does not|doesn['’]?t|did not|never|not)\\s+(check|compare|depend on|look at|use|read|see|consider)\\s+(the\\s+)?(names?|keys?|labels?)\\b)(?![\\s\\S]*\\b(names?|keys?|labels?)\\s+(are|were|is|was)\\s+(both\\s+|exactly\\s+)?(the\\s+)?(same|identical|equal|too|missing|wrong|misspel\\w*)\\b)(?![\\s\\S]*\\b(wrote|write|writes|used|use|have|has|chose|share|under)\\s+(\\w+\\s+)?the same\\s+(names?|keys?|labels?|fields?)\\b)(?![\\s\\S]*\\b(names?|keys?|labels?)\\s+(conflict|clash|contradict|collide)\\b(?!\\s+in (meaning|sense)))(?![\\s\\S]*\\b(overwr\\w*|overwritten|broken|bugs?|crash\\w*|too (long|short|old)|skips?|ran|formats?|before the (second|other) agent|random\\w*|luck)\\b)(?![\\s\\S]*\\b(fault of|mistake|ignores?\\s+(the\\s+)?names?)\\b)(?=[\\s\\S]*\\b(names?|keys?|labels?|fields?(\\s+names?)?|entry|entries|field names?|key names?)\\b)(?=[\\s\\S]*\\b(different\\w*|differs?|distinct|unrelated|separate|dissimilar|unequal|two\\s+(keys|names|labels|fields|unrelated))\\b|[\\s\\S]*(\\bnot|n['’]?t)\\s+(\\w+\\s+){0,3}(the same|identical|share|equal|match)\\b|[\\s\\S]*\\bno\\s+(name|key|label|field|entry)\\s+(\\w+\\s+){0,3}(twice|two|both|same)\\b|[\\s\\S]*\\b(only|just|by|at|on)\\s+(\\w+\\s+){0,3}(names?|keys?|labels?)(\\s+\\w+)?(\\s+only)?,?\\s+(and\\s+)?(not|never|has no|has no idea|no idea)\\b|[\\s\\S]*\\b(meaning|sense)\\b,?\\s+(and\\s+)?not\\s+(\\w+\\s+){0,3}(names?|keys?|labels?)\\b|[\\s\\S]*\\b(names?|keys?|labels?),?\\s+(and\\s+)?not\\s+(\\w+\\s+){0,3}(meanings?|sense|content|contents|values?|times?)\\b|[\\s\\S]*\\bonly\\s+(compares?|checks?|looks? at|sees?|matches)\\s+(the\\s+)?(names?|keys?|labels?)\\b[\\s\\S]*(\\bnot|n['’]?t|\\bnever|\\bno)\\s+(\\w+\\s+){0,3}(meanings?|mean|sense)\\b)[\\s\\S]*\\S"
         ]
       },
-      "explanation": "In the post's run two shared keys were written twice and the merge saw them, but the session lifetime came back as `http.session_ttl_s = 3600` and `cache.session_minutes = 30`, an hour against half an hour under different keys, which merged without complaint. The costly disagreement is the one that merges cleanly.",
+      "explanation": "The merge looks for one name with two values. Here there are two names, so it has nothing to compare. That the guests would sit down an hour and a half before the kitchen is ready is a matter of meaning, and the merge knows nothing about dinners.",
       "hints": [
-        "What exactly does a key-level merge compare?",
-        "Could one decision be written down under two different keys?"
+        "What would the merge have to find in order to report a conflict?",
+        "Read the two entries as a guest."
       ]
     },
     {
@@ -340,18 +340,18 @@
         "coordination-tax"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A lead and four workers make six calls, and each starts with the same 2,000-token prefix of system prompt and tool schemas. The lead's first call writes the prefix to the cache at 1.25 times the input rate; the other five calls are sent after that response begins and read it at 0.1 times. How many input-rate tokens does the prefix cost across the six calls?",
+      "updated": "2026-12-24",
+      "prompt": "On Claude Sonnet 4.6, a lead and four workers make six calls. Each call starts with the same 2,000 tokens of system prompt and tool descriptions. The lead's first call stores them in the cache at 1.25 times the input price. The other five calls start later and read them at 0.1 times. How many tokens at the normal input price does this prefix cost in all?",
       "answer": {
         "value": 3500,
         "tolerance": 50,
         "unit": "tokens"
       },
       "precision_note": "$2{,}000 \\times 1.25 + 5 \\times 2{,}000 \\times 0.1 = 2{,}500 + 1{,}000 = 3{,}500$, the cached-prefix term of snippets/fan_out.py (Bill.dollars). Uncached is $6 \\times 2{,}000 = 12{,}000$; billing the write at 1 times gives 3,000; six reads give 1,200.",
-      "explanation": "One write at 1.25 times and five reads at 0.1 times: 2,500 plus 1,000 is 3,500 input-rate tokens, against 12,000 if every call paid the prefix in full. Caching shrinks the repeated prefix; it does not remove it.",
+      "explanation": "One write at 1.25 times is 2,500, and five reads at 0.1 times are 1,000. That makes 3,500, against 12,000 if every call paid the full price.",
       "hints": [
-        "Count the write and the reads separately.",
-        "One call pays 1.25 times the prefix; five pay 0.1 times it."
+        "Work out the write and the reads separately.",
+        "One call pays 1.25 times the prefix, and five calls pay 0.1 times."
       ]
     },
     {
@@ -369,18 +369,18 @@
         "slowest-worker"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "An illustrative fan-out: the lead plans for 8 seconds, four workers run in parallel for 20, 25, 30 and 120 seconds, and the lead merges for 6 seconds. One agent would do the same four pieces in sequence, with no planning or merging. What speed-up does the fan-out buy over the single agent? Give the ratio to two decimal places.",
+      "updated": "2026-12-24",
+      "prompt": "A lead plans for 8 seconds. Four workers then run at the same time, for 20, 25, 30 and 120 seconds, and the lead merges for 6 seconds. One agent would do the four pieces one after another, without planning or merging. How many times as fast is the team? Give two decimal places.",
       "answer": {
         "value": 1.46,
         "tolerance": 0.01,
         "unit": "times"
       },
       "precision_note": "Single agent $20 + 25 + 30 + 120 = 195$ s; fan-out $8 + \\max(20, 25, 30, 120) + 6 = 134$ s; $195 / 134 = 1.455$, which rounds to 1.46 (1.45 is also accepted). Leaving out the lead's calls gives $195/120 = 1.63$; the mean worker time gives about 3.1. The latency model of snippets/fan_out.py.",
-      "explanation": "Parallelism gives the maximum, not the mean, and the lead's own calls add to it: 8 plus 120 plus 6 is 134 seconds against 195 in sequence, a speed-up of about 1.46 times from four workers.",
+      "explanation": "The team needs 8 + 120 + 6 = 134 seconds, and one agent 195. That is 1.46 times as fast, with four workers.",
       "hints": [
-        "The parallel part takes as long as its slowest worker.",
-        "Add the lead's planning and merging to that maximum."
+        "How long does the parallel part take?",
+        "Do not forget the lead's own two calls."
       ]
     },
     {
@@ -398,46 +398,18 @@
         "concurrency"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "The lead's planning call and the four workers, each with the same 2,000-token prefix marked for caching, are dispatched at the same instant instead of the workers waiting for the lead's first response; the merge call goes out after every worker has returned. A cache entry only becomes available after the first response begins, a request that misses at its breakpoint pays a fresh cache write at 1.25 times the input rate, and a hit reads at 0.1 times. How many input-rate tokens does the prefix cost across the six calls?",
+      "updated": "2026-12-24",
+      "prompt": "The same six calls with a prefix of 2,000 tokens. This time the lead's first call and the four workers all start in the same instant, and only the merge comes later. An entry can be read only once the first response has started. A call that finds no entry stores the prefix again at 1.25 times the input price, and a call that finds one reads it at 0.1 times. How many tokens at the normal input price does the prefix cost now?",
       "answer": {
         "value": 12700,
         "tolerance": 50,
         "unit": "tokens"
       },
-      "precision_note": "The five simultaneous calls all miss and write: $5 \\times 2{,}000 \\times 1.25 = 12{,}500$; the merge, sent after the workers return, reads: $2{,}000 \\times 0.1 = 200$; total $12{,}700$, against $12{,}000$ with no caching and $3{,}500$ when the workers wait for the first response (Anthropic, \"Prompt caching\", consulted October 2026). Counting the merge as a write too gives 15,000.",
-      "explanation": "None of the five simultaneous calls can read an entry that does not yet exist, so all five pay the write premium, and only the merge, sent after the workers return, reads it: 12,700 input-rate tokens, more than not caching at all. The ordering, not the breakpoint, earns the discount.",
+      "precision_note": "The five simultaneous calls all miss and write: $5 \\times 2{,}000 \\times 1.25 = 12{,}500$; the merge, sent after the workers return, reads: $2{,}000 \\times 0.1 = 200$; total $12{,}700$, against $12{,}000$ with no caching and $3{,}500$ when the workers wait for the first response (Anthropic, \"Prompt caching\", checked 24 December 2026). Counting the merge as a write too gives 15,000.",
+      "explanation": "All five early calls find nothing and pay for a write: 5 times 2,500 is 12,500. Only the merge reads, for 200. The total of 12,700 is more than the 12,000 without any cache.",
       "hints": [
-        "Can any of the simultaneous calls find the prefix already cached? Can the merge?",
-        "What does a request pay when it misses at its breakpoint?"
-      ]
-    },
-    {
-      "id": "hrn-016-q11",
-      "type": "code",
-      "track": "run",
-      "difficulty": 3,
-      "outcomes": [
-        "o4"
-      ],
-      "section": "8",
-      "est_minutes": 15,
-      "tags": [
-        "partial-failure-policy"
-      ],
-      "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "`settle` is the step where a lead decides what to do with a partial result set, but as written it synthesises whatever came back and never mentions the hole. Fix it. With no failures, return the results and `None` under any known policy. `\"fail\"` raises `RuntimeError`. `\"retry_then_degrade\"` retries each failed subtask once with `retry(subtask)`, keeps every recovered `(subtask, value)` pair, and returns the note `\"MISSING: \"` followed by the still-failed subtasks, sorted and joined with `\", \"`, or `None` when all recovered. `\"escalate\"` retries nothing and returns the results with `\"ESCALATED: \"` and the failed subtasks, sorted. Any other policy raises `ValueError`, even when nothing failed. Do not modify the caller's `results` list.",
-      "kind": "fix",
-      "language": "python",
-      "starter": "def settle(results, failures, policy, retry):\n    \"\"\"Decide what a lead does with a partial result set.\n\n    results  -- list of (subtask, value) pairs that came back\n    failures -- list of subtask names whose worker raised\n    policy   -- \"fail\", \"retry_then_degrade\" or \"escalate\", chosen before the fan-out\n    retry    -- retry(subtask) runs that subtask's worker once more; it returns a value or raises\n\n    Returns (kept, note): the (subtask, value) pairs to synthesise from, and a note for the answer (or None).\n    \"\"\"\n    return results, None                     # synthesise anyway: the hole is never mentioned\n",
-      "solution": "def settle(results, failures, policy, retry):\n    \"\"\"Decide what a lead does with a partial result set.\n\n    results  -- list of (subtask, value) pairs that came back\n    failures -- list of subtask names whose worker raised\n    policy   -- \"fail\", \"retry_then_degrade\" or \"escalate\", chosen before the fan-out\n    retry    -- retry(subtask) runs that subtask's worker once more; it returns a value or raises\n\n    Returns (kept, note): the (subtask, value) pairs to synthesise from, and a note for the answer (or None).\n    \"\"\"\n    if policy not in (\"fail\", \"retry_then_degrade\", \"escalate\"):\n        raise ValueError(f\"unknown partial-failure policy {policy!r}\")\n    if not failures:\n        return list(results), None\n    if policy == \"fail\":\n        raise RuntimeError(f\"{len(failures)} of {len(results) + len(failures)} subtasks failed\")\n    if policy == \"escalate\":\n        return list(results), \"ESCALATED: \" + \", \".join(sorted(failures))\n    kept, missing = list(results), []\n    for subtask in failures:\n        try:\n            kept.append((subtask, retry(subtask)))\n        except Exception:\n            missing.append(subtask)\n    return kept, (\"MISSING: \" + \", \".join(sorted(missing))) if missing else None\n",
-      "tests": "calls = []\n\n\ndef make_retry(fixable):\n    def retry(subtask):\n        calls.append(subtask)\n        if subtask in fixable:\n            return \"ok:\" + subtask\n        raise TimeoutError(subtask)\n    return retry\n\n\ngot = [(\"a\", 1), (\"c\", 3)]\n\n# no failure: every policy keeps everything and says nothing\nfor policy in (\"fail\", \"retry_then_degrade\", \"escalate\"):\n    calls.clear()\n    kept, note = settle(got, [], policy, make_retry(set()))\n    assert sorted(kept) == got and note is None, (policy, kept, note)\n    assert calls == [], f\"{policy}: nothing failed, so nothing should be retried\"\n\n# fail: a missing slice makes the answer wrong, so the run stops loudly\ntry:\n    settle(got, [\"b\"], \"fail\", make_retry({\"b\"}))\n    raise AssertionError(\"fail policy returned instead of raising\")\nexcept RuntimeError:\n    pass\n\n# retry, then degrade: one retry each; recovered values kept; the rest named, sorted\ncalls.clear()\nkept, note = settle(got, [\"e\", \"b\", \"d\"], \"retry_then_degrade\", make_retry({\"b\"}))\nassert sorted(kept) == [(\"a\", 1), (\"b\", \"ok:b\"), (\"c\", 3)], kept\nassert note == \"MISSING: d, e\", note\nassert sorted(calls) == [\"b\", \"d\", \"e\"], f\"each failed subtask is retried exactly once, got {calls}\"\n\n# retry clears everything: no gap, so no note\ncalls.clear()\nkept, note = settle(got, [\"b\"], \"retry_then_degrade\", make_retry({\"b\"}))\nassert note is None and sorted(kept) == [(\"a\", 1), (\"b\", \"ok:b\"), (\"c\", 3)], (kept, note)\n\n# escalate: the hole goes to a person; nothing is retried behind their back\ncalls.clear()\nkept, note = settle(got, [\"d\", \"b\"], \"escalate\", make_retry({\"b\", \"d\"}))\nassert sorted(kept) == got and note == \"ESCALATED: b, d\", (kept, note)\nassert calls == [], \"escalation must not spend a retry\"\n\n# a typo in the policy is a design error, not a silent default\nfor bad in (\"\", \"retry\", \"synthesise_anyway\"):\n    try:\n        settle(got, [\"b\"], bad, make_retry({\"b\"}))\n        raise AssertionError(f\"unknown policy {bad!r} was accepted\")\n    except ValueError:\n        pass\ntry:\n    settle(got, [], \"retry\", make_retry(set()))\n    raise AssertionError(\"an unknown policy is accepted when nothing failed\")\nexcept ValueError:\n    pass\n\n# the caller's list is not mutated\nbefore = list(got)\nsettle(got, [\"b\"], \"retry_then_degrade\", make_retry({\"b\"}))\nassert got == before, \"settle must not append to the caller's results list\"\nprint(\"all tests passed\")\n",
-      "explanation": "The policy is chosen before the fan-out, so `settle` applies it rather than improvising: fail loudly when the slices are jointly necessary, retry once and then mark the gap for a read fan-out, or hand the hole to a person. The starter is the default a system falls into when no policy was chosen: synthesise anyway, with nothing in the answer marking what is missing.",
-      "hints": [
-        "Validate the policy before looking at the failures.",
-        "For the degrade policy, keep two lists: what a retry recovered and what still failed.",
-        "Escalation must not call `retry` at all."
+        "Which of the six calls can find an entry?",
+        "What does a call pay that finds none?"
       ]
     },
     {
@@ -455,24 +427,24 @@
         "ordering"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A lead and four workers share a cacheable prefix. Put the events in the order that lets the workers and the merge read the prefix from the cache.",
+      "updated": "2026-12-24",
+      "prompt": "A lead and four workers share a prefix that can be cached. Put the events into the order in which the workers and the merge can read it from the cache.",
       "items": [
         {
           "key": "a",
-          "text": "The four workers are dispatched and read the cached prefix"
+          "text": "The four workers start, and read the prefix from the cache"
         },
         {
           "key": "b",
-          "text": "The lead's planning call is sent with the shared prefix, which writes it to the cache"
+          "text": "The lead's planning call goes out and stores the prefix"
         },
         {
           "key": "c",
-          "text": "The lead's merge call reads the cached prefix"
+          "text": "The lead's merge call reads the prefix from the cache"
         },
         {
           "key": "d",
-          "text": "The response to the planning call begins"
+          "text": "The response to the planning call starts"
         },
         {
           "key": "e",
@@ -487,10 +459,10 @@
         "c"
       ],
       "partial_credit": true,
-      "explanation": "A cache entry becomes available only after the first response begins, so the lead's call writes the prefix, its response starts, and only then do the workers go out and read it; the merge waits for the slowest worker and reads the prefix too.",
+      "explanation": "The lead's first call stores the prefix, and the entry can be read once the response has started. Only then do the workers go out. The merge has to wait for the slowest of them.",
       "hints": [
-        "Nothing can read an entry before the call that writes it has started responding.",
-        "The merge needs every worker's result."
+        "When can an entry be read for the first time?",
+        "What does the merge need before it can start?"
       ]
     },
     {
@@ -509,41 +481,41 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "A team plans to run eight agents at once to fix fifty unrelated bugs in one repository, and to have a lead merge their branches at the end. Apply the decision framework to this plan: say which gates it passes and on what condition, what has to exist before the agents write anything, how agents claim work without a coordinator, and what the lead does when two of the eight fail. Say what would make a single agent the better choice.",
+      "updated": "2026-12-24",
+      "prompt": "An app has 64 screens. A team wants eight agents at once to move them to a new design library, and a lead that merges the eight branches at the end. Apply the decision framework: which gates does the plan pass, and on what condition? What has to exist before the first agent writes? How do the agents divide the screens without a coordinator? What happens when two of the eight fail? And when would one agent be the better choice?",
       "kind": "design",
       "connects": [
         "hrn-017",
         "hrn-011"
       ],
-      "solution": "1. **Gates.** Fifty unrelated bugs are independent and parallel, so the first gate passes. Fragmentation is acceptable only if the fixes really share no decisions; bugs in shared helpers or conventions fail the second gate and belong to one agent. The third gate needs the throughput to matter more than the tax: eight prefixes per round, a wall-clock set by the slowest fix, and the reconciliation work.\n2. **Before writing.** This is a write fan-out, so it pays only with the machinery of post 17: one working copy per agent (worktrees), the shared conventions written down before dispatch so implicit decisions are explicit, and a verification gate on each branch (post 11) rather than trust in each agent's report.\n3. **Claiming.** A task board on the filesystem: each bug is a file, an agent claims one by an exclusive create of a claim token, the loser of a race moves on, and results are files, so no coordinator is needed and the run survives a crash.\n4. **Partial failure.** Chosen before dispatch: these fixes are independent, so retry each failure once and then report the unfixed bugs by name; escalate any failure on an irreversible or high-value change. Never a silent merge of six results presented as eight.\n5. **When single wins.** If the bugs share code, if the merge would need judgement about conflicting fixes, or if the throughput is not worth eight times the prefix, one agent working the list in sequence keeps one context and one trace.",
+      "solution": "1. **Gates.** Moving one screen has little to do with moving another, so the first gate passes for most of them. Screens that share components fail it: they belong together, with one agent. The second gate passes only if each agent can work without knowing the other branches, so shared choices (which button replaces which, spacing, names) have to be written down first. The third gate needs a measurement. Eight agents pay for eight prefixes and eight readings of the library's guide, and the clock waits for the slowest.\n2. **Before writing.** All eight write, so this is the dangerous kind of fan-out. It needs a working copy for each agent and the machinery of post 17, the shared choices in one file that everybody reads, and tests on each branch (post 11), because the lead sees only reports. A clean merge does not prove that the screens look alike.\n3. **Dividing the work.** Each screen is a file in a folder of open tasks. An agent claims one with an operation that only one agent can win, and moves on if another was faster. Small tasks also keep the slowest agent from holding up the rest.\n4. **Failures.** Settled before the start. A missing screen makes the result incomplete and not wrong, so retry once and then name the missing screens. The retry has to start from a clean copy, because the first attempt may have written half a screen. The lead never reports 64 when 62 are done.\n5. **One agent** is better if most screens share components, if nobody can write the shared choices down in advance, or if the work is not urgent.",
       "rubric": [
         {
-          "criterion": "Walks the three gates in order and names the condition under which each passes",
+          "criterion": "Goes through the three gates and names the condition for each",
           "points": 2
         },
         {
-          "criterion": "Identifies a write fan-out and requires isolation and explicit shared decisions before writing",
+          "criterion": "Recognises that all agents write, and asks for separate copies and shared decisions in writing",
           "points": 2
         },
         {
-          "criterion": "Describes file-based claiming with an exclusive create and no coordinator",
+          "criterion": "Describes claiming through files, with an operation that only one agent can win",
           "points": 1
         },
         {
-          "criterion": "Chooses a partial-failure policy before dispatch and justifies it from the work",
+          "criterion": "Chooses the failure policy before the start, and justifies it from the work",
           "points": 2
         },
         {
-          "criterion": "Names concrete conditions under which one agent is the better choice",
+          "criterion": "Names concrete conditions under which one agent is better",
           "points": 1
         }
       ],
       "answer_length": "half a page",
-      "explanation": "The plan is a write fan-out: it clears the gates only if the bugs are truly independent and only with claiming, isolation and verification in place, and its failure policy belongs in the same design session as the topology.",
+      "explanation": "The plan writes in parallel. It passes the gates only where the screens are independent, and it needs separate copies, written decisions, checks and a failure policy before the first agent starts.",
       "hints": [
-        "Start by deciding whether this fan-out reads or writes.",
-        "Each of the three gates has a condition; the failure policy is a fourth decision made before dispatch."
+        "Do these agents read, or do they write?",
+        "What would two agents decide differently if nobody told them?"
       ]
     },
     {
@@ -562,37 +534,37 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "A design review claims: \"Four workers will make this job four times faster, and it costs the same tokens as one agent because the work is the same.\" Critique both halves of the claim, and say when the token half could even come out in favour of the fan-out.",
+      "updated": "2026-12-24",
+      "prompt": "A design review says: \"Three workers make this job three times as fast, and it costs the same tokens, because the work is the same.\" The pieces take 30, 30 and 60 seconds. The lead plans for 5 seconds and merges for 5. Each call starts with a prefix of 3,000 tokens. One agent would do the job in a single call. Judge both halves of the claim, and say when the half about tokens could be true after all.",
       "kind": "critique",
-      "solution": "1. **Speed.** Parallelism gives the slowest worker, not the average, plus the lead's own calls. With pieces of 10, 10, 10 and 90 seconds and 5 seconds each to plan and merge, one agent takes 120 seconds and the fan-out 100, a 1.2 times speed-up, not 4. Uneven work makes the shortfall worse.\n2. **Tokens.** Every call carries the shared prefix of system prompt and tool schemas, so six calls pay it six times; the lead also reads the workers' results. In the post's read fan-out that is 18,065 input tokens against 11,659, and 1.7 times the dollars. Caching cuts the repeated prefix to one write and five reads, but only if the workers start after the first response begins; it brings the read case to about 1.2 times, not 1.\n3. **Writes.** If each worker must load a shared conventions document to stay consistent and the lead must reconcile conflicts, the gap widens: 6.5 times uncached in the post's write fan-out.\n4. **When the fan-out can win on tokens.** When each piece is a loop of tool calls, a single agent re-reads every earlier tool result on every later call, while a worker re-reads only its own; Context Engineering works that case and fan-out comes out cheaper. The deciding question is whether each worker needs less than the whole.",
+      "solution": "1. **Speed.** The team needs 5 + 60 + 5 = 70 seconds, and one agent 120. That is about 1.7 times as fast and not 3 times. You wait for the slowest worker and for the lead. Three equal pieces of 40 seconds would take 50 seconds, which is 2.4 times.\n2. **Tokens.** The team makes five calls (one to plan, three to work, one to merge), and each carries the prefix: 15,000 tokens against 3,000. The lead also reads the three results.\n3. **Caching** narrows the gap. At the rates of Claude Sonnet 4.6, one write and four reads cost as much as 3,750 + 1,200 = 4,950 normal tokens. That is still more than 3,000, and it holds only if the workers start after the first response has started.\n4. **Shared material** widens it. If every worker needs the same long document, it is paid for three times.\n5. **When the claim can hold.** If each piece is a long loop of tool calls, one agent reads all its earlier results again on every call, and a worker reads only its own. Then the team can use fewer tokens. With caching, that advantage shrinks.",
       "rubric": [
         {
-          "criterion": "Explains that wall-clock is the slowest worker plus the lead's calls, with a worked example",
+          "criterion": "Works out 70 against 120 seconds, or explains that the slowest worker and the lead set the time",
           "points": 2
         },
         {
-          "criterion": "Explains that the prefix and the merge input are paid per call, so tokens rise with agents",
+          "criterion": "Explains that each call pays for the prefix, and that the lead reads the results",
           "points": 2
         },
         {
-          "criterion": "States what caching changes and the ordering condition it needs",
+          "criterion": "Says what caching changes, and that the workers have to start after the first response has started",
           "points": 1
         },
         {
-          "criterion": "Notes that write fan-outs pay extra for shared material and reconciliation",
+          "criterion": "Mentions that material which every worker needs is paid for several times",
           "points": 1
         },
         {
-          "criterion": "Identifies the loop case, where a single agent's re-reads make fan-out cheaper",
+          "criterion": "Names the long loop, where one agent reads its old results again",
           "points": 2
         }
       ],
       "answer_length": "half a page",
-      "explanation": "Both halves are wrong in general: fan-out buys the maximum, not the mean, of the workers' times, and it multiplies the per-call prefix. The token half can reverse only when a single agent would have re-read material a worker keeps to itself.",
+      "explanation": "Both halves are wrong for this job. A team waits for its slowest member and pays for the prefix on every call. The half about tokens can come true for long loops, where one agent keeps reading old results again.",
       "hints": [
-        "What sets the wall-clock of a parallel step?",
-        "What does every call pay before it does any work, and when does a single agent pay more than that?"
+        "Write down both times before you judge.",
+        "How many calls does the team make, and what does each of them carry?"
       ]
     },
     {
@@ -609,39 +581,39 @@
         "isolation"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Which reason justifies a second agent even when it buys no throughput at all?",
+      "updated": "2026-12-24",
+      "prompt": "One reason lets a second agent skip the three gates of the decision framework. Which of these agents has that reason?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Running untrusted input or a destructive tool inside its own sandbox and permission set",
+          "text": "It opens attachments from strangers, on a separate machine without any passwords",
           "correct": true,
-          "feedback": "Correct. Isolation is bought for its boundary: containment is the whole purchase, so it skips the throughput gates."
+          "feedback": "Correct. It is bought for its walls, and not for speed."
         },
         {
           "key": "b",
-          "text": "Getting a second opinion from a stronger model on a draft",
+          "text": "It gives a second opinion on a difficult draft, with a stronger model",
           "correct": false,
-          "feedback": "A second opinion in service of one task is a harness pattern; it is bought for quality, not justified by the orchestration framework's exception."
+          "feedback": "That can be a good idea, and it is bought for quality. It serves the same task and gets no exception."
         },
         {
           "key": "c",
-          "text": "Splitting a refactor of one module so that each agent holds a smaller and cleaner slice of its context",
+          "text": "It takes over half the clauses of a contract, so that each agent has less to read",
           "correct": false,
-          "feedback": "Interdependent decisions split across agents is the Flappy Bird failure; this fails the fragmentation gate."
+          "feedback": "The clauses of a contract refer to each other. This has to pass the gates, and will probably fail the first."
         },
         {
           "key": "d",
-          "text": "Making the system look more like a team of specialists",
+          "text": "It plays the sceptic in a team with an optimist and an accountant",
           "correct": false,
-          "feedback": "A team of personalities with no contracts between them adds the coordination tax and buys nothing measurable."
+          "feedback": "Roles with character are not a boundary. They bring the coordination tax and no containment."
         }
       ],
-      "explanation": "Isolation is the one exception that skips the gates: a sub-agent with a sandbox and a permission set of its own contains a bad outcome, which is worth paying the coordination tax for at zero throughput gain, provided the boundary is really handed down to it.",
+      "explanation": "The first agent is there for containment. If an attachment does harm, the harm stays on a machine that holds nothing of value. That is worth its price without any gain in speed, as long as the walls are really built.",
       "hints": [
-        "Which purchase is about blast radius rather than speed?",
-        "Of the four, only one is about what a bad outcome can reach."
+        "Which of them is about what can go wrong, and how far it can spread?",
+        "Quality and variety are good reasons too, but they have to pass the gates."
       ]
     },
     {
@@ -659,38 +631,38 @@
         "filesystem-bus"
       ],
       "status": "reviewed",
-      "updated": "2026-12-21",
-      "prompt": "In the series' file-based task board, the companion of post 17, what makes it impossible for two agents to claim the same task?",
+      "updated": "2026-12-24",
+      "prompt": "Two agents pick tasks from a shared folder. Each looks whether `task-7.claimed` exists, and creates the file if it does not. One morning both are working on task 7. What repairs this?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "Creating the task's claim token with `O_CREAT | O_EXCL`, which only one caller can do",
+          "text": "Create the file with a single operation that fails if the file is already there",
           "correct": true,
-          "feedback": "Correct. The exclusive create decides the race; the loser gets `FileExistsError` and moves on to the next task."
+          "feedback": "Correct. Only one agent can succeed, and the other one learns that it was too late."
         },
         {
           "key": "b",
-          "text": "Renaming `open/<task>` to `claimed/<task>.<agent>`, because a rename within one filesystem is atomic",
+          "text": "Look twice, one second apart, before creating the file",
           "correct": false,
-          "feedback": "The rename only moves the file after the claim is won; the board's own docstring records that a rename-only board double-claimed under real thread overlap."
+          "feedback": "That makes the accident rarer. Both can still look at the same moments."
         },
         {
           "key": "c",
-          "text": "A lead agent that assigns every task before the workers start",
+          "text": "Write the agent's name into the file as soon as it has been created",
           "correct": false,
-          "feedback": "The board has no coordinator at all; that is what makes a leaderless swarm possible."
+          "feedback": "Then you can see who was there last. Both agents still believe that the task is theirs."
         },
         {
           "key": "d",
-          "text": "A lock server that every agent asks before touching a file",
+          "text": "Tell both agents in the prompt to leave tasks alone that others have claimed",
           "correct": false,
-          "feedback": "No server is involved: the filesystem's own exclusive create is the concurrency control."
+          "feedback": "They already do. Neither of them could see a claim at the moment of looking."
         }
       ],
-      "explanation": "`TaskBoard.claim()` creates a claim token with `os.open(token, O_CREAT | O_EXCL | O_WRONLY)` and only then renames the task into `claimed/`. The repository is the bus, and the exclusive create is what makes a claim exactly-once.",
+      "explanation": "Both agents looked before either had created the file. Looking and creating were two steps, and the other agent fitted in between. If creating the file fails when it already exists, there is only one step, and only one agent can win.",
       "hints": [
-        "Which file operation can succeed for exactly one caller?"
+        "What can happen between looking and creating?"
       ]
     },
     {
@@ -708,39 +680,39 @@
         "loop-case"
       ],
       "status": "reviewed",
-      "updated": "2026-10-16",
-      "prompt": "Fan-out usually costs more tokens than one agent. In which situation can it cost fewer?",
+      "updated": "2026-12-24",
+      "prompt": "There is no prompt caching. For which job is a team of five most likely to use fewer tokens than one agent?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "When each piece is a loop of tool calls, so a single agent would re-read every earlier tool result on every later call",
+          "text": "One agent opens 20 documents in each of five archives, one call after another in the same conversation",
           "correct": true,
-          "feedback": "Correct. A worker re-reads only its own results, so splitting stops the single agent's window from re-reading everyone else's."
+          "feedback": "Correct. At the fifth archive it still carries the documents of the first four on every call."
         },
         {
           "key": "b",
-          "text": "When the workers are all dispatched at the same instant, so that they share a single cache write between them",
+          "text": "Five short letters are translated, all in one call",
           "correct": false,
-          "feedback": "Simultaneous calls all miss and each pays a cache write; the workers must start after the first response begins."
+          "feedback": "Everything is read once. Five workers would add their prefixes and a merge."
         },
         {
           "key": "c",
-          "text": "When every worker loads the full conventions document first, so that each of its edits stays consistent with the rest",
+          "text": "Five paragraphs are edited, and each edit needs the whole style guide of 90 pages",
           "correct": false,
-          "feedback": "Reloading shared material per worker is what makes the post's write fan-out cost 6.5 times the single agent."
+          "feedback": "Five workers would read the guide five times. One agent can read it once and edit all five paragraphs."
         },
         {
           "key": "d",
-          "text": "When the work is one-shot reading of independent documents",
+          "text": "Five questions are answered from the same long report",
           "correct": false,
-          "feedback": "In the one-shot case each piece is read once either way, and the fan-out adds prefixes and a merge, so it costs more."
+          "feedback": "Each worker would need the whole report, so it would be paid for five times."
         }
       ],
-      "explanation": "Fan-out saves only when the workers together read meaningfully less than one agent would. In a one-shot task the material is read once either way; in a loop of tool calls the single agent's window keeps re-reading earlier results, which a worker keeps to itself.",
+      "explanation": "In one growing conversation, every call reads all earlier documents again. Five workers each read only their own again. The other jobs read everything once, so a team only adds to that.",
       "hints": [
-        "Think about what a single agent re-reads on its twentieth call.",
-        "Compare a one-shot task with a task done as many tool calls."
+        "What does one agent read again on its fiftieth call?",
+        "What would each of five workers have to read, and does any of it stand in all five windows?"
       ]
     }
   ]

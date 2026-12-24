@@ -39,12 +39,12 @@ for r in map(json.loads, writes):
 assert picked["shared.timeout"] == ['"30s"', "10"]
 assert picked["shared.date_format"] == ['"iso8601"', '"%d/%m/%Y"']
 assert values["http.session_ttl_s"] == "3600" and values["cache.session_minutes"] == "30"
-for phrase in ('a timeout of `"30s"` against `10`', "`http.session_ttl_s = 3600` and `cache.session_minutes = 30`",
-               "two shared keys come back written twice with different values"):
+for phrase in ('a timeout of `"30s"` against `10`', "One worker wrote `http.session_ttl_s = 3600`, and another wrote `cache.session_minutes = 30`",
+               "Two settings come back twice with different values"):
     assert phrase in BODY, phrase
 
 fig = Figure(
-    "02-read-vs-write-fan-out", "Reads never have to agree; writes do",
+    "02-read-vs-write-fan-out", "Four readers merge cleanly; four writers do not",
     f"Two panels computed by the post's fan_out.py. Left, a read fan-out: four workers each count the errors in one "
     f"service log, api {per_service['api']}, auth {per_service['auth']}, billing {per_service['billing']} and "
     f"search {per_service['search']}; the lead's merge gives E101 {totals['E101']}, E204 {totals['E204']}, E307 "
@@ -72,7 +72,7 @@ fig.text(L + 240, 256, f"E101 {totals['E101']}, E204 {totals['E204']}", "label")
 fig.text(L + 240, 280, f"E307 {totals['E307']}, E410 {totals['E410']}", "label")
 fig.text(L + 240, 304, "= one agent's answer", "note")
 fig.text(L, 412, "0 conflicts to reconcile", "label")
-fig.text(L, 436, "results are independent by construction", "note")
+fig.text(L, 436, "each log is counted by one worker only", "note")
 
 # right: four writers into one shared file
 for f, y in zip(fo.FEATURES, YS):
@@ -93,7 +93,7 @@ fig.text(FX + 16, 332, "http.session_ttl_s = 3600", "code")
 fig.text(FX + 16, 360, "cache.session_minutes = 30", "code")
 fig.text(R, 412, f"{len(conflicts_w)} keys written twice: conflicts the merge sees", "label", color="error")
 fig.text(R, 436, f"{len(silent)} session lifetime, an hour against half an hour, merged cleanly", "label", color="error")
-fig.text(R, 460, "dashed: the disagreement no key-level merge can see", "note")
+fig.text(R, 460, "dashed: a merge that compares names cannot see it", "note")
 
 fig.caption("The costly disagreement is the one that merges cleanly.")
 fig.write()

@@ -1,11 +1,15 @@
-"""Post 16: one fan-out with failing workers, and what each partial-failure policy does with the hole.
+"""Post 16: two workers fail, and the lead has to decide what to do with the gap.
 
-A lead fans four documents out to four workers. The workers are deterministic stand-ins where a real harness
-runs a model: each returns a one-line finding, except that the worker on doc-2 hits a rate limit on its first
-attempt (a transient failure a retry clears) and the worker on doc-4 finds its document unreadable (a failure no
-retry clears). The same fan-out is run once per policy the post names, each chosen before the fan-out (fail the
-run; retry, then degrade with a marker; escalate to a human), and once with no policy, where the lead takes the
-branch the code already has and synthesises whatever came back. Standard library only; no network, no disk.
+A lead sends four documents to four workers. The workers are scripted stand-ins for a model, and each returns a
+finding of one line. Two of them have trouble. The worker on doc-2 hits a rate limit on its first attempt, and a
+retry repairs that. The worker on doc-4 cannot read its document, and no retry helps.
+
+The same job runs four times: once without a policy, and once for each of the three policies of the post. Compare the
+answers. Without a policy, half of the evidence is missing and the answer does not say so.
+
+Only an exception counts as a failure here. A worker that returns an empty or a wrong text passes as a success, and a
+worker that hangs keeps the lead waiting: awkward_workers.py shows both. "Escalate" returns a note and does not pause.
+No model is called, and nothing touches the network or the disk.
 """
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -14,7 +18,7 @@ FINDINGS = {"doc-1": "uptime 99.95%", "doc-2": "two incidents", "doc-3": "no inc
 
 
 class Worker:
-    """Stands in for a worker agent. Counts attempts, so that a retry can clear a transient failure."""
+    """Stands in for a worker agent. It counts its attempts, so that a retry can go better than the first try."""
 
     def __init__(self):
         self.attempts = {d: 0 for d in DOCS}
@@ -68,7 +72,7 @@ class Lead:
 
     def retry(self, failed):
         recovered, still = [], []
-        for f in failed:                             # one retry each: many worker failures are transient
+        for f in failed:                             # one retry each: many failures pass by themselves
             try:
                 recovered.append({"subtask": f["subtask"], "result": self.worker.run(f["subtask"])})
             except Exception as exc:
@@ -84,7 +88,7 @@ class Lead:
         return "ESCALATED: " + ", ".join(f["subtask"] for f in failed) + " failed; paused for a human"
 
     def synthesise(self, task, results, failures):
-        if self.policy is None:                      # no policy: the hole is silently averaged over
+        if self.policy is None:                      # no policy: carry on, and mention nothing
             kept, note = results, None
         else:
             kept, note = apply_policy(self.policy, results, failures, self.retry, self.gap_note, self.escalate)

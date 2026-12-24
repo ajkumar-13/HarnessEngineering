@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-read-vs-write-fan-out-title" aria-describedby="hrn-02-read-vs-write-fan-out-desc">
-<title id="hrn-02-read-vs-write-fan-out-title">Reads never have to agree; writes do</title>
+<title id="hrn-02-read-vs-write-fan-out-title">Four readers merge cleanly; four writers do not</title>
 <desc id="hrn-02-read-vs-write-fan-out-desc">Two panels computed by the post's fan_out.py. Left, a read fan-out: four workers each count the errors in one service log, api 8, auth 10, billing 7 and search 35; the lead's merge gives E101 13, E204 19, E307 15 and E410 13, equal to the single agent's answer, with 0 conflicts. Right, a write fan-out: workers for retry, http, logging and cache edit one settings file. shared.timeout is written as "30s" and as 10, and shared.date_format as iso8601 and as %d/%m/%Y: 2 conflicts the merge sees. The session lifetime is written as http.session_ttl_s = 3600 and cache.session_minutes = 30, an hour against half an hour under different keys: 1 disagreement that merges cleanly.</desc>
 <style>
   :root {
@@ -135,7 +135,7 @@
 <marker id="hrn-02-read-vs-write-fan-out-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
-<text x="40" y="48" class="t-title" data-w="451">Reads never have to agree; writes do</text>
+<text x="40" y="48" class="t-title" data-w="576">Four readers merge cleanly; four writers do not</text>
 <text x="40" y="76" class="t-subtitle" data-w="704">Computed by fan_out.py: four scripted workers per task, and the lead's merge of what they return.</text>
 <text x="40" y="128" class="t-head" data-w="219">Read fan-out: one log each</text>
 <text x="496" y="128" class="t-head" data-w="251">Write fan-out: one settings file</text>
@@ -157,7 +157,7 @@
 <text x="280" y="280" class="t-label" data-w="118">E307 15, E410 13</text>
 <text x="280" y="304" class="t-note" data-w="145">= one agent's answer</text>
 <text x="40" y="412" class="t-label" data-w="150">0 conflicts to reconcile</text>
-<text x="40" y="436" class="t-note" data-w="266">results are independent by construction</text>
+<text x="40" y="436" class="t-note" data-w="261">each log is counted by one worker only</text>
 <rect x="496" y="152" width="104" height="40" rx="8" class="f-orange-soft s-orange-line w1"/>
 <text x="512" y="176" class="t-label" data-w="31">retry</text>
 <path d="M600,172 L637,172" class="flow" marker-end="url(#hrn-02-read-vs-write-fan-out-arrow)"/>
@@ -183,6 +183,6 @@
 <text x="656" y="360" class="t-code" data-w="223">cache.session_minutes = 30</text>
 <text x="496" y="412" class="t-label f-red-ink" data-w="303">2 keys written twice: conflicts the merge sees</text>
 <text x="496" y="436" class="t-label f-red-ink" data-w="423">1 session lifetime, an hour against half an hour, merged cleanly</text>
-<text x="496" y="460" class="t-note" data-w="363">dashed: the disagreement no key-level merge can see</text>
+<text x="496" y="460" class="t-note" data-w="353">dashed: a merge that compares names cannot see it</text>
 <text x="40" y="504" class="t-note" data-w="375">The costly disagreement is the one that merges cleanly.</text>
 </svg>

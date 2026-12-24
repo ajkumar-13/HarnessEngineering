@@ -1,19 +1,22 @@
-"""Post 16: a read fan-out and a write fan-out, each run by one agent and by a lead with four workers.
+"""Post 16: what does a lead with four workers cost, compared with one agent?
 
-Every agent here is a deterministic stand-in where a real harness calls a model: the workers parse their slice
-with plain code and the lead merges with plain code, so the answers are exact and the run is repeatable. What the
-snippet measures is what each role is shown. Every prompt is assembled as text and counted with tiktoken's
-o200k_base encoding (Claude's tokenizer is not public), and priced at the Claude Sonnet 4.6 rates on Anthropic's
-pricing and prompt caching pages, consulted October 2026: $3 per million input tokens, $15 per million output
-tokens, a five-minute cache write at 1.25 times the input rate and a cache read at 0.1 times. Only the shared
-prefix (the system prompt and the tool schemas, byte-identical in every role) is cached, the lead's first call
-writes it, and every later call reads it; that ordering matters, because a cache entry becomes available only
-after the first response begins, so workers dispatched at the same instant as the writer would all miss.
-Wall-clock comes from time.perf_counter over a simulated latency per call (illustrative seconds, slept at
-1/100 scale), so the parallel run really waits for its slowest worker (the time spent counting tokens is subtracted);
-the measured time must agree with the
-latency model within 15 per cent, which still tells the maximum of the workers from their sum. All counts are illustrative.
-Apart from tiktoken fetching its encoding file once and caching it, nothing touches the network or the disk.
+The script runs two jobs, each once with a single agent and once with a team. In the read job, the workers count error
+codes in four logs. In the write job, they add settings to one shared file. Look at two things in the output: how much
+more the team pays in each job, and what the merge of the write job notices and what it does not.
+
+No model is called. The workers and the lead are plain code, so the answers are exact and every run gives the same
+ones. What is real is the text that each agent would be sent. It is counted with OpenAI's o200k_base encoding, because
+Claude's tokeniser is not public.
+
+Prices are those of Claude Sonnet 4.6 (Anthropic's pricing page, 24 December 2026): $3 per million input tokens and
+$15 per million output tokens. Writing to the prompt cache costs 1.25 times the input price, and reading from it 0.1
+times. Only the shared prefix is cached, which is the system prompt and the tool descriptions. The lead's first call
+stores it, and the later calls read it. That works because the workers start after the lead has answered: an entry can
+be read only once the first response has started.
+
+The seconds are chosen, not measured. The script sleeps for a hundredth of them and checks that the measured time agrees
+with the sum within 15 per cent, so the team really waits for its slowest worker. The time spent on counting tokens is
+taken out. The encoding file is fetched once and kept; nothing else touches the network or the disk.
 """
 import json
 import random

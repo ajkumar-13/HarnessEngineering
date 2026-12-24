@@ -1,13 +1,13 @@
 id: hrn-016
 slug: 16-multi-agent-orchestration
 title: "16 - Multi-agent orchestration: topologies, and when not to"
-summary: "Orchestration coordinates agents as units in four topologies; one agent stays the default, read fan-out is cheap and write fan-out is not, and every fan-out pays a coordination tax and needs a failure policy."
+summary: "Four ways to arrange several agents, and who decides what runs next in each. One agent stays the default: a team pays a coordination tax, has to agree on what it writes, and needs a policy for failures."
 date: 2026-08-17
-updated: 2026-10-16
+updated: 2026-12-24
 status: complete
 part: "Part IV - Scale and orchestration"
 level: intermediate
-reading_time: 24
+reading_time: 21
 tags: [harness-engineering, scale, orchestration, multi-agent, topologies, fan-out, partial-failure]
 hero: diagrams/01-topologies-gallery.svg
 prerequisites: [hrn-008]

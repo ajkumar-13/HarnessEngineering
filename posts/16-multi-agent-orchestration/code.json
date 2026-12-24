@@ -1,0 +1,34 @@
+{
+  "standard": "2.1.0",
+  "post": "hrn-016",
+  "questions": [
+    {
+      "id": "hrn-016-q11",
+      "type": "code",
+      "track": "run",
+      "difficulty": 3,
+      "outcomes": [
+        "o4"
+      ],
+      "section": "8",
+      "est_minutes": 15,
+      "tags": [
+        "partial-failure-policy"
+      ],
+      "status": "reviewed",
+      "updated": "2026-12-24",
+      "prompt": "The lead calls `settle` when some workers have failed. As it stands, `settle` carries on with whatever came back and does not mention the gap. Repair it.\n\n- If nothing failed, return the results and `None` under each of the three policies below.\n- `\"fail\"` raises a `RuntimeError`.\n- `\"retry_then_degrade\"` calls `retry(subtask)` once for each failed subtask and keeps every recovered `(subtask, value)` pair. The note is `\"MISSING: \"` followed by the subtasks that still failed, sorted and joined with `\", \"`. If all recovered, the note is `None`.\n- `\"escalate\"` retries nothing. It returns the results and `\"ESCALATED: \"` followed by the failed subtasks, sorted and joined in the same way.\n- Any other policy raises a `ValueError`, even if nothing failed.\n\nDo not change the caller's `results` list.",
+      "kind": "fix",
+      "language": "python",
+      "starter": "def settle(results, failures, policy, retry):\n    \"\"\"Decide what a lead does with a partial result set.\n\n    results  -- list of (subtask, value) pairs that came back\n    failures -- list of subtask names whose worker raised\n    policy   -- \"fail\", \"retry_then_degrade\" or \"escalate\", chosen before the fan-out\n    retry    -- retry(subtask) runs that subtask's worker once more; it returns a value or raises\n\n    Returns (kept, note): the (subtask, value) pairs to synthesise from, and a note for the answer (or None).\n    \"\"\"\n    return results, None                     # synthesise anyway: the hole is never mentioned\n",
+      "solution": "def settle(results, failures, policy, retry):\n    \"\"\"Decide what a lead does with a partial result set.\n\n    results  -- list of (subtask, value) pairs that came back\n    failures -- list of subtask names whose worker raised\n    policy   -- \"fail\", \"retry_then_degrade\" or \"escalate\", chosen before the fan-out\n    retry    -- retry(subtask) runs that subtask's worker once more; it returns a value or raises\n\n    Returns (kept, note): the (subtask, value) pairs to synthesise from, and a note for the answer (or None).\n    \"\"\"\n    if policy not in (\"fail\", \"retry_then_degrade\", \"escalate\"):\n        raise ValueError(f\"unknown partial-failure policy {policy!r}\")\n    if not failures:\n        return list(results), None\n    if policy == \"fail\":\n        raise RuntimeError(f\"{len(failures)} of {len(results) + len(failures)} subtasks failed\")\n    if policy == \"escalate\":\n        return list(results), \"ESCALATED: \" + \", \".join(sorted(failures))\n    kept, missing = list(results), []\n    for subtask in failures:\n        try:\n            kept.append((subtask, retry(subtask)))\n        except Exception:\n            missing.append(subtask)\n    return kept, (\"MISSING: \" + \", \".join(sorted(missing))) if missing else None\n",
+      "tests": "calls = []\n\n\ndef make_retry(fixable):\n    def retry(subtask):\n        calls.append(subtask)\n        if subtask in fixable:\n            return \"ok:\" + subtask\n        raise TimeoutError(subtask)\n    return retry\n\n\ngot = [(\"a\", 1), (\"c\", 3)]\n\n# no failure: every policy keeps everything and says nothing\nfor policy in (\"fail\", \"retry_then_degrade\", \"escalate\"):\n    calls.clear()\n    kept, note = settle(got, [], policy, make_retry(set()))\n    assert sorted(kept) == got and note is None, (policy, kept, note)\n    assert calls == [], f\"{policy}: nothing failed, so nothing should be retried\"\n\n# fail: a missing slice makes the answer wrong, so the run stops loudly\ntry:\n    settle(got, [\"b\"], \"fail\", make_retry({\"b\"}))\n    raise AssertionError(\"fail policy returned instead of raising\")\nexcept RuntimeError:\n    pass\n\n# retry, then degrade: one retry each; recovered values kept; the rest named, sorted\ncalls.clear()\nkept, note = settle(got, [\"e\", \"b\", \"d\"], \"retry_then_degrade\", make_retry({\"b\"}))\nassert sorted(kept) == [(\"a\", 1), (\"b\", \"ok:b\"), (\"c\", 3)], kept\nassert note == \"MISSING: d, e\", note\nassert sorted(calls) == [\"b\", \"d\", \"e\"], f\"each failed subtask is retried exactly once, got {calls}\"\n\n# retry clears everything: no gap, so no note\ncalls.clear()\nkept, note = settle(got, [\"b\"], \"retry_then_degrade\", make_retry({\"b\"}))\nassert note is None and sorted(kept) == [(\"a\", 1), (\"b\", \"ok:b\"), (\"c\", 3)], (kept, note)\n\n# escalate: the hole goes to a person; nothing is retried behind their back\ncalls.clear()\nkept, note = settle(got, [\"d\", \"b\"], \"escalate\", make_retry({\"b\", \"d\"}))\nassert sorted(kept) == got and note == \"ESCALATED: b, d\", (kept, note)\nassert calls == [], \"escalation must not spend a retry\"\n\n# a typo in the policy is a design error, not a silent default\nfor bad in (\"\", \"retry\", \"synthesise_anyway\"):\n    try:\n        settle(got, [\"b\"], bad, make_retry({\"b\"}))\n        raise AssertionError(f\"unknown policy {bad!r} was accepted\")\n    except ValueError:\n        pass\ntry:\n    settle(got, [], \"retry\", make_retry(set()))\n    raise AssertionError(\"an unknown policy is accepted when nothing failed\")\nexcept ValueError:\n    pass\n\n# the caller's list is not mutated\nbefore = list(got)\nsettle(got, [\"b\"], \"retry_then_degrade\", make_retry({\"b\"}))\nassert got == before, \"settle must not append to the caller's results list\"\nprint(\"all tests passed\")\n",
+      "explanation": "The policy was chosen before the workers started, and `settle` only applies it. The starter shows what happens without one: the answer is built on what came back, and nobody learns what is missing. A misspelt policy raises an error even on a good day, so you find it before the first failure.",
+      "hints": [
+        "Check the policy before you look at the failures.",
+        "For the retry, keep two lists: what was recovered and what still failed.",
+        "Start from a copy of `results`."
+      ]
+    }
+  ]
+}

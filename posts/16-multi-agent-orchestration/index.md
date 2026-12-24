@@ -1,9 +1,33 @@
 # 16 - Multi-agent orchestration: topologies, and when not to
 
-> **TL;DR.** Orchestration coordinates *agents as units*, one level above the harness that drives a single agent, and it comes in four shapes: single agent, orchestrator-worker, pipeline and swarm. It is powerful and over-used, because splitting a task whose pieces need each other's context trades one coherent agent for several that make incompatible decisions. Fanning out reads is cheap and fanning out writes is not, and every fan-out pays a coordination tax in repeated prefixes, a wall-clock set by the slowest worker, and a policy for the worker that fails. Add orchestration only when the work is genuinely parallel, the pieces are independent, and the gain covers that tax.
+> **TL;DR.** If one agent is good, a team of them should be better, and sometimes it is. In this post we compare four ways to arrange several agents, and we ask of each who decides what happens next. Then we work out what a team costs in tokens and in time, and what to do when one of its members does not come back. The best evidence points in both directions, and what decides is the shape of the work.
+
+![Four panels, each naming who writes the control flow: a single agent running its own sub-tasks, the model; a lead dispatching four workers and merging, the engineer and the lead; a pipeline of draft, edit and fact-check, the engineer; four peers around a shared repository, nobody centrally.](diagrams/01-topologies-gallery.svg)
+
+*Four shapes. The control flow is the answer to "who decides what runs next?"*
+
+<details>
+<summary>In a hurry? The whole post in one minute</summary>
+
+Reading the full post? Leave this closed, because it gives away the answers.
+
+- **Start with one agent.** A team has to earn its place on every run.
+- **The shape of the work decides.** In one controlled study with matched reasoning budgets, a lead with workers scored 81% higher than one agent on financial analysis, and 50% lower on step-by-step planning.
+- **Much of a team's advantage is spending.** Compare it with one agent that may use the same number of tokens.
+- **Reading splits well, and writing does not.** The worst conflict is the one that merges without a complaint.
+- **Four workers are not four times as fast.** You wait for the slowest one, and for the lead. In our example that gives 1.2 times.
+- **Choose what happens after a failure before you start.** Fail the run, retry and mark the gap, or ask a person.
+- **A policy sees only the failures that somebody reports.** An empty answer counts as a result until code checks it.
+
+**Have ten minutes?** Read [Section 4](#4-read-fan-out-is-cheap-write-fan-out-is-not) for the conflict that nobody sees, [Section 5](#5-when-multi-agent-genuinely-pays) for the evidence, and [Section 8](#8-choose-the-partial-failure-policy-before-the-fan-out) for failures.
+
+</details>
+
+> **Before you start.**
 >
 > **Prerequisites:** [Post 08 - State and the filesystem: durable memory and git as state](hrn-008), state on disk and the filesystem as the bus between steps.
-> **Safe to skip?** Skip it if the reader can already say who writes the control flow in each multi-agent topology, price a fan-out against one agent in tokens and seconds, and choose what a lead does with a failed worker before dispatching any.
+>
+> **Safe to skip?** You can skip this post if you can already say who writes the control flow in each multi-agent topology, price a fan-out against one agent in tokens and seconds, and choose what a lead does with a failed worker before dispatching any.
 >
 > **After reading, you will be able to:**
 >
@@ -13,131 +37,208 @@
 > - Coordinate agents through shared files, and choose a partial-failure policy before the fan-out rather than after a failure.
 > - Apply the decision framework: default to one agent, justify every extra one, and treat isolation as the exception.
 
-![Four panels, each naming who writes the control flow: a single agent running its own sub-tasks, the model; a lead dispatching four workers and merging, the engineer and the lead; a pipeline of draft, edit and fact-check, the engineer; four peers around a shared repository, nobody centrally.](diagrams/01-topologies-gallery.svg)
-
-*Same model, four shapes. The right default is the first one.*
-
 ---
 
 ## 1. Harness versus orchestrator
 
-When does coordinating agents as units pay for its coordination tax, and when should one agent with sub-tasks stay single? [Post 01](hrn-001) drew the boundary this part crosses. A **harness** drives *one* model through its loop: tools, state, verification, guardrails. An **orchestrator** coordinates *many* agents as units, one level up: component 09, orchestration, of [post 02](hrn-002).
+Eight friends cook one risotto. One chops the onions, one grates the cheese, one lays the table, and for ten minutes it goes splendidly. Then they reach the pan. Three of them salt it, each a sensible amount. One turns the heat up, and another turns it down. The rice takes its eighteen minutes, however many people watch. The eighth friend went out for wine, and nobody notices that they have not come back until somebody lifts an empty glass.
 
-Everything in Parts I to III was harness engineering within **one task owned by one loop**, even where that loop makes a second model call for an independent opinion. [Post 12](hrn-012) looks like an exception and is not: its evaluator is a separate agent with its own context, but planner, generator and evaluator all serve one owning loop and one definition of done. Extra model calls in service of one task are still a harness; agents that own their own tasks are orchestration.
+At nine o'clock there is a great deal of risotto, and nobody can eat it. Nobody did anything wrong, either.
 
-The distinction says where a problem lives. "The agent does not verify its work" is a harness problem, fixed inside one agent ([post 11](hrn-011)). "Three agents overwrite each other's edits" is an orchestration problem, fixed in how the agents are coordinated ([post 17](hrn-017)). Confusing the two sends a team tuning prompts when it needed a task queue, or building a swarm when one agent was underfed.
+Swap the friends for agents, and you have the subject of this post. A **harness** drives *one* agent through its loop, with its tools, its state and its checks. An **orchestrator** coordinates *several* agents as units, one level up. It is component 09 on the map of [post 02](hrn-002).
 
-The sibling series reached this territory from the token side: [Isolate strategies](ctx-013) in *Context Engineering* treats sub-agents as an *isolation* strategy, a child with its own clean window that returns only a structured result, and delegates only under a contract test (the input fully specified, the output structured and finite, the work self-contained). This post is the runtime companion: the unit is an agent, not a window.
+The dividing line is who owns a task, and not how many models are called. The planner, generator and evaluator of [post 12](hrn-012) have three separate contexts, and they serve one task with one definition of done, so that is still a harness. Once agents have tasks of their own, somebody has to divide the work, bring the results together and deal with the gaps. That is **orchestration**.
+
+The line also tells you where to repair. "The agent does not check its work" is a harness problem ([post 11](hrn-011)). "Three agents overwrite each other's edits" is an orchestration problem. Mix them up, and you polish prompts when you needed a list of who does what, or you hire a team when one agent only lacked a test.
+
+> **Good to know.** [Isolate strategies](ctx-013) in *Context Engineering* looks at the same agents from the inside: a sub-agent as a clean window, and the contract that decides whether a piece of work can be handed over at all. We take that contract as given and look at the team.
 
 ---
 
 ## 2. Four topologies, and who writes the control flow
 
-This series groups multi-agent designs into four shapes, the four panels of the figure at the top in order:
+A **topology** is the arrangement of the agents: who starts whom, and where the results go. We use four, as in the figure at the top:
 
-- **Single agent.** One harness that decomposes a task into sub-tasks it runs itself. This is not orchestration, and it is the default. Sub-agents spawned *within* one harness are still this shape as long as one loop owns the task.
-- **Orchestrator-worker.** A lead agent decomposes the task, dispatches independent pieces to workers, then synthesises their results. Good when a task fans out into parallel, self-contained pieces.
-- **Pipeline.** Agents in sequence, each transforming the work and passing it on (draft, then edit, then fact-check). Good when the stages are distinct and ordered.
-- **Swarm.** Many peer agents on a shared substrate, coordinating through files with no central lead. This is how a codebase gets worked in parallel ([post 17](hrn-017)), and it is the contested shape: Walden Yan of Cognition, which now deploys multi-agent systems, calls "the unstructured-swarm approach, arbitrary networks of agents negotiating with each other" "mostly a distraction" (Yan, ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working), Cognition, 22 April 2026). The gallery shows shapes that exist, not shapes equally endorsed.
+- **Single agent.** One agent splits its task into sub-tasks and runs them itself. If it starts a helper and one loop still owns the task, it is still this shape. This is the default.
+- **Orchestrator-worker.** A **lead** divides the task, sends the pieces to **workers** at the same time, and combines what they return. Sending out is called the **fan-out**.
+- **Pipeline.** Each agent hands its result to the next: draft, then edit, then fact-check.
+- **Swarm.** Many equal agents work on shared files without a lead. [Post 17](hrn-017) is about this shape.
 
-The axis that decides the design is **who writes the control flow**. Erik Schluntz and Barry Zhang draw the line between a *workflow* and an *agent*, where an LLM is a large language model: workflows are "systems where LLMs and tools are orchestrated through predefined code paths", while agents are "systems where LLMs dynamically direct their own processes and tool usage, maintaining control over how they accomplish tasks" (Anthropic, ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents), 19 December 2024). A model inside a fixed code path is cheap to bound, trace and reproduce; one that chooses its own next step buys flexibility with unpredictability.
+They differ most in who writes the **control flow**, the decision about what runs next. It can be code that you wrote in advance, or a model that chooses during the run. A fixed path is easier to limit, to trace and to repeat. A model that chooses can handle a task that you could not divide beforehand.
 
-On that axis, with orchestrator-worker split by who plans, the shapes show their consequences; the third column is the article's name for the nearest pattern, in its spelling.
+| Shape | Who writes the control flow | What you have when it goes wrong |
+|---|---|---|
+| Single agent | The model, inside one owning loop | One trace, one context |
+| Pipeline | The engineer, fixed at design time | One trace per stage, so a fault can be placed |
+| Orchestrator-worker, fixed split | The engineer, split included | A trace per worker, and a merge where they meet |
+| Orchestrator-worker, lead splits | The engineer writes dispatch and merge; the lead model chooses the split | The same, and the split can change from run to run |
+| Swarm | Nobody centrally; the repository | Interleaved traces without a common order |
 
-| Shape | Who writes the control flow | Anthropic's name for it | What it costs to debug |
-|---|---|---|---|
-| Single agent | The model, inside one owning loop | Agent | One trace, one context: the easiest case in the table. |
-| Pipeline | The engineer, fixed at design time | Prompt chaining | One trace per stage; a bad output localises to a stage. |
-| Orchestrator-worker, fixed split | The engineer (a known split) | Parallelization (sectioning) | N worker traces plus a merge, where their disagreements surface. |
-| Orchestrator-worker, lead splits | The engineer writes dispatch and merge; the lead model chooses the split | Orchestrator-workers | The split changes between runs, so runs do not reproduce. |
-| Swarm | Nobody centrally; the repository | (no counterpart) | Per-agent traces, interleaved, with no global ordering. |
+Look at the fourth row. The code around it is as fixed as in the third, and still two runs of one task can be divided differently. A failure on Tuesday may not come back on Wednesday, because on Wednesday there was no such piece. So keep a trace for every agent ([post 21](hrn-021)).
 
-The row that matters is the fourth. The article still files orchestrator-workers among its workflows, because the code that dispatches and merges is fixed; the difference from parallelization is that "subtasks aren't pre-defined, but determined by the orchestrator based on the specific input". That alone costs reproducibility: two runs of one task can split it differently. A lead that also decides, round after round, whether to re-plan and dispatch again has taken over the control flow itself, which is the article's definition of an agent, and that crossing, rather than the agent count, is where a run stops being repeatable. The post on [isolate strategies](ctx-013) in *Context Engineering* reaches three overlapping shapes from the context side (sequential, fan-out and fan-in, supervisor) and draws the same line: only the supervisor hands the next step to the model.
+One step further, the lead looks at the results and decides whether to send out more workers. Now a model writes the control flow as well. Anthropic's ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (Schluntz and Zhang, 19 December 2024) draws its line between a **workflow** and an **agent** there: predefined code paths on one side, and on the other a model that directs its own process. Our pipeline is its "prompt chaining", the fixed split is "sectioning", and the fourth row is "orchestrator-workers". All three are workflows. *Context Engineering* calls the lead that keeps deciding a **supervisor**.
 
-The topologies are tools, not a ladder: the question in each case is who needs to choose the next step at run time.
+> **Tip.** Before you choose a shape, ask one question: does anybody have to decide the next step *during* the run? If not, write it in code. It will do the same thing tomorrow.
 
 ---
 
 ## 3. The steelman for staying single
 
-Yan's 2025 essay for Cognition, ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents) (12 June 2025), argued that most people should not try to build multi-agent systems, so the honest default is to argue *against* them. A single agent has real advantages that fragmentation throws away:
+A steelman is the strongest form of an argument that you may not share. This one starts from Walden Yan of Cognition, whose essay ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents) (12 June 2025) advised most people not to. In our summary, one agent has three things that a team gives up:
 
-- **Coherent context.** One agent holds the whole task in one window. Split into agents, each worker sees only its slice, spread across handoffs that lose information.
-- **Simpler failure.** One loop has one place to look when it breaks; a swarm adds stale views, lost messages, merge conflicts and a synthesis that trusted a bad result.
-- **No coordination tax.** Every agent boundary is a place to serialise, hand off and reconcile, pure cost unless parallelism buys it back.
+- **The whole context.** Each worker sees its slice, and every handoff loses something.
+- **One place to look.** A team adds failures of its own: stale views, lost messages, and a merge that believed a wrong result.
+- **No coordination.** Each boundary between agents costs work that is not the task.
 
-The steelman is simple: *a single agent with sub-tasks keeps the context whole and the system legible, and most tasks fit.* Reaching past it needs a named thing that multi-agent buys.
+### The salt in the pan
 
-### Why fragmentation breaks things, precisely
+The first point goes deeper than it looks. In the essay's example, which [isolate strategies](ctx-013) tells in full, two sub-agents build parts of one game. Give both the full task, and they can still come back with "completely different visual styles". The principle behind it: "Actions carry implicit decisions, and conflicting decisions carry bad results."
 
-The essay's worked example names the mechanism. A task, "build a Flappy Bird clone", is split into "build a moving game background with green pipes and hit boxes" and "build a bird that you can move up and down". The first subagent misreads its subtask and builds a background that looks like Super Mario Bros.; the second builds a bird that "doesn't look like a game asset and it moves nothing like the one in Flappy Bird", and the final agent is left "with the undesirable task of combining these two miscommunications" (Yan, 2025). Giving each subagent the original task fixes the misreading but not the deeper problem: the two can still return a bird and a background "with completely different visual styles", because neither could see what the other was doing.
+An **implicit decision** is a choice that nobody wrote down, such as an art style, a unit or a naming scheme. Three friends made one each when they reached for the salt. Such a conflict raises no error. Each piece looks reasonable, and only the whole is wrong.
 
-Every action carries **implicit decisions** that were never written down: an art style, a naming convention, a unit. So the failure looks like poor quality rather than an error: two agents made reasonable, incompatible choices, and the incompatibility surfaced only when the pieces met. The essay states the principle flatly: "Actions carry implicit decisions, and conflicting decisions carry bad results."
+You can write the decisions down before you divide the work, in a shared spec ([post 18](hrn-018)) or a memory file ([post 10](hrn-010)). That helps as far as somebody foresaw what would need deciding. One agent does not have to foresee it. It decides once, and the decision stays in its context.
 
-The mitigation is to make the implicit decisions explicit *before* the fan-out (the shared spec of [post 18](hrn-018), the memory file of [post 10](hrn-010)), which works exactly to the degree that somebody anticipated what needed deciding. That limit is why the single agent stays the default: one agent holding the whole task never has to anticipate, because it decides once and remembers.
+### What the author says today
 
-### What the steelman looks like ten months on
+Ten months later Cognition was running several agents in production, and Yan narrowed the argument (["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working), 22 April 2026). Such systems "work best today when writes stay single-threaded" and the other agents contribute intelligence rather than actions, for example as a reviewer. A manager may split work among child agents and combine their results. Swarms, "arbitrary networks of agents negotiating with each other", are "mostly a distraction".
 
-Yan revisited the argument in April 2026, ten months later and after Cognition had shipped multi-agent systems, and narrowed it rather than retracting it. The revised position is that "multi-agent systems work best today when writes stay single-threaded and the additional agents contribute intelligence rather than actions": "A clean-context reviewer catches bugs the coder can't see", a stronger model consulted as a "smart friend" catches what a weaker primary misses, and a manager coordinates scope across child agents. The shape that ships, in his phrase, is "map-reduce-and-manage: a manager splits work, children execute, the manager synthesizes and reports back" (Yan, 2026).
-
-The revised default is not "one agent always" but **one writer always**, which permits the orchestrator-worker topology while still refusing the swarm, and it lands on the line the next section draws from the other direction.
+So the default moved from *one agent* to *one writer*. This is one company's experience, without a published comparison, and its own product goes further: in Devin, a coordinator hands pieces to [child sessions that work in parallel](https://cognition.com/blog/devin-can-now-manage-devins), each on its own virtual machine, and has to resolve their conflicts.
 
 ---
 
 ## 4. Read fan-out is cheap; write fan-out is not
 
-There is a sharp asymmetry hiding inside "are the subtasks independent?".
+Why does the onion chopping go well, and the salting not?
 
-**Agents that only read are nearly free to parallelise.** Fifty agents summarising fifty documents make no decisions that have to agree; the worst case is a bad summary, and there is nothing to reconcile.
+[`fan_out.py`](codebox) runs one job of each kind, with a lead and four scripted workers. In the **read** job, each worker counts the errors in one of four service logs. The lead adds up the counts, and the sum is exactly what a single agent finds.
 
-**Agents that write have to agree.** Every write to a shared codebase is a decision the others may contradict, and the coordination machinery (task claiming, worktrees, merges) exists to manage that ([post 17](hrn-017)).
+In the **write** job, each worker adds the settings of one feature to the same file. None of them sees the others. Two settings come back twice with different values: a timeout of `"30s"` against `10`, and two date formats. The lead's merge compares settings by name, so it notices both.
 
-[`fan_out.py`](codebox) runs both kinds with a lead and four scripted workers. In the read task each worker counts the error codes in one of four service logs, and the lead's merge equals the single agent's answer with nothing to reconcile. In the write task each worker adds one feature's settings to one shared settings file, and each makes the implicit decisions its feature needs without seeing the others: two shared keys come back written twice with different values (a timeout of `"30s"` against `10`, two date formats), and the session lifetime comes back as two different keys, `http.session_ttl_s = 3600` and `cache.session_minutes = 30`, which a key-level merge accepts without complaint. The figure below draws the two runs.
+It does not notice the third disagreement. One worker wrote `http.session_ttl_s = 3600`, and another wrote `cache.session_minutes = 30`. The names differ, so the merge is content. In production, one service would end a session after an hour and the other after thirty minutes.
 
 ![Computed from the snippet. Left, four read workers whose merge equals the single agent's answer, 0 conflicts. Right, four write workers on one settings file: two keys written twice with different values, and a session lifetime of 3,600 seconds against 30 minutes under different keys, which merges cleanly.](diagrams/02-read-vs-write-fan-out.svg)
 
-*Reads never have to agree; writes do, and the costly disagreement is the one that merges cleanly.*
+*Red lines are conflicts that the merge sees. The dashed one it does not see.*
 
-So the practical rule is: fan out on reads freely, and treat every write fan-out as a design problem that needs an answer for how conflicts are *prevented* rather than detected. A merge conflict is the cheap case, because a tool raises it and a human sees it. The expensive case is two writes that merge cleanly and disagree in meaning: an hour against half an hour for one session, both green, neither flagged.
+A reported conflict is the cheap kind, because somebody looks at it. The expensive kind passes with a green tick. So a write fan-out needs an answer to "how do we *prevent* conflicts?", and not only "how do we find them?".
 
-The asymmetry also explains why the same question gets opposite answers in research and in coding. Research is read-heavy, so it fans out well; coding is write-heavy, and Anthropic's assessment of its own research system is that "most coding tasks involve fewer truly parallelizable tasks than research" (Hadfield et al., ["How we built our multi-agent research system"](https://www.anthropic.com/engineering/multi-agent-research-system), Anthropic, 13 June 2025). Yan's single-threaded writes are the same boundary, named from the other side.
+> **Watch out.** "It only reads" is no guarantee. Counting errors in separate logs needs no agreement. Two agents that read about the same thing and each *judge* it can contradict each other, as in the opening of [isolate strategies](ctx-013). Ask whether two results could be about the same question.
+
+How much does this matter with real models? In CooperBench (Khatua et al., [arXiv 2601.13295](https://arxiv.org/abs/2601.13295), January 2026), two agents each add one feature to the same code and can send each other messages. GPT-5 and Claude Sonnet 4.5 succeeded in about 25% of the tasks, roughly half as often as one agent that built both features. Messages reduced the merge conflicts, and success did not measurably improve. The features were chosen because they could get in each other's way, so this tests the pan and not the onions.
+
+The makers of coding agents advise accordingly. OpenAI's [Codex documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents) recommends starting parallel agents on "read-heavy tasks" and being more careful with "write-heavy workflows". Claude Code has [agent teams](https://code.claude.com/docs/en/agent-teams), still experimental and switched off by default. Its page warns that two teammates who edit the same file overwrite each other, and for work with many dependencies it recommends a single session or sub-agents (both checked on 24 December 2026).
 
 ---
 
 ## 5. When multi-agent genuinely pays
 
-Real cases share a signature: **independent parallel work whose gains exceed the fragmentation cost.**
+Now the other side, and the number that everybody quotes. In Anthropic's research system, a lead on Claude Opus 4 with sub-agents on Claude Sonnet 4 "outperformed single-agent Claude Opus 4 by 90.2% on our internal research eval" (Hadfield et al., ["How we built our multi-agent research system"](https://www.anthropic.com/engineering/multi-agent-research-system), 13 June 2025).
 
-The best-known published evidence on that side of the argument is Anthropic's research system: "a multi-agent system with Claude Opus 4 as the lead agent and Claude Sonnet 4 subagents outperformed single-agent Claude Opus 4 by 90.2% on our internal research eval" (Hadfield et al., 2025). It is graded reported here, because the eval is internal, and it comes with the article's own caveats. On the BrowseComp evaluation, "token usage by itself explains 80% of the variance", so a substantial part of what fan-out buys is spending more, and the stated boundary condition is that "multi-agent systems require tasks where the value of the task is high enough to pay for the increased performance". Breadth-first research is such a task; most work is not, so the result is an existence proof, not a default.
+We grade this as *reported* ([post 04](hrn-004) explains the grades). The evaluation is internal, and the article does not say that both sides had the same token budget. It is open about why teams work: "mainly because they help spend enough tokens to solve the problem". On another test, BrowseComp, where agents hunt for facts that are hard to find, "token usage by itself explains 80% of the variance".
 
-Four cases clear the bar:
+> **Find the mistake.** A colleague puts the two numbers together: "Tokens explain 80%, and the team is 90% better. So 72 points of the gain are tokens, and good teamwork adds the other 18." What is wrong?
 
-- **Fan-out over independent items.** Reviewing fifty files, summarising a hundred documents: the pieces do not need each other's context, so fragmentation costs little.
-- **Genuinely separate expertise or context.** A task that splits cleanly into sub-problems with little shared state: research one topic per agent, then combine.
-- **Throughput at scale.** Many changes to one codebase in parallel, where a swarm on a shared repository is argued to move more work per hour than one agent could. This is the hardest of the four and the most disputed: it is a write fan-out, so it works only with the coordination machinery of [post 17](hrn-017), which also examines the largest published run, and Yan calls unstructured swarms "mostly a distraction".
-- **Isolation.** Not a throughput argument at all. A second agent is sometimes bought for its *boundary*: untrusted input or a destructive tool runs inside a sandbox and a permission set of its own, so a bad outcome is contained ([post 14](hrn-014)), often behind a deterministic gate that decides what reaches it at all ([post 13](hrn-013)). Containment is the whole purchase, so the tax is worth paying at zero throughput gain, and this case skips the gates of the decision framework below. The boundary is real only if it is handed down: an approval gate is an argument to one run, so a spawned agent has one only if its parent passes it, while shipped systems can also let a permissive parent's mode be inherited ([post 15](hrn-015)).
+<details>
+<summary>Show the mistake</summary>
 
-The criteria, calibrated against recognisable work:
+**A share of the variance is not a share of the gain.** The 80% says how closely the *differences between runs* on BrowseComp follow the tokens they used. It does not divide up an improvement, and it comes from a different test than the 90.2%. To learn how much of the gain is spending, you would have to give the single agent the same number of tokens and run it again.
+
+</details>
+
+### The same nominal budget for both sides
+
+Researchers have tried that. Kim et al. at Google and MIT (["Towards a Science of Scaling Agent Systems"](https://arxiv.org/abs/2512.08296), version of April 2026) compared one agent with four kinds of team on six benchmarks. Tools, prompts and, the authors say, the total of reasoning tokens were the same for both sides, so we grade it *controlled*. The match is not perfect: the lead's team took almost four times as many turns, and it solved about a third as many tasks per token. Part of any gain may still be spending.
+
+On financial analysis, a lead with three workers scored 0.63 and a single agent 0.35. The study also had planning tasks in a game world, where each step builds on the one before.
+
+> **Predict first.** On the planning tasks, one agent scored 0.57. What did the lead with three workers score, on the same nominal budget?
+>
+> - **A.** About 0.75, because three workers can check each other's plans.
+> - **B.** About 0.28, because the steps cannot be divided.
+> - **C.** About 0.57, because the budget is the same.
+
+<details>
+<summary>Check your prediction</summary>
+
+**B.** It scored 0.28, about half. There was nothing to do side by side. The team invented work, such as an agent for looking up a recipe that one call would have returned, and it spent tokens on messages that the single agent spent on thinking.
+
+</details>
+
+| Benchmark | Lead with workers, against one agent |
+|---|---|
+| Financial analysis | 81% higher |
+| Web research (BrowseComp-Plus) | about the same |
+| Office tasks | 1% lower |
+| Repairing software (SWE-bench Verified) | 3% lower |
+| Command-line tasks | 19% lower |
+| Planning in a game | 50% lower |
+
+These are relative changes, and the two software rows rest on 20 tasks each, so read 3% as no difference. Teams of equals that discuss their answers did better on web research (9% higher than one agent) and on office tasks (6%). Averaged over all teams and benchmarks, the difference was close to zero, with an enormous spread. Teams also helped less where one agent already did well, from a score of about 0.45 on.
+
+Two limits speak for the teams. The authors did not tune the prompts for each arrangement, and the budgets were small, 4,800 reasoning tokens per task on average. A long research run may behave differently.
+
+A second study looked at questions that need several facts in a row, without tools (Tran and Kiela, [arXiv 2604.02460](https://arxiv.org/abs/2604.02460), 2026, a preprint). With equal thinking budgets, one agent was the best or level with the best, except at a tiny 100 tokens. In a test with one model, the authors replaced 70% of the agent's own notes with random tokens, and a team that worked step by step won. When they added irrelevant sentences instead, one agent stayed ahead. Splitting helped against corruption, and not against clutter.
+
+### So when does a team earn its place?
+
+Anthropic's own later advice is sober: its teams typically use 3 to 10 times more tokens than one agent for equivalent work, and often take longer overall. The benefit is "thoroughness, not speed" (["Building multi-agent systems"](https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them), checked on 24 December 2026). Here is how that looks for familiar jobs:
 
 | Task | Shape | Why |
 |---|---|---|
-| Summarise 100 documents | Fan-out over items | Read-only; the summaries never have to agree with each other. |
-| Draft, edit and fact-check one report | Pipeline | Stages are ordered and distinct, and one artefact runs through all of them. |
-| Refactor one module | Single agent | The decisions are interdependent; splitting them is the Flappy Bird failure. |
-| Fix 50 unrelated bugs in one repository | Swarm with worktrees | A write fan-out that pays only with real claiming and isolation machinery (post 17). |
-| Design a feature with a user | Single agent | The value is the evolving reasoning; there is no finite output contract. |
-| Run untrusted code | Isolation | A boundary rather than a topology, bought for blast radius (post 14). |
-| Review one pull request for security, performance and style | **Borderline** | Three read-only passes, each with a clean contract, so it fans out cheaply. But one reviewer holding all three lenses catches interactions that three specialists each miss. Fan out when the passes are long, stay single when they are short. |
+| Summarise 100 documents | Fan-out | Each summary stands on its own |
+| Draft, edit and fact-check one report | Pipeline | The stages are distinct and have an order |
+| Refactor one module, or design a feature with a user | Single agent | Each decision depends on the others |
+| Fix 50 unrelated bugs in one repository | Swarm | Only with the machinery of [post 17](hrn-017), because all of them write |
+| Review one change for security, speed and style | It depends | Three long readings split well; one reader sees how the three interact |
+| Run untrusted code | Isolation | A second agent bought for its walls |
+
+The last row is different from the rest. **Isolation** has nothing to do with speed. You give a risky job to a separate agent with its own sandbox and its own permissions, so that a bad outcome stays there ([post 14](hrn-014)). It is worth its price even if nothing gets faster.
+
+> **Watch out.** The walls are there only if you build them. In Codex, sub-agents take over the sandbox and approval settings of their parent, and in Claude Code a parent in a permissive mode passes that on ([post 15](hrn-015)). A second agent with the same rights is a second agent, and no boundary.
 
 ---
 
 ## 6. What the coordination tax actually costs
 
-Three costs decide whether a topology pays, and [`fan_out.py`](codebox) puts numbers on the first two for both tasks above.
+Everything that a team spends on being a team is its **coordination tax**. Let's put it on a bill. [`fan_out.py`](codebox) prices both jobs of Section 4 at the rates of Claude Sonnet 4.6, 3 dollars per million input tokens and 15 per million output tokens ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 24 December 2026). The prompts are small, the times are chosen, and the tokens are counted with OpenAI's o200k_base, because Claude's tokeniser is not public. Trust the pattern and not the cents.
 
-**Tokens multiply with agents as well as with work.** An orchestrator with four workers makes six calls (a plan, four workers, a merge), and each carries the shared prefix of system prompt and tool schemas before it does anything useful. Anthropic's averages point the same way: "agents typically use about 4× more tokens than chat interactions, and multi-agent systems use about 15× more tokens than chats" (Hadfield et al., 2025). Those are averages over different workloads, not a controlled comparison: an order of magnitude, not a coefficient.
+### Tokens: the prefix is paid per call
 
-The snippet counts every prompt each role sees with `tiktoken`'s o200k_base, a stand-in for Claude's tokenizer, and prices it at the Claude Sonnet 4.6 rates of 3 and 15 dollars per million input and output tokens (Anthropic, ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing), consulted October 2026). Its stand-in prompts are small and its latencies are chosen, so every number below is illustrative; "billed as" is the input in input-rate tokens once caching is counted:
+Every call starts with the same system prompt and tool descriptions. This **shared prefix** has 1,198 tokens here. One agent reads the four logs in one call and pays it once. The lead and its workers make six calls, one to plan, four to work and one to merge, and pay it six times. The read job then costs 1.7 times as much.
+
+**Prompt caching** gets much of that back. The lead's first call stores the prefix at 1.25 times the input price, and each later call reads it at 0.1 times (0.05 on Sonnet 5.6; [post 09](hrn-009) has the rules). If all calls use the same model and tools, the team now costs 1.2 times as much as one agent. The prefix has to be long enough to be stored, at least 1,024 tokens on Sonnet 4.6.
+
+> **Watch out.** Do not start the lead and all workers in the same instant. "A cache entry becomes available only after the first response starts" ([documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). Each call that comes too early finds nothing and stores the prefix again, at the higher price. Then caching costs you more than no caching.
+
+That was the easy job. In the write job, each worker also has to read a document of 1,541 tokens with the team's conventions, and the lead reads it again in a seventh call that settles the conflicts. A single agent makes one call and reads the document once.
+
+> **Predict first.** Without caching, what does the write job cost with a lead and four workers, compared with one agent?
+>
+> - **A.** About twice as much, a little more than the read job
+> - **B.** About four times as much, once for each worker
+> - **C.** More than six times as much
+
+<details>
+<summary>Check your prediction</summary>
+
+**C.** It is 6.5 times, and still 4.5 times with caching. Seven calls pay for the prefix and five of them for the conventions, while the useful output is a few lines. The four workers were supposed to share the work, and what they share is the reading list.
+
+</details>
+
+The rule behind it: **a fan-out saves tokens only if each worker needs clearly less than the whole.** Our jobs read everything once. When each piece is a long loop of tool calls, a single agent reads its old results again on every call, and a worker reads only its own. Then a split can be cheaper, although with caching the advantage can vanish ([isolate strategies](ctx-013) does the sums).
+
+### Time: the slowest worker sets the clock
+
+The four logs take 10, 10, 10 and 90 seconds, because one is much longer. One agent needs 120 seconds. The lead plans for 5 seconds, waits 90 for the slowest worker, and merges for 5. That makes 100 seconds. Four workers have bought a speed-up of 1.2, and the write job, with 15 more seconds for the conflicts, takes 115.
+
+![Computed and illustrative, for the read fan-out. Left, input billed as input-rate tokens: single agent 11,659; lead and four workers 18,065 uncached, 7,188 of it the prefix six times, and 12,974 cached. Right, seconds: 120 for one agent doing 10, 10, 10 and 90 in turn; 100 for 5 of planning, the 90-second worker and 5 of merging.](diagrams/03-the-coordination-tax.svg)
+
+*The read job's bill. "Input-rate tokens" converts cached tokens to the normal price.*
+
+> **Tip.** Divide by the amount of work and not by topic. Four equal pieces of 30 seconds would take 40 seconds in all, three times as fast as one agent. Often the cheapest repair is to cut the long log in two.
+
+<details>
+<summary>Show the script's output</summary>
 
 ```text
 shared prefix (system prompt and 8 tool schemas): 1,198 tokens
@@ -160,29 +261,19 @@ keys written twice with different values: 2 (shared.timeout, shared.date_format)
 concepts encoded twice with different meanings, merged cleanly: 1 (session-lifetime)
 ```
 
-![Computed and illustrative, for the read fan-out. Left, input billed as input-rate tokens: single agent 11,659; lead and four workers 18,065 uncached, 7,188 of it the prefix six times, and 12,974 cached. Right, seconds: 120 for one agent doing 10, 10, 10 and 90 in turn; 100 for 5 of planning, the 90-second worker and 5 of merging.](diagrams/03-the-coordination-tax.svg)
+The script really waits, at a hundredth of these times, and checks that the measured time agrees with the model within 15%.
 
-*The bill, itemised: the prefix is paid per call, and the wall-clock is the slowest worker plus the lead's own calls.*
+</details>
 
-Uncached, the read fan-out costs 1.7 times the single agent in dollars, because the prefix is paid six times instead of once, as the figure above itemises. **Caching changes that picture without removing the tax.** Where every role starts with byte-identical system prompt and tool schemas, that prefix is cacheable: the lead's first call writes it at 1.25 times the input rate and each later call reads it at 0.1 times ([the economics of context](ctx-005) in *Context Engineering* works the same mechanism for one agent; Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), consulted October 2026). Two conditions there decide whether the discount exists at all. The prefix must reach the model's minimum cacheable length, 1,024 tokens for Sonnet 4.6, which the snippet asserts; and "a cache entry only becomes available after the first response begins", so workers dispatched at the same instant as the call that writes the prefix all miss. The snippet's workers start after the lead's plan returns, and the read fan-out drops to 1.2 times. [Post 23](hrn-023) applies the same mechanism to the iterations of a single run.
-
-The write fan-out shows the arithmetic lost before it starts. Each writer must read the 1,541-token conventions document to stay consistent, and the lead reads it again to reconcile the two conflicts, so the fan-out costs 6.5 times the single agent uncached and 4.5 times cached. Fan-out saves only when the workers' material together is meaningfully smaller than what one agent would have read, which happens when each worker genuinely needed less than the whole. Both tasks here are one-shot: each piece of material is read once. The post on [isolate strategies](ctx-013) in *Context Engineering* works the other case, where each piece is a loop of tool calls: one agent then re-reads every earlier tool result on every later call, and fan-out can cost less than staying single, because a worker re-reads only its own.
-
-**Latency is the slowest worker, plus the lead's own calls.** Parallelism gives the maximum, not the average. The snippet sleeps a chosen latency per call and measures the run with `time.perf_counter`: four pieces of 10, 10, 10 and 90 seconds take a single agent 120 seconds in sequence, and take the fan-out 5 seconds of planning, 90 seconds waiting for the slow log, and 5 seconds of merging, 100 seconds. Four workers bought a 1.2 times speed-up, not 4 times, and the write fan-out's 15-second reconciliation call leaves it at 115.
-
-**Partial failure needs a policy.** When one worker fails, the lead has the other results and a hole, a question a single agent never faces; a system that never decided it answers "synthesise anyway" by default, and the section on the partial-failure policy below gives three better answers.
-
-None of these makes orchestration wrong; they are the bill the throughput has to cover.
+There is a third item on the bill, and it has no price tag yet: the friend who went out for wine.
 
 ---
 
 ## 7. Shared files as the inter-agent bus
 
-When agents do need to coordinate, the mechanism is rarely a message broker. It is the **filesystem** ([post 08](hrn-008)). A task queue is a directory of task files; a result is a file a worker writes; the shared spec is a file everyone reads. The repository is the bus.
+First, how do the agents talk to each other? Often through nothing more exotic than the **filesystem** ([post 08](hrn-008)). A task is a file, a result is a file, and the shared spec is a file that everybody reads. There is no server to run, and the results survive a crash. When agents pick their own tasks, picking one has to be an operation that only one of them can win. [Post 17](hrn-017) builds that.
 
-So the state primitives of Part II carry straight into orchestration, and no central server is required, which is what makes a leaderless swarm possible ([post 17](hrn-017)). The claiming half ships with this series as the companion of [post 17](hrn-017): `TaskBoard.claim()` takes a task by creating a claim token with `os.open(token, O_CREAT | O_EXCL | O_WRONLY)`, which only one caller can do, and only then renames `open/<task>` to `claimed/<task>.<agent>`; the loser of a race moves on to the next task. Its nine tests run offline.
-
-The orchestrator-worker half is a few lines with no framework, and the two things worth encoding in it are two of the costs above. [`partial_failure.py`](codebox) carries it:
+A lead with workers needs only a few lines, here from [`partial_failure.py`](codebox):
 
 ```python
 def orchestrate(lead, worker, task, max_workers=4):
@@ -200,23 +291,40 @@ def orchestrate(lead, worker, task, max_workers=4):
     return lead.synthesise(task, results, failures)  # the hole is an argument, not a silence
 ```
 
-The loop over `as_completed` does not finish until the slowest future does, so the run costs the maximum and not the mean. A per-worker timeout belongs inside `worker.run`, where it raises like any other failure. The `failures` list is the partial-failure policy made syntactic: a `synthesise(task, results)` signature lets a lead average over a hole without noticing; `synthesise(task, results, failures)` forces it to have an opinion.
+The last line matters most. With `synthesise(task, results)`, a lead could build its answer on half the evidence and never know. Here the failures are handed over by name. Nothing forces the lead to use them, but it can no longer say that nobody told it.
 
-In production each worker writes its result to a file and the lead reads the directory, so the run survives a crash ([post 08](hrn-008)). The design then sits in what `plan` splits and what `synthesise` trusts: pieces that are not independent produce workers that need context they lack, and a wrong result quietly poisons the combined answer unless `synthesise` catches it.
+This version keeps the results in memory. For a long run, let each worker write its result to a file, and let the lead read the folder.
 
-The lead sees *summaries*, not the work, the position in which a confident wrong answer is indistinguishable from a correct one. Two things help. Workers return **what they checked**, not only what they concluded (the `checked` field of every result in [`fan_out.py`](codebox)), so the lead has something to weigh. And the lead gets a verification step of its own ([post 11](hrn-011)) rather than treating combination as formatting; an orchestrator that only concatenates is a single point of unverified trust on top of every worker.
+### What the lead can know
+
+The lead sees reports and not the work. From there, a wrong answer in a confident tone looks just like a right one. Two things help:
+
+- **Workers return what they checked,** and not only what they found. In `fan_out.py` each result has a field `checked`, such as "240 lines of logs/search.log". That is still the worker's word. Better still, code counts.
+- **The lead checks the combined result** ([post 11](hrn-011)). A lead that only pastes reports together adds one more place where nobody looked.
 
 ---
 
 ## 8. Choose the partial-failure policy before the fan-out
 
-When a worker fails, three answers are worth having, and which fits is a property of the work, not of the failure.
+Seven friends are back in the kitchen, and one is not. What now? Three answers are worth having, and the work decides which one fits:
 
-- **Fail the run.** The subtasks are jointly necessary, so a missing slice makes the answer wrong rather than thinner: a migration applied to nine of ten shards is broken, not ninety per cent done.
-- **Retry, then degrade with a marker.** The work is a read fan-out, where a missing piece narrows the answer without falsifying it. Retry once, since many worker failures are transient (a timeout, a rate limit), then synthesise with an explicit gap naming what is missing, and have the lead's own verification check that the gap survived into the final text ([post 11](hrn-011)). A degraded answer that says what it is missing is useful; one that does not is a confident lie.
-- **Escalate.** The failed slice is irreversible or high-value, so the decision belongs to a human rather than to a default. This is an escalation trigger in the sense of [post 15](hrn-015): the run pauses, the hole is described, and someone chooses.
+- **Fail the run.** This fits when the pieces are needed together. A database change that reached nine of ten servers is broken, and failing the run does not undo the nine. Plan the way back too.
+- **Retry, then mark the gap.** This fits a read job, where a missing piece makes the answer thinner and not wrong. Many failures pass by themselves, such as a rate limit. Then say in the answer what is missing, and check that the sentence is still there at the end. Set a minimum too, below which the run fails: with all four workers down, our script returns an empty answer and a note.
+- **Ask a person.** This fits when the missing piece is valuable or cannot be undone ([post 15](hrn-015)).
 
-Made explicit, the policy is a parameter of the fan-out rather than an accident of whichever code path happened to exist. In [`partial_failure.py`](codebox) the lead's `synthesise` calls it:
+`partial_failure.py` tries them on four documents. The worker on doc-2 fails once, and the one on doc-4 fails every time:
+
+| Policy | Results used | What the lead adds |
+|---|---|---|
+| none | 2 of 4 | nothing |
+| `fail` | none | an error: 2 of 4 subtasks failed |
+| `retry_then_degrade` | 3 of 4 | `MISSING: doc-4` |
+| `escalate` | 2 of 4 | `ESCALATED: doc-2, doc-4 failed; paused for a human` |
+
+The first row is what you get if you never chose. Half the evidence is gone, and the answer reads like a complete one. So **choose the policy in the same meeting as the topology**. At the moment of failure, the code will do what it already can, and that is to carry on.
+
+<details>
+<summary>Show the function and the script's output</summary>
 
 ```python
 def apply_policy(policy, results, failures, retry, gap_note, escalate):
@@ -233,8 +341,6 @@ def apply_policy(policy, results, failures, retry, gap_note, escalate):
     raise ValueError(f"unknown partial-failure policy {policy!r}")
 ```
 
-The snippet runs one fan-out of four documents once per policy, with the worker on doc-2 rate-limited on its first attempt and the one on doc-4 failing every time, and once with no policy at all:
-
 ```text
 4 subtasks; doc-2 fails once (rate limit), doc-4 fails every time (unreadable)
 no policy           2 of 4 kept; note: None
@@ -249,63 +355,160 @@ escalate            2 of 4 kept; note: ESCALATED: doc-2, doc-4 failed; paused fo
                     worker attempts: doc-1 1, doc-2 1, doc-3 1, doc-4 1
 ```
 
-In the run with no policy half the evidence is gone and the answer reads exactly like a complete one; the retry recovers the transient failure and marks the permanent one. The rule that ties the three together is procedural: **the policy is chosen before the fan-out, not after the failure.** A system that decides at failure time will decide "synthesise anyway", because that is the branch the code already has.
+The note says "paused", but this small script does not pause. It returns the note, and a real harness has to stop there.
+
+</details>
+
+### Failures that do not look like failures
+
+Both bad workers raised an exception. Real ones are not always so considerate.
+
+> **Predict first.** The policy is `retry_then_degrade`. The worker on doc-3 raises no error and returns an empty text. What does the lead do?
+>
+> - **A.** It counts 4 of 4 results and adds no note.
+> - **B.** It tries doc-3 once more.
+> - **C.** It adds `MISSING: doc-3`.
+
+<details>
+<summary>Check your prediction</summary>
+
+**A.** `orchestrate` counts as a failure only what raises an exception. An empty text is a perfectly good return value, so the list of failures stays empty, and the policy is never asked.
+
+</details>
+
+[`awkward_workers.py`](codebox) sends five such workers through the same code:
+
+| The worker on doc-3 ... | What the code does |
+|---|---|
+| crashes every time | Handled: one retry, then `MISSING: doc-3` |
+| returns an empty text | **Not noticed:** 4 of 4, no note |
+| answers "Sorry, which report do you mean?" | **Not noticed:** 4 of 4, no note |
+| hangs | **Waits for as long as the worker does.** No policy is reached |
+| writes something, then times out | Retries, and the entry exists **twice** |
+
+Rows two and three need a check before a result counts, the output contract of [isolate strategies](ctx-013). The script adds a crude one, that the text names the right document, and both holes become `MISSING: doc-3`. It cannot tell whether a finding is true.
+
+The fourth row needs a time limit inside the worker, on each model call and each tool, that raises an error. A limit in the lead is not enough: this lead waits for its threads to end, and Python cannot kill a thread.
+
+> **Find the mistake.** "Our workers send each hotel an email to confirm its prices. If a worker fails, we retry it once. In the worst case, that costs us one more call." What has been overlooked?
+
+<details>
+<summary>Show the mistake</summary>
+
+**The first attempt may already have sent emails.** A worker that fails after its fortieth message has still sent forty, and the retry starts again at the first hotel. Retry freely only what reads. For anything that writes, keep a record of what is done and look there first, or give each action a key so that the receiver ignores a second copy.
+
+</details>
+
+> **Good to know.** Claude Code reports some of this for you. If an API error stops a sub-agent, Claude is told that it failed, or gets the partial text with a note ([documentation](https://code.claude.com/docs/en/sub-agents), checked on 24 December 2026). That covers errors, and not a sub-agent that finishes happily with the wrong thing.
 
 ---
 
 ## 9. A decision framework
 
-The steelman and the exceptions go into an order, which the figure below draws.
+Now we can put the questions in order.
 
 ![Three gates in order: independent and parallel subtasks, acceptable fragmentation, a gain that covers the tax. A no at any gate falls through to one agent; yes at all three leads to orchestration with two conditions, one writer and a failure policy chosen first. Isolation enters from above, past the gates.](diagrams/04-orchestration-decision.svg)
 
-*Default to a single agent; each gate must say yes before a second agent earns its cost.*
+*"Fragmentation" means that each worker sees only its slice.*
 
-Start with a single agent. Add orchestration only when three things are all true: the subtasks are genuinely independent, the context fragmentation is acceptable, and the gain covers the coordination cost. A "no" to any one of them sends the design back to one agent with sub-tasks.
+Start with one agent. Add others only if all three gates say yes: the subtasks are independent, each worker can do without the rest of the context, and the gain covers the coordination tax. One "no" sends you back to a single agent with sub-tasks.
 
-The bar is high because the tax is paid on every run and the benefit only on the runs whose work turned out to be parallel. Two follow-on rules make the framework harder to fool. Keep writes single-threaded unless the machinery of [post 17](hrn-017) is in place (Yan, 2026), and settle the partial-failure policy in the same design session that chooses the topology. Isolation is the one exception that skips the gates entirely, because what it buys is containment rather than throughput.
+Two rules come along. Keep one writer, unless you have the machinery of [post 17](hrn-017). And settle the failure policy before the first worker starts. Isolation skips the gates, because there you pay for the walls.
+
+The third gate is a measurement and not a feeling. Give a single agent the same number of tokens, and compare.
 
 ---
 
 ## 10. Make it run
 
-The exercise is to run an orchestrator-worker example on a read and a write fan-out and record tokens and wall-clock against one agent. Both snippets, [`fan_out.py`](codebox) and [`partial_failure.py`](codebox), are in the [code panel](codebox) and run offline; `fan_out.py` needs `tiktoken`, and `partial_failure.py` only the standard library. They print the outputs quoted above; `fan_out.py` takes about five seconds, because it sleeps each simulated latency at 1/100 scale and asserts that the measured wall-clock agrees with the model within 15 per cent. Two variations are worth running. Set the four entries of `WORKER_S` equal and watch the speed-up rise, still short of four because of the lead's own calls; then drop `CONVENTIONS` from the write workers' prompts and watch the write fan-out's cost fall while its conflicts stay exactly where they were.
+The three scripts in the [code panel](codebox) call no model. In the output of `awkward_workers.py`, look for the rows in which no failure is seen.
 
----
+## Case file: 240 listings before Friday
 
-## 11. What can go wrong?
+This publisher and its island are invented. The rules come from this post.
 
-- **Dispatching every worker at once and counting on the cache.** The lead's first call and the workers start in the same instant; each misses and pays a fresh cache write, so the prefix costs more than with no caching at all.
-- **A write fan-out with a key-level merge as its only check.** The merge reports no conflicts, and in production one service expires sessions after an hour while another expires them after thirty minutes.
-- **Splitting by agent count rather than by work.** Four workers are given one long slice and three short ones; the run takes as long as the long slice, and the speed-up is a fraction of the one the design promised.
-- **A lead that drops the failures argument.** `synthesise(task, results)` ignores the hole; the report summarises two of four documents and nobody reading it can tell.
+You work for a publisher of travel guides. A new edition goes to print on Friday, with 240 listings: restaurants, museums, mountain huts. For each one, somebody has to look up whether opening hours, prices and phone numbers are still right. A lead and four workers do it, and each worker takes one region.
 
----
+A listing takes one minute. Planning and merging take five minutes each. On Monday the first run needs 190 minutes, against 240 for one agent. The reason is easy to find: the old town has 180 listings, and the other regions have 25, 20 and 15.
+
+> **Case question 1.** You would like the list within 75 minutes. What do you change?
+>
+> - **A.** Eight workers, two for each region.
+> - **B.** Four workers with 60 listings each, whatever the region.
+> - **C.** A faster model for the lead.
+
+<details>
+<summary>Check your answer</summary>
+
+**B.** Four equal pieces take 60 minutes, plus 10 for the lead, so 70 in all. With eight workers, the two in the old town still have 90 listings each, which makes 100 minutes, and six others wait for them. The lead accounts for only 10 of the 190 minutes.
+
+</details>
+
+On Tuesday the new run ends with gaps, after one retry for each. Twelve restaurants could not be checked, and neither could the emergency phone numbers of three mountain huts.
+
+> **Case question 2.** What should happen to the gaps?
+>
+> - **A.** Print all fifteen with the note "not confirmed".
+> - **B.** Stop the edition until everything is confirmed.
+> - **C.** Print the restaurants with a note, and give the three huts to an editor before print.
+
+<details>
+<summary>Check your answer</summary>
+
+**C.** The policy follows from the work, and one run can contain two kinds of it. A restaurant with unconfirmed hours is a thinner answer, and the note is honest. A wrong emergency number can hurt somebody, and a note does not help a person on a mountain. Stopping everything for twelve restaurants costs more than it protects.
+
+</details>
+
+On Wednesday a salesperson calls. Their system has twelve agents, uses eight times the tokens of yours, and "finds three times as many errors as a single agent".
+
+> **Case question 3.** What do you ask for first?
+>
+> - **A.** The same comparison on your listings, with a single agent that may spend as many tokens.
+> - **B.** A trial with 24 agents, to see whether the gain keeps growing.
+> - **C.** The names of other publishers who use it.
+
+<details>
+<summary>Check your answer</summary>
+
+**A.** The claim compares a large budget with a small one. Checking listings does divide well, so the team may really be better. But until both sides spend the same, you cannot tell whether you would be buying twelve agents or eight times the tokens, and the tokens you can buy without them.
+
+</details>
+
+<details>
+<summary>Close the case</summary>
+
+Four workers read, 60 listings each, and each returns the names of the listings that it checked. Code compares them with the list, so that an empty report cannot pass for "nothing has changed". One agent enters the corrections, because place names and price symbols have to look the same on every page.
+
+On Thursday the editor rings the three huts, and one number has changed. The guide goes to print on Friday, with twelve small notes. The salesperson has promised to send the comparison.
+
+</details>
 
 ## Common pitfalls
 
-1. **Reaching for multi-agent by default.** Splitting a task whose pieces needed each other's context trades one coherent agent for several that make incompatible decisions.
-2. **Confusing sub-agents with orchestration.** One harness spawning helpers, or calling a second model as an independent grader, is still a single agent; orchestration coordinates agents that own their own tasks.
-3. **Fanning out writes without a conflict story.** Parallel readers are nearly free; parallel writers must agree on conventions and files, and agents that cannot see each other's work cannot agree on anything.
-4. **Pricing fan-out by agent count.** Latency is the slowest worker plus the lead's calls, and the prefix is paid once per call unless caching is ordered to save it.
-5. **No policy for a failed worker.** Deciding at failure time means deciding "synthesise anyway", which ships an answer built on partial evidence with nothing marking what is missing.
-6. **Debugging a swarm without traces.** Many agents multiply the failure surface, and a lead that chooses the split does not reproduce between runs, so per-agent traces are not optional ([post 21](hrn-021)).
+A last look at the traps, each of which you have now met:
+
+1. Adding agents by default, or comparing a team with a single agent that may spend less.
+2. Letting several agents write what has to agree, and trusting a clean merge.
+3. Counting workers instead of looking at the slowest one.
+4. Starting all calls at once, and so paying for a cache that nobody reads.
+5. Having no failure policy, or one that never hears about empty, wrong and missing answers.
+6. Retrying a worker that has already written something.
 
 ---
 
 ## Further reading
 
-- Erik Schluntz and Barry Zhang, ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (Anthropic, 19 December 2024): the workflow-against-agent distinction and the composition patterns the topology table maps the four shapes onto.
-- Jeremy Hadfield, Barry Zhang, Kenneth Lien, Florian Scholz, Jeremy Fox and Daniel Ford, ["How we built our multi-agent research system"](https://www.anthropic.com/engineering/multi-agent-research-system) (Anthropic, 13 June 2025): the 90.2% internal research-eval result, the 4× and 15× token averages, and the article's own caveats on both.
-- Walden Yan, ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents) (Cognition, 12 June 2025): the steelman for staying single-agent, and the Flappy Bird walkthrough.
-- Walden Yan, ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working) (Cognition, 22 April 2026): the revision ten months on, single-threaded writes, and map-reduce-and-manage.
-- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) (Claude documentation, consulted October 2026): the cache write and read multipliers, the minimum cacheable length, and the rule for concurrent requests.
-- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, consulted October 2026): the Task Runners & Orchestration reading list.
-- [Isolate strategies](ctx-013) in *Context Engineering*: sub-agents as a context-isolation strategy, the clean-contract test, and the loop case where fan-out costs less than one agent.
+- Kim et al., ["Towards a Science of Scaling Agent Systems"](https://arxiv.org/abs/2512.08296) (2025, revised April 2026): one agent against four kinds of team, on matched reasoning budgets.
+- Tran and Kiela, ["Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets"](https://arxiv.org/abs/2604.02460) (2026), and Khatua et al., ["CooperBench"](https://arxiv.org/abs/2601.13295) (2026): the case against, for reasoning and for code.
+- Hadfield et al., ["How we built our multi-agent research system"](https://www.anthropic.com/engineering/multi-agent-research-system) (Anthropic, 13 June 2025): the case for, with its price. In the company's data, agents use about 4 times the tokens of a chat, and multi-agent systems about 15 times.
+- Walden Yan, ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents) (12 June 2025) and ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working) (22 April 2026).
+- Schluntz and Zhang, ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (Anthropic, 19 December 2024): workflows, agents, and the patterns of Section 2.
+- ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub): a reading list with a section on orchestration.
+- [Isolate strategies](ctx-013) in *Context Engineering*: the contract for a sub-agent, and the sums for long loops.
 
 ---
 
 ## What to read next
 
-- **[Post 17 - Parallel agents on a shared repo: worktrees and task-claiming](hrn-017):** the swarm topology in depth, with worktrees and file-based task claiming that makes write fan-out safe.
-- **[Post 20 - The SDK and framework landscape: Agent SDK, LangGraph, and peers](hrn-020):** how the shipped SDKs and frameworks package sub-agents, handoffs and graphs, and what each takes away.
+- **[Post 17 - Parallel agents on a shared repo: worktrees and task-claiming](hrn-017):** what it takes when many agents do have to write.
+- **[Post 20 - The SDK and framework landscape: Agent SDK, LangGraph, and peers](hrn-020):** how the shipped kits package sub-agents and handoffs.
