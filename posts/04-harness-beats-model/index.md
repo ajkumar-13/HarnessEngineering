@@ -350,7 +350,7 @@ paired:   B fixed 5, B broke 3, unchanged 92
 
 The average says "a little better". The pairs say that eight tasks changed, three of them for the worse. Ship on that average, and the next run may well put B two points behind.
 
-A real comparison also repeats each task and tests whether the split could be chance. [Post 22](hrn-022) builds one. On its 60 illustrative tasks with one run each, a gain of 6.7 points from 12 changed tasks still looks like a coin flip.
+> **Tip.** A real comparison repeats each task and tests whether the split could be chance. [Post 22](hrn-022) builds one. On its 60 illustrative tasks with one run each, a gain of 6.7 points from 12 changed tasks looks like a coin flip.
 
 ---
 

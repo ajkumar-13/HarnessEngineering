@@ -3,7 +3,7 @@ slug: 22-evaluating-harnesses
 title: "22 - Evaluating harnesses: Terminal-Bench, SWE-bench, harness A/B"
 summary: "Is the new harness better? Score whole runs on a fixed set of tasks, test the graders first, compare both versions on the same tasks with the same model, and let production have the last word."
 date: 2026-09-16
-updated: 2026-12-24
+updated: 2026-12-25
 status: complete
 part: "Part V - Production and builds"
 level: advanced

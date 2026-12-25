@@ -3,7 +3,7 @@ slug: 17-parallel-agents-shared-repo
 title: "17 - Parallel agents on a shared repo: worktrees and task-claiming"
 summary: "How many agents share one repository without a leader. Each claims a task by creating a file that only one can create, and edits in its own worktree. Leases, a merge gate and repeatable work handle silent agents and conflicts."
 date: 2026-08-21
-updated: 2026-12-24
+updated: 2026-12-25
 status: complete
 part: "Part IV - Scale and orchestration"
 level: advanced

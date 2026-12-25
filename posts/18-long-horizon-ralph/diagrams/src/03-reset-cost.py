@@ -2,8 +2,8 @@
 
 Run from the series root:  uv run python posts/18-long-horizon-ralph/diagrams/src/03-reset-cost.py
 Writes posts/18-long-horizon-ralph/diagrams/03-reset-cost.svg.
-Every bar is computed by importing reset_cost.py (Claude Sonnet 4.6 at $3 per million input tokens, cache
-writes 1.25x and 2x, reads 0.1x, Anthropic pricing and prompt-caching pages checked in December 2026) and asserted
+Every bar is computed by importing reset_cost.py (Claude Sonnet 5.6 at $2 per million input tokens, cache
+writes 1.25x and 2x, reads 0.05x, Anthropic pricing and prompt-caching pages checked in December 2026) and asserted
 against the table the post quotes. The prefix size, iteration count and calls per iteration are illustrative, as
 the subtitle says. The cold row, a write on every re-entry, is the error (red); the other rows are ink.
 """
@@ -24,7 +24,7 @@ spec.loader.exec_module(rc)
 rows = rc.table()
 reentry = [round(r[2][0], 2) for r in rows]
 inside = [round(r[3][0], 2) for r in rows]
-assert reentry == [1.80, 0.22, 2.25, 0.25] and inside == [36.00, 3.64, 5.67, 3.67]
+assert reentry == [1.20, 0.09, 1.50, 0.11] and inside == [24.00, 1.23, 2.64, 1.25]
 assert (rc.PREFIX, rc.ITERS, rc.CALLS) == (12_000, 50, 20)
 for v in reentry + inside:
     assert f"${v:.2f}" in BODY, v
@@ -35,16 +35,16 @@ money = lambda v: f"${v:.2f}"  # noqa: E731
 
 fig = Figure(
     "03-reset-cost", "A cold re-entry pays a write and collects no read",
-    "Two computed bar charts of what a 12,000-token frozen prefix costs over 50 iterations at $3 per million input "
-    "tokens. Left, the re-entry call of each iteration only: no cache $1.80; five-minute tier with reads under five "
-    "minutes apart, warm, $0.22; five-minute tier with about eight minutes between reads, cold, $2.25, in red; "
-    "one-hour tier $0.25. Right, with 20 calls inside each iteration: $36.00, $3.64, $5.67 and $3.67.",
-    subtitle="Computed by reset_cost.py at Claude Sonnet 4.6's prices (December 2026); sizes illustrative.",
+    "Two computed bar charts of what a 12,000-token frozen prefix costs over 50 iterations at $2 per million input "
+    "tokens. Left, the re-entry call of each iteration only: no cache $1.20; five-minute tier with reads under five "
+    "minutes apart, warm, $0.09; five-minute tier with about eight minutes between reads, cold, $1.50, in red; "
+    "one-hour tier $0.11. Right, with 20 calls inside each iteration: $24.00, $1.23, $2.64 and $1.25.",
+    subtitle="Computed by reset_cost.py at Claude Sonnet 5.6's prices (December 2026); sizes illustrative.",
     data_w=True)
 
 left, right = fig.row([3, 2])
 body = fig.panel(left, "Re-entry call only")
-fig.bar_chart(body, [(l, v, c) for l, v, c in zip(LABELS, reentry, COLORS)], 0, 2.5, [0, 1, 2],
+fig.bar_chart(body, [(l, v, c) for l, v, c in zip(LABELS, reentry, COLORS)], 0, 2, [0, 1, 2],
               label_w=176, value_w=64, fmt_tick=lambda v: f"${v:g}", fmt_value=money,
               axis_label="dollars over 50 iterations")
 body = fig.panel(right, "With 20 calls inside")

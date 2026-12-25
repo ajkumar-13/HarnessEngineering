@@ -39,7 +39,7 @@ assert round(PREFIX_CACHED + REST_MULTI) == cached[3] and uncached[3] == uncache
 ROWS = [("one agent", P, REST_SINGLE, single[3], "1 call"),
         ("lead + 4 workers", 6 * P, REST_MULTI, uncached[3], "6 calls"),
         ("the same, cached", PREFIX_CACHED, REST_MULTI, cached[3], "1 write, 5 reads")]
-assert (single[3], uncached[3], cached[3]) == (11659, 18065, 12974) and 6 * P == 7188
+assert (single[3], uncached[3], cached[3]) == (11659, 18065, 12674) and 6 * P == 7188
 assert fo.WORKER_S == [10, 10, 10, 90] and (fo.PLAN_S, fo.MERGE_S) == (5, 5)
 assert (single[6], uncached[6]) == (120, 100)
 
@@ -51,7 +51,7 @@ fig = Figure(
     f"{num(cached[3])}, the prefix written once and read five times. Right, simulated seconds on one axis. One "
     f"agent does pieces of 10, 10, 10 and 90 seconds in turn, 120 seconds. The lead plans for 5 seconds, four "
     f"workers run in parallel for 10, 10, 10 and 90, and the lead merges for 5: 100 seconds.",
-    subtitle="Read fan-out, computed by fan_out.py at Claude Sonnet 4.6 rates (December 2026); "
+    subtitle="Read fan-out, computed by fan_out.py at Claude Sonnet 5.6 rates (December 2026); "
              "illustrative.",
     data_w=True)
 

@@ -3,7 +3,7 @@ slug: 06-tools-bash-code
 title: "06 - Tools as the agent's hands: bash, code, and schemas"
 summary: "Tools are the act step of the loop. A few general tools, above all bash and code execution, beat a zoo of narrow ones, and every call is validated against its schema before anything runs."
 date: 2026-07-16
-updated: 2026-12-23
+updated: 2026-12-25
 status: complete
 part: "Part II - Core primitives"
 level: intermediate

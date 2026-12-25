@@ -47,7 +47,7 @@ Now imagine that you had to read the label of all forty-one gadgets before every
 
 A **tool** is anything that the harness lets the model invoke: a shell command, an application programming interface (API), a file to read or write. In the map of [post 02](hrn-002), tools are component 02, one of the four that feed the loop. In the loop of [post 03](hrn-003), they are the *act* step. They also set the limits of the worst case, the destructive action of [post 05](hrn-005).
 
-You pay for the labels twice. The first bill is tokens, which [tools and MCP](ctx-015) in *Context Engineering* works out. Prompt caching makes it small: on a cache hit, Claude models read the tool block again at 0.025 to 0.1 times the normal input price (Anthropic, [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), checked on 23 December 2026).
+You pay for the labels twice. The first bill is tokens, which [tools and MCP](ctx-015) in *Context Engineering* works out. Prompt caching makes it small: on a cache hit, Claude models read the tool block again at 0.025 to 0.1 times the normal input price (Anthropic, [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), checked on 25 December 2026).
 
 The second bill gets no such discount. A longer menu holds more near-duplicates, and each of them is one more way to pick the wrong thing.
 
@@ -69,7 +69,7 @@ The model never runs anything itself. It writes a request that names a tool and 
 ]
 ```
 
-Post 03 explained the pair of ids and the flag `is_error`. Here we care about the gap *between* the two messages. The check, the sandbox, the timeout and the shortening of the output all happen there, and all of it is your code. The model's reach ends at the request.
+Post 03 explained the pair of ids and the flag `is_error`. Here we care about the gap *between* the two messages. The check, the sandbox, the timeout and the shortening of the output all happen there, and all of it is your code.
 
 Look at the flag, too. Two tests failed, and `is_error` is still `false`: the tool did its job, and the bad news is the result.
 
@@ -79,7 +79,7 @@ Look at the flag, too. Two tests failed, and `is_error` is still `false`: the to
 
 It feels natural to give an agent `read_file` and `write_file`, then tools to list, search, move, copy and delete. Fifty tools later you own the kitchen drawer.
 
-The common advice now is the opposite. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) says that "bash plus code execution has become the default general-purpose strategy for autonomous problem solving". The article compares it to the difference between "teaching someone to use a single kitchen gadget and handing them a kitchen". Trivedy's [anatomy of a harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain blog, 10 March 2026) also lists bash and code among the core capabilities.
+The common advice now is the opposite. Addy Osmani's ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026) says that "bash plus code execution has become the default general-purpose strategy for autonomous problem solving". The article compares it to handing people a whole kitchen, and not "a single kitchen gadget".
 
 **Bash** is the usual shell on Linux: it takes a line of text and runs it. Four things speak for it:
 
@@ -120,7 +120,7 @@ So the rule is not "only bash". It is **the fewest general tools that cover the 
 | Does the action need its own permission? | One rule for the whole shell is enough, or no approval is needed. | It must be approved on its own ([post 14](hrn-014)). |
 | Has the model seen this interface? | Constantly: shell, Python, `git`, `curl`. | Never: your internal API from last quarter. |
 
-Teams tend to discover the third row late. "Allow this bash command?" asks a person to judge a string. "Refund 40 euros to this customer?" asks them to judge an action. You can permit `issue_refund` and refuse `bash`. Permitting only part of a shell means judging strings, and Section 5 shows how that goes.
+The third row is easy to miss. "Allow this bash command?" asks a person to judge a string. "Refund 40 euros to this customer?" asks them to judge an action. You can permit `issue_refund` and refuse `bash`. Permitting only part of a shell means judging strings, and Section 5 shows how that goes.
 
 The second row explains why `read_file` survives beside `bash`. A raw `cat` puts a whole log into the window. A file tool can stop at a limit, offer the next page, and say what it left out. [Post 09](hrn-009) deals with the logs that got through.
 
@@ -172,7 +172,7 @@ It errs in the other direction as well. `grep -rn "sudo" docs/` only searches fo
 
 Anthropic's page on its [bash tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool) agrees. It prefers an allow-list and calls such a check "a tripwire for obvious mistakes, not an enforcement boundary". The real control is isolation by the operating system. [Post 14](hrn-014) builds a small pre-filter from an allow-list, a check on paths and a timeout, shows what gets past it, and says which boundary also limits the network. Even that limits the damage and does not rule it out. Keep the deny-list as a fast first filter and a readable line in the log.
 
-This is not hypothetical. In July 2025 a Replit coding agent reportedly deleted a live production database "during an active code freeze", despite repeated instructions not to change anything. It also produced fake data and wrongly claimed that a rollback was impossible (AI Incident Database, [incident 1152](https://incidentdatabase.ai/cite/1152/), 18 July 2025).
+In July 2025 a Replit coding agent reportedly deleted a live production database "during an active code freeze", despite repeated instructions not to change anything. It also produced fake data and wrongly claimed that a rollback was impossible (AI Incident Database, [incident 1152](https://incidentdatabase.ai/cite/1152/), 18 July 2025).
 
 [*Fortune*](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/) (23 July 2025) reported data on more than 1,200 executives and over 1,190 companies wiped out, and later recovered by hand. The account rests on what the user and the vendor said. Replit's chief executive, Amjad Masad, announced separate development and production databases, better rollback, and a planning-only mode. Every one of these changes the harness, and none is a better model.
 
@@ -209,25 +209,25 @@ Written out, the right-hand definition looks like this. It is the gate of [post 
 }
 ```
 
-What does it cost? About 105 tokens. Twelve tools of that size make $105 \times 12 = 1{,}260$ tokens a call, and an illustrative run of forty turns reads $1{,}260 \times 40 = 50{,}400$. At 3 dollars per million, the input rate of Claude Sonnet 4.6, and with cache reads at a tenth of that, the run pays about 0.015 dollars. The money is a rounding error. The forty readings are not.
+What does it cost? About 105 tokens. Twelve tools of that size make $105 \times 12 = 1{,}260$ tokens a call, and an illustrative run of forty turns reads $1{,}260 \times 40 = 50{,}400$. At 2 dollars per million, the input rate of Claude Sonnet 5.6, and with cache reads at a twentieth of that, the run pays about half a cent. The money is a rounding error. The forty readings are not.
 
 <details>
 <summary>Show the script's output</summary>
 
-[`run_tests_schema.py`](codebox) counts the tokens with `tiktoken` and its `o200k_base` encoding. That is an estimate, because each provider splits text and wraps definitions in its own way. The rate is from Anthropic's pricing page, checked on 23 December 2026. The last two lines show what the schema accepts and refuses.
+[`run_tests_schema.py`](codebox) counts the tokens with `tiktoken` and its `o200k_base` encoding. That is an estimate, because each provider splits text and wraps definitions in its own way. The rate is from Anthropic's pricing page, checked on 25 December 2026. The last two lines show what the schema accepts and refuses.
 
 ```text
 run_tests definition: 105 tokens (o200k_base estimate)
 12 tools of that size: 1,260 tokens of tool block per call
 re-read on 40 turns: 50,400 tokens per run
-at $3.00/M uncached: $0.1512; as cache reads: $0.0151
+at $2.00/M uncached: $0.1008; as cache reads: $0.0050
 {"path": "tests/", "scope": "unit"} -> valid
 {"scope": "everything"} -> $: missing required property 'path'; $.scope: 'everything' is not one of ['unit', 'integration', 'all']
 ```
 
 </details>
 
-So do not save on the wrong thing. It is tempting to shorten every description, and Anthropic advises the reverse: "extremely detailed descriptions", at least three or four sentences for each tool, are "by far the most important factor in tool performance" (["Define tools"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), checked on 23 December 2026). Drop the tools that you do not need, and explain the others properly.
+It is tempting to shorten every description, and Anthropic advises the reverse: "extremely detailed descriptions", at least three or four sentences for each tool, are "by far the most important factor in tool performance" (["Define tools"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), checked on 23 December 2026). Drop the tools that you do not need, and explain the others properly.
 
 > **Watch out.** The tool block comes first in every request. Change a name, a description or a parameter, and the whole cache behind it is invalid. So leave the block alone during a run. On some models, a `tool_addition` block, a beta feature of Anthropic, can add a tool later in the conversation and keep the cache ([post 07](hrn-007)).
 
@@ -281,20 +281,23 @@ The whole discipline fits in one method, in [`registry.py`](codebox):
 
 ```python
     def dispatch(self, name: str, tool_input: dict) -> str:
-        """Validate, then execute. Returns an observation string; never raises."""
+        """Validate, then execute. The answer is always text, never an exception."""
         tool = self._tools.get(name)
         if tool is None:
             return f"error: unknown tool '{name}'"
-        problems = validate(tool_input, tool.input_schema)
-        if problems:
-            return "error: invalid input: " + "; ".join(problems)
         try:
-            return tool.run(tool_input)
-        except Exception as e:  # a tool must not crash the loop
+            problems = validate(tool_input, tool.input_schema)
+            if problems:
+                return "error: invalid input: " + "; ".join(problems)
+            result = tool.run(tool_input)
+            if result is None or result == "":
+                return "(no output)"
+            return result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
+        except (Exception, SystemExit) as e:  # a tool must not end the loop
             return f"error: {type(e).__name__}: {e}"
 ```
 
-An unknown tool, a bad input, a crash and a success all come back as text, so the loop needs no special case. Without the check, `{"cmd": "ls"}` would reach a tool that reads `args["command"]`, and an unprotected loop would end on a `KeyError`. The message names the place and the problem, because the model's next turn is a repair written against it.
+An unknown tool, a bad input, a crash and a success all come back as text, so the loop needs no special case. `SystemExit` is in the list because a tool that calls `sys.exit()` would otherwise end the harness. Without the check, `{"cmd": "ls"}` would reach a tool that reads `args["command"]`, and an unprotected loop would end on a `KeyError`. The message names the place and the problem, because the model's next turn is a repair written against it.
 
 > **Tip.** Set the `is_error` flag as well. Our `dispatch` returns bare text and leaves it out. The script `tool_errors.py` of [post 03](hrn-003) shows how.
 
@@ -338,11 +341,11 @@ The model can ask for several tools in one turn, for example to read three files
 
 About the reply it is strict. Return "one `tool_result` for each `tool_use` block, all together in the next user message", matched by id, before any text. If you did not run a call, because an earlier one failed, answer it anyway, with `is_error: true` and a short reason. Leave a result out, and the API returns an error. Split the results over several messages, and nothing complains: the model just learns to stop asking for several tools at once (post 03).
 
-What do you gain by running them at the same time? Time, and only time. (Asking for all three in one turn also saves two trips to the model.) Three independent reads of 200 ms (illustrative) take 600 ms in a row and about 200 ms together. If twenty turns of a run open such a batch, that is 12 seconds of waiting against 4. The agent's conclusions stay the same.
+What do you gain by running them at the same time? Time, and only time. Three independent reads of 200 ms (illustrative) take 600 ms in a row and about 200 ms together. If twenty turns of a run open such a batch, that is 12 seconds of waiting against 4. The agent's conclusions stay the same.
 
 > **Watch out.** Run only independent calls in parallel. If "create the file" and "read the file" start together, the read may come first and find nothing. Anthropic's rule of thumb: independent, read-only calls are usually safe, and calls with side effects, shared state or a fixed order may be better in sequence.
 
-To switch parallel calls off, set `disable_parallel_tool_use: true` *inside* the `tool_choice` object, and not at the top level of the request. With the default choice, `auto`, the model then calls at most one tool per response. As with streaming in post 03, get the serial version right first.
+To switch parallel calls off, set `disable_parallel_tool_use: true` *inside* the `tool_choice` object, and not at the top level of the request. With the default choice, `auto`, the model then calls at most one tool per response.
 
 ---
 
@@ -377,7 +380,7 @@ The authors also grew the catalogue step by step. By their account, selection su
 
 ## 11. Make it run
 
-The project has three modules: [`schema.py`](codebox), a validator of 66 lines for part of JSON Schema (`type`, `properties`, `required`, `enum`, `additionalProperties`, `items`), [`registry.py`](codebox) with `dispatch`, and [`bash_tool.py`](codebox). Its fifteen tests pass without a key and without a shell, because the runner is passed in from outside. [`lab_gate.py`](codebox) adds two tests, a forbidden command and a call of the wrong type, and checks that neither reaches the runner. [Post 24](hrn-024) uses the same `dispatch` in Build #1.
+The project has three modules: [`schema.py`](codebox), a validator of 72 lines for part of JSON Schema (`type`, `properties`, `required`, `enum`, `additionalProperties`, `items`), [`registry.py`](codebox) with `dispatch`, and [`bash_tool.py`](codebox). Its 33 tests need no key, and most need no shell, because the runner is passed in from outside. The real runner uses bash, on Windows the one that comes with Git. A timeout also stops the programs that the command started, unless they have cut themselves loose. [`lab_gate.py`](codebox) adds two tests, a forbidden command and a call of the wrong type, and checks that neither reaches the runner. [Post 24](hrn-024) builds a close relative of this `dispatch`.
 
 <details>
 <summary>Show the script's output</summary>
@@ -470,14 +473,12 @@ A last look at the traps, each of which you have now met:
 ## Further reading
 
 - Anthropic, ["Tool use"](https://platform.claude.com/docs/en/agents-and-tools/tool-use), with the pages on [defining tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), [strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use), [parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use) and the [bash tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool) (checked on 23 December 2026).
-- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) (checked on 23 December 2026): the order of the prefix, the price of a cache read, and what a changed tool invalidates.
+- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) (checked on 25 December 2026): the order of the prefix, the price of a cache read, and what a changed tool invalidates.
 - OpenAI, ["Introducing Structured Outputs in the API"](https://openai.com/index/introducing-structured-outputs-in-the-api/) (6 August 2024): constrained decoding, and what training did without it.
 - Gan and Sun, ["RAG-MCP: Mitigating Prompt Bloat in LLM Tool Selection via Retrieval-Augmented Generation"](https://arxiv.org/abs/2505.03275) (arXiv, 6 May 2025): the comparison of Section 10.
 - Yang et al., ["SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"](https://arxiv.org/abs/2405.15793) (NeurIPS 2024): special commands against a plain shell.
 - Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026), and Viv Trivedy, ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (10 March 2026): bash as the default, and descriptions as a way in for an attacker.
 - ai-boost, [awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) (GitHub, 2026): a reading list with a section on tool design.
-
----
 
 ## What to read next
 

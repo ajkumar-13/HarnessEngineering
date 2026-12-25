@@ -92,21 +92,21 @@ A result that arrives in iteration 3 is first sent to the model in request 4, an
 
 </details>
 
-Now the build log. It has 2,000 lines of 50 characters, so 100,000 characters. With the rough rule of four characters to a token, that is about 25,000 tokens. It arrives in iteration 3 of 12, so nine requests carry it. [`offload_cost.py`](codebox) prices both choices at 3 dollars per million input tokens, the Claude Sonnet 4.6 rate of [post 03](hrn-003), without caching:
+Now the build log. It has 2,000 lines of 50 characters, so 100,000 characters. With the rough rule of four characters to a token, that is about 25,000 tokens. It arrives in iteration 3 of 12, so nine requests carry it. [`offload_cost.py`](codebox) prices both choices at 2 dollars per million input tokens, the Claude Sonnet 5.6 rate of [post 03](hrn-003), without caching:
 
 | | Tokens | Requests | Carried through the run | Price |
 |---|---|---|---|---|
-| Log in the window | 25,000 | 9 | $25{,}000 \times 9 = 225{,}000$ | 0.675 dollars |
-| Pointer in the window | 15 | 9 | $15 \times 9 = 135$ | 0.0004 dollars |
+| Log in the window | 25,000 | 9 | $25{,}000 \times 9 = 225{,}000$ | 0.45 dollars |
+| Pointer in the window | 15 | 9 | $15 \times 9 = 135$ | 0.0003 dollars |
 
 <details>
 <summary>Show the script's output</summary>
 
 ```text
 log: 2,000 lines, 100,000 characters, about 25,000 tokens; pointer: 59 characters, about 15 tokens
-                        tokens  requests   carried   at $3/M
-left in the window      25,000         9   225,000    0.6750
-offloaded, pointer          15         9       135    0.0004
+                        tokens  requests   carried   at $2/M
+left in the window      25,000         9   225,000    0.4500
+offloaded, pointer          15         9       135    0.0003
 ratio: 1,667 to 1
 ```
 

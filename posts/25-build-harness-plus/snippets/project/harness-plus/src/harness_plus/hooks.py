@@ -43,7 +43,7 @@ def deny_list(patterns: List[Tuple[str, str]] = DEFAULT_DENY) -> PreToolHook:
     compiled = [(re.compile(p, re.IGNORECASE), why) for p, why in patterns]
 
     def hook(tool: str, args: dict) -> Decision:
-        text = f"{tool} " + json.dumps(args)
+        text = f"{tool} " + json.dumps(args, ensure_ascii=False)
         for pattern, why in compiled:
             if pattern.search(text):
                 return block(f"blocked by deny-list: {why}")

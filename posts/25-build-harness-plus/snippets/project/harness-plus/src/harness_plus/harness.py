@@ -9,8 +9,8 @@ what happens *around* each tool call, in order:
   4. a `delegate` tool can spawn a SUB-AGENT       (Post 16)
 
 and the whole run is wrapped in a TRACER that emits nested spans (Post 21). Each
-addition is small and bounded; together they turn the minimal harness into one
-you would let run unattended. Everything stays offline.
+addition is small and bounded; together they lower the damage, and they are no
+security boundary. Everything stays offline.
 """
 from __future__ import annotations
 
@@ -88,13 +88,13 @@ def run(model: Model, registry: ToolRegistry, task: str, *,
                 if resp.is_final():
                     run_span.set("stop.reason", StopReason.COMPLETED.value)
                     return Result(resp.text, StopReason.COMPLETED, step,
-                                  tokens_used, messages, tracer.root if tracer else None,
+                                  tokens_used, messages, run_span if tracer else None,
                                   blocked, denied)
 
                 if token_budget is not None and tokens_used >= token_budget:
                     run_span.set("stop.reason", StopReason.BUDGET.value)
                     return Result(None, StopReason.BUDGET, step, tokens_used,
-                                  messages, tracer.root if tracer else None,
+                                  messages, run_span if tracer else None,
                                   blocked, denied)
 
                 recent.append(_signature(resp.tool_uses))
@@ -102,7 +102,7 @@ def run(model: Model, registry: ToolRegistry, task: str, *,
                 if len(window) == no_progress_window and len(set(window)) == 1:
                     run_span.set("stop.reason", StopReason.NO_PROGRESS.value)
                     return Result(None, StopReason.NO_PROGRESS, step, tokens_used,
-                                  messages, tracer.root if tracer else None,
+                                  messages, run_span if tracer else None,
                                   blocked, denied)
 
                 # --- ACT + OBSERVE, gated per tool call ---------------------
@@ -116,14 +116,14 @@ def run(model: Model, registry: ToolRegistry, task: str, *,
 
         run_span.set("stop.reason", StopReason.MAX_ITERS.value)
     return Result(None, StopReason.MAX_ITERS, max_iters, tokens_used, messages,
-                  tracer.root if tracer else None, blocked, denied)
+                  run_span if tracer else None, blocked, denied)
 
 
 def _gated_dispatch(tu: ToolUse, registry: ToolRegistry,
                     hooks: Optional[HookRegistry], approval: Optional[ApprovalGate],
                     tracer: Optional[Tracer], blocked: list, denied: list) -> str:
     with _maybe_span(tracer, f"tool.{tu.name}", args=tu.input) as span:
-        # (1) pre-tool hook — a deterministic block, checked before anything runs
+        # (1) pre-tool hook: a deterministic block, checked before anything runs
         if hooks is not None:
             decision = hooks.check(tu.name, tu.input)
             if not decision.allow:
@@ -131,7 +131,7 @@ def _gated_dispatch(tu: ToolUse, registry: ToolRegistry,
                 span.set("outcome", "blocked")
                 return decision.reason
 
-        # (2) approval — a sensitive call pauses for a human
+        # (2) approval: a sensitive call pauses for a human
         tool = registry.get(tu.name)
         if approval is not None and tool is not None:
             if approval.needs_approval(tu.name, tool.sensitive, tu.input):

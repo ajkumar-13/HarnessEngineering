@@ -3,7 +3,7 @@
 Run from the series root:  uv run python posts/23-economics-haas/diagrams/src/04-cost-per-shipped.py
 Writes posts/23-economics-haas/diagrams/04-cost-per-shipped.svg.
 Every bar is shipped() of run_meter.py for its two harnesses (iterations, first-pass rate, review minutes
-and escape rate all illustrative; review at a placeholder 90 dollars an hour; tokens at Claude Sonnet 4.6's rates,
+and escape rate all illustrative; review at a placeholder 90 dollars an hour; tokens at Claude Sonnet 5.6's rates,
 December 2026), asserted against the table the post prints. A segment is the per-accepted figure divided by one
 minus the escape rate, so the two segments sum to the per-shipped total. Values are printed to one decimal so the
 segments add up on the figure. Roles: model tokens are the model's output, blue; a person's review time is
@@ -29,15 +29,15 @@ for name, h in rm.HARNESSES.items():
     tokens, people = per_accepted / (1 - h["escape"]), review / (1 - h["escape"])
     assert abs(tokens + people - per_shipped) < 1e-9
     rows.append((name, round(tokens, 1), round(people, 1), round(per_shipped, 2)))
-assert rows == [("A, no gate", 0.8, 31.4, 32.19), ("B, gate on every step", 0.6, 9.4, 9.95)], rows
-for phrase in ("0.8 dollars of model tokens and 31.4 of review", "0.6 and 9.4", "$32.19", "$9.95"):
+assert rows == [("A, no gate", 0.5, 31.4, 31.87), ("B, gate on every step", 0.3, 9.4, 9.71)], rows
+for phrase in ("0.5 dollars of model tokens and 31.4 of review", "0.3 and 9.4", "$31.87", "$9.71"):
     assert phrase in BODY, phrase
 
 fig = Figure(
     "04-cost-per-shipped", "Here, the tokens are the thin part of a shipped result",
     "A computed stacked bar chart of dollars per unit of work shipped for two illustrative harnesses. Harness A, "
-    "with no verification gate: 0.8 dollars of model tokens and 31.4 of a person's review, 32.2 in all. Harness B, "
-    "with a gate on every step: 0.6 of model tokens and 9.4 of review, 10.0 in all.",
+    "with no verification gate: 0.5 dollars of model tokens and 31.4 of a person's review, 31.9 in all. Harness B, "
+    "with a gate on every step: 0.3 of model tokens and 9.4 of review, 9.7 in all.",
     subtitle="Computed by run_meter.py; illustrative inputs, review priced at a placeholder $90 an hour.",
     data_w=True)
 

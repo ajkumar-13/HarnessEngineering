@@ -11,7 +11,7 @@ differences per task (the paired comparison). A result is "callable" when the in
 bootstrap and the sign test ask the same question in two other ways. The last lines ask how many tasks would be enough.
 
 Tokens are input tokens: 276,600 for one attempt, the run with twelve turns of post 03, and 20,000 for a check.
-The price is $3 per million, the input rate of Claude Sonnet 4.6 (pricing page, December 2026), without caching.
+The price is $2 per million, the input rate of Claude Sonnet 5.6 (pricing page, December 2026), without caching.
 """
 import math
 import random
@@ -19,7 +19,7 @@ import statistics
 from math import comb
 
 TASKS, SEEDS, CATCH = 60, 3, 0.3
-ATTEMPT, GATE, RATE = 276_600, 20_000, 3.00      # input tokens per attempt and per check; dollars per million
+ATTEMPT, GATE, RATE = 276_600, 20_000, 2.00      # input tokens per attempt and per check; dollars per million
 CONFIGS = {"A": {"verify_gate": False},          # Harness A: no verification gate
            "B": {"verify_gate": True}}           # Harness B: plus a verification gate
 Z95, Z80 = 1.959964, 0.841621                    # two-sided 5% and one-sided 20% normal quantiles

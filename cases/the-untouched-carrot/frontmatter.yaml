@@ -1,0 +1,15 @@
+id: hrn-c03
+slug: the-untouched-carrot
+title: "Case: the untouched carrot"
+summary: "An old donkey leaves his morning carrot, and the pellet silo is nearly empty three days too soon, although every safeguard shows green. You follow the pellets back through the evening's orders, and decide how the donkeys are fed from now on."
+date: 2026-12-25
+updated: 2026-12-25
+status: complete
+kind: case
+part: "Part III - Control and reliability"
+after_post: hrn-015
+level: intermediate
+reading_time: 11
+tags: [harness-engineering, hooks, verification, contracts, human-in-the-loop, mystery-case]
+hero: diagrams/01-from-the-silo-to-the-bowl.svg
+prerequisites: [hrn-011, hrn-012, hrn-013, hrn-014, hrn-015]

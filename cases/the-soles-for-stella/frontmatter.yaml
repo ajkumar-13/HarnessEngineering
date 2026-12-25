@@ -1,0 +1,15 @@
+id: hrn-c02
+slug: the-soles-for-stella
+title: "Case: the soles for Stella"
+summary: "A shoemaker's agent writes the slips for a dance group, and the soles for Stella come out 37 millimetres too long, although every step has done what it was told. You follow one length from the foot book to the knife, and decide what has to change before the agent works again."
+date: 2026-12-25
+updated: 2026-12-25
+status: complete
+kind: case
+part: "Part II - Core primitives"
+after_post: hrn-010
+level: intermediate
+reading_time: 10
+tags: [tools, offloading, filesystem, memory-file, debugging, mystery-case]
+hero: diagrams/01-from-the-foot-book-to-the-sole.svg
+prerequisites: [hrn-006, hrn-008, hrn-009, hrn-010]

@@ -1,26 +1,29 @@
-"""Offline tests for Build #1 — the gate and every stop condition, no API key.
+"""Offline tests for Build #1: the gate and every stop condition, no API key.
 
-The safety surface is the set of exits and the verification gate: each test
-forces one behaviour and asserts the harness takes the right exit with the right
-``verified`` flag.
+Each test forces one behaviour and asserts the exit and the ``verified`` flag.
 """
-from minimal_harness import (Result, ScriptedModel, StopReason, ToolRegistry,
-                             Workspace, make_bash_tool, make_write_file_tool,
-                             python_function_tests, run, text_response,
-                             tool_response, validate)
+import pytest
+
+from minimal_harness import (ScriptedModel, StopReason, Tool, ToolRegistry, Workspace,
+                             make_bash_tool, make_write_file_tool, python_function_tests,
+                             run, text_response, tool_response, validate)
 from minimal_harness.verify import VerifyResult
-import pathlib
-import tempfile
 
 FIXED = "def is_palindrome(s):\n    return s == s[::-1]\n"
 BUGGY = "def is_palindrome(s):\n    return True\n"
+NOT_SORTED = [   # files that a gate must reject when it asks for f([3, 1, 2]) == [1, 2, 3]
+    "def f(xs):\n    xs.sort()\n",                              # sorts its argument and returns None
+    "def f(xs):\n    return xs\n",                              # right only if the case was changed
+    "def f(xs: int):\n    return sorted(xs) if f.__annotations__['xs'] == 'int' else xs\n",
+    # ^ right only if the file inherits the __future__ import of verify.py
+    "class R:\n    __repr__ = None\ndef f(xs):\n    return R()\n",   # cannot be printed
+    "class E(Exception):\n    __str__ = None\ndef f(xs):\n    raise E\n",   # nor can this
+]
 
 
 def _palindrome_verifier():
-    return python_function_tests(
-        "solution.py", "is_palindrome",
-        [(("racecar",), True), (("abc",), False), (("",), True)],
-    )
+    return python_function_tests("solution.py", "is_palindrome",
+                                 [(("racecar",), True), (("abc",), False), (("",), True)])
 
 
 def test_gate_passes_verified_solution():
@@ -67,18 +70,19 @@ def test_no_verifier_means_final_answer_completes():
 def test_max_iters_backstop_when_gate_never_passes():
     ws = Workspace()
     reg = ToolRegistry([make_write_file_tool(ws)])
-    # always writes the buggy version, then says done -> gate always fails
     script = []
-    for i in range(50):
-        script.append(tool_response("write_file",
-                                    {"path": "solution.py", "content": BUGGY},
-                                    id=f"w{i}"))
+    for source in NOT_SORTED:          # one wrong file after the other, each called done
+        script.append(tool_response("write_file", {"path": "s.py", "content": source}))
         script.append(text_response("done"))
-    res = run(ScriptedModel(script), reg, "loop", verify=_palindrome_verifier(),
-              workspace=ws, max_iters=6)
+    gate = python_function_tests("s.py", "f", [(([3, 1, 2],), [1, 2, 3])])
+    res = run(ScriptedModel(script), reg, "sort", verify=gate, workspace=ws, max_iters=10)
     assert res.stop_reason is StopReason.MAX_ITERS
     assert res.verified is False
-    assert res.iterations == 6
+    assert res.iterations == 10
+    # the first file sorted a copy: the second report still shows the list as we wrote it
+    assert "f([3, 1, 2],) == [3, 1, 2]" in res.transcript[8]["content"]
+    with pytest.raises(ValueError):    # without cases, every file would pass
+        python_function_tests("s.py", "f", [])
 
 
 def test_budget_stops_the_run():
@@ -109,8 +113,11 @@ def test_bash_tool_denies_dangerous_commands():
 def test_schema_rejects_malformed_tool_call():
     reg = ToolRegistry([make_bash_tool(runner=lambda c, t: ("ran", 0))])
     # wrong key -> schema validation rejects it before the runner is touched
-    out = reg.dispatch("bash", {"cmd": "echo oops"})
-    assert "invalid input" in out
+    assert "invalid input" in reg.dispatch("bash", {"cmd": "echo oops"})
+    # a tool that returns no text still gives the model a text
+    odd = Tool("odd", "returns a dictionary", {"type": "object"}, lambda args: {"n": 1})
+    assert reg.add(odd).dispatch("odd", {}) == "{'n': 1}"
+    assert make_write_file_tool(Workspace()).run({"path": "a", "content": "é"}) == "wrote 2 bytes to a"
 
 
 def test_validate_catches_missing_and_extra_properties():
@@ -122,17 +129,10 @@ def test_validate_catches_missing_and_extra_properties():
 
 
 def test_budget_stops_the_run_when_the_gate_keeps_rejecting():
-    """The BUDGET exit must be reachable on the gate-rejection path.
-
-    A rejected final answer is a spent model call like any other. When the
-    budget check sat below the ``continue`` on that path, a model that only ever
-    declared done made BUDGET unreachable and the run spent to ``max_iters`` --
-    a 20x overrun against the stated ceiling.
-    """
-    ws = Workspace(pathlib.Path(tempfile.mkdtemp()))
+    # a rejected final answer is a spent model call like any other
     always_reject = lambda candidate: VerifyResult(False, "still wrong")
     result = run(ScriptedModel([text_response("done", tokens=1000)] * 100),
-                 ToolRegistry([]), "loop", verify=always_reject, workspace=ws,
+                 ToolRegistry([]), "loop", verify=always_reject,
                  max_iters=40, token_budget=2000)
     assert result.stop_reason is StopReason.BUDGET
     assert result.tokens_used <= 3000  # at most one iteration of overrun

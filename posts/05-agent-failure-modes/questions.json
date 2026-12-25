@@ -203,14 +203,14 @@
         "tokens"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-25",
       "prompt": "A loop's transcript grows by 2,500 tokens a turn and is re-read on every call, so turn $k$ reads $2{,}500k$ input tokens. From turn 3 on, the model makes the same call every turn. The no-progress exit has a window of three. How many input tokens does the run read in all before the exit fires?",
       "answer": {
         "value": 37500,
         "tolerance": 1,
         "unit": "tokens"
       },
-      "precision_note": "Turns 3, 4 and 5 are the three identical calls, so the exit fires on turn 5: $2{,}500 \\times (1 + 2 + 3 + 4 + 5) = 2{,}500 \\times 15 = 37{,}500$. Confirmed by running the companion loop with these sizes. Stopping on turn 4 (25,000) or turn 6 (52,500), or counting only the last turn's read (12,500), falls outside the tolerance.",
+      "precision_note": "Turns 3, 4 and 5 are the identical calls: $2{,}500 \\times (1 + 2 + 3 + 4 + 5) = 37{,}500$, as the companion loop confirms. Stopping on turn 4 (25,000) or 6 (52,500), or counting only the last turn's read (12,500), falls outside the tolerance.",
       "explanation": "The exit needs three consecutive identical calls. The first repeat is turn 3, so turns 3, 4 and 5 fill the window and the run stops on turn 5. Each turn reads the whole transcript so far, so the total is $2{,}500 \\times 15$.",
       "hints": [
         "Find the turn on which the window first holds three identical calls.",
@@ -233,14 +233,14 @@
         "quadratic"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
+      "updated": "2026-12-25",
       "prompt": "The same stuck loop (2,500 tokens added per turn, every turn re-reading the transcript, the same call from turn 3) runs with the no-progress exit switched off and an iteration cap of 20. How many times as many input tokens does it read as the run stopped by a no-progress window of three? Give the answer to two decimal places.",
       "answer": {
         "value": 14.0,
         "tolerance": 0.005,
         "unit": "times"
       },
-      "precision_note": "Cap only: $2{,}500 \\times 20 \\times 21 / 2 = 525{,}000$. No-progress exit on turn 5: $2{,}500 \\times 15 = 37{,}500$. Ratio $525{,}000 / 37{,}500 = 14.00$, confirmed by running the companion loop both ways. The turn ratio $20 / 5 = 4$, which ignores that each turn re-reads the transcript, falls outside the tolerance.",
+      "precision_note": "Cap only: $2{,}500 \\times 20 \\times 21 / 2 = 525{,}000$. No-progress exit on turn 5: $2{,}500 \\times 15 = 37{,}500$. The ratio is 14.00, as the companion loop confirms. The ratio of turns, $20 / 5 = 4$, falls outside the tolerance.",
       "explanation": "The cost of a run of $n$ turns is $2{,}500 \\, n(n+1)/2$, quadratic in $n$, so stopping at turn 20 instead of turn 5 costs $420 / 30 = 14$ times as much, not four times.",
       "hints": [
         "Work out each run's total with the sum $1 + 2 + \\dots + n$.",
@@ -315,12 +315,13 @@
         "false-positive"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A stuck agent made the same test call on turns 2, 3 and 4, and the loop stopped it before the third call ran. The two results were `1 failed in 2.1 s` and `1 failed in 2.3 s`. The archive script of the post compares calls and results as plain text, so it files this run as a poll and not as a doom loop. What should you do to the results before the script compares them?",
       "answer": {
         "model": "Remove the durations from the results, so that only what matters is compared.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|never|don'?t|do not|without)\\s+(strip|remov|drop|ignor|delet|mask|normali[sz]|filter|cut|exclud)\\w*)(?=[\\s\\S]*\\b(strip\\w*|remov\\w*|drop\\w*|ignor\\w*|normali[sz]\\w*|mask\\w*|cut\\w*|delet\\w*|exclud\\w*|filter\\w*|leav\\w*\\s+out|tak\\w*\\s+out|replac\\w*|discard\\w*|clean\\w*)\\b)(?=[\\s\\S]*(\\b(times?|timings?|durations?|seconds?|timestamps?|run ?times?|noise)\\b|2\\.1|2\\.3))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*(?:\\b(?:not|never|without)|n['’]?t)\\s+(?:just\\s+)?(?:strip|remov|drop|ignor|delet|mask|normali[sz]|filter|cut|exclud|replac|discard|clean|disregard|omit|eras)\\w*)(?![\\s\\S]*\\b(?:keep|compare)\\s+(?:only\\s+)?(?:the\\s+)?(?:times?|durations?|timings?|seconds)\\b)(?=[\\s\\S]*\\b(?:(?:strip|remov|drop|ignor|delet|mask|normali[sz]|filter|cut|exclud|replac|discard|clean|disregard|omit|eras)\\w*|(?:tak|took|leav|left|cut)\\w*\\b(?:[^.;]|\\.\\d){0,40}\\b(?:out|off|away)|blank\\w*\\b[^.;]{0,40}\\bout)\\b)(?=[\\s\\S]*(?:(?:\\b(?:times?|timings?|durations?|seconds?|timestamps?|run[ -]?times?|noise|elapsed)\\b)|2\\.1|2\\.3))[\\s\\S]*\\S",
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\bcompare\\s+only\\b[^.;]{0,30}\\b(?:failed|failures?|outcomes?|verdicts?|pass)\\b"
         ]
       },
       "explanation": "The script calls a repetition a poll if the results changed. Nothing changed here except the time that the tests took, and a comparison of plain text cannot know that this does not matter. Remove durations, timestamps and similar noise first, and the two failures are equal.",
@@ -706,12 +707,13 @@
         "exits"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Which of the loop's four exits fixes the doom loop?",
+      "updated": "2026-12-25",
+      "prompt": "Which of the loop's four exits is meant to catch a doom loop?",
       "answer": {
         "model": "The no-progress exit, exit (4).",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|isn'?t|never)\\s+(the\\s+)?(loop'?s\\s+)?(no[- ]?progress|exit\\s*\\(?4\\)?|fourth)\\b)(?=(?:\\b(?:not|unlike|rather\\s+than|instead\\s+of|than|besides|beyond|other\\s+than)\\s+(?:the\\s+|an?\\s+)?(?:iteration\\s+cap|max[_ ]iters|cap|budget|final\\s+answer|completed|exit\\s*\\(?[123]\\)?)\\b|(?!\\b(?:iteration\\s+cap|max[_ ]iters|cap|budget|final\\s+answer|completed|exit\\s*\\(?[123]\\)?)\\b)[\\s\\S])*?(\\bno[- _]?progress\\b|\\bexit\\s*\\(?4\\)?|\\bexit four\\b|\\bfourth exit\\b|\\b4th exit\\b|\\bstall detect\\w*|\\bthrash\\w* (guard|check|detect\\w*)))(?=[\\s\\S]*(\\bno[- _]?progress\\b|\\bexit\\s*\\(?4\\)?|\\bexit four\\b|\\bfourth exit\\b|\\b4th exit\\b|\\bstall detect\\w*|\\bthrash\\w* (guard|check|detect\\w*)))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|isn'?t|never)\\s+(the\\s+)?(loop'?s\\s+)?(no[- ]?progress|exit\\s*\\(?4\\)?|fourth)\\b)(?=(?:\\b(?:not|unlike|rather\\s+than|instead\\s+of|than|besides|beyond|other\\s+than)\\s+(?:the\\s+|an?\\s+)?(?:iteration\\s+cap|max[_ ]iters|cap|budget|final\\s+answer|completed|exit\\s*\\(?[123]\\)?)\\b|(?!\\b(?:iteration\\s+cap|max[_ ]iters|cap|budget|final\\s+answer|completed|exit\\s*\\(?[123]\\)?)\\b)[\\s\\S])*?(\\bno[- _]?progress\\b|\\bexit\\s*\\(?4\\)?|\\bexit four\\b|\\bfourth exit\\b|\\b4th exit\\b|\\bstall detect\\w*|\\bthrash\\w* (guard|check|detect\\w*)))(?=[\\s\\S]*(\\bno[- _]?progress\\b|\\bexit\\s*\\(?4\\)?|\\bexit four\\b|\\bfourth exit\\b|\\b4th exit\\b|\\bstall detect\\w*|\\bthrash\\w* (guard|check|detect\\w*)))[\\s\\S]*\\S",
+          "^\\W*(?:the\\s+)?(?:(?:exit|number|no|nr)\\W*)?(?:4(?:th)?|four(?:th)?)(?:\\s+(?:exit|one))?\\W*$"
         ]
       },
       "explanation": "A doom loop is a missing stop condition: the loop's no-progress exit, exit (4) of post 03, stops the run when the last few turns make identical calls. The iteration cap also stops it, but only once the expensive part has been paid for.",

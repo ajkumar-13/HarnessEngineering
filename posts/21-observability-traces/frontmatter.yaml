@@ -3,7 +3,7 @@ slug: 21-observability-traces
 title: "21 - Observability and trace-driven repair: seeing what the harness did"
 summary: "A trace shows what the harness did at each step. Two fields carry most of the diagnosis: why the run stopped, and which layer decided about each call. A recorded run can then test the repair."
 date: 2026-09-09
-updated: 2026-12-24
+updated: 2026-12-25
 status: complete
 part: "Part V - Production and builds"
 level: intermediate

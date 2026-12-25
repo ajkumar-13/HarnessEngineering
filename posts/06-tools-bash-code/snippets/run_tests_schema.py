@@ -2,8 +2,8 @@
 
 The size is an estimate, counted with the o200k_base encoding of the tiktoken package: each provider splits text into
 tokens in its own way and wraps tool definitions in its own text. The run, twelve tools of this size over forty
-turns, is illustrative. The price is the input rate of Claude Sonnet 4.6, 3 dollars per million tokens, and a cache
-read costs a tenth of it (Anthropic's pricing page, checked on 23 December 2026). Newer models have other rates.
+turns, is illustrative. The price is the input rate of Claude Sonnet 5.6, 2 dollars per million tokens, and a cache
+read costs a twentieth of it (Anthropic's pricing page, checked on 25 December 2026).
 
 Compare the two amounts of money first, and then the two calls at the end. The second call breaks two rules of the
 schema, and the message names both.
@@ -34,8 +34,8 @@ RUN_TESTS = {
     },
 }
 TOOLS, TURNS = 12, 40            # illustrative: a tool list of twelve such tools, a forty-turn run
-RATE = 3.00                      # dollars per million input tokens, Claude Sonnet 4.6
-CACHE_READ = 0.1                 # cache reads as a multiple of the input rate
+RATE = 2.00                      # dollars per million input tokens, Claude Sonnet 5.6
+CACHE_READ = 0.05                # cache reads as a multiple of the input rate
 
 one = len(tiktoken.get_encoding("o200k_base").encode(json.dumps(RUN_TESTS)))
 block = one * TOOLS

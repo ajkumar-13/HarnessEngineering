@@ -1,11 +1,15 @@
-"""Offline tests for Build #2 — each hardening layer, then the integration.
+"""Offline tests for Build #2: each hardening layer, then the integration.
 
 No API key, no shell: the model is scripted and the sandbox runner is injected.
 """
-from harness_plus import (ApprovalGate, HookRegistry, Sandbox, ScriptedModel,
-                          ToolRegistry, Tracer, Workspace, always_deny,
-                          deny_list, make_delegate_tool, make_write_file_tool,
-                          run, text_response, tool_response)
+import subprocess
+
+import pytest
+
+from harness_plus import (ApprovalGate, HookRegistry, Sandbox, ScriptedModel, Tool,
+                          ToolRegistry, Tracer, Workspace, always_deny, deny_list,
+                          make_delegate_tool, make_write_file_tool, run,
+                          subprocess_runner, text_response, tool_response)
 from harness_plus.harness import StopReason
 
 
@@ -20,6 +24,7 @@ def test_deny_list_blocks_dangerous_call():
     assert hook("bash", {"command": "ls"}).allow is True
     assert hook("bash", {"command": "rm -rf /"}).allow is False
     assert hook("bash", {"command": "git push --force"}).allow is False
+    assert deny_list([("straße", "a rule")])("send", {"text": "Straße 7"}).allow is False
 
 
 def test_hook_blocks_before_execution_in_the_loop():
@@ -51,12 +56,8 @@ def test_sandbox_refuses_path_traversal_and_escape():
     assert tool.run({"command": "cat /work/notes.txt"}) == "(ran)"
 
 
-def test_sandbox_refuses_chaining_past_the_allow_list():
-    """An allow-list that only inspects the first token is not an allow-list.
-
-    Every command here starts with an allowed program and carries a second one
-    the allow-list never sees, which is exactly what a shell would run.
-    """
+def test_sandbox_refuses_chaining_past_the_allow_list(monkeypatch):
+    """Each command starts with an allowed program and carries a second one."""
     box = Sandbox(allow=["echo"], jail="/work")
     tool = box.make_bash_tool(runner=_ran)
     for command in [
@@ -69,14 +70,19 @@ def test_sandbox_refuses_chaining_past_the_allow_list():
     ]:
         assert "shell control character" in tool.run({"command": command}), command
     assert tool.run({"command": "echo hi"}) == "(ran)"
+    started = {}   # how the real runner would start a program: no shell, and not our keyboard
+
+    def fake_run(argv, **options):
+        started.update(options)
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    subprocess_runner("cat", 1.0)
+    assert started["shell"] is False and started["stdin"] is subprocess.DEVNULL
 
 
 def test_sandbox_refusal_is_visible_in_the_trace():
-    """A gate you cannot see fire is a gate you cannot trust.
-
-    The sandbox refuses inside the tool, so without explicit tagging its
-    refusals are indistinguishable from a successful run in the trace.
-    """
+    """A gate you cannot see fire is a gate you cannot trust."""
     tracer = Tracer()
     reg = ToolRegistry([Sandbox(allow=["echo"]).make_bash_tool(runner=_ran)])
     model = ScriptedModel([
@@ -85,15 +91,8 @@ def test_sandbox_refusal_is_visible_in_the_trace():
     ])
     run(model, reg, "try a disallowed program", tracer=tracer)
 
-    outcomes = []
-
-    def walk(span):
-        if span.name.startswith("tool."):
-            outcomes.append(span.attributes.get("outcome"))
-        for child in span.children:
-            walk(child)
-
-    walk(tracer.root)
+    outcomes = [span.attributes.get("outcome") for _, span in tracer.root.walk()
+                if span.name.startswith("tool.")]
     assert outcomes == ["refused"]
 
 
@@ -123,6 +122,9 @@ def test_approval_allows_non_sensitive_call_through():
     res = run(model, reg, "write a file", approval=gate)
     assert res.denied == []
     assert ws.files == {"a.txt": "x"}
+    assert reg.dispatch("write_file", {"path": "a.txt", "content": "é"}) == "wrote 2 bytes to a.txt"
+    with pytest.raises(ValueError):   # a second tool of that name could drop the mark
+        reg.add(make_write_file_tool(ws, sensitive=True))
 
 
 # ---- sub-agent ---------------------------------------------------------------
@@ -163,6 +165,12 @@ def test_tracer_records_a_nested_span_tree():
     assert tracer.count("tool.bash") == 1
     assert res.trace.attributes.get("stop.reason") == "completed"
 
+    # a second run with the same tracer has a tree of its own; its tool returns no text
+    odd = ToolRegistry([Tool("odd", "", {"type": "object"}, lambda args: None)])
+    second = run(ScriptedModel([tool_response("odd", {})]), odd, "again", tracer=tracer)
+    assert second.trace.attributes["task"] == "again" and res.trace.attributes["task"] == "trace me"
+    assert tracer.count("tool.odd") == 1 and second.transcript[2]["content"][0]["content"] == "None"
+
 
 # ---- integration -------------------------------------------------------------
 
@@ -172,9 +180,12 @@ def test_all_layers_together():
     box = Sandbox(allow=["echo", "python"])
     child_model = ScriptedModel([text_response("4")])
 
+    children = []
+
     def spawn(subtask: str) -> str:
-        return run(child_model, ToolRegistry([]), subtask, tracer=tracer,
-                   span_name="subagent.run").answer or ""
+        children.append(run(child_model, ToolRegistry([]), subtask, tracer=tracer,
+                            span_name="subagent.run"))
+        return children[0].answer or ""
 
     reg = ToolRegistry([
         box.make_bash_tool(runner=_ran),
@@ -196,24 +207,17 @@ def test_all_layers_together():
     assert any("allow-list" in obs for _, obs in _tool_results(res))
     assert ws.files == {"n.md": "ok"}          # approved write landed
     assert tracer.count("subagent.run") == 1   # the sub-agent nested in the trace
+    assert res.trace.name == "agent.run" and children[0].trace.name == "subagent.run"
 
 
 def _tool_results(res):
-    out = []
-    for m in res.transcript:
-        if isinstance(m["content"], list):
-            for b in m["content"]:
-                if b.get("type") == "tool_result":
-                    out.append((b["tool_use_id"], b["content"]))
-    return out
+    return [(b["tool_use_id"], b["content"]) for m in res.transcript
+            if isinstance(m["content"], list)
+            for b in m["content"] if b.get("type") == "tool_result"]
 
 
 def test_jail_rejects_sibling_directories_that_share_a_prefix():
-    """A raw ``startswith`` is not a path test.
-
-    ``/worksecrets`` begins with the string ``/work`` but is not inside the
-    ``/work`` jail. The check must compare path components, not string prefixes.
-    """
+    """``/worksecrets`` begins with ``/work``, and it is not inside ``/work``."""
     sandbox = Sandbox(allow=["cat"], jail="/work")
     assert sandbox.check("cat /work/ok.txt") is None
     assert sandbox.check("cat /work/sub/deep.txt") is None
@@ -223,11 +227,7 @@ def test_jail_rejects_sibling_directories_that_share_a_prefix():
 
 
 def test_default_allow_list_carries_no_interpreter():
-    """Allow-listing an interpreter allow-lists everything it can run.
-
-    ``python -c`` has no shell metacharacters, so it passes every other check in
-    this sandbox while executing arbitrary code. The default must not ship it.
-    """
+    """Allow-listing an interpreter allow-lists everything it can run."""
     assert "python" not in Sandbox().allow
     assert "pytest" not in Sandbox().allow
     assert Sandbox().check("python -c __import__('os').system('id')") is not None

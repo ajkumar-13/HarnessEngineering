@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-reset-cost-title" aria-describedby="hrn-03-reset-cost-desc">
 <title id="hrn-03-reset-cost-title">A cold re-entry pays a write and collects no read</title>
-<desc id="hrn-03-reset-cost-desc">Two computed bar charts of what a 12,000-token frozen prefix costs over 50 iterations at $3 per million input tokens. Left, the re-entry call of each iteration only: no cache $1.80; five-minute tier with reads under five minutes apart, warm, $0.22; five-minute tier with about eight minutes between reads, cold, $2.25, in red; one-hour tier $0.25. Right, with 20 calls inside each iteration: $36.00, $3.64, $5.67 and $3.67.</desc>
+<desc id="hrn-03-reset-cost-desc">Two computed bar charts of what a 12,000-token frozen prefix costs over 50 iterations at $2 per million input tokens. Left, the re-entry call of each iteration only: no cache $1.20; five-minute tier with reads under five minutes apart, warm, $0.09; five-minute tier with about eight minutes between reads, cold, $1.50, in red; one-hour tier $0.11. Right, with 20 calls inside each iteration: $24.00, $1.23, $2.64 and $1.25.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -136,28 +136,28 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="589">A cold re-entry pays a write and collects no read</text>
-<text x="40" y="76" class="t-subtitle" data-w="669">Computed by reset_cost.py at Claude Sonnet 4.6's prices (December 2026); sizes illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="669">Computed by reset_cost.py at Claude Sonnet 5.6's prices (December 2026); sizes illustrative.</text>
 <text x="40" y="120" class="t-head" data-w="143">Re-entry call only</text>
 <g data-grid="skip">
-<path d="M216,136V428M321.6,136V428M427.2,136V428" class="gridline"/>
+<path d="M216,136V428M348,136V428M480,136V428" class="gridline"/>
 <text x="216" y="448" text-anchor="middle" class="t-tick" data-w="16">$0</text>
-<text x="321.6" y="448" text-anchor="middle" class="t-tick" data-w="16">$1</text>
-<text x="427.2" y="448" text-anchor="middle" class="t-tick" data-w="16">$2</text>
+<text x="348" y="448" text-anchor="middle" class="t-tick" data-w="16">$1</text>
+<text x="480" y="448" text-anchor="middle" class="t-tick" data-w="16">$2</text>
 <g clip-path="url(#hrn-03-reset-cost-clip-1)">
-<rect x="216" y="160.5" width="190.08" height="24" class="f-ink-muted" data-fit="skip"/>
-<rect x="216" y="233.5" width="23.23" height="24" class="f-ink" data-fit="skip"/>
-<rect x="216" y="306.5" width="237.6" height="24" class="f-red" data-fit="skip"/>
-<rect x="216" y="379.5" width="26.4" height="24" class="f-ink" data-fit="skip"/>
+<rect x="216" y="160.5" width="158.4" height="24" class="f-ink-muted" data-fit="skip"/>
+<rect x="216" y="233.5" width="11.88" height="24" class="f-ink" data-fit="skip"/>
+<rect x="216" y="306.5" width="198" height="24" class="f-red" data-fit="skip"/>
+<rect x="216" y="379.5" width="14.52" height="24" class="f-ink" data-fit="skip"/>
 </g>
 <path d="M216,136V428" class="axis"/>
 <text x="40" y="177.5" class="t-label" data-w="61">no cache</text>
-<text x="414.08" y="177.5" class="t-value f-ink-muted" data-w="38">$1.80</text>
+<text x="382.4" y="177.5" class="t-value f-ink-muted" data-w="38">$1.20</text>
 <text x="40" y="250.5" class="t-label" data-w="147">five-minute tier, warm</text>
-<text x="247.23" y="250.5" class="t-value f-ink" data-w="38">$0.22</text>
+<text x="235.88" y="250.5" class="t-value f-ink" data-w="38">$0.09</text>
 <text x="40" y="323.5" class="t-label" data-w="138">five-minute tier, cold</text>
-<text x="461.6" y="323.5" class="t-value f-red-ink" data-w="38">$2.25</text>
+<text x="422" y="323.5" class="t-value f-red-ink" data-w="38">$1.50</text>
 <text x="40" y="396.5" class="t-label" data-w="88">one-hour tier</text>
-<text x="250.4" y="396.5" class="t-value f-ink" data-w="38">$0.25</text>
+<text x="238.52" y="396.5" class="t-value f-ink" data-w="38">$0.11</text>
 </g>
 <text x="348" y="472" text-anchor="middle" class="t-note" data-w="166">dollars over 50 iterations</text>
 <text x="576" y="120" class="t-head" data-w="159">With 20 calls inside</text>
@@ -167,20 +167,20 @@
 <text x="720" y="448" text-anchor="middle" class="t-tick" data-w="23">$20</text>
 <text x="848" y="448" text-anchor="middle" class="t-tick" data-w="23">$40</text>
 <g clip-path="url(#hrn-03-reset-cost-clip-2)">
-<rect x="592" y="160.5" width="230.4" height="24" class="f-ink-muted" data-fit="skip"/>
-<rect x="592" y="233.5" width="23.3" height="24" class="f-ink" data-fit="skip"/>
-<rect x="592" y="306.5" width="36.29" height="24" class="f-red" data-fit="skip"/>
-<rect x="592" y="379.5" width="23.49" height="24" class="f-ink" data-fit="skip"/>
+<rect x="592" y="160.5" width="153.6" height="24" class="f-ink-muted" data-fit="skip"/>
+<rect x="592" y="233.5" width="7.87" height="24" class="f-ink" data-fit="skip"/>
+<rect x="592" y="306.5" width="16.9" height="24" class="f-red" data-fit="skip"/>
+<rect x="592" y="379.5" width="8" height="24" class="f-ink" data-fit="skip"/>
 </g>
 <path d="M592,136V428" class="axis"/>
 <text x="576" y="177.5" class="t-label" data-w="0"></text>
-<text x="830.4" y="177.5" class="t-value f-ink-muted" data-w="47">$36.00</text>
+<text x="753.6" y="177.5" class="t-value f-ink-muted" data-w="47">$24.00</text>
 <text x="576" y="250.5" class="t-label" data-w="0"></text>
-<text x="623.3" y="250.5" class="t-value f-ink" data-w="38">$3.64</text>
+<text x="607.87" y="250.5" class="t-value f-ink" data-w="38">$1.23</text>
 <text x="576" y="323.5" class="t-label" data-w="0"></text>
-<text x="636.29" y="323.5" class="t-value f-red-ink" data-w="38">$5.67</text>
+<text x="616.9" y="323.5" class="t-value f-red-ink" data-w="38">$2.64</text>
 <text x="576" y="396.5" class="t-label" data-w="0"></text>
-<text x="623.49" y="396.5" class="t-value f-ink" data-w="38">$3.67</text>
+<text x="608" y="396.5" class="t-value f-ink" data-w="38">$1.25</text>
 </g>
 <text x="720" y="472" text-anchor="middle" class="t-note" data-w="166">dollars over 50 iterations</text>
 <text x="40" y="504" class="t-note" data-w="678">Cold means more than five minutes since the last read; the one-hour tier stays warm for one 2x write.</text>

@@ -20,7 +20,7 @@ ROLE = {"__init__.py": "the public surface, re-exported",
         "driver.py": "plan() and build(): the long-horizon loop",
         "memory.py": "Ratchet: learn(), as_context()",
         "observe.py": "Span, Tracer: nested spans, render()",
-        "cost.py": "CostMeter: prices, cache discount, ceiling"}
+        "cost.py": "CostMeter: prices, cache rates, ceiling"}
 
 
 def lines(path):

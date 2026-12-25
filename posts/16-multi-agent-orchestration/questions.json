@@ -311,12 +311,12 @@
         "merge"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "Two agents plan a wedding in one shared table. One writes `dinner_starts = 19:00`, the other `kitchen_ready_by = 20:30`. The merge compares entries by name and reports no conflict. Why does it miss this one?",
       "answer": {
         "model": "The two entries have different names, so the merge never compares them. It does not know what they mean, and that dinner would start before the kitchen is ready.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=(?:\\S+\\s+){3})(?![\\s\\S]*\\b(there\\s+is|there['’]?s|there\\s+was|is|was|has|have|had)\\s+(no|not a|not any)\\s+(real\\s+|actual\\s+|true\\s+)?(disagreement|contradiction|conflict|clash|problem)\\b(?!\\s+(of|between|in|on|for)?\\s*(the\\s+)?(names?|keys?|labels?)))(?![\\s\\S]*\\b(entries|agents|times|plans|they|two|both|values)\\s+(do\\s+|really\\s+|actually\\s+|all\\s+)*(agree|match|fit together|are (compatible|consistent))\\b)(?![\\s\\S]*\\b(entries|times|plans|they|values|names)\\s+(do not|don['’]?t|did not|never)\\s+(really\\s+|actually\\s+)?(contradict|conflict|clash|disagree)\\b)(?![\\s\\S]*\\bmean (two )?different things\\b)(?![\\s\\S]*\\b(?<!not )(?<!never )(compares?|checks?|looks? at|reads?|understands?|knows?)\\s+(only\\s+|just\\s+)?(the\\s+)?(meanings?|sense)\\b)(?![\\s\\S]*\\b(does not|doesn['’]?t|did not|never|not)\\s+(check|compare|depend on|look at|use|read|see|consider)\\s+(the\\s+)?(names?|keys?|labels?)\\b)(?![\\s\\S]*\\b(names?|keys?|labels?)\\s+(are|were|is|was)\\s+(both\\s+|exactly\\s+)?(the\\s+)?(same|identical|equal|too|missing|wrong|misspel\\w*)\\b)(?![\\s\\S]*\\b(wrote|write|writes|used|use|have|has|chose|share|under)\\s+(\\w+\\s+)?the same\\s+(names?|keys?|labels?|fields?)\\b)(?![\\s\\S]*\\b(names?|keys?|labels?)\\s+(conflict|clash|contradict|collide)\\b(?!\\s+in (meaning|sense)))(?![\\s\\S]*\\b(overwr\\w*|overwritten|broken|bugs?|crash\\w*|too (long|short|old)|skips?|ran|formats?|before the (second|other) agent|random\\w*|luck)\\b)(?![\\s\\S]*\\b(fault of|mistake|ignores?\\s+(the\\s+)?names?)\\b)(?=[\\s\\S]*\\b(names?|keys?|labels?|fields?(\\s+names?)?|entry|entries|field names?|key names?)\\b)(?=[\\s\\S]*\\b(different\\w*|differs?|distinct|unrelated|separate|dissimilar|unequal|two\\s+(keys|names|labels|fields|unrelated))\\b|[\\s\\S]*(\\bnot|n['’]?t)\\s+(\\w+\\s+){0,3}(the same|identical|share|equal|match)\\b|[\\s\\S]*\\bno\\s+(name|key|label|field|entry)\\s+(\\w+\\s+){0,3}(twice|two|both|same)\\b|[\\s\\S]*\\b(only|just|by|at|on)\\s+(\\w+\\s+){0,3}(names?|keys?|labels?)(\\s+\\w+)?(\\s+only)?,?\\s+(and\\s+)?(not|never|has no|has no idea|no idea)\\b|[\\s\\S]*\\b(meaning|sense)\\b,?\\s+(and\\s+)?not\\s+(\\w+\\s+){0,3}(names?|keys?|labels?)\\b|[\\s\\S]*\\b(names?|keys?|labels?),?\\s+(and\\s+)?not\\s+(\\w+\\s+){0,3}(meanings?|sense|content|contents|values?|times?)\\b|[\\s\\S]*\\bonly\\s+(compares?|checks?|looks? at|sees?|matches)\\s+(the\\s+)?(names?|keys?|labels?)\\b[\\s\\S]*(\\bnot|n['’]?t|\\bnever|\\bno)\\s+(\\w+\\s+){0,3}(meanings?|mean|sense)\\b)[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|i guess|might be)\\b)(?=(?:\\S+\\s+){2})(?![\\s\\S]*(?<!values )\\b(names?|keys?|labels?|identifiers?|fields?)\\s+(are|were|is|was|look|seem)\\s+(both\\s+|exactly\\s+|all\\s+)*(the\\s+)?(same|identical|equal|alike|too|missing|wrong|misspel\\w*)\\b)(?![\\s\\S]*\\b(names?|keys?|labels?|identifiers?|fields?)\\s+(are|were|is|was)\\s*(not|n['’]t)\\s+(really\\s+)?(different|distinct)\\b)(?![\\s\\S]*(?<!n['’]t )(?<!n’t )(?<!not )(?<!never )(?<!that )(?<!if )\\b(both|they|agents|entries|two)\\s+(\\w+\\s+)?(wrote|write|used?|have|had|share|chose|got)\\s+(\\w+\\s+)?(the\\s+)?(same|identical)\\s+(names?|keys?|labels?|identifiers?|fields?)\\b)(?![\\s\\S]*\\bagents?\\s+(have|had|has|are|with)\\s+(\\w+\\s+)?different\\s+names\\b)(?![\\s\\S]*(\\bnot|\\bnever|n['’]t)\\s+(really\\s+)?(check|compare|look at|use|read|see|consider|know)\\s+(the\\s+)?(names?|keys?|labels?|identifiers?|fields?)\\b)(?![\\s\\S]*\\b(ignor\\w+|instead of|rather than)\\s+(the\\s+)?(names?|keys?|labels?|identifiers?|fields?)\\b)(?![\\s\\S]*\\b(values?|times?|contents?|meanings?)\\s*,?\\s+(and\\s+|but\\s+)?not\\s+(by\\s+|at\\s+)?(the\\s+)?(names?|keys?|labels?|identifiers?|fields?)\\b)(?![\\s\\S]*(?<!not )(?<!never )\\b(compares|checks|looks? at|reads|understands|knows)\\s+(only\\s+|just\\s+)?(the\\s+)?(meanings?|sense)\\b)(?![\\s\\S]*\\bno\\s+(real|actual|true)\\s+(conflict|contradiction|clash|problem)\\b)(?![\\s\\S]*\\b(entries|times|plans|values)\\s+(do\\s+|really\\s+|actually\\s+)*(agree|fit together|are (compatible|consistent))\\b)(?![\\s\\S]*\\b(overwr\\w*|broken|bugs?|crash\\w*|random\\w*|luck|too (long|short|old|large|many))\\b)(?:(?=[\\s\\S]*\\b((names?|keys?|labels?|identifiers?|fields?)|entries|they)\\b[^.;]{0,40}?(\\b(different|differs?|distinct|unrelated|unequal|not (\\w+ )?(the same|identical|equal|match\\w*))\\b|n['’]t (\\w+ )?(the same|identical|equal|match)\\b))|(?=[\\s\\S]*(\\b(different|distinct|separate|unrelated|two|unlike|not (\\w+ ){0,2}the same|no (shared|common|same))|n['’]t (\\w+ ){0,2}(the|a) same)\\s+(\\w+\\s+){0,2}?((names?|keys?|labels?|identifiers?|fields?)|entries)\\b)|(?=[\\s\\S]*\\b(no|neither)\\s+(names?|keys?|labels?|identifiers?|fields?)\\b[^.;]{0,20}\\b(twice|both|shared|common)\\b)|(?=[\\s\\S]*\\b(only|unless|if|when|where|needs?|needed|requires?|must|has to|have to|would|looks? for|look(ing)? for|just)\\b[^.;]{0,60}\\b(same|identical|equal|matching|(one|a single)(?=\\s+\\w+\\s+(with|has|had|gets?|holds?)\\s+(two|different)))\\s+(names?|keys?|labels?|identifiers?|fields?)\\b)|(?=[\\s\\S]*\\b(same|identical|matching)\\s+(names?|keys?|labels?|identifiers?|fields?)\\b[^.;]{0,30}\\b(would|needed|necessary|required)\\b)|(?=[\\s\\S]*\\b(only|just|merely|simply|purely|solely)\\s+((?!not\\b|values?\\b|rather\\b)\\w+\\s+){0,5}?(names?|keys?|labels?|identifiers?|fields?)\\b)|(?=[\\s\\S]*\\b(names?|keys?|labels?|identifiers?|fields?)\\s+(only|alone)\\b)|(?=[\\s\\S]*\\b(names?|keys?|labels?|identifiers?|fields?)\\b[\\s\\S]{0,60}(\\b(not|never|no|nothing|without)\\b|n['’]t\\b)[^.;]{0,40}\\b(meanings?|means?|sense|content|values?|understand\\w*)\\b)|(?=[\\s\\S]*(\\b(not|never|no|nothing)\\b|n['’]t\\b)[^.;]{0,40}\\b(meanings?|means?|sense|understand\\w*)\\b[\\s\\S]{0,60}\\b(names?|keys?|labels?|identifiers?|fields?)\\b)|(?=[\\s\\S]*\\b(names?|keys?|labels?|identifiers?|fields?)\\b)(?=[\\s\\S]*\\b(semantic\\w*|in (the |their )?meaning)\\b))[\\s\\S]*\\S"
         ]
       },
       "explanation": "The merge looks for one name with two values. Here there are two names, so it has nothing to compare. That the guests would sit down an hour and a half before the kitchen is ready is a matter of meaning, and the merge knows nothing about dinners.",
@@ -340,18 +340,18 @@
         "coordination-tax"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
-      "prompt": "On Claude Sonnet 4.6, a lead and four workers make six calls. Each call starts with the same 2,000 tokens of system prompt and tool descriptions. The lead's first call stores them in the cache at 1.25 times the input price. The other five calls start later and read them at 0.1 times. How many tokens at the normal input price does this prefix cost in all?",
+      "updated": "2026-12-25",
+      "prompt": "On Claude Sonnet 5.6, a lead and four workers make six calls. Each call starts with the same 2,000 tokens of system prompt and tool descriptions. The lead's first call stores them in the cache at 1.25 times the input price. The other five calls start later and read them at 0.05 times. How many tokens at the normal input price does this prefix cost in all?",
       "answer": {
-        "value": 3500,
+        "value": 3000,
         "tolerance": 50,
         "unit": "tokens"
       },
-      "precision_note": "$2{,}000 \\times 1.25 + 5 \\times 2{,}000 \\times 0.1 = 2{,}500 + 1{,}000 = 3{,}500$, the cached-prefix term of snippets/fan_out.py (Bill.dollars). Uncached is $6 \\times 2{,}000 = 12{,}000$; billing the write at 1 times gives 3,000; six reads give 1,200.",
-      "explanation": "One write at 1.25 times is 2,500, and five reads at 0.1 times are 1,000. That makes 3,500, against 12,000 if every call paid the full price.",
+      "precision_note": "$2{,}000 \\times 1.25 + 5 \\times 2{,}000 \\times 0.05 = 2{,}500 + 500 = 3{,}000$, the cached-prefix term of snippets/fan_out.py (Bill.dollars). Uncached is $6 \\times 2{,}000 = 12{,}000$; billing the write at 1 times gives 2,500; six reads give 600.",
+      "explanation": "One write at 1.25 times is 2,500, and five reads at 0.05 times are 500. That makes 3,000, against 12,000 if every call paid the full price.",
       "hints": [
         "Work out the write and the reads separately.",
-        "One call pays 1.25 times the prefix, and five calls pay 0.1 times."
+        "One call pays 1.25 times the prefix, and five calls pay 0.05 times."
       ]
     },
     {
@@ -398,15 +398,15 @@
         "concurrency"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
-      "prompt": "The same six calls with a prefix of 2,000 tokens. This time the lead's first call and the four workers all start in the same instant, and only the merge comes later. An entry can be read only once the first response has started. A call that finds no entry stores the prefix again at 1.25 times the input price, and a call that finds one reads it at 0.1 times. How many tokens at the normal input price does the prefix cost now?",
+      "updated": "2026-12-25",
+      "prompt": "The same six calls with a prefix of 2,000 tokens. This time the lead's first call and the four workers all start in the same instant, and only the merge comes later. An entry can be read only once the first response has started. A call that finds no entry stores the prefix again at 1.25 times the input price, and a call that finds one reads it at 0.05 times. How many tokens at the normal input price does the prefix cost now?",
       "answer": {
-        "value": 12700,
+        "value": 12600,
         "tolerance": 50,
         "unit": "tokens"
       },
-      "precision_note": "The five simultaneous calls all miss and write: $5 \\times 2{,}000 \\times 1.25 = 12{,}500$; the merge, sent after the workers return, reads: $2{,}000 \\times 0.1 = 200$; total $12{,}700$, against $12{,}000$ with no caching and $3{,}500$ when the workers wait for the first response (Anthropic, \"Prompt caching\", checked 24 December 2026). Counting the merge as a write too gives 15,000.",
-      "explanation": "All five early calls find nothing and pay for a write: 5 times 2,500 is 12,500. Only the merge reads, for 200. The total of 12,700 is more than the 12,000 without any cache.",
+      "precision_note": "Five calls start together, miss and write: $5 \\times 2{,}000 \\times 1.25 = 12{,}500$. The merge reads: $2{,}000 \\times 0.05 = 100$. Total $12{,}600$, against $12{,}000$ with no caching and $3{,}000$ when the workers wait. Counting the merge as a write too gives 15,000.",
+      "explanation": "All five early calls find nothing and pay for a write: 5 times 2,500 is 12,500. Only the merge reads, for 100. The total of 12,600 is more than the 12,000 without any cache.",
       "hints": [
         "Which of the six calls can find an entry?",
         "What does a call pay that finds none?"
@@ -534,10 +534,10 @@
         "critique"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "A design review says: \"Three workers make this job three times as fast, and it costs the same tokens, because the work is the same.\" The pieces take 30, 30 and 60 seconds. The lead plans for 5 seconds and merges for 5. Each call starts with a prefix of 3,000 tokens. One agent would do the job in a single call. Judge both halves of the claim, and say when the half about tokens could be true after all.",
       "kind": "critique",
-      "solution": "1. **Speed.** The team needs 5 + 60 + 5 = 70 seconds, and one agent 120. That is about 1.7 times as fast and not 3 times. You wait for the slowest worker and for the lead. Three equal pieces of 40 seconds would take 50 seconds, which is 2.4 times.\n2. **Tokens.** The team makes five calls (one to plan, three to work, one to merge), and each carries the prefix: 15,000 tokens against 3,000. The lead also reads the three results.\n3. **Caching** narrows the gap. At the rates of Claude Sonnet 4.6, one write and four reads cost as much as 3,750 + 1,200 = 4,950 normal tokens. That is still more than 3,000, and it holds only if the workers start after the first response has started.\n4. **Shared material** widens it. If every worker needs the same long document, it is paid for three times.\n5. **When the claim can hold.** If each piece is a long loop of tool calls, one agent reads all its earlier results again on every call, and a worker reads only its own. Then the team can use fewer tokens. With caching, that advantage shrinks.",
+      "solution": "1. **Speed.** The team needs 5 + 60 + 5 = 70 seconds, and one agent 120. That is about 1.7 times as fast and not 3 times. You wait for the slowest worker and for the lead. Three equal pieces of 40 seconds would take 50 seconds, which is 2.4 times.\n2. **Tokens.** The team makes five calls (one to plan, three to work, one to merge), and each carries the prefix: 15,000 tokens against 3,000. The lead also reads the three results.\n3. **Caching** narrows the gap. At the rates of Claude Sonnet 5.6, one write and four reads cost as much as 3,750 + 600 = 4,350 normal tokens. That is still more than 3,000, and it holds only if the workers start after the first response has started.\n4. **Shared material** widens it. If every worker needs the same long document, it is paid for three times.\n5. **When the claim can hold.** If each piece is a long loop of tool calls, one agent reads all its earlier results again on every call, and a worker reads only its own. Then the team can use fewer tokens. With caching, that advantage shrinks.",
       "rubric": [
         {
           "criterion": "Works out 70 against 120 seconds, or explains that the slowest worker and the lead set the time",

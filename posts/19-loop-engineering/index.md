@@ -201,7 +201,7 @@ busy edits, no closer                      never           never          turn 3
 healthy: tests 3, 2, 1, 0                  never           never           never
 ```
 
-It looks as if the third column wins. But each signal also has its false alarms. An agent that waits for a build changes nothing on disk. A large refactoring may need ten good steps before the first test turns green. So choose the signal for the stall that you have *seen* in your traces. And keep the window wide enough that an honest second try is not taken for a stall. Post 03 defends a window of three.
+Read the last two after the tools have run. Each signal has its false alarms. An agent that waits for a build changes nothing on disk. A large refactoring may need ten good steps before the first test turns green. So choose the signal for the stall that you have *seen* in your traces. And keep the window wide enough that an honest second try is not taken for a stall. Post 03 defends a window of three.
 
 > **Predict first.** An agent sets the port in a configuration file to 8080. The tests fail, so it sets it to 8081. They fail again, so it goes back to 8080, and so on. You watch the signature *and* the files, each with a window of three. When does exit (4) fire?
 >
@@ -376,7 +376,7 @@ We do not know how those runs ended. Every single one may have stopped at its ow
 
 ### Tokens are not money
 
-A token has no fixed price. On Claude Sonnet 4.6, a million input tokens cost 3 dollars, a million output tokens 15, and a million tokens read from the cache 0.30 ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 24 December 2026). One token can cost fifty times as much as another. On Sonnet 5.6 it is a hundred times. A run that writes more, or that loses its cached history, gets dearer at the same number of tokens ([the economics of context](ctx-005) in *Context Engineering*).
+A token has no fixed price. On Claude Sonnet 5.6, a million input tokens cost 2 dollars, a million output tokens 10, and a million tokens read from the cache 0.10 ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 25 December 2026). One token can cost a hundred times as much as another. A run that writes more, or that loses its cached history, gets dearer at the same number of tokens ([the economics of context](ctx-005) in *Context Engineering*).
 
 So count in tokens, because the loop can do that, and choose the number from the money. Do not rely on the cache discount in your reserve: a read is cheaper than normal input, but storing the text for the first time costs 1.25 times the input price, or twice for an hour.
 

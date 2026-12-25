@@ -57,9 +57,9 @@ The authors tried it on questions and fact checks with a simple Wikipedia API (H
 
 In 2023 this was a *prompting format*. The model wrote `Thought:` and `Action:` as plain text, and the harness parsed the action and appended an `Observation:`. The pattern has survived and the parsing has not: today's APIs return tool calls as structured blocks.
 
-> **Good to know.** Not every task needs a loop. In Anthropic's ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (19 December 2024), workflows are "systems where LLMs and tools are orchestrated through predefined code paths", and agents are "systems where LLMs dynamically direct their own processes and tool usage". The article advises "finding the simplest solution possible, and only increasing complexity when needed", and it keeps agents for open-ended problems whose number of steps you cannot predict. [Post 16](hrn-016) applies the same advice to the number of agents.
+> **Good to know.** Not every task needs a loop. In Anthropic's ["Building effective agents"](https://www.anthropic.com/engineering/building-effective-agents) (19 December 2024), workflows are "systems where LLMs and tools are orchestrated through predefined code paths", and agents are "systems where LLMs dynamically direct their own processes and tool usage". The article advises "finding the simplest solution possible, and only increasing complexity when needed", and it keeps agents for open-ended problems whose number of steps you cannot predict.
 
-The same article says that it is common to include "stopping conditions (such as a maximum number of iterations)". We will argue that these conditions are the main design surface of the loop. To see it move first, open the [animated version](diagrams/06-the-loop-turning.svg), which lights up one stage at a time.
+The same article says that it is common to include "stopping conditions (such as a maximum number of iterations)". We will argue that these conditions are the main design surface of the loop.
 
 ---
 
@@ -166,7 +166,7 @@ companion calculator on 1 / 0: 'error: division by zero'
 
 The `is_final()` of Section 2 asks one thing: did the model request a tool? If not, the loop takes the text as the answer. That is short, and it is wrong in a way that no error reports.
 
-Each complete response carries a field `stop_reason`, which says *why* the model stopped. Anthropic's page ["Stop reasons and fallback"](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) lists nine values (checked on 23 December 2026):
+Each complete response carries a field `stop_reason`, which says *why* the model stopped. Anthropic's page ["Stop reasons and fallback"](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) lists nine values (checked on 25 December 2026):
 
 | `stop_reason` | What happened | What the loop should do |
 |---|---|---|
@@ -180,7 +180,7 @@ Each complete response carries a field `stop_reason`, which says *why* the model
 | `server_timeout` (beta) | A resumable request reached the server's timeout. | Treat it as cut off, and resume if `stop_details` allows it. |
 | `schema_enforcement_failed` | In rare cases, the output does not match your schema. | Discard it, and do not run its tool calls. |
 
-The row that bites is `max_tokens`. A text that is cut off contains no tool call. The simple loop therefore hands your user half a sentence as the final answer, with no error anywhere. The reason sits in the response, unread.
+The row that bites is `max_tokens`. A text that is cut off contains no tool call. The simple loop therefore hands your user half a sentence as the final answer. The reason sits in the response, unread. On today's Claude models, thinking [counts towards](https://platform.claude.com/docs/en/build-with-claude/thinking) the ceiling too, so the text can even be empty.
 
 > **Find the mistake.** A colleague agrees that the field matters and changes exit (1) to this:
 >
@@ -226,7 +226,7 @@ the naive check takes 4 non-answers as answers: max_tokens, refusal, pause_turn,
 
 A "no" from `is_final()` says only that this is not an answer. The loop still needs a branch for each remaining row, and it should run tools only on `tool_use`: a response that is cut off can contain half a tool call.
 
-> **Watch out.** Our project uses the simple check, and its `ModelResponse` does not even carry `stop_reason`. A scripted model never gets cut off, so the offline tests could not notice. Read the project as the teaching version, and ship the check above.
+> **Watch out.** Our project's loop uses the simple check, which is enough for a scripted model. Its adapter for a real model raises an error when a response is cut off, refused or paused. So no half sentence leaves as an answer, but the run is lost. Ship the check above, with a branch for each row.
 
 One exception to `end_turn`: Anthropic's [async tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/make-tool-calls-async) let you answer a slow call with "still running". The model can then end its turn while that call is open, and the loop has to wait for the result.
 
@@ -287,7 +287,7 @@ An agent without supervision fails in two expensive directions: it stops too ear
 
 **(1) Final answer: the exit the loop is for.** The model has finished, shown by a terminal `stop_reason` and no tool call. Whether the work is *correct* is a separate question, for [post 11](hrn-011). A model that only declares victory is the first failure mode of [post 05](hrn-005).
 
-**(2) Iteration cap.** A hard ceiling on the number of turns, so that a loop which never reaches (1) still ends. If (1) is the only exit, something outside the harness has to kill a run that never finishes.
+**(2) Iteration cap.** A hard ceiling on the number of turns, so that a loop which never reaches (1) still ends, as long as every tool returns. If (1) is the only exit, something outside the harness has to kill a run that never finishes.
 
 **(3) Budget.** A ceiling in tokens or wall-clock seconds, because one turn can be cheap and the next one enormous.
 
@@ -304,11 +304,11 @@ Each exit limits one thing and leaves others open:
 
 The order of the checks matters too. Look at (1) first, or a guard cuts off a run that has just succeeded. Then come (3) and (4), and (2) is last.
 
-> **Watch out.** Check the budget *before* the call that would break it. Our project adds up the tokens after a call that it has already paid for. With 50 tokens a turn and a budget of 120, it stops on turn 3 with 150 spent, a quarter too much. In a long run, that one extra turn is tens of thousands of tokens. [Post 19](hrn-019) reserves before it spends, and treats every guard exit as a handoff that can be resumed.
+> **Watch out.** Check the budget *before* the call that would break it. Our project adds up the tokens after a call that it has already paid for. With 50 tokens a turn and a budget of 120, it stops on turn 3 with 150 spent, a quarter too much. Late in a long run, that is tens of thousands of tokens. [Post 19](hrn-019) reserves before it spends, and treats every guard exit as a handoff that can be resumed.
 
 Why so much weight on stopping? Faros AI's [guide to harness engineering](https://www.faros.ai/blog/harness-engineering) (22 May 2026) lists failure modes "inherent to AI models but solvable at the harness level", which it credits to Anthropic's research. Two of them are exits taken too early. In victory declaration, "Agents frequently mark a task complete without verifying the outcome". In context anxiety, models "rush to finish" as the window fills up.
 
-Faros gives no frequencies. That the exits are the loop's main design surface is therefore our argument, drawn from the failures that people have named, and not a measurement.
+Faros gives no frequencies. That the exits are the loop's main design surface is therefore our argument and not a measurement.
 
 ---
 
@@ -331,22 +331,22 @@ A cap of 12 sounds like cost control. Let's see how much control it gives. We ta
 
 [`run_cost.py`](codebox) adds a third run. It also goes to the cap, and on turn 5 it reads a log of 20,000 tokens. The log is not read once. It joins the history and is sent again on the seven requests that follow, which adds $7 \times 20{,}000 = 140{,}000$ tokens.
 
-| Run, `max_iters=12` | Turns | Input tokens sent | At 3 dollars per million |
+| Run, `max_iters=12` | Turns | Input tokens sent | At 2 dollars per million |
 |---|---|---|---|
-| answers at iteration 6 | 6 | 82,500 | 0.25 |
-| runs to the cap | 12 | 276,600 | 0.83 |
-| runs to the cap, with the log | 12 | 416,600 | 1.25 |
+| answers at iteration 6 | 6 | 82,500 | 0.17 |
+| runs to the cap | 12 | 276,600 | 0.55 |
+| runs to the cap, with the log | 12 | 416,600 | 0.83 |
 
-The price is 3 dollars per million input tokens, the Claude Sonnet 4.6 input rate on Anthropic's [pricing page](https://platform.claude.com/docs/en/about-claude/pricing) (checked on 23 December 2026), without caching. Newer models have other rates, and the ratios between the rows stay the same.
+The price is 2 dollars per million input tokens, the Claude Sonnet 5.6 input rate on Anthropic's [pricing page](https://platform.claude.com/docs/en/about-claude/pricing) (checked on 25 December 2026), without caching.
 
 <details>
 <summary>Show the script's output</summary>
 
 ```text
-run, max_iters=12                                 turns  input re-read  at $3/M
-answers at iteration 6                                6         82,500     0.25
-runs to the cap                                      12        276,600     0.83
-runs to the cap, one 20,000-token log at turn 5      12        416,600     1.25
+run, max_iters=12                                 turns  input re-read  at $2/M
+answers at iteration 6                                6         82,500     0.17
+runs to the cap                                      12        276,600     0.55
+runs to the cap, one 20,000-token log at turn 5      12        416,600     0.83
 request 1: 6,000  request 12: 40,100  log re-sent on 7 turns: +140,000
 row 3 / row 2: 1.51   row 3 / row 1: 5.05
 ```
@@ -438,7 +438,7 @@ The saving is whatever the response still holds after the first complete call, s
 
 > **Good to know.** The per-tool flag `eager_input_streaming` delivers the arguments without buffering them on the server. The fragments start sooner, and the price is that they may not add up to valid JSON (["Fine-grained tool streaming"](https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming), 2026).
 
-Two benefits really belong to streaming. A person sees output at once, and can **interrupt the run in the middle of a turn**, which approvals and steering build on ([post 15](hrn-015)). A third is often credited to it by mistake: *interleaved thinking*, where the model reasons between tool calls. That depends on the thinking configuration. Adaptive thinking includes it, and older models such as Claude Haiku 4.5 need a beta header (Anthropic, [extended thinking reference](https://platform.claude.com/docs/en/build-with-claude/extended-thinking/reference), checked on 23 December 2026).
+Two benefits really belong to streaming. A person sees output at once, and can **interrupt the run in the middle of a turn**, which approvals and steering build on ([post 15](hrn-015)). A third is often credited to it by mistake: *interleaved thinking*, where the model reasons between tool calls. That depends on the thinking configuration. Adaptive thinking includes it (Anthropic, [extended thinking reference](https://platform.claude.com/docs/en/build-with-claude/extended-thinking/reference), checked on 23 December 2026).
 
 Start with batch, as the project does. Change to streaming when waiting or interrupting is your problem.
 
@@ -446,7 +446,7 @@ Start with batch, as the project does. Change to streaming when waiting or inter
 
 ## 11. Make it run: four runs, four exits
 
-The project holds `run()` with all four exits in [`loop.py`](codebox), a scripted model and a real adapter in [`models.py`](codebox), and two small tools. Its demo is in [`__main__.py`](codebox), and its seven tests in [`test_loop.py`](codebox) pass without an API key. The calculator walks the syntax tree of the expression instead of calling `eval`, because a tool is a place where things get executed.
+The project holds `run()` with all four exits in [`loop.py`](codebox), a scripted model and a real adapter in [`models.py`](codebox), and two small tools. Its demo is in [`__main__.py`](codebox), and its twelve tests in [`test_loop.py`](codebox) pass without an API key. The calculator walks the syntax tree of the expression instead of calling `eval`, because a tool is a place where things get executed. It also refuses huge powers such as `9**9**8`: the exits are checked between tool calls, so none of them can end a tool that hangs.
 
 [`four_exits.py`](codebox) makes the scripted model run into each exit in turn:
 
@@ -458,7 +458,7 @@ run                               stop_reason  iterations  tokens_used
 (4) same call, window of 3        no_progress           3            3
 ```
 
-Row (3) is the overshoot from Section 7. Three things are left out on purpose: streaming, the `stop_reason` check of Section 4, and the error handling of Section 3.
+Row (3) is the overshoot from Section 7. Three things are left out on purpose: streaming, a loop that acts on each `stop_reason` (Section 4), and the error handling of Section 3.
 
 ## Case file: the show that stops at Saturn
 

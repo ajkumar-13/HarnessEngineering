@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-the-coordination-tax-title" aria-describedby="hrn-03-the-coordination-tax-desc">
 <title id="hrn-03-the-coordination-tax-title">The prefix is paid per call; the clock waits for the slowest</title>
-<desc id="hrn-03-the-coordination-tax-desc">Two panels for the read fan-out, computed by the post's fan_out.py and illustrative. Left, input in input-rate tokens. One agent: 11,659, of which 1,198 is the shared prefix. Lead and four workers, uncached: 18,065, of which 7,188 is the prefix paid six times. The same, cached: 12,974, the prefix written once and read five times. Right, simulated seconds on one axis. One agent does pieces of 10, 10, 10 and 90 seconds in turn, 120 seconds. The lead plans for 5 seconds, four workers run in parallel for 10, 10, 10 and 90, and the lead merges for 5: 100 seconds.</desc>
+<desc id="hrn-03-the-coordination-tax-desc">Two panels for the read fan-out, computed by the post's fan_out.py and illustrative. Left, input in input-rate tokens. One agent: 11,659, of which 1,198 is the shared prefix. Lead and four workers, uncached: 18,065, of which 7,188 is the prefix paid six times. The same, cached: 12,674, the prefix written once and read five times. Right, simulated seconds on one axis. One agent does pieces of 10, 10, 10 and 90 seconds in turn, 120 seconds. The lead plans for 5 seconds, four workers run in parallel for 10, 10, 10 and 90, and the lead merges for 5: 100 seconds.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -137,7 +137,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="695">The prefix is paid per call; the clock waits for the slowest</text>
-<text x="40" y="76" class="t-subtitle" data-w="690">Read fan-out, computed by fan_out.py at Claude Sonnet 4.6 rates (December 2026); illustrative.</text>
+<text x="40" y="76" class="t-subtitle" data-w="690">Read fan-out, computed by fan_out.py at Claude Sonnet 5.6 rates (December 2026); illustrative.</text>
 <text x="40" y="128" class="t-head" data-w="213">Input, in input-rate tokens</text>
 <g data-grid="skip">
 <rect x="200" y="160" width="13.42" height="32" class="f-rule" data-fit="skip"/>
@@ -148,10 +148,10 @@
 <rect x="280.51" y="232" width="121.82" height="32" class="f-neutral-soft" data-fit="skip"/>
 <rect x="280.51" y="232" width="121.82" height="32" class="w1 nofill s-rule" data-fit="skip"/>
 <text x="412" y="252" class="t-value f-ink" data-w="47">18,065</text>
-<rect x="200" y="304" width="23.48" height="32" class="f-rule" data-fit="skip"/>
-<rect x="223.48" y="304" width="121.82" height="32" class="f-neutral-soft" data-fit="skip"/>
-<rect x="223.48" y="304" width="121.82" height="32" class="w1 nofill s-rule" data-fit="skip"/>
-<text x="352" y="324" class="t-value f-ink" data-w="47">12,974</text>
+<rect x="200" y="304" width="20.13" height="32" class="f-rule" data-fit="skip"/>
+<rect x="220.13" y="304" width="121.82" height="32" class="f-neutral-soft" data-fit="skip"/>
+<rect x="220.13" y="304" width="121.82" height="32" class="w1 nofill s-rule" data-fit="skip"/>
+<text x="348" y="324" class="t-value f-ink" data-w="47">12,674</text>
 </g>
 <text x="40" y="172" class="t-label" data-w="68">one agent</text>
 <text x="40" y="196" class="t-note" data-w="35">1 call</text>

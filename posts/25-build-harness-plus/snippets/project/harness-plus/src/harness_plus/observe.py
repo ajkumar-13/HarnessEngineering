@@ -32,7 +32,7 @@ class Span:
 
 
 class Tracer:
-    """Opens nested spans via a context manager and keeps the root tree."""
+    """Opens nested spans via a context manager and keeps the tree of the latest run."""
 
     def __init__(self) -> None:
         self.root: Span | None = None
@@ -43,7 +43,7 @@ class Tracer:
         span = Span(name, dict(attributes))
         if self._stack:
             self._stack[-1].children.append(span)
-        elif self.root is None:
+        else:   # the first span of a run starts a new tree
             self.root = span
         self._stack.append(span)
         try:

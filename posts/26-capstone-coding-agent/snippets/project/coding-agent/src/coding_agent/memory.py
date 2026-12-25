@@ -2,8 +2,8 @@
 
 When a task fails in a way worth remembering, the driver asks the ratchet to
 learn a rule. The rule is injected into the generator's context on every later
-attempt and every later task, so the same mistake cannot recur. This is how a
-long run gets *better* as it goes instead of repeating itself.
+attempt and every later task, so the model is warned of the same mistake. It may
+follow the rule or not (Post 10).
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ class Ratchet:
 
     def learn(self, rule: str) -> bool:
         """Record a rule if it is new. Returns True if it was added."""
+        rule = " ".join(rule.splitlines())  # one line in the file is one rule
         if rule in self.rules:
             return False
         self.rules.append(rule)
@@ -29,7 +30,7 @@ class Ratchet:
 
     def as_context(self) -> str:
         """Render the rules for injection into the generator (a pilot's
-        checklist, not a style guide — Post 10)."""
+        checklist, not a style guide: Post 10)."""
         if not self.rules:
             return ""
         lines = "\n".join(f"- {r}" for r in self.rules)

@@ -61,7 +61,7 @@ def tool_response(name: str, tool_input: dict, *, id: str = "tu_1",
 @dataclass
 class ScriptedModel:
     """A deterministic model for tests and demos: replays a fixed list of
-    responses in order. Ignores ``messages`` — the point is reproducibility.
+    responses in order. Ignores ``messages``: the point is reproducibility.
     Once the script is exhausted it returns a final answer so no loop hangs."""
     script: list[ModelResponse]
     _i: int = 0
@@ -82,8 +82,8 @@ class AnthropicModel:
     covered by the offline test suite. The message format the harness maintains
     is already Anthropic-native, so this simply forwards it.
     """
-    model: str = "claude-sonnet-5"
-    max_tokens: int = 1024
+    model: str = "claude-sonnet-5-6"
+    max_tokens: int = 16_000    # the model's thinking counts towards this too
     _client: object = None
 
     def respond(self, system, messages, tools) -> ModelResponse:

@@ -340,14 +340,14 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "A memory file has 60 lines at about 25 tokens a line. The model's base input rate is 3 dollars per million tokens and a cache read is billed at 0.1 times the base rate. The agent makes 200 model calls a day and every call reads the file from the cache. What does carrying the file cost over a 365-day year, in dollars?",
+      "updated": "2026-12-25",
+      "prompt": "A memory file has 60 lines at about 25 tokens a line. The model's base input rate is 2 dollars per million tokens and a cache read is billed at 0.05 times the base rate. The agent makes 200 model calls a day and every call reads the file from the cache. What does carrying the file cost over a 365-day year, in dollars?",
       "answer": {
-        "value": 32.85,
+        "value": 10.95,
         "tolerance": 0.01,
         "unit": "dollars"
       },
-      "precision_note": "$60 \\times 25 = 1{,}500$ tokens; a cache read costs $1{,}500 \\times 0.3 / 10^6 = 0.00045$ dollars; $200 \\times 365 = 73{,}000$ calls; $73{,}000 \\times 0.00045 = 32.85$. The uncached figure (328.50), one day's cost (0.09) and the cost at 0.25 times the base rate (82.13) all fall outside the tolerance.",
+      "precision_note": "$60 \\times 25 = 1{,}500$ tokens; a cache read costs $1{,}500 \\times 0.1 / 10^6 = 0.00015$ dollars; $200 \\times 365 = 73{,}000$ calls; $73{,}000 \\times 0.00015 = 10.95$. The uncached figure (219.00) and one day's cost (0.03) fall outside the tolerance.",
       "explanation": "Tokens in the file, times the price of reading one from the cache, times the calls in a year. The sum is small. What the file really uses up is the model's attention.",
       "hints": [
         "First find the size of the file in tokens, and the price of reading it once from the cache.",
@@ -369,14 +369,14 @@
         "sessions"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "`ratchet_demo.py` runs four sessions. Session $k$ adds one new task to the build, the code for each task is wrong until a rule about it is in front of the model, and one rule cures one task. Imagine ten sessions instead of four. How many more failed attempts does the harness without a memory file have, over all ten sessions, than the harness with one?",
       "answer": {
         "value": 45,
         "tolerance": 0,
         "unit": "failed attempts"
       },
-      "precision_note": "Without the file session $k$ fails once per task, $k$ times, so ten sessions fail $1 + 2 + \\dots + 10 = 55$ times; with the file each session fails once, on its new task, 10 times. $55 - 10 = 45$. The four-session run of `ratchet_demo.py` prints 10 and 4, the same closed forms at $n = 4$. Answering 55 (the total without the file) or 46 (counting session 1 as free) is wrong.",
+      "precision_note": "Without the file, session $k$ fails $k$ times: $1 + 2 + \\dots + 10 = 55$. With it, each session fails once: 10. $55 - 10 = 45$. The four-session run of `ratchet_demo.py` prints 10 and 4, the same sums at $n = 4$. 55 (the total without the file) and 46 (session 1 counted as free) are wrong.",
       "explanation": "Without the file, session $k$ makes all $k$ mistakes again, so the total is $1 + 2 + \\dots + 10 = 55$. With the file, each session fails once, on its new task, which makes 10. The difference is 45.",
       "hints": [
         "Write down the failed attempts of each session, once for each harness.",

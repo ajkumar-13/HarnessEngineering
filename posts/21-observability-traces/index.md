@@ -153,7 +153,7 @@ A hook decides before the tool and can write its own tag. A sandbox refuses *ins
             span["outcome"] = outcome
 ```
 
-It is a small repair with known holes. A command that the sandbox *kills* after five seconds returns `blocked: killed after 5 s`, and is filed as `refused` although it ran. A tool that raises an exception gets no outcome at all, only an error status. In a real harness, let the tool return its outcome in a field of its own, with a separate word for a timeout.
+It is a small repair with known holes. A command that is killed at the time limit is filed as `refused` although it ran ([post 14](hrn-014)). A tool that raises an exception gets no outcome at all, only an error status.
 
 > **Watch out.** `ok` also hides the approvals. A call that a person has allowed looks like one that nobody was asked about. Add who approved it, what they were shown, and how long they took ([post 15](hrn-015)).
 

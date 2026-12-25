@@ -1,7 +1,7 @@
 """The long-horizon driver: the Ralph loop that runs the whole build (Post 18).
 
-For each task in the spec the driver runs a fresh context — plan, generate,
-evaluate, commit — and only the durable state crosses between tasks: the
+For each task in the spec the driver runs a fresh context (plan, generate,
+evaluate, commit), and only the durable state crosses between tasks: the
 workspace (git-like commits) and the ratchet's learned rules (Post 08, Post 10).
 Roles are separated (Post 12): the *generator* proposes, an *independent
 evaluator* (the task's verifier) judges. Every step is traced (Post 21) and
@@ -15,7 +15,7 @@ metered against a cost ceiling (Posts 19, 23).
 from __future__ import annotations
 
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
 from typing import Callable, Iterator, List, Optional
 
 from .core import Spec, Task, Workspace
@@ -78,11 +78,14 @@ def build(spec: Spec, generator: Generator, *,
           max_attempts: int = 3,
           learn_after: int = 1,
           rule_from: Callable[[Task, str], str] = _default_rule,
-          tokens_per_attempt: tuple = (2000, 1500, 300),  # (input, cached, output)
+          tokens_per_attempt: tuple = (500, 1500, 300),  # (fresh, cached, output)
           seconds_per_attempt: float = 1.5) -> BuildResult:
+    if not spec.tasks or max_attempts < 1:
+        raise ValueError("a build needs a task and an attempt")
     workspace = workspace if workspace is not None else Workspace()
     ratchet = ratchet if ratchet is not None else Ratchet()
     cost = cost if cost is not None else CostMeter()
+    known = len(ratchet.rules)                          # older rules are not this run's
     commits: List[Commit] = []
     completed: List[str] = []
     in_tok, cached_tok, out_tok = tokens_per_attempt
@@ -97,15 +100,17 @@ def build(spec: Spec, generator: Generator, *,
                     # budget is an economic stop condition, checked before spend
                     if cost.over_budget():
                         run_span.set("stop.reason", "budget")
-                        return BuildResult(False, completed, commits, ratchet.rules,
-                                           cost, "budget", task.name, tracer.root if tracer else None)
+                        return BuildResult(False, completed, commits, ratchet.rules[known:],
+                                           replace(cost), "budget", task.name,
+                                           run_span if tracer else None)
 
                     with _maybe_span(tracer, "attempt", index=attempt) as att:
                         with _maybe_span(tracer, "generate"):
-                            files = generator(task, feedback, ratchet.as_context())
-                            workspace.files.update(files)
+                            # booked before the call: one that fails may cost as well
                             cost.add(input_tokens=in_tok, cached_tokens=cached_tok,
                                      output_tokens=out_tok, seconds=seconds_per_attempt)
+                            files = generator(task, feedback, ratchet.as_context())
+                            workspace.files.update(files)
 
                         with _maybe_span(tracer, "evaluate") as ev:
                             verdict = task.verify(workspace)
@@ -126,10 +131,10 @@ def build(spec: Spec, generator: Generator, *,
                 task_span.set("passed", passed)
                 if not passed:
                     run_span.set("stop.reason", "task_failed")
-                    return BuildResult(False, completed, commits, ratchet.rules,
-                                       cost, "task_failed", task.name,
-                                       tracer.root if tracer else None)
+                    return BuildResult(False, completed, commits, ratchet.rules[known:],
+                                       replace(cost), "task_failed", task.name,
+                                       run_span if tracer else None)
 
         run_span.set("stop.reason", "spec_complete")
-    return BuildResult(True, completed, commits, ratchet.rules, cost,
-                       "spec_complete", None, tracer.root if tracer else None)
+    return BuildResult(True, completed, commits, ratchet.rules[known:], replace(cost),
+                       "spec_complete", None, run_span if tracer else None)

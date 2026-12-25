@@ -13,9 +13,9 @@ Two limits. The digest is a fingerprint of the criteria's wording and not of the
 checks run the generated code inside this same process. That is fine for three scripted versions, and it is not
 a safe way to run code that a model wrote: that belongs in a sandbox.
 
-The table at the end counts tokens with tiktoken (an approximation, because it is not Claude's tokenizer) and
-prices them at the Claude Sonnet 4.6 rates, checked on 24 December 2026. The prompts are toys, so the multiple
-is illustrative.
+The table at the end counts tokens with tiktoken (an approximation, because it is not Claude's tokeniser) and
+prices them at the Claude Sonnet 5.6 rates, checked on 25 December 2026. A real model also thinks, which is
+billed as output and not counted here. The prompts are toys, so the multiple is illustrative.
 """
 import hashlib
 import inspect
@@ -26,7 +26,7 @@ from types import MappingProxyType
 import tiktoken
 
 ENC = tiktoken.get_encoding("o200k_base")
-RATE_IN, RATE_OUT = 3.00, 15.00            # dollars per million tokens, Claude Sonnet 4.6
+RATE_IN, RATE_OUT = 2.00, 10.00            # dollars per million tokens, Claude Sonnet 5.6
 TASK = "Add parse(rows) to parse.py: turn 'name,amount' lines into records, and log the change in CHANGELOG.md."
 CHANGELOG = "# Changelog\n\n- 0.1.0: first release\n"
 MALFORMED = ["bolt,3", "widget"]           # the second row has one field where two are expected

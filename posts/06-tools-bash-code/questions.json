@@ -291,12 +291,12 @@
         "descriptions"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A hotel agent has a tool `clean_room` with a free-text field `wing`. The hotel has three wings: north, south and garden. The model has sent \"North Wing\", \"N\" and \"the quiet one\". Which keyword of JSON Schema makes your harness refuse everything except the three names?",
       "answer": {
         "model": "`enum`, with the three names as its list of values.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|never|isn't|instead of|rather than|without)\\s+(an?\\s+|the\\s+)?[`'\\\"]?enum)[\\s\\S]*\\benum(s|eration|erated)?\\b"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|never|isn['\\u2019]t|instead of|rather than|without)\\s+(an?\\s+|the\\s+)?[`'\"\\u2019\\u201c]?enum)[\\s\\S]*\\benum(s|eration|erated)?\\b"
         ]
       },
       "explanation": "`enum` lists the values that a field may have. The validator refuses \"N\" and names the three permitted values, so the model can repair the call. `type` only asks for a string, and all three of the model's attempts are strings.",
@@ -320,8 +320,8 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "A harness offers nine tools. Each definition is about 105 tokens long, and a run lasts thirty turns. Every turn reads the whole tool block. How many tokens of tool definitions does the run read? What do they cost as cache reads, at 0.1 times an input rate of 3 dollars per million tokens?",
+      "updated": "2026-12-25",
+      "prompt": "A harness offers nine tools. Each definition is about 105 tokens long, and a run lasts thirty turns. Every turn reads the whole tool block. How many tokens of tool definitions does the run read? What do they cost as cache reads, at 0.05 times an input rate of 2 dollars per million tokens?",
       "answer": {
         "parts": [
           {
@@ -332,17 +332,17 @@
           },
           {
             "label": "cost as cache reads",
-            "value": 0.008505,
-            "tolerance": 0.0006,
+            "value": 0.002835,
+            "tolerance": 0.0002,
             "unit": "dollars"
           }
         ]
       },
-      "precision_note": "9 x 105 = 945 tokens a call; 945 x 30 = 28,350; 28,350 x 3 x 0.1 / 10^6 = 0.008505 dollars, the arithmetic of snippets/run_tests_schema.py. The uncached price, 0.085 dollars, is ten times too high.",
-      "explanation": "The tool block has $9 \\times 105 = 945$ tokens and is read on every turn: $945 \\times 30 = 28{,}350$ tokens. Cache reads cost $0.1 \\times 3 = 0.30$ dollars per million, so the run pays $28{,}350 \\times 0.30 / 10^6 \\approx 0.0085$ dollars, less than a cent. The larger cost is that the model has to choose from this menu thirty times.",
+      "precision_note": "9 x 105 = 945 tokens a call; 945 x 30 = 28,350; 28,350 x 2 x 0.05 / 10^6 = 0.002835 dollars, the arithmetic of snippets/run_tests_schema.py. The uncached price, 0.0567 dollars, is twenty times too high.",
+      "explanation": "The tool block has $9 \\times 105 = 945$ tokens and is read on every turn: $945 \\times 30 = 28{,}350$ tokens. Cache reads cost $0.05 \\times 2 = 0.10$ dollars per million, so the run pays $28{,}350 \\times 0.10 / 10^6 \\approx 0.0028$ dollars, less than a third of a cent. The larger cost is that the model has to choose from this menu thirty times.",
       "hints": [
         "Multiply the size of the whole block by the number of times it is read.",
-        "A cache read costs a tenth of the input rate here."
+        "A cache read costs a twentieth of the input rate here."
       ]
     },
     {
@@ -460,13 +460,13 @@
         "validation"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A traveller writes: \"Please pick me up at 4 in the afternoon.\" Under strict mode, the agent calls `book_taxi` with `{\"pickup\": \"2027-03-01T04:00\", \"passengers\": 1}`. Every field has the right type and format, and the taxi comes at four in the morning. In a word or a short phrase, what kind of error did strict mode let through?",
       "answer": {
         "model": "A semantic error: the call is well formed, and its meaning is wrong, because the value is not the one that the traveller asked for.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|isn't|never)\\s+(an?\\s+|the\\s+|its\\s+|any\\s+)?semantics?\\b)[\\s\\S]*\\bsemantic(s|ally)?\\b",
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|never|isn't|without)\\s+(an?\\s+|the\\s+|any\\s+)?(wrong|incorrect)\\b)[\\s\\S]*\\b((wrong|incorrect|false|mistaken)\\s+(meaning|value|time|hour|argument|data|sense)|(meaning|value|time|hour|argument|content)\\s+(is|was)\\s+(wrong|incorrect|false|mistaken))\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|isn['\\u2019]t|never)\\s+(an?\\s+|the\\s+|its\\s+|any\\s+)?semantics?\\b)[\\s\\S]*\\bsemantic(s|ally)?\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|no|never|isn['\\u2019]t|without)\\s+(an?\\s+|the\\s+|any\\s+)?(wrong|incorrect)\\b)[\\s\\S]*\\b((wrong|incorrect|false|mistaken)\\s+(meaning|value|time|hour|argument|data|sense)|(meaning|value|time|hour|argument|content)\\s+(is|was)\\s+(wrong|incorrect|false|mistaken))\\b",
           "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\b(not|isn['\\u2019]?t|wasn['\\u2019]?t|different from)\\s+(what|the\\s+(one|time|value|hour))\\b[^.;]{0,40}\\b(meant|asked|wanted|intended|requested|said)\\b",
           "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\b((an?\\s+)?error (of|in) (the\\s+)?meaning|(valid|right|correct|good)\\s+(shape|form|format|syntax)[^.;]{0,30}\\b(wrong|false|incorrect)\\s+(meaning|sense|value|time))\\b"
         ]

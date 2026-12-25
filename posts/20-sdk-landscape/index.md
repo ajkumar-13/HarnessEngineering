@@ -178,7 +178,7 @@ Now for the pockets. This series has made seven decisions with some care. A kit 
 - **Permissions.** Can a rule look at the arguments, or only at the tool? In [post 15](hrn-015)'s example, looking at the arguments cut 34 requests per run to 3.
 - **Hooks.** Which ones can *stop* a call? One that runs afterwards writes a report ([post 13](hrn-013)).
 - **The trace.** Can you tell a refusal from a success ([post 14](hrn-014))? And where is the trace sent?
-- **The pace.** How often does it break your code? The OpenAI Agents SDK went from 0.20 to 0.29 between August and December 2026, and [its changelog](https://openai.github.io/openai-agents-python/release/) lists changes to check for four of those versions.
+- **The pace.** How often does it break your code? The OpenAI Agents SDK went from 0.20 to 0.30 between August and December 2026, and [its changelog](https://openai.github.io/openai-agents-python/release/) lists changes to check for four of those versions.
 
 ### Stopping
 
@@ -272,8 +272,8 @@ The matrix at the top cannot tell you which kit solves *your* tasks. An A/B test
 
 | | Resolved | Cost per resolved task |
 |---|---|---|
-| Harness A | 66 of 100 runs | $0.00260 |
-| Harness B | 67 of 100 runs | $0.00286 |
+| Harness A | 66 of 100 runs | $0.00174 |
+| Harness B | 67 of 100 runs | $0.00191 |
 
 One point, instead of 6.2. And B costs 10% more for each solved task.
 
@@ -289,8 +289,8 @@ How sure are we? The five runs of one task resemble each other, because the task
 ```text
 20 tasks x 5 seeds = 100 runs per arm; the model is held fixed
 arm  resolved   rate  tokens/run  cost/run   cost/resolved  seconds/run
-  A   66/100   66.0%         366  $0.00172  $0.00260         4.1
-  B   67/100   67.0%         419  $0.00192  $0.00286         4.5
+  A   66/100   66.0%         366  $0.00115  $0.00174         4.1
+  B   67/100   67.0%         419  $0.00128  $0.00191         4.5
 per task, resolved of 5 (A/B): 5/5 5/5 5/5 5/4 5/5 5/3 4/4 4/4 3/3 3/4 4/5 3/3 3/5 2/1 3/3 3/3 3/2 0/2 1/0 0/1
 B-only wins 5, A-only wins 5, ties 10; sign test p = 1.00
 measured lift +1.0 points; naive standard error 6.7 points (runs as independent), paired by task 4.5 points
@@ -299,7 +299,7 @@ true lift, from the stand-in's definition: +6.2 points
 verdict: not callable; detecting the true lift four times in five would take about 83 tasks
 ```
 
-The costs are illustrative: tokens counted with o200k_base, at the rates of Claude Sonnet 4.6, 3 dollars per million input tokens and 15 per million output tokens ([pricing](https://platform.claude.com/docs/en/about-claude/pricing)). The seconds are simulated. The sign test asks whether five wins against five could be a coin toss. It answers yes.
+The costs are illustrative: tokens counted with o200k_base, at the rates of Claude Sonnet 5.6, 2 dollars per million input tokens and 10 per million output tokens ([pricing](https://platform.claude.com/docs/en/about-claude/pricing)), without the model's thinking. The seconds are simulated. The sign test asks whether five wins against five could be a coin toss. It answers yes.
 
 Four in ten of the stand-in's errors are invented values, which B's check catches. The others are values copied from the wrong line, and those pass the check.
 

@@ -322,12 +322,12 @@
         "verification-gate"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "In the gate block, Build #1 calls `recent.clear()` after a rejection. A colleague adds the same line at the end of every turn in which tools have run, \"because every result is news as well\". What happens to exit (4), no progress, and why?",
       "answer": {
         "model": "It never fires again. The window is emptied after every turn, so it never holds the three calls that the check compares.",
         "accept": [
-          "^(?!.*(\\b(still (works?|fires?|triggers?|catch\\w*)|but (does|still)|earlier|sooner|(better|more) often|works better|too (early|soon|often)|nothing (changes|happens)|no (change|difference|effect)|unchanged|as (before|usual)|always fires|(fires|triggers) (first|only|at|after|on|when)|it triggers|false(ly)?|by mistake|wrongly|not (dead|disabled|useless|unreachable|affected)|before turn|only on|but then)\\b|(budget|cap|gate) (is |will )?(never|no longer|not) ))(?=.*(\\b(it|exit|exit \\(?4\\)?|detector|check|no.progress)\\b.{0,30}(\\b(never|no longer|cannot|can not|not)|n't) (ever |even |be able to |again |any more |be |get )*(fires?|fired|triggers?|triggered|trips?|works?|reach\\w*|occurs?|activ\\w+|sees?|happens?)\\b|\\b(dead|disabled|useless|unreachable|switched off|turned off|stops (working|firing)|removed|impossible|never detected|gone|loses its function|always empty)\\b|\\b(window|list|history|recent)\\b.{0,30}\\b(never|at most one|only (ever )?(one|has one))\\b))"
+          "^(?!.*(\\b(still (works?|fires?|triggers?|catch\\w*)|but (does|still)|earlier(?! (calls?|turns?|requests?|signatures?|entr(y|ies)|ones|steps?|results?|repeats?)\\b)|sooner|(model|agent) (no longer|never|stops?|does not|doesn['’]t) repeat\\w*|(better|more) often|works better|too (early|soon|often)|nothing (changes|happens)|no (change|difference|effect)|unchanged|as (before|usual)|always fires|(fires|triggers) (first|only|at|after|on|when)|it triggers|false(ly)?|by mistake|wrongly|not (dead|disabled|useless|unreachable|affected)|before turn|only on|but then)\\b|(budget|cap|gate) (is |will )?(never|no longer|not) ))(?=.*(\\b(it|exit|exit \\(?4\\)?|detector|check|no.progress)\\b.{0,30}(\\b(never|no longer|cannot|can not|not)|n['’]t) (ever |even |be able to |again |any more |be |get )*(fires?|fired|triggers?|triggered|trips?|works?|reach\\w*|occurs?|activ\\w+|sees?|happens?)\\b|\\b(dead|disabled|useless|unreachable|switched off|turned off|stops (working|firing)|removed|impossible|never detected|gone|loses its function|always empty)\\b|\\b(window|list|history|recent)\\b.{0,30}\\b(never|at most one|only (ever )?(one|has one))\\b))"
         ]
       },
       "explanation": "The detector needs three fingerprints in its window. If the window is emptied after each turn with tools, it never holds more than one. The exit is still in the code and can no longer be reached, and no error says so. An agent that repeats one call for ever now runs to the cap or to the budget.",
@@ -351,12 +351,12 @@
         "status-flags"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "A colleague changes Build #1 so that a run without a gate returns `verified=False` instead of `True`. Every night, a script starts each job again whose last run was not verified. What goes wrong with the jobs that have no gate?",
       "answer": {
         "model": "They are started again every night for ever, although nothing was rejected. `False` now stands for \"rejected\" and for \"never checked\", and the script cannot tell them apart.",
         "accept": [
-          "^(?!.*((\\b(never|not|no longer)|n't) (be |get |being )?(re-?)?(run|started|restarted|repeated|rerun|executed)\\b(?! once)|\\b(skipped|ignored|nothing goes wrong|no problem|only once|stops? running|correctly|as planned|max_iters|(starts?|adds?|runs?) a gate|(gate|harness) always|then become|(nobody|no one) (re-?)?(runs|starts))\\b))(?=.*(\\b(re-?run\\w*|re-?start\\w*|repeat\\w*|run|runs|start\\w*|execut\\w*|loop\\w*|redo\\w*|redone|retr(y|ied|ies|ying))\\b.*\\b(every (night|time)|each night|night after night|nightly|daily|for ?ever|endless\\w*|again|over and over|indefinitely|never (end|stop|become|get|be)\\w*|without end|infinite\\w*|for nothing|no reason|though nothing)\\b|\\b(every night|each night|for ?ever|endless\\w*|infinite\\w*|over and over|constant\\w*|needless\\w*|never (stops?|ends?|get|become))\\b.*\\b(re-?run\\w*|re-?start\\w*|repeat\\w*|run|start\\w*|restart\\w*|loop\\w*|redone|retried)\\b|\\b(unchecked|(not|never|nobody) checked|no gate)\\b.*\\b(looks?|treated|counts?|mistaken|confused|same)\\b.*\\b(rejected|failed|failures?)\\b|\\b(tell|distinguish)\\w*\\b.*\\b(rejected|failed|unchecked)\\b))"
+          "^(?!.*(\\bstarts each job again whose\\b|(\\b(never|not|no longer)|n['’]t) (be |get |being )?(re-?)?(run|started|restarted|repeated|rerun|executed)\\b(?! once)|\\b(skipped|ignored|nothing goes wrong|no problem|only once|stops? running|correctly|as planned|max_iters|(starts?|adds?|runs?) a gate|(gate|harness) always|then become|(nobody|no one) (re-?)?(runs|starts))\\b))(?=.*(\\b(re-?run\\w*|re-?start\\w*|repeat\\w*|run|runs|start\\w*|execut\\w*|loop\\w*|redo\\w*|redone|retr(y|ied|ies|ying))\\b.*\\b(every (night|time)|each night|night after night|nightly|daily|for ?ever|endless\\w*|again|over and over|indefinitely|never (end|stop|become|get|be)\\w*|without end|infinite\\w*|for nothing|no reason|though nothing)\\b|\\b(every night|each night|for ?ever|endless\\w*|infinite\\w*|over and over|constant\\w*|needless\\w*|never (stops?|ends?|get|become))\\b.*\\b(re-?run\\w*|re-?start\\w*|repeat\\w*|run|start\\w*|restart\\w*|loop\\w*|redone|retried)\\b|\\b(unchecked|(not|never|nobody) checked|no gate)\\b.*\\b(looks?|treated|counts?|mistaken|confused|same)\\b.*\\b(rejected|failed|failures?)\\b|\\b(tell|distinguish)\\w*\\b.*\\b(rejected|failed|unchecked)\\b))"
         ]
       },
       "explanation": "These jobs can never become verified, because nothing checks them. So the script repeats them each night and pays each time. The change has moved the confusion and not removed it: before, an unchecked run looked like a success, and now it looks like a failure. The field needs a third value for \"nobody looked\".",
@@ -645,11 +645,11 @@
         "blast-radius"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "A team wants to point Build #1 at its own repository, with a live model, real shell commands and its existing test suite as the gate. Plan the move. Which seams change, and how? What does each change do to the risk? Which defaults of Build #1 hurt once it is live? And what must be added before the agent works without supervision?",
       "kind": "design",
       "explanation": "Every seam that keeps the tests fast also widens the reach of the agent when it goes live, and the shell widens it most. Several defaults hurt only then: a cut-off reply taken for an answer, files that exist only in memory, commands and gates without a working time limit, and a `verified` that is true when nobody has looked. The offline suite could not show any of them.",
-      "solution": "1. **Model.** Use `AnthropicModel` with its package and a key. Runs now differ and cost money, so set `token_budget` from a priced estimate and expect one call of overrun. Make the model name a setting. Raise `max_tokens` above 1,024 and read the provider's stop reason, or a cut-off reply counts as an answer.\n2. **Files.** Build #1 has only a dictionary. Write a workspace on disk, hand the same one to the tools and to `run`, refuse paths that leave the folder, and add checkpoints so that a bad step can be undone (post 08). Let the agent work on a copy or a branch, because no exit takes a file back.\n3. **Gate.** Start the team's test suite in a separate process with a time limit, and treat a gate that fails or hangs as an error and not as a pass. The agent must not be able to edit the tests.\n4. **Shell.** `subprocess_runner` runs the model's text with the user's rights, behind eight patterns that `find . -delete` passes. This is the largest new risk. Its time limit kills the shell and can leave the command running.\n5. **Before it works alone.** Run it in a container or under an account of its own, without credentials that it does not need. Add Build #2's layers: a hook, an allow-list without a shell, approval for what cannot be undone, and a trace. Give `verified` a third value.",
+      "solution": "1. **Model.** Use `AnthropicModel` with its package and a key. Runs now differ and cost money, so set `token_budget` from a priced estimate and expect one call of overrun. Make the model name a setting. Read the provider's stop reason, or a cut-off reply counts as an answer. Leave `max_tokens` room for the model's thinking as well.\n2. **Files.** Build #1 has only a dictionary. Write a workspace on disk, hand the same one to the tools and to `run`, refuse paths that leave the folder, and add checkpoints so that a bad step can be undone (post 08). Let the agent work on a copy or a branch, because no exit takes a file back.\n3. **Gate.** Start the team's test suite in a separate process with a time limit, and treat a gate that fails or hangs as an error and not as a pass. The agent must not be able to edit the tests.\n4. **Shell.** `subprocess_runner` runs the model's text with the user's rights, behind eight patterns that `find . -delete` passes. This is the largest new risk. Its time limit kills the shell and can leave the command running.\n5. **Before it works alone.** Run it in a container or under an account of its own, without credentials that it does not need. Add Build #2's layers: a hook, an allow-list without a shell, approval for what cannot be undone, and a trace. Give `verified` a third value.",
       "rubric": [
         {
           "criterion": "Covers all four seams (model, files, gate, shell) and what each change does to the risk",
@@ -660,7 +660,7 @@
           "points": 2
         },
         {
-          "criterion": "Names a default that hurts only live, such as the token limit, the files in memory or the missing time limits",
+          "criterion": "Names a default that hurts only live, such as the unread stop reason, the files in memory or the missing time limits",
           "points": 2
         },
         {

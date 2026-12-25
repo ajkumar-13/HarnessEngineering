@@ -12,8 +12,10 @@ The clock is simulated, in seconds from 0, so nothing here really waits. Two sce
                   nothing, because the work is idempotent, and the board refuses the second completion.
   quarantine      Every holder of task-9 dies. After three attempts the task leaves the rotation.
 
-What this sweeper does not handle: an agent that dies between creating its token and moving the task, names of
-agents with a dot in them, and a second sweeper running at the same time.
+The sweeper splits the name of a claim file at its last dot. That is safe because the board refuses names with a dot.
+
+What this sweeper does not handle: an agent that dies between creating its token and moving the task, and a second
+sweeper running at the same time.
 """
 import os
 import sys

@@ -235,8 +235,8 @@
 <text x="816" y="436" text-anchor="end" class="t-label" data-w="17">66</text>
 <text x="912" y="436" text-anchor="end" class="t-label" data-w="17">67</text>
 <text x="504" y="468" class="t-label" data-w="148">cost per resolved task</text>
-<text x="816" y="468" text-anchor="end" class="t-label" data-w="62">$0.00260</text>
-<text x="912" y="468" text-anchor="end" class="t-label" data-w="62">$0.00286</text>
+<text x="816" y="468" text-anchor="end" class="t-label" data-w="62">$0.00174</text>
+<text x="912" y="468" text-anchor="end" class="t-label" data-w="62">$0.00191</text>
 <text x="504" y="500" class="t-label" data-w="178">simulated seconds per run</text>
 <text x="816" y="500" text-anchor="end" class="t-label" data-w="21">4.1</text>
 <text x="912" y="500" text-anchor="end" class="t-label" data-w="21">4.5</text>

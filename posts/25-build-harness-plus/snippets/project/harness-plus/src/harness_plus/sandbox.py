@@ -2,7 +2,7 @@
 
 A deny-list stops the feet-guns you thought of; an allow-list stops the ones you
 did not (Post 14). Build #2's bash tool refuses any program not explicitly
-allowed, refuses paths that escape the jail, and caps every command's runtime.
+allowed, refuses the outside paths that it recognises, and caps the runtime.
 The real executor is injected, so the tests exercise the boundary offline with
 no shell.
 """
@@ -38,13 +38,13 @@ def subprocess_runner(command: str, timeout: float) -> "tuple[str, int]":
 
     ``shell=True`` would let one allow-listed program carry a second, un-checked
     one after a ``;`` or a ``|``. Splitting the string ourselves and passing an
-    argv list means the only program that runs is the one ``check`` approved.
+    argv list means the program that is started is the one ``check`` approved.
     """
     import shlex
     import subprocess
     argv = shlex.split(command)
     proc = subprocess.run(argv, shell=False, capture_output=True,
-                          text=True, timeout=timeout)
+                          text=True, timeout=timeout, stdin=subprocess.DEVNULL)
     return ((proc.stdout or "") + (proc.stderr or "")).strip(), proc.returncode
 
 

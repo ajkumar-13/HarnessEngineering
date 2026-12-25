@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-01-loop-cost-title" aria-describedby="hrn-01-loop-cost-desc">
 <title id="hrn-01-loop-cost-title">Uncached, a run's bill grows with the square of its length</title>
-<desc id="hrn-01-loop-cost-desc">A line chart of cumulative dollars against loop iterations 1 to 40 for the series' illustrative running example at Claude Sonnet 4.6 rates, computed by the post's snippet. Uncached, the dashed line curves upward to 0.94 dollars at 12 iterations and 8.33 at 40. A cached static head of 5,000 tokens runs just below it, 0.79 and 7.81. A rolling breakpoint, in green, rises almost straight, 0.33 at 12 and 1.60 at 40.</desc>
+<desc id="hrn-01-loop-cost-desc">A line chart of cumulative dollars against loop iterations 1 to 40 for the series' illustrative running example at Claude Sonnet 5.6 rates, computed by the post's snippet. Uncached, the dashed line curves upward to 0.63 dollars at 12 iterations and 5.56 at 40. A cached static head of 5,000 tokens runs just below it, 0.52 and 5.19. A rolling breakpoint, in green, rises almost straight, 0.20 at 12 and 0.81 at 40.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -137,13 +137,13 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="695">Uncached, a run's bill grows with the square of its length</text>
-<text x="40" y="76" class="t-subtitle" data-w="703">Computed by loop_cost.py, illustrative sizes; Claude Sonnet 4.6, $3 and $15 per million, Dec 2026</text>
+<text x="40" y="76" class="t-subtitle" data-w="703">Computed by loop_cost.py, illustrative sizes; Claude Sonnet 5.6, $2 and $10 per million, Dec 2026</text>
 <g data-grid="skip">
 <path d="M96,428H760M96,328H760M96,228H760M96,128H760" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick" data-w="16">$0</text>
-<text x="88" y="332" text-anchor="end" class="t-tick" data-w="16">$3</text>
-<text x="88" y="232" text-anchor="end" class="t-tick" data-w="16">$6</text>
-<text x="88" y="132" text-anchor="end" class="t-tick" data-w="16">$9</text>
+<text x="88" y="332" text-anchor="end" class="t-tick" data-w="16">$2</text>
+<text x="88" y="232" text-anchor="end" class="t-tick" data-w="16">$4</text>
+<text x="88" y="132" text-anchor="end" class="t-tick" data-w="16">$6</text>
 <text x="96" y="448" text-anchor="middle" class="t-tick" data-w="8">0</text>
 <text x="262" y="448" text-anchor="middle" class="t-tick" data-w="16">10</text>
 <text x="428" y="448" text-anchor="middle" class="t-tick" data-w="16">20</text>
@@ -152,12 +152,12 @@
 <path d="M96,128V428H760" class="axis"/>
 <g clip-path="url(#hrn-01-loop-cost-clip-1)">
 <path d="M112.6,427.1 L129.2,425.89 L145.8,424.37 L162.4,422.54 L179,420.4 L195.6,417.95 L212.2,415.19 L228.8,412.12 L245.4,408.74 L262,405.05 L278.6,401.05 L295.2,396.74 L311.8,392.12 L328.4,387.19 L345,381.95 L361.6,376.4 L378.2,370.54 L394.8,364.37 L411.4,357.89 L428,351.1 L444.6,344 L461.2,336.59 L477.8,328.87 L494.4,320.84 L511,312.5 L527.6,303.85 L544.2,294.89 L560.8,285.62 L577.4,276.04 L594,266.15 L610.6,255.95 L627.2,245.44 L643.8,234.62 L660.4,223.49 L677,212.05 L693.6,200.3 L710.2,188.24 L726.8,175.87 L743.4,163.19 L760,150.2" class="s-ink w15 nofill d-proj"/>
-<path d="M112.6,426.98 L129.2,426.21 L145.8,425.14 L162.4,423.76 L179,422.07 L195.6,420.07 L212.2,417.76 L228.8,415.14 L245.4,412.21 L262,408.98 L278.6,405.43 L295.2,401.56 L311.8,397.39 L328.4,392.91 L345,388.12 L361.6,383.02 L378.2,377.62 L394.8,371.89 L411.4,365.87 L428,359.52 L444.6,352.88 L461.2,345.91 L477.8,338.64 L494.4,331.06 L511,323.18 L527.6,314.98 L544.2,306.46 L560.8,297.64 L577.4,288.51 L594,279.07 L610.6,269.32 L627.2,259.26 L643.8,248.89 L660.4,238.21 L677,227.22 L693.6,215.92 L710.2,204.31 L726.8,192.39 L743.4,180.16 L760,167.62" class="s-ink-muted w15 nofill d-proj"/>
-<path d="M112.6,426.95 L129.2,426.2 L145.8,425.42 L162.4,424.61 L179,423.77 L195.6,422.9 L212.2,422 L228.8,421.07 L245.4,420.1 L262,419.11 L278.6,418.08 L295.2,417.02 L311.8,415.93 L328.4,414.81 L345,413.66 L361.6,412.48 L378.2,411.27 L394.8,410.03 L411.4,408.75 L428,407.45 L444.6,406.11 L461.2,404.74 L477.8,403.34 L494.4,401.91 L511,400.45 L527.6,398.96 L544.2,397.44 L560.8,395.89 L577.4,394.3 L594,392.69 L610.6,391.04 L627.2,389.36 L643.8,387.65 L660.4,385.91 L677,384.14 L693.6,382.34 L710.2,380.51 L726.8,378.65 L743.4,376.75 L760,374.83" class="s-green w15 nofill d-proj"/>
+<path d="M112.6,426.98 L129.2,426.24 L145.8,425.19 L162.4,423.84 L179,422.18 L195.6,420.2 L212.2,417.92 L228.8,415.32 L245.4,412.42 L262,409.2 L278.6,405.68 L295.2,401.84 L311.8,397.69 L328.4,393.24 L345,388.48 L361.6,383.4 L378.2,378.01 L394.8,372.32 L411.4,366.31 L428,360 L444.6,353.38 L461.2,346.44 L477.8,339.19 L494.4,331.64 L511,323.77 L527.6,315.6 L544.2,307.11 L560.8,298.32 L577.4,289.21 L594,279.8 L610.6,270.07 L627.2,260.04 L643.8,249.69 L660.4,239.04 L677,228.07 L693.6,216.8 L710.2,205.22 L726.8,193.32 L743.4,181.12 L760,168.6" class="s-ink-muted w15 nofill d-proj"/>
+<path d="M112.6,426.95 L129.2,426.23 L145.8,425.5 L162.4,424.75 L179,423.99 L195.6,423.21 L212.2,422.41 L228.8,421.6 L245.4,420.78 L262,419.93 L278.6,419.08 L295.2,418.2 L311.8,417.32 L328.4,416.41 L345,415.49 L361.6,414.56 L378.2,413.61 L394.8,412.64 L411.4,411.66 L428,410.67 L444.6,409.66 L461.2,408.63 L477.8,407.58 L494.4,406.53 L511,405.45 L527.6,404.36 L544.2,403.26 L560.8,402.14 L577.4,401 L594,399.85 L610.6,398.68 L627.2,397.5 L643.8,396.3 L660.4,395.09 L677,393.86 L693.6,392.62 L710.2,391.36 L726.8,390.08 L743.4,388.79 L760,387.48" class="s-green w15 nofill d-proj"/>
 </g>
 <text x="772" y="155.2" class="t-note f-ink" data-w="65">uncached</text>
-<text x="772" y="172.62" class="t-note f-ink-muted" data-w="74">static head</text>
-<text x="772" y="379.83" class="t-note f-green-ink" data-w="118">rolling breakpoint</text>
+<text x="772" y="173.6" class="t-note f-ink-muted" data-w="74">static head</text>
+<text x="772" y="392.48" class="t-note f-green-ink" data-w="118">rolling breakpoint</text>
 </g>
 <text x="96" y="116" class="t-note" data-w="139">dollars, running total</text>
 <text x="428" y="472" text-anchor="middle" class="t-note" data-w="89">loop iteration</text>
@@ -168,10 +168,10 @@
 <circle cx="760" cy="150.2" r="5" class="nofill s-ink w15"/>
 </g>
 <g data-grid="skip">
-<circle cx="295.2" cy="417.02" r="5" class="nofill s-green w15"/>
+<circle cx="295.2" cy="418.2" r="5" class="nofill s-green w15"/>
 </g>
 <g data-grid="skip">
-<circle cx="760" cy="374.83" r="5" class="nofill s-green w15"/>
+<circle cx="760" cy="387.48" r="5" class="nofill s-green w15"/>
 </g>
 <rect x="120" y="128" width="176" height="32" class="nofill"/>
 <rect x="296" y="128" width="64" height="32" class="nofill"/>
@@ -191,14 +191,14 @@
 <text x="352" y="148" text-anchor="end" class="t-head" data-w="20">12</text>
 <text x="416" y="148" text-anchor="end" class="t-head" data-w="20">40</text>
 <text x="128" y="180" class="t-label" data-w="65">uncached</text>
-<text x="352" y="180" text-anchor="end" class="t-label" data-w="29">0.94</text>
-<text x="416" y="180" text-anchor="end" class="t-label" data-w="29">8.33</text>
+<text x="352" y="180" text-anchor="end" class="t-label" data-w="29">0.63</text>
+<text x="416" y="180" text-anchor="end" class="t-label" data-w="29">5.56</text>
 <text x="128" y="212" class="t-label" data-w="74">static head</text>
-<text x="352" y="212" text-anchor="end" class="t-label" data-w="29">0.79</text>
-<text x="416" y="212" text-anchor="end" class="t-label" data-w="29">7.81</text>
+<text x="352" y="212" text-anchor="end" class="t-label" data-w="29">0.52</text>
+<text x="416" y="212" text-anchor="end" class="t-label" data-w="29">5.19</text>
 <text x="128" y="244" class="t-label" data-w="118">rolling breakpoint</text>
-<text x="352" y="244" text-anchor="end" class="t-label" data-w="29">0.33</text>
-<text x="416" y="244" text-anchor="end" class="t-label" data-w="29">1.60</text>
+<text x="352" y="244" text-anchor="end" class="t-label" data-w="29">0.20</text>
+<text x="416" y="244" text-anchor="end" class="t-label" data-w="29">0.81</text>
 <path d="M40,500 H64" class="s-ink w15 nofill d-proj"/>
 <text x="72" y="504" class="t-label" data-w="145">illustrative, computed</text>
 <circle cx="256" cy="500" r="5" class="nofill s-ink w15"/>

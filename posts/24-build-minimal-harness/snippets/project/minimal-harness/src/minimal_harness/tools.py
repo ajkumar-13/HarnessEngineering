@@ -3,7 +3,7 @@
 This folds the Post 06 companion (schema validation + a deny-listed bash tool)
 into Build #1. ``dispatch`` is the whole discipline in one method: validate the
 input against the schema, execute only if it passes, and never let a tool crash
-the loop — every outcome is returned as an observation string.
+the loop: every outcome is returned as an observation string.
 
 The ``Workspace`` is an in-memory filesystem the agent writes to and the
 verifier reads from (post 24). Real on-disk work and real sandboxing
@@ -75,7 +75,7 @@ class ToolRegistry:
         return self
 
     def specs(self) -> list[dict]:
-        """Provider-facing tool specs — what you send to the model each call."""
+        """Provider-facing tool specs: what you send to the model each call."""
         return [{"name": t.name, "description": t.description,
                  "input_schema": t.input_schema} for t in self._tools.values()]
 
@@ -88,7 +88,7 @@ class ToolRegistry:
         if problems:
             return "error: invalid input: " + "; ".join(problems)
         try:
-            return tool.run(tool_input)
+            return str(tool.run(tool_input))
         except Exception as e:  # a tool must not crash the loop
             return f"error: {type(e).__name__}: {e}"
 
@@ -147,7 +147,7 @@ def make_write_file_tool(workspace: Workspace) -> Tool:
     def run(args: dict) -> str:
         path, content = str(args["path"]), str(args["content"])
         workspace.files[path] = content
-        return f"wrote {len(content)} bytes to {path}"
+        return f"wrote {len(content.encode('utf-8', 'replace'))} bytes to {path}"
 
     return Tool(
         "write_file",

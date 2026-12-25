@@ -3,7 +3,7 @@ slug: 11-verification-loops
 title: "11 - Verification loops: tests, self-critique, fail-fast"
 summary: "A verification loop checks each step against ground truth so that an error surfaces at the step that made it, and a gate on the final-answer exit turns the model believing it is done into the work being done."
 date: 2026-07-28
-updated: 2026-12-23
+updated: 2026-12-25
 status: complete
 part: "Part III - Control and reliability"
 level: intermediate

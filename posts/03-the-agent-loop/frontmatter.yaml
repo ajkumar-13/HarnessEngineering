@@ -3,7 +3,7 @@ slug: 03-the-agent-loop
 title: "03 - The agent loop: ReAct, control loops, and stopping"
 summary: "A harness is a loop of reason, act and observe around a model that keeps nothing between calls. The engineering is in when it stops: a final answer read from the stop reason, an iteration cap, a budget, and no-progress detection."
 date: 2026-07-10
-updated: 2026-12-23
+updated: 2026-12-25
 status: complete
 part: "Part I - Foundations"
 level: intermediate

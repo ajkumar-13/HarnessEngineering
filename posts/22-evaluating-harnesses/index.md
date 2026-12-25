@@ -17,7 +17,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 - **Test the grader before the agent.** Doing nothing must fail, the known solution must pass, and wrong solutions made by hand show what still slips through.
 - **Compare on the same tasks, with the same model.** In our simulation, sixty tasks usually miss a real gain of 5.4 points. About 312 find it four times in five.
 - **Each extra try is another ticket in the lottery.** Test eight useless changes against one baseline, and in 13% of cases at least one looks like a real gain.
-- **Production has the last word.** In our invented week, the harness with more accepted work costs 10.9% more per merged pull request.
+- **Production has the last word.** In our invented week, the harness with more accepted work costs 9.6% more per merged pull request.
 
 **Have ten minutes?** Read [Section 5](#5-validating-the-grader-before-trusting-it) for the grader, [Section 8](#8-knowing-when-a-difference-is-real) for the comparison, and [Section 10](#10-production-metrics-the-staged-funnel) for the bill.
 
@@ -248,15 +248,15 @@ Weak graders reach famous places too. UTBoost added tests to SWE-bench and repai
 
 ## 6. Sizing the set and scheduling the runs
 
-Now the bill. Take the run with twelve turns from [post 03](hrn-003). It sends 276,600 input tokens. At $3 per million, the price of Claude Sonnet 4.6, that is $0.83. Four minutes per run, and 20 runs side by side, are illustrative. [`sweep_plan.py`](codebox) prices four schedules:
+Now the bill. Take the run with twelve turns from [post 03](hrn-003). It sends 276,600 input tokens. At $2 per million, the price of Claude Sonnet 5.6, that is $0.55. Four minutes per run, and 20 runs side by side, are illustrative. [`sweep_plan.py`](codebox) prices four schedules:
 
 ```text
-one run: 276,600 input tokens at $3.00 per million = $0.83
+one run: 276,600 input tokens at $2.00 per million = $0.55
 cadence                             runs  machine-hours  wall-clock at 20-way  input spend
-every harness diff: smoke subset       30            2.0                8 min       $24.89
-nightly and every model upgrade       360           24.0               72 min      $298.73
-at release: held-out split             90            6.0               20 min       $74.68
-sized to call a 5.4-point lift      1,872          124.8              376 min    $1,553.39
+every harness diff: smoke subset       30            2.0                8 min       $16.60
+nightly and every model upgrade       360           24.0               72 min      $199.15
+at release: held-out split             90            6.0               20 min       $49.79
+sized to call a 5.4-point lift      1,872          124.8              376 min    $1,035.59
 ```
 
 The second row is 60 tasks, times three seeds, times two versions of the harness: 360 runs. This counts input only, at the full price. Output adds to it, cached input takes something off, and [post 23](hrn-023) prices the whole run.
@@ -310,8 +310,8 @@ In a real runner, `run` starts your agent and then the task's grader.
 
 | | Solved | Input cost per solved task | Tasks where it did better |
 |---|---|---|---|
-| Harness A | 84 of 180 runs (46.7%) | $1.78 | 12 |
-| Harness B | 96 of 180 runs (53.3%) | $1.88 | 23 |
+| Harness A | 84 of 180 runs (46.7%) | $1.19 | 12 |
+| Harness B | 96 of 180 runs (53.3%) | $1.26 | 23 |
 
 In the other 25 tasks they are level. Read the tasks one by one, and not only the totals. "Two points better" can mean two small wins, or five repairs and three new faults, and only the rows tell you which.
 
@@ -346,8 +346,8 @@ The interval runs from −2.1 to +15.5 points. It contains zero, so this experim
 ```text
 60 tasks x 3 seeds = 180 runs per arm; the model is held fixed
 arm  resolved   rate   input tokens/run  cost/resolved
-  A   84/180   46.7%           276,600  $1.78
-  B   96/180   53.3%           335,017  $1.88
+  A   84/180   46.7%           276,600  $1.19
+  B   96/180   53.3%           335,017  $1.26
 B-only wins 23, A-only wins 12, ties 25; sign test p = 0.09
 measured lift +6.7 points; standard error 5.3 points with runs as independent, 4.4 paired by task
 95% interval on the paired lift: -2.1 to +15.5 points (bootstrap -1.7 to +15.0)
@@ -439,7 +439,7 @@ So far everything was rehearsal. Once the harness is live, other numbers count. 
 
 You probably have the data for the third already. The first two need a link from each agent session to its PR, "the hardest piece of infrastructure to build", as Faros says. We add one thing, the time of people, at $120 an hour. It takes 15 minutes to review an accepted result, 5 to turn one down, and 45 to redo one that was reverted.
 
-> **Predict first.** One invented week, 200 runs for each harness. B checks its work harder, so its model bill is $510 against A's $170. Of B's runs, 132 are accepted and 14 of those are later reverted. For A it is 118 and 9. Which harness is cheaper per PR that stays merged?
+> **Predict first.** One invented week, 200 runs for each harness. B checks its work harder, so its model bill is $390 against A's $130. Of B's runs, 132 are accepted and 14 of those are later reverted. For A it is 118 and 9. Which harness is cheaper per PR that stays merged?
 >
 > - **A.** Harness A
 > - **B.** Harness B, because its nine extra PRs spread the costs.
@@ -448,7 +448,7 @@ You probably have the data for the third already. The first two need a link from
 <details>
 <summary>Check your prediction</summary>
 
-**A.** At $48.99 against $54.32, B is 10.9% dearer. People do cost far more than the model, and B needs more of their time as well: 14 more results to review and five more to redo. In this week, B's checks let more through that only looks right. B's nine extra PRs cost $118.89 each.
+**A.** At $48.62 against $53.31, B is 9.6% dearer. People do cost far more than the model, and B needs more of their time as well: 14 more results to review and five more to redo. In this week, B's checks let more through that only looks right. B's nine extra PRs cost $110 each.
 
 </details>
 
@@ -458,17 +458,17 @@ You probably have the data for the third already. The first two need a link from
 | Accepted without rework | 118 (59% first-pass) | 132 (66% first-pass) |
 | Later reverted | 9 (7.6% escape) | 14 (10.6% escape) |
 | Net shipped | 109 | 118 |
-| Model spend, at $0.85 and $2.55 a run | $170 | $510 |
+| Model spend, at $0.65 and $1.95 a run | $130 | $390 |
 | Human review and rework | $5,170 | $5,900 |
-| **Dollars per merged PR** | **$48.99** | **$54.32** |
+| **Dollars per merged PR** | **$48.62** | **$53.31** |
 
-![Three stages narrowing from runs attempted to results accepted to work shipped, with a purple gate between each, human review and the later revert, and one illustrative week of counts for two harnesses: A 200, 118 and 109; B 200, 132 and 118. Each gate carries its metric: first-pass success 59 against 66 percent, defect escape 7.6 against 10.6 percent. Dollars per merged pull request, model spend plus human time, close the funnel: A 48.99, B 54.32.](diagrams/03-production-funnel.svg)
+![Three stages narrowing from runs attempted to results accepted to work shipped, with a purple gate between each, human review and the later revert, and one illustrative week of counts for two harnesses: A 200, 118 and 109; B 200, 132 and 118. Each gate carries its metric: first-pass success 59 against 66 percent, defect escape 7.6 against 10.6 percent. Dollars per merged pull request, model spend plus human time, close the funnel: A 48.62, B 53.31.](diagrams/03-production-funnel.svg)
 
 *Each stage filters what the one before let through, so each rate is a share of the stage before it.*
 
-What if B's work were reverted no more often than A's? [`funnel.py`](codebox) tries it: ten reverts instead of fourteen, and $49.59 per PR. So the tripled model bill alone eats up a lead of seven points.
+What if B's work were reverted no more often than A's? [`funnel.py`](codebox) tries it: ten reverts instead of fourteen, and $48.61 per PR, as much as A. The lead just pays for the tripled model bill, and the extra reverts make B dearer.
 
-This is why defect escape belongs in the table. The easiest way to get more work accepted is work that *looks* right, and only the reverts show the difference. They come late, though. Wait some weeks before you count them.
+The easiest way to get more work accepted is work that *looks* right, and only the reverts show the difference. They come late, though. Wait some weeks before you count them.
 
 > **Watch out.** Judge the week by Section 8, too. The two harnesses worked on different tasks, and with 200 runs each, a lead of seven points has an interval of about ±9.5. One such week is a reason to look closer and not a verdict.
 

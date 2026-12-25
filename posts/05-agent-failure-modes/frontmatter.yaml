@@ -3,7 +3,7 @@ slug: 05-agent-failure-modes
 title: "05 - Agent failure modes: victory declaration, context anxiety, doom loops"
 summary: "Agents that work alone fail in six recurring, nameable ways, and each has a repair in the harness that does not wait for a better model. A trace shows which mode a bad run is, and the mode names the part to change."
 date: 2026-07-14
-updated: 2026-12-23
+updated: 2026-12-25
 status: complete
 part: "Part I - Foundations"
 level: intermediate

@@ -9,16 +9,30 @@ not enough. An ordinary folder stands in for the shared repository, so there is
 no git and no network. A swarm on many computers pushes a lock file instead.
 
 Not handled here: an agent that dies while it holds a task, or between two steps
-of ``claim`` or ``complete``. Section 4 of the post is about that.
+of ``claim`` or ``complete``. Section 4 of the post is about that. Nor two sessions
+that use one agent name: the board takes them for the same agent.
 """
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from typing import Dict, List, Optional
 
 _STATES = ("open", "claimed", "done")
 _LOCKS = ".claims"
+_DEVICES = re.compile(r"con|prn|aux|nul|(com|lpt)[0-9]")   # Windows keeps these names for itself
+
+
+def _check_name(name: str) -> None:
+    """Refuse a name that is unsafe as a file name.
+
+    Task ids and agent names become parts of paths. A slash or ``..`` would leave
+    the board, a dot would blur where the task ends and the agent begins, and
+    Windows takes ``Ada`` and ``ada`` for one name.
+    """
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", name) or _DEVICES.fullmatch(name):
+        raise ValueError(f"unsafe name {name!r}: use a-z, 0-9, '-' and '_'")
 
 
 class TaskBoard:
@@ -34,6 +48,7 @@ class TaskBoard:
         (self.root / _LOCKS).mkdir(parents=True, exist_ok=True)
 
     def add(self, task_id: str, body: str = "") -> None:
+        _check_name(task_id)
         # Re-opening a task must clear any spent claim token, or the task can
         # never be claimed again.
         (self.root / _LOCKS / task_id).unlink(missing_ok=True)
@@ -61,6 +76,7 @@ class TaskBoard:
         The visible shape is unchanged: a claim is still ``claimed/<task>.<agent>``,
         so the owner is still readable off the name.
         """
+        _check_name(agent)
         for name in self.open_tasks():
             src = self.root / "open" / name
             dst = self.root / "claimed" / f"{name}.{agent}"
@@ -83,6 +99,8 @@ class TaskBoard:
 
     def complete(self, task_id: str, agent: str, result: str = "") -> None:
         """Mark a claimed task done. Only the agent that claimed it may complete it."""
+        _check_name(task_id)
+        _check_name(agent)
         claim = self.root / "claimed" / f"{task_id}.{agent}"
         if not claim.exists():
             raise ValueError(f"{agent!r} has not claimed {task_id!r}")
@@ -99,6 +117,7 @@ def worktree_for(base: Path, agent: str) -> Path:
     In a real repo this is ``git worktree add ../wt-<agent> -b agent/<agent>``; here
     it is a per-agent subdirectory, enough to show that no two agents share a copy.
     """
+    _check_name(agent)
     worktree = Path(base) / "worktrees" / agent
     worktree.mkdir(parents=True, exist_ok=True)
     return worktree

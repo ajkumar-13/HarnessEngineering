@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-break-even-title" aria-describedby="hrn-03-break-even-desc">
 <title id="hrn-03-break-even-title">A deep compaction pays back fast; a shallow one slowly</title>
-<desc id="hrn-03-break-even-desc">A line chart of the net cost of one compaction of a 160,000-token session, in token-equivalents, against the number of later calls, both lines dashed and illustrative. The deep compaction, to 25,000 tokens, in ink, starts at 56,250 and falls by 13,500 a call, crossing zero after 4.2 calls, marked with a hollow circle. The shallow compaction, to 130,000 tokens, in muted ink, starts at 187,500 and falls by 3,000 a call, crossing zero after 62.5 calls, marked with a hollow square. A dotted line marks zero, break even.</desc>
+<desc id="hrn-03-break-even-desc">A line chart of the net cost of one compaction of a 160,000-token session, in token-equivalents, against the number of later calls, both lines dashed and illustrative. The deep compaction, to 25,000 tokens, in ink, starts at 56,250 and falls by 6,750 a call, crossing zero after 8.3 calls, marked with a hollow circle. The shallow compaction, to 130,000 tokens, in muted ink, starts at 187,500 and falls by 1,500 a call, crossing zero after 125 calls, marked with a hollow square. A dotted line marks zero, break even.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -134,20 +134,20 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="686">A deep compaction pays back fast; a shallow one slowly</text>
-<text x="40" y="76" class="t-subtitle" data-w="636">Net cost after compacting 160,000 tokens; illustrative sizes, prices of Claude Sonnet 4.6.</text>
+<text x="40" y="76" class="t-subtitle" data-w="636">Net cost after compacting 160,000 tokens; illustrative sizes, prices of Claude Sonnet 5.6.</text>
 <g data-grid="skip">
 <path d="M96,353H664M96,259.25H664M96,165.5H664" class="gridline"/>
 <text x="88" y="357" text-anchor="end" class="t-tick" data-w="8">0</text>
 <text x="88" y="263.25" text-anchor="end" class="t-tick" data-w="50">100,000</text>
 <text x="88" y="169.5" text-anchor="end" class="t-tick" data-w="50">200,000</text>
 <text x="96" y="448" text-anchor="middle" class="t-tick" data-w="8">0</text>
-<text x="177.14" y="448" text-anchor="middle" class="t-tick" data-w="16">10</text>
-<text x="258.29" y="448" text-anchor="middle" class="t-tick" data-w="16">20</text>
-<text x="339.43" y="448" text-anchor="middle" class="t-tick" data-w="16">30</text>
-<text x="420.57" y="448" text-anchor="middle" class="t-tick" data-w="16">40</text>
-<text x="501.71" y="448" text-anchor="middle" class="t-tick" data-w="16">50</text>
-<text x="582.86" y="448" text-anchor="middle" class="t-tick" data-w="16">60</text>
-<text x="664" y="448" text-anchor="middle" class="t-tick" data-w="16">70</text>
+<text x="177.14" y="448" text-anchor="middle" class="t-tick" data-w="16">20</text>
+<text x="258.29" y="448" text-anchor="middle" class="t-tick" data-w="16">40</text>
+<text x="339.43" y="448" text-anchor="middle" class="t-tick" data-w="16">60</text>
+<text x="420.57" y="448" text-anchor="middle" class="t-tick" data-w="16">80</text>
+<text x="501.71" y="448" text-anchor="middle" class="t-tick" data-w="23">100</text>
+<text x="582.86" y="448" text-anchor="middle" class="t-tick" data-w="23">120</text>
+<text x="664" y="448" text-anchor="middle" class="t-tick" data-w="23">140</text>
 <path d="M96,128V428H664" class="axis"/>
 <path d="M96,353H664" class="s-ink-muted w1 nofill d-ref"/>
 <g clip-path="url(#hrn-03-break-even-clip-1)">
@@ -165,10 +165,10 @@
 <path d="M598.64,348.5 H607.64 V357.5 H598.64 Z" class="nofill s-ink w15"/>
 </g>
 <g data-grid="skip">
-<text x="139.81" y="343" class="t-value" data-w="177">deep: even after 4.2 calls</text>
+<text x="139.81" y="343" class="t-value" data-w="177">deep: even after 8.3 calls</text>
 </g>
 <g data-grid="skip">
-<text x="593.14" y="377" text-anchor="end" class="t-value" data-w="205">shallow: even after 62.5 calls</text>
+<text x="593.14" y="377" text-anchor="end" class="t-value" data-w="201">shallow: even after 125 calls</text>
 </g>
 <g data-grid="skip">
 <text x="106" y="292.27" class="t-label" data-w="198">deep, to 25,000: costs 56,250</text>

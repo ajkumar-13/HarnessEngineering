@@ -3,7 +3,7 @@ slug: 26-capstone-coding-agent
 title: "26 - Capstone: a long-running, trusted coding-agent harness"
 summary: "The parts of the series in one coding agent for long runs: a driver with fresh contexts, an independent check, a ratchet, a meter and a trace. We test it on bad nights, and say what is missing."
 date: 2026-10-14
-updated: 2026-12-24
+updated: 2026-12-25
 status: complete
 part: "Part V - Production and builds"
 level: advanced
@@ -22,7 +22,7 @@ outcomes:
   - id: o4
     text: "Run a harness A/B with the model held fixed, read it as resolved rate against cost, and say why a two-task set cannot be called."
   - id: o5
-    text: "Price a run from the cost meter with and without its cached prefix, and name the cache writes the meter leaves out."
+    text: "Price a run from the cost meter with and without its cached prefix, and name the cache writes the driver leaves out."
   - id: o6
     text: "Name every seam the capstone leaves open and where each wires into the driver, describe its deployment shape, and order the work to ship next."
 recommended: [hrn-021, hrn-022, hrn-023]

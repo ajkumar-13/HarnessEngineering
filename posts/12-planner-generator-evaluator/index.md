@@ -64,9 +64,9 @@ The study behind this (Khullar et al., ["Self-Attribution Bias"](https://arxiv.o
 
 People who build such systems see the same. Asked to evaluate their own work, agents "tend to respond by confidently praising the work", even when a person finds it mediocre, writes Prithvi Rajasekaran of Anthropic's Labs team (["Harness design for long-running application development"](https://www.anthropic.com/engineering/harness-design-long-running-apps), 24 March 2026). The article adds that "tuning a standalone evaluator to be skeptical turns out to be far more tractable than making a generator critical of its own work". That is experience and not a measurement.
 
-There is evidence on the other side too. In a small experiment, Claude Opus 4.6 searched 30 texts and programs for 150 planted errors. A fresh session scored 28.6%, and one review in the original session 27.1%. A fresh session that was also shown the original request scored 23.8%. (The score is F1. It falls when errors are missed and when false ones are reported.)
+There is evidence on the other side too. In a small experiment, Claude Opus 4.6 searched 30 texts and programs for 150 planted errors. A fresh session did hardly better than one review in the original session. A fresh session that was also shown the original request did a little worse.
 
-That difference may be chance. The fresh session was clearly ahead only of a *second* look in the old one, at 21.7% (Song, ["Cross-Context Review"](https://arxiv.org/abs/2603.12123), 2026: one author, no peer review, partly unverified records, reviews in different languages). A separate context is a default, not a cure.
+That difference may be chance. The fresh session was clearly ahead only of a *second* look in the old one (Song, ["Cross-Context Review"](https://arxiv.org/abs/2603.12123), 2026: one author, no peer review, partly unverified records, reviews in different languages). A separate context is a default, not a cure.
 
 ### Where the pattern comes from
 
@@ -245,7 +245,7 @@ Suppose the grader is separate. How good is it?
 <details>
 <summary>Check your prediction</summary>
 
-**C.** On average 27.1% were matched by a finding. (This is the share found, and not the F1 score of Section 1.) The best reviewer from another company, GPT-5.4, reached 39.8% with the same prompt. The count was made by a program that compares places and keywords, so it may have missed some correct findings. Even so, an evaluator that says `PASS` has not told you that nothing is wrong.
+**C.** On average 27.1% were matched by a finding. (On the F1 score, which also counts false alarms, the fresh session reached 28.6%, one review in the original session 27.1%, a second look there 21.7%, and a fresh session with the request 23.8%.) The best reviewer from another company, GPT-5.4, reached 39.8% with the same prompt. The count was made by a program that compares places and keywords, so it may have missed some correct findings. Even so, an evaluator that says `PASS` has not told you that nothing is wrong.
 
 </details>
 
@@ -262,7 +262,7 @@ For *comparing* chat answers, the paper that made the method known found that GP
 
 Partly. It removes the preference for one's own text. It does not remove shared mistakes. On a leaderboard of 71 models, two that were both wrong on a multiple-choice question picked the *same* wrong answer about 60% of the time, where chance would give a third. On another, with 349 models, it was 42% against 13%. Models from one company had more errors in common, and so did the more accurate models (Kim et al., ["Correlated Errors in Large Language Models"](https://arxiv.org/abs/2506.07962), ICML 2025).
 
-In the experiment with planted errors, the best reviewer from another company was not significantly better than a fresh session of the same model. Together they did better: one review from each matched 57% of the errors, and two from the same model 43%. Two reviews by the outside model came close to the mixed pair (Song, ["When Does a Second Model Help?"](https://arxiv.org/abs/2610.01471), 2026). The price is a second integration and no prompt cache in common ([post 23](hrn-023)).
+In the experiment with planted errors, the best reviewer from another company was not significantly better than a fresh session of the same model. Together they did better: over three runs, one review from each matched 45 to 57% of the errors, and two from the same model 30 to 43%. Two reviews by the outside model came close to the mixed pair (Song, ["When Does a Second Model Help?"](https://arxiv.org/abs/2610.01471), 2026). The price is a second integration and no prompt cache in common ([post 23](hrn-023)).
 
 > **Tip.** Now and then, give the evaluator work that you know to be bad. An evaluator that waves everything through looks just like a generator that has become excellent, and this is a cheap way to tell them apart. Keep those bad examples as a fixed set ([post 22](hrn-022)).
 
@@ -340,15 +340,15 @@ Our script made eight calls, because the evaluator was also asked to agree the c
 
 ```text
              calls   input  output   dollars
-planner          1      35      72   0.00119
-generator        3     554     222   0.00499
-evaluator        4     378      53   0.00193
-three roles      8     967     347   0.00811
-one agent        1      42     109   0.00176
+planner          1      35      72   0.00079
+generator        3     554     222   0.00333
+evaluator        4     378      53   0.00129
+three roles      8     967     347   0.00540
+one agent        1      42     109   0.00117
 multiple: 4.6 times one agent's dollars (illustrative)
 ```
 
-By hand: $967 \times 3 + 347 \times 15 = 8{,}106$ millionths of a dollar, against $42 \times 3 + 109 \times 15 = 1{,}761$. The rates are those of Claude Sonnet 4.6, 3 and 15 dollars per million input and output tokens ([pricing page](https://platform.claude.com/docs/en/about-claude/pricing), checked on 24 December 2026). The tokens were counted with `tiktoken`, which is not Claude's own tokeniser. The generator costs most, because each attempt reads the contract, the last report and its own file again.
+By hand: $967 \times 2 + 347 \times 10 = 5{,}404$ millionths of a dollar, against $42 \times 2 + 109 \times 10 = 1{,}174$. The rates are those of Claude Sonnet 5.6, 2 and 10 dollars per million input and output tokens ([pricing page](https://platform.claude.com/docs/en/about-claude/pricing), checked on 25 December 2026). The tokens were counted with `tiktoken`, which is not Claude's own tokeniser, and the model's thinking, billed as output, is left out. The generator costs most, because each attempt reads the contract, the last report and its own file again.
 
 </details>
 

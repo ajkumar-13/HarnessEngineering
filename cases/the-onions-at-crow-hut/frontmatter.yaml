@@ -1,0 +1,15 @@
+id: hrn-c04
+slug: the-onions-at-crow-hut
+title: "Case: the onions at Crow Hut"
+summary: "Two mules climb to a mountain hut with a load that its warden had cancelled the evening before, and the task board of the yard says that all is well. You follow one changed order through a team of agents, and decide how load sheets are written from now on."
+date: 2026-12-25
+updated: 2026-12-25
+status: complete
+kind: case
+part: "Part IV - Scale and orchestration"
+after_post: hrn-020
+level: intermediate
+reading_time: 11
+tags: [multi-agent, task-board, idempotency, agent-sdk, debugging, mystery-case]
+hero: diagrams/01-nine-huts.svg
+prerequisites: [hrn-016, hrn-017, hrn-018, hrn-019, hrn-020]

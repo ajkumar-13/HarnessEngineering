@@ -200,13 +200,13 @@ The last row is different from the rest. **Isolation** has nothing to do with sp
 
 ## 6. What the coordination tax actually costs
 
-Everything that a team spends on being a team is its **coordination tax**. Let's put it on a bill. [`fan_out.py`](codebox) prices both jobs of Section 4 at the rates of Claude Sonnet 4.6, 3 dollars per million input tokens and 15 per million output tokens ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 24 December 2026). The prompts are small, the times are chosen, and the tokens are counted with OpenAI's o200k_base, because Claude's tokeniser is not public. Trust the pattern and not the cents.
+Everything that a team spends on being a team is its **coordination tax**. Let's put it on a bill. [`fan_out.py`](codebox) prices both jobs of Section 4 at the rates of Claude Sonnet 5.6, 2 dollars per million input tokens and 10 per million output tokens ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 25 December 2026). The prompts are small, the times are chosen, the model's thinking is left out, and the tokens are counted with OpenAI's o200k_base, because Claude's tokeniser is not public. Trust the pattern and not the cents.
 
 ### Tokens: the prefix is paid per call
 
 Every call starts with the same system prompt and tool descriptions. This **shared prefix** has 1,198 tokens here. One agent reads the four logs in one call and pays it once. The lead and its workers make six calls, one to plan, four to work and one to merge, and pay it six times. The read job then costs 1.7 times as much.
 
-**Prompt caching** gets much of that back. The lead's first call stores the prefix at 1.25 times the input price, and each later call reads it at 0.1 times (0.05 on Sonnet 5.6; [post 09](hrn-009) has the rules). If all calls use the same model and tools, the team now costs 1.2 times as much as one agent. The prefix has to be long enough to be stored, at least 1,024 tokens on Sonnet 4.6.
+**Prompt caching** gets much of that back. The lead's first call stores the prefix at 1.25 times the input price, and each later call reads it at 0.05 times ([post 09](hrn-009) has the rules). If all calls use the same model and tools, the team now costs 1.2 times as much. The prefix has to be long enough to be stored, at least 512 tokens on Sonnet 5.6.
 
 > **Watch out.** Do not start the lead and all workers in the same instant. "A cache entry becomes available only after the first response starts" ([documentation](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). Each call that comes too early finds nothing and stores the prefix again, at the higher price. Then caching costs you more than no caching.
 
@@ -221,7 +221,7 @@ That was the easy job. In the write job, each worker also has to read a document
 <details>
 <summary>Check your prediction</summary>
 
-**C.** It is 6.5 times, and still 4.5 times with caching. Seven calls pay for the prefix and five of them for the conventions, while the useful output is a few lines. The four workers were supposed to share the work, and what they share is the reading list.
+**C.** It is 6.5 times, and still 4.3 times with caching. Seven calls pay for the prefix and five of them for the conventions, while the useful output is a few lines. The four workers were supposed to share the work, and what they share is the reading list.
 
 </details>
 
@@ -231,7 +231,7 @@ The rule behind it: **a fan-out saves tokens only if each worker needs clearly l
 
 The four logs take 10, 10, 10 and 90 seconds, because one is much longer. One agent needs 120 seconds. The lead plans for 5 seconds, waits 90 for the slowest worker, and merges for 5. That makes 100 seconds. Four workers have bought a speed-up of 1.2, and the write job, with 15 more seconds for the conflicts, takes 115.
 
-![Computed and illustrative, for the read fan-out. Left, input billed as input-rate tokens: single agent 11,659; lead and four workers 18,065 uncached, 7,188 of it the prefix six times, and 12,974 cached. Right, seconds: 120 for one agent doing 10, 10, 10 and 90 in turn; 100 for 5 of planning, the 90-second worker and 5 of merging.](diagrams/03-the-coordination-tax.svg)
+![Computed and illustrative, for the read fan-out. Left, input billed as input-rate tokens: single agent 11,659; lead and four workers 18,065 uncached, 7,188 of it the prefix six times, and 12,674 cached. Right, seconds: 120 for one agent doing 10, 10, 10 and 90 in turn; 100 for 5 of planning, the 90-second worker and 5 of merging.](diagrams/03-the-coordination-tax.svg)
 
 *The read job's bill. "Input-rate tokens" converts cached tokens to the normal price.*
 
@@ -247,16 +247,16 @@ conventions document: 1,541 tokens
 
 read fan-out: count the error codes in four service logs
 design                       calls   input  billed as  output   dollars  seconds
-single agent                     1  11,659     11,659      60    0.0359      120
-lead + 4 workers, uncached       6  18,065     18,065     351    0.0595      100
-lead + 4 workers, cached         6  18,065     12,974     351    0.0442      100
+single agent                     1  11,659     11,659      60    0.0239      120
+lead + 4 workers, uncached       6  18,065     18,065     351    0.0396      100
+lead + 4 workers, cached         6  18,065     12,674     351    0.0289      100
 merged result equals the single agent's: True; conflicts to reconcile: 0
 
 write fan-out: four features added to one settings file
 design                       calls   input  billed as  output   dollars  seconds
-single agent                     1   2,760      2,760      61    0.0092      120
-lead + 4 workers, uncached       7  17,045     17,045     561    0.0595      115
-lead + 4 workers, cached         7  17,045     10,875     561    0.0410      115
+single agent                     1   2,760      2,760      61    0.0061      120
+lead + 4 workers, uncached       7  17,045     17,045     561    0.0397      115
+lead + 4 workers, cached         7  17,045     10,516     561    0.0266      115
 keys written twice with different values: 2 (shared.timeout, shared.date_format)
 concepts encoded twice with different meanings, merged cleanly: 1 (session-lifetime)
 ```

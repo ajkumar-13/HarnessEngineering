@@ -306,12 +306,12 @@
         "vocabulary"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A harness already supplies the right tools, the right context and a sound control flow. From here on, a better harness helps less and less, because the limit is whether the model can use what it gets. What does the post call this limit?",
       "answer": {
         "model": "The scaffolding ceiling.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|isn't|is not|never|no)\\s+(the\\s+|a\\s+)?scaffold)[\\s\\S]*\\bscaffold(ing)?[\\s-]+ceiling\\b"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*(?:\\b(?:not|never|no)|n['’]t)\\s+(?:the\\s+|a\\s+)?scaffold)[\\s\\S]*\\b(?:scaffold(?:ing)?(?:['’]s)?[\\s-]+ceiling|ceiling\\s+of\\s+(?:the\\s+)?scaffold(?:ing)?)\\b"
         ]
       },
       "explanation": "Section 1 calls it the scaffolding ceiling. A harness cannot supply reasoning that the model does not have. That is why the claim is not that any model with a good harness beats any model.",
@@ -335,12 +335,12 @@
         "score"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "In an invented example, an agent solves 61 of 100 tasks in spring and is fourth on the leaderboard. In autumn it solves the same 61 tasks and is nineteenth. The tasks did not change. In one sentence, why did it fall?",
       "answer": {
         "model": "Other agents with higher scores joined or improved, so its place fell although the agent did as well as before.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(the agent|it)\\s+(has\\s+)?(got|gotten|became|become|performed|performs|is|was)\\s+(worse|weaker)\\b)(?![\\s\\S]*\\b(others?|rivals?|competitors?|competition|field)\\b[^.;,]{0,20}\\b(not|never|no)\\b)[\\s\\S]*\\b(others?|rivals?|competitors?|competition|the field|newer|new|more|better|stronger|fifteen|15|everyone else|rest of the)\\b[^.;]{0,60}\\b(agents?|entries|submissions|systems|models|harnesses|teams|competitors?|rivals?|others?|competition|field|better|improv\\w*|overt\\w*|passed|higher|stronger|joined|entered|added|ahead|above)\\b"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:the\\s+agent|it)\\s+(?:has\\s+)?(?:got|gotten|became|become|performed|performs|is|was)\\s+(?:worse|weaker)\\b)(?![\\s\\S]*\\b(?:it|agent)\\s+(?:now\\s+)?solve[sd]?\\s+(?:fewer|less)\\b)(?![\\s\\S]*\\b(?:others?|other\\s+agents|rivals?|competitors?|competition|the\\s+field)\\b(?:(?!\\b(?:not|than|because)\\b)[^.;,]){0,20}\\b(?:worse|weaker|lower|fewer|less|declin\\w*|deteriorat\\w*|dropp?\\w*|fell|left|slipped)\\b)(?![\\s\\S]*\\b(?:others?|rivals?|competitors?|competition|field)\\b[^.;,]{0,20}(?:\\b(?:not|never|no)\\b|n['’]t\\b))[\\s\\S]*(?:\\b(?:others?|rivals?|competitors?|competition|the\\s+field|newcomers?|agents|entries|submissions|systems|models|teams|harnesses|fifteen|15|everyone|everybody|(?:the\\s+)?rest)\\b[^.;]{0,60}\\b(?:better|improv\\w*|overt(?:ake\\w*|aking|ook)|pass(?:ed|es|ing)?|higher|stronger|join\\w*|enter\\w*|added|appear\\w*|arriv\\w*|ahead|above|beat\\w*|outperform\\w*|outscor\\w*|surpass\\w*|solv\\w*\\s+more|scor\\w*\\s+more|more\\s+than|more\\s+tasks|climb\\w*|rose|moved\\s+up|caught\\s+up|progress\\w*|tougher|stiffer|did\\s+so|(?:now|others)\\s+did)\\b|\\b(?:better|improv\\w*|overt(?:ake\\w*|aking|ook)|pass(?:ed|es|ing)?|higher|stronger|join\\w*|enter\\w*|added|appear\\w*|arriv\\w*|ahead|above|beat\\w*|outperform\\w*|outscor\\w*|surpass\\w*|solv\\w*\\s+more|scor\\w*\\s+more|more\\s+than|more\\s+tasks|climb\\w*|rose|moved\\s+up|caught\\s+up|progress\\w*|tougher|stiffer|did\\s+so|(?:now|others)\\s+did)\\b[^.;]{0,60}\\b(?:others?|rivals?|competitors?|competition|the\\s+field|newcomers?|agents|entries|submissions|systems|models|teams|harnesses|fifteen|15|everyone|everybody|(?:the\\s+)?rest)\\b|\\b(?:new|newer|more|additional)\\s*,?\\s+(?:\\w+,?\\s+){0,2}(?:others?|rivals?|competitors?|competition|the\\s+field|newcomers?|agents|entries|submissions|systems|models|teams|harnesses|fifteen|15|everyone|everybody|(?:the\\s+)?rest)\\b|\\b(?:rank\\w*|place|position)\\b[^.]{0,40}\\b(?:relative|depends?\\s+on)\\b[^.]{0,40}\\b(?:others?|rivals?|competit\\w*|rest|field)\\b|\\b(?:leaderboard|field|competition)\\s+(?:got|became|is|grew|has\\s+become)\\s+(?:\\w+\\s+)?(?:crowded|larger|bigger|fuller)\\b)"
         ]
       },
       "explanation": "The score did not move, so the agent did as well as before. The place fell because fifteen more agents now stand above it. A rank mixes the agent with the crowd around it, and a score on fixed tasks does not. That is why the post follows the score.",
@@ -595,13 +595,13 @@
         "evidence-grades"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "A vendor's slide says: \"Our harness moved a leading model 25 places up a public coding leaderboard, and harnesses make any model up to 6x better.\" Judge the slide with the three grades and the five questions of this post. Say what each claim would need before you could quote it as a measurement. Then rewrite the message as one sentence that the evidence supports.",
+      "updated": "2026-12-25",
+      "prompt": "A vendor's slide says: \"Our harness lifted a leading model from 14th to 3rd place on a public support benchmark, and it triples the output of any model.\" Judge the slide with the three grades and the five questions of this post. Say what each claim would need before you could quote it as a measurement. Then rewrite the message as one sentence that the evidence supports.",
       "kind": "critique",
-      "solution": "1. **The claim about the leaderboard is a rank and not a score.** A rank also depends on how crowded the leaderboard is, so 25 places say little on their own. Before you quote it, the slide has to name the model and hold it fixed, name the benchmark and its version, list the changes to the harness, and give the score before and after. With those it would be firm, like LangChain's 52.8% to 66.5% on Terminal-Bench 2.0.\n2. **\"Any model\" goes too far.** The claim is about a given model on a given agentic task. The scaffolding ceiling limits it, and harness gains belong to a model: profiles for each model exist because one harness does not suit them all.\n3. **\"Up to 6x\" is reported.** Without a model, a benchmark or a base, it answers none of the five questions. Its direction agrees with the firm and controlled results, but you cannot quote the multiple. To be controlled, it would need a designed comparison with the model and the tasks held fixed, such as Starace's three scaffolds across five models.\n4. **Benchmarks move.** Even a firm number belongs to one version of a benchmark (Terminal-Bench 2.1 repaired 28 of the tasks of 2.0) and to one set of tasks. So a team should measure its own harness on its own tasks (post 22).\n5. **A sentence that the evidence would support.** \"On one benchmark, with the model held fixed, our changes to the harness raised the score from X% to Y%. We have not measured other models or tasks.\"",
+      "solution": "1. **The climb from 14th to 3rd is a rank and not a score.** A rank also depends on how crowded the leaderboard is, so eleven places say little on their own. Before you quote it, the slide has to name the model and hold it fixed, name the benchmark and its version, list the changes to the harness, and give the score before and after. With those it would be firm, like LangChain's 52.8% to 66.5% on Terminal-Bench 2.0.\n2. **\"Any model\" goes too far.** The claim is about a given model on a given agentic task. The scaffolding ceiling limits it, and harness gains belong to a model: profiles for each model exist because one harness does not suit them all.\n3. **\"Triples the output\" is reported at best.** Without a model, a benchmark or a base, it answers none of the five questions, and the slide does not even say what counts as output. Its direction agrees with the firm and controlled results, but you cannot quote the multiple. To be controlled, it would need a designed comparison with the model and the tasks held fixed, such as Starace's three scaffolds across five models.\n4. **Benchmarks move.** Even a firm number belongs to one version of a benchmark (Terminal-Bench 2.1 repaired 28 of the tasks of 2.0) and to one set of tasks. So a team should measure its own harness on its own tasks (post 22).\n5. **A sentence that the evidence would support.** \"On one benchmark, with the model held fixed, our changes to the harness raised the score from X% to Y%. We have not measured other models or tasks.\"",
       "rubric": [
         {
-          "criterion": "Recognises the 25 places as a rank, and explains why a difference in score with the model held fixed is needed instead",
+          "criterion": "Recognises the climb from 14th to 3rd as a rank, and explains why a difference in score with the model held fixed is needed instead",
           "points": 2
         },
         {
@@ -609,7 +609,7 @@
           "points": 2
         },
         {
-          "criterion": "Grades the 6x multiple as reported, and says what a controlled version would need",
+          "criterion": "Grades the tripling as reported at best, and says what a controlled version would need",
           "points": 2
         },
         {
@@ -622,7 +622,7 @@
         }
       ],
       "answer_length": "three paragraphs",
-      "explanation": "The three grades and the five questions are a checklist for exactly this slide. The rank is the weaker number, the multiple is reported, and \"any model\" ignores the scaffolding ceiling and the fact that harness gains belong to a model. Post 22 shows how a team measures such a claim for itself.",
+      "explanation": "The three grades and the five questions are a checklist for exactly this slide. The rank is the weaker number, the multiple cannot be checked, and \"any model\" ignores the scaffolding ceiling and the fact that harness gains belong to a model. Post 22 shows how a team measures such a claim for itself.",
       "hints": [
         "Take the two claims on the slide separately, and ask the five questions of each.",
         "For each claim, say which grade it earns now, and what would raise it."

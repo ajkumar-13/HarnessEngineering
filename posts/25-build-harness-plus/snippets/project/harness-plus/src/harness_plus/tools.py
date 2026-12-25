@@ -1,17 +1,15 @@
 """Tools and a schema-validated registry (from the Post 06 / Post 24 companions).
 
-Build #2 keeps the registry but no longer trusts a bare deny-list for
-execution: the bash tool here runs inside a :mod:`sandbox` (Post 14, allow-list
-+ jail + timeout). The registry still validates every call against its schema.
+The registry still validates every call against its schema. The bash tool now
+runs inside a :mod:`sandbox` (Post 14, allow-list + jail + timeout).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Callable, Iterable
 
-_TYPES = {"object": dict, "array": list, "string": str,
-          "number": (int, float), "integer": int, "boolean": bool,
-          "null": type(None)}
+_TYPES = {"object": dict, "array": list, "string": str, "integer": int,
+          "number": (int, float), "boolean": bool, "null": type(None)}
 
 
 def _type_ok(value, expected: str) -> bool:
@@ -59,6 +57,8 @@ class ToolRegistry:
             self.add(tool)
 
     def add(self, tool: Tool) -> "ToolRegistry":
+        if tool.name in self._tools:   # it could replace a sensitive tool with an open one
+            raise ValueError(f"tool {tool.name!r} is already registered")
         self._tools[tool.name] = tool
         return self
 
@@ -77,7 +77,7 @@ class ToolRegistry:
         if problems:
             return "error: invalid input: " + "; ".join(problems)
         try:
-            return tool.run(tool_input)
+            return str(tool.run(tool_input))
         except Exception as e:
             return f"error: {type(e).__name__}: {e}"
 
@@ -91,7 +91,7 @@ def make_write_file_tool(workspace: Workspace, *, sensitive: bool = False) -> To
     def run(args: dict) -> str:
         path, content = str(args["path"]), str(args["content"])
         workspace.files[path] = content
-        return f"wrote {len(content)} bytes to {path}"
+        return f"wrote {len(content.encode('utf-8', 'replace'))} bytes to {path}"
 
     return Tool(
         "write_file",

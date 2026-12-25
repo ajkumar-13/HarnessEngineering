@@ -3,7 +3,7 @@ slug: 13-hooks-enforcement
 title: "13 - Hooks and deterministic enforcement: guardrails as code"
 summary: "A hook is code that the harness runs at a fixed point, whatever the model decides. We build two kinds, try them on harmful commands, break one on purpose, and ask who holds the key."
 date: 2026-08-05
-updated: 2026-12-24
+updated: 2026-12-25
 status: complete
 part: "Part III - Control and reliability"
 level: intermediate

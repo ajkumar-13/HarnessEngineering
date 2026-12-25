@@ -1,5 +1,11 @@
 """Offline tests for the hook system."""
+from dataclasses import FrozenInstanceError
+from pathlib import Path
+
+import pytest
+
 from hook_system.hooks import (
+    ALLOW,
     Decision,
     HookRegistry,
     deny_list,
@@ -63,6 +69,34 @@ def test_post_edit_clean_when_tests_pass():
 def test_post_edit_ignores_non_python_files():
     reg = HookRegistry().add_post_edit(post_edit_tests(lambda: (False, "should not run")))
     assert reg.after_edit("README.md", "text") == []  # hook only fires on .py
+
+
+def test_a_crashing_post_edit_hook_does_not_hide_the_others():
+    def crashes(path, content):
+        raise RuntimeError("no linter here")
+
+    failing = post_edit_tests(lambda: (False, "1 failed"))
+    reg = HookRegistry().add_post_edit(failing).add_post_edit(crashes).add_post_edit(failing)
+    problems = reg.after_edit("m.py", "code")
+    assert len(problems) == 3
+    assert "RuntimeError: no linter here" in problems[1]
+
+
+def test_a_hook_cannot_change_the_shared_verdict():
+    with pytest.raises(FrozenInstanceError):
+        ALLOW.allow = False
+
+
+def test_an_unclear_verdict_blocks_and_says_something():
+    for verdict in (Decision(False), Decision("no")):
+        reg = HookRegistry().add_pre_tool(lambda t, a: verdict)
+        out = gated_call(reg, "bash", "ls", execute=lambda t, a: "ran")
+        assert out == "blocked: no reason given"
+
+
+def test_post_edit_tests_know_a_python_file_in_any_spelling():
+    hook = post_edit_tests(lambda: (False, "1 failed"))
+    assert hook("M.PY", "code") and hook(Path("m.py"), "code")
 
 
 def test_empty_registry_enforces_nothing():

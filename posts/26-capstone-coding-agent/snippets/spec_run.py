@@ -40,10 +40,6 @@ def recording(gen, calls):
     return wrapped
 
 
-def money(cost):
-    return f"${cost.cost():.4f}"
-
-
 def part1():
     calls, tracer, ratchet = [], Tracer(), Ratchet()
     cost = CostMeter(budget_usd=1.00)
@@ -62,8 +58,7 @@ def part1():
               f"wrote {', '.join(call['files'])}; verdict {verdict}; commits {commits}")
     print(f"rules learned: {res.rules_learned}")
     print(f"commits: {[c.task for c in res.commits]}; files in the last commit: {sorted(res.commits[-1].files)}")
-    print(f"cost: {money(cost)}, {cost.input_tokens} in ({cost.cached_tokens} cached), "
-          f"{cost.output_tokens} out, {cost.seconds:.1f} s")
+    print(f"cost: {cost.summary()}")
     print(f"stop reason: {res.stop_reason} -> {EXIT[res.stop_reason]}")
     print()
     print(tracer.render())

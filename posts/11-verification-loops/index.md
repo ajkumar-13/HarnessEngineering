@@ -430,7 +430,7 @@ Finally, watch which checks keep firing. The same mistake week after week means 
 
 ## 10. Make it run
 
-The project holds the loop in [`loop.py`](codebox) and the verifier in [`checks.py`](codebox). Its demo is the run in the figure at the top, and it prints `verified after 3 attempt(s)`. The nine tests all pass, with no network and no key.
+The project holds the loop in [`loop.py`](codebox) and the verifier in [`checks.py`](codebox). Its demo is the run in the figure at the top, and it prints `verified after 3 attempt(s)`. The nineteen tests all pass, with no network and no key.
 
 The post's four scripts run in the same panel. In [`gate_vs_no_gate.py`](codebox), look for the point where one bug breaks three functions that contain no mistake of their own.
 

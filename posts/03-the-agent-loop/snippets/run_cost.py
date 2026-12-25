@@ -2,11 +2,11 @@
 
 The sizes are illustrative, the running example of the series. The first request sends 6,000 input tokens and each turn
 adds 3,100, so request n sends 6,000 + 3,100 * (n - 1). In the third run a log of 20,000 tokens is read on turn 5. It
-joins the history and is sent again on every later turn. The rate is $3 per million input tokens, the Claude Sonnet 4.6
+joins the history and is sent again on every later turn. The rate is $2 per million input tokens, the Claude Sonnet 5.6
 input rate on Anthropic's pricing page (checked in December 2026). Output tokens and caching are left out.
 Look at the last line: the ratios between the runs do not depend on the rate.
 """
-FIRST, GROWTH, LOG, LOG_TURN, RATE = 6_000, 3_100, 20_000, 5, 3.00   # tokens, tokens, tokens, turn, $ per million
+FIRST, GROWTH, LOG, LOG_TURN, RATE = 6_000, 3_100, 20_000, 5, 2.00   # tokens, tokens, tokens, turn, $ per million
 
 
 def inputs(turns, log_turn=None):
@@ -26,7 +26,7 @@ def table():
 
 
 if __name__ == "__main__":
-    print(f"{'run, max_iters=12':49}{'turns':>6}{'input re-read':>15}{'at $3/M':>9}")
+    print(f"{'run, max_iters=12':49}{'turns':>6}{'input re-read':>15}{'at $2/M':>9}")
     rows = table()
     for label, turns, total, dollars in rows:
         print(f"{label:49}{turns:>6}{total:>15,}{dollars:>9.2f}")

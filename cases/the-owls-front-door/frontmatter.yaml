@@ -1,0 +1,15 @@
+id: hrn-c05
+slug: the-owls-front-door
+title: "Case: the owl's front door"
+summary: "A workshop sends an owl a nest box with a door the size of a coin, although its new harness has won a test, 37 to 30. You find out why the harness works so much worse than its test, and decide who writes the cutting plans from now on."
+date: 2026-12-25
+updated: 2026-12-25
+status: complete
+kind: case
+part: "Part V - Production and builds"
+after_post: hrn-026
+level: intermediate
+reading_time: 12
+tags: [harness-engineering, evaluation, ab-testing, traces, prompt-caching, mystery-case]
+hero: diagrams/01-from-the-letter-to-the-parcel.svg
+prerequisites: [hrn-021, hrn-022, hrn-023, hrn-024, hrn-025, hrn-026]

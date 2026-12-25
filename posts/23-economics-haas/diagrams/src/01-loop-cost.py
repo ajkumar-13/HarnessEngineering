@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/23-economics-haas/diagrams/src/01
 Writes posts/23-economics-haas/diagrams/01-loop-cost.svg.
 Every plotted value is cumulative() of loop_cost.py over 40 iterations of the series' running example
 (6,000 input tokens on the first request, 3,100 more on each, 600 output tokens per iteration) at Claude Sonnet
-4.6's rates on Anthropic's pricing page, checked on 24 December 2026, asserted against the values the post states. The
+5.6's rates on Anthropic's pricing page, checked on 25 December 2026, asserted against the values the post states. The
 sizes are illustrative, so every line is dashed and the legend says "illustrative" (hrn_fig_design.md section 5).
 Roles: the uncached and static-head lines are neutral quantities (ink, ink-muted); the rolling breakpoint is the
 cached history carried from turn to turn, which this series draws as state (green).
@@ -27,17 +27,17 @@ N = 40
 xs = list(range(1, N + 1))
 lines = {m: lc.cumulative(N, m) for m in ("uncached", "static head", "rolling")}
 at = {m: (round(v[11], 2), round(v[-1], 2)) for m, v in lines.items()}
-assert at == {"uncached": (0.94, 8.33), "static head": (0.79, 7.81), "rolling": (0.33, 1.60)}, at
-for phrase in ("0.94 dollars at 12 iterations and 8.33 at 40", "0.33 and 1.60", "Claude Sonnet 4.6 rates"):
+assert at == {"uncached": (0.63, 5.56), "static head": (0.52, 5.19), "rolling": (0.20, 0.81)}, at
+for phrase in ("0.63 dollars at 12 iterations and 5.56 at 40", "0.20 and 0.81", "Claude Sonnet 5.6 rates"):
     assert phrase in BODY, phrase
 
 fig = Figure(
     "01-loop-cost", "Uncached, a run's bill grows with the square of its length",
     "A line chart of cumulative dollars against loop iterations 1 to 40 for the series' illustrative running "
-    "example at Claude Sonnet 4.6 rates, computed by the post's snippet. Uncached, the dashed line curves upward to "
-    "0.94 dollars at 12 iterations and 8.33 at 40. A cached static head of 5,000 tokens runs just below it, 0.79 "
-    "and 7.81. A rolling breakpoint, in green, rises almost straight, 0.33 at 12 and 1.60 at 40.",
-    subtitle="Computed by loop_cost.py, illustrative sizes; Claude Sonnet 4.6, $3 and $15 per million, Dec 2026",
+    "example at Claude Sonnet 5.6 rates, computed by the post's snippet. Uncached, the dashed line curves upward to "
+    "0.63 dollars at 12 iterations and 5.56 at 40. A cached static head of 5,000 tokens runs just below it, 0.52 "
+    "and 5.19. A rolling breakpoint, in green, rises almost straight, 0.20 at 12 and 0.81 at 40.",
+    subtitle="Computed by loop_cost.py, illustrative sizes; Claude Sonnet 5.6, $2 and $10 per million, Dec 2026",
     data_w=True)
 
 body = fig.panel(fig.row(1)[0])
@@ -46,13 +46,13 @@ STYLE = {"uncached": ("ink", "uncached"), "static head": ("ink-muted", "static h
 ax = fig.line_chart(
     body,
     [dict(xs=xs, ys=lines[m], color=c, dash="proj", points=False, label=lab) for m, (c, lab) in STYLE.items()],
-    x=(0, 40, [0, 10, 20, 30, 40]), y=(0, 9, [0, 3, 6, 9]),
+    x=(0, 40, [0, 10, 20, 30, 40]), y=(0, 6, [0, 2, 4, 6]),
     x_label="loop iteration", y_label="dollars, running total", label_w=160,
     fmt_x=lambda v: f"{v:g}", fmt_y=lambda v: f"${v:g}")
 for m in ("uncached", "rolling"):
     for i in (12, 40):
         ax.point(i, lines[m][i - 1], "circle", STYLE[m][0], size=10, hollow=True)
-tx, ty = ax.to_px(1.5, 8.8)
+tx, ty = ax.to_px(1.5, 5.87)
 tx, ty = int(tx // 8 * 8), int(ty // 8 * 8)
 fig.table(tx, ty, [["dollars at", "12", "40"],
                    ["uncached", f"{at['uncached'][0]:.2f}", f"{at['uncached'][1]:.2f}"],

@@ -146,15 +146,15 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "A log of 30,000 tokens arrives in iteration 5 of a run with 12 iterations, and every later request would carry it. The harness writes it to a file and leaves a pointer of 20 tokens. The model never opens the file. At 3 dollars per million input tokens, how many dollars of input does this save over the run? Give two decimals.",
+      "updated": "2026-12-25",
+      "prompt": "A log of 30,000 tokens arrives in iteration 5 of a run with 12 iterations, and every later request would carry it. The harness writes it to a file and leaves a pointer of 20 tokens. The model never opens the file. At 2 dollars per million input tokens, how many dollars of input does this save over the run? Give two decimals.",
       "answer": {
-        "value": 0.63,
+        "value": 0.42,
         "tolerance": 0.005,
         "unit": "dollars"
       },
-      "precision_note": "Seven requests (6 to 12) carry each: $(30{,}000 - 20) \\times 7 = 209{,}860$ tokens, times $3 / 10^6$ = 0.6296, which rounds to 0.63; the method of snippets/offload_cost.py. Counting 8 requests gives 0.72 and 12 gives 1.08, both outside the tolerance.",
-      "explanation": "Requests 6 to 12 would carry the log, seven of them. That is 210,000 tokens, against 140 for the pointer. The difference of 209,860 tokens costs about 0.63 dollars.",
+      "precision_note": "Seven requests (6 to 12) carry each: $(30{,}000 - 20) \\times 7 = 209{,}860$ tokens, times $2 / 10^6$ = 0.4197, which rounds to 0.42; the method of snippets/offload_cost.py. Counting 8 requests gives 0.48 and 12 gives 0.72, both outside the tolerance.",
+      "explanation": "Requests 6 to 12 would carry the log, seven of them. That is 210,000 tokens, against 140 for the pointer. The difference of 209,860 tokens costs about 0.42 dollars.",
       "hints": [
         "A result of iteration 5 is first sent in request 6.",
         "Price the difference between what the log and the pointer carry."
@@ -334,13 +334,13 @@
         "fields"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A session leaves this handoff. Spec: \"Turn 1,900 recipe cards into one JSON file each.\" Done: \"Cards 1 to 640; each file passes the schema check.\" Next: \"Go on with the awkward ones, as discussed.\" State: \"Branch `cards`, last checkpoint `77c1f0a`, 640 files.\" One of the four fields is of no use to a fresh session. Which one?",
       "answer": {
         "model": "Next. A fresh session does not know which cards are awkward, or what was discussed.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|might be|could be)\\b)\\W*((the|it\\s+is|it's|field|that\\s+is|that's)\\W+)*(##\\s*)?next\\b(?!\\s+(session|step|one|day|card|window|to)\\b)(?!\\W+(field\\W+)?is\\s+(fine|good|useful|ok|clear|not)\\b)[\\s\\S]*$",
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|isn't|state|done|spec|fine)\\b)[\\s\\S]*\\bnext\\b(?!\\s+(session|step|one|day|card|window|to)\\b)[\\s\\S]*$"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|might be|could be)\\b)\\W*((the|it\\s+is|it['\\u2019]s|field|that\\s+is|that['\\u2019]s)\\W+)*(##\\s*)?next\\b(?!\\s+(session|step|one|day|card|window|to)\\b)(?!\\W+(field\\W+)?is\\s+(fine|good|useful|ok|clear|not)\\b)[\\s\\S]*$",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|isn['\\u2019]t|state|done|spec|fine)\\b)[\\s\\S]*\\bnext\\b(?!\\s+(session|step|one|day|card|window|to)\\b)[\\s\\S]*$"
         ]
       },
       "explanation": "Next has to be an instruction that somebody can carry out without the old conversation, for example \"Convert card 641 and those after it; card 702 has two recipes, make two files.\" Spec states the goal, Done gives a number and what was checked, and State can be compared with the repository.",
@@ -363,12 +363,12 @@
         "rename"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A container mounts the agent's workspace at `/work`. Its `/tmp` is on another filesystem. A harness writes the new handoff to `/tmp/handoff.tmp` and then calls `os.replace` to put it at `/work/handoff.md`, and this fails with `Invalid cross-device link`. Give the path of the directory in which the harness should create the temporary file.",
       "answer": {
         "model": "In /work, the directory of the target, so that the rename stays within one filesystem.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|might be|could be)\\b)\\W*((it|the|temporary|temp|file|belongs|goes|should|must|be|created|directly|in|inside|under|directory|folder|workspace|use|path|is)\\W+)*/work(/|/handoff[\\w.]*)?(?![\\w/-])[\\s\\S]*$"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|not sure|might be|could be)\\b)(?![\\s\\S]*/work[`/'\\u2019\\x22]*\\s+(is|was|would\\s+be|does|will|can)\\s*(not|n['\\u2019]t|never|wrong|incorrect|bad|the\\s+(wrong|problem))\\b)(?![\\s\\S]*/work[`/'\\u2019\\x22]*\\s+(isn|wasn|won|can|doesn)['\\u2019]?t\\b)(?![\\s\\S]*(^|[,.;:]\\s*|\\b(but|so|instead|better|should|or|and)\\s+)((use|choose|take|create\\s+it\\s+in|in|better)\\s+)?(the\\s+)?`?/tmp\\b(?![`/]*\\s+(is|would|lies|sits|was|has)\\b))\\W*((it|the|temporary|temp|file|belongs|goes|should|must|be|created|directly|in|inside|under|directory|folder|workspace|use|path|is|same|as|of|its|target|handoff|mounted|agent|at|that|to|next|s)\\W+)*/work(/|/handoff[\\w.]*)?(?![\\w/-])[\\s\\S]*$"
         ]
       },
       "explanation": "A rename is one step only within one filesystem. A temporary file in /work lies on the same filesystem as handoff.md, so `os.replace` can swap it in whole. Copying from /tmp would get rid of the error, and a crash during the copy could leave half a file.",

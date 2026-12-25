@@ -1,8 +1,8 @@
 """What a frozen prefix costs over fifty resets, depending on the cache lifetime and the gap between two reads.
 
-The prices are those of Claude Sonnet 4.6 on Anthropic's pricing page (checked on 24 December 2026): 3 dollars per
-million input tokens, 1.25 times that for a five-minute cache write, 2 times for a one-hour write, and 0.1 times for
-a cache read. Newer models read more cheaply. An entry lives for five minutes, or for an hour, counted from the START
+The prices are those of Claude Sonnet 5.6 on Anthropic's pricing page (checked on 25 December 2026): 2 dollars per
+million input tokens, 1.25 times that for a five-minute cache write, 2 times for a one-hour write, and 0.05 times for
+a cache read. An entry lives for five minutes, or for an hour, counted from the START
 of the last request that wrote or read it, and every read renews it. The sizes are illustrative.
 
 The table prices the same loop twice. "Re-entry only" counts the first call of each iteration. "With calls inside"
@@ -11,8 +11,8 @@ minutes" of the five-minute tier, something slow runs between two iterations, fo
 the entry has expired. Compare that row with the one that uses no cache at all.
 """
 PREFIX, ITERS, CALLS = 12_000, 50, 20          # tokens; iterations; model calls per iteration (illustrative)
-BASE = 3.00 / 1e6                              # dollars per input token, Claude Sonnet 4.6
-WRITE_5M, WRITE_1H, READ = 1.25, 2.0, 0.1      # multipliers of base input
+BASE = 2.00 / 1e6                              # dollars per input token, Claude Sonnet 5.6
+WRITE_5M, WRITE_1H, READ = 1.25, 2.0, 0.05     # multipliers of base input
 
 ROWS = (("no cache configured", "any gap", None, None),
         ("five-minute tier", "under 5 minutes", WRITE_5M, False),
@@ -37,7 +37,7 @@ def table():
 if __name__ == "__main__":
     one = PREFIX * BASE
     print(f"frozen prefix {PREFIX:,} tokens, {ITERS} iterations, ${BASE * 1e6:.2f} per million input tokens "
-          f"(Claude Sonnet 4.6)")
+          f"(Claude Sonnet 5.6)")
     print(f"one full read ${one:.4f}; five-minute write ${one * WRITE_5M:.4f}; one-hour write ${one * WRITE_1H:.4f}; "
           f"cache read ${one * READ:.4f}")
     print(f"{'tier':<20}{'re-entry gap':<17}{'writes':>7}{'reads':>7}{'re-entry only':>15}"
@@ -52,5 +52,5 @@ if __name__ == "__main__":
     print(f"re-entry only: a cold five-minute tier costs {cold1 / none1 - 1:.0%} more than no cache at all")
     print(f"with {CALLS} calls inside: cold re-entries cost {cold20 / warm20 - 1:.0%} more than warm ones, "
           f"and {1 - cold20 / none20:.0%} less than no cache")
-    assert [round(r[2][0], 2) for r in rows] == [1.80, 0.22, 2.25, 0.25]
+    assert [round(r[2][0], 2) for r in rows] == [1.20, 0.09, 1.50, 0.11]
     assert round(cold1 / none1 - 1, 2) == 0.25

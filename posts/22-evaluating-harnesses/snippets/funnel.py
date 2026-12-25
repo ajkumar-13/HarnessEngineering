@@ -11,8 +11,8 @@ HOURLY = 120.0
 MINUTES = {"review": 15, "triage": 5, "redo": 45}
 
 WEEK = {  # runs attempted, accepted without rework, later reverted, model spend per run
-    "A": dict(runs=200, accepted=118, reverted=9, per_run=0.85),
-    "B (heavier verification)": dict(runs=200, accepted=132, reverted=14, per_run=2.55),
+    "A": dict(runs=200, accepted=118, reverted=9, per_run=0.65),
+    "B (heavier verification)": dict(runs=200, accepted=132, reverted=14, per_run=1.95),
 }
 
 

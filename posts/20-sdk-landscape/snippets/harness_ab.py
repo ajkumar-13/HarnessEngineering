@@ -15,8 +15,8 @@ What to look for:
   and here it is too low. `ab_power.py` repeats the experiment a thousand times and shows this.
 
 The grader compares the answer with the expected value. It is separate from B's own check. The tokens are counted with
-the tokenizer o200k_base, because Claude's is not public, and priced at 3 and 15 dollars per million input and output
-tokens. The seconds are assumed (2.0 per model call and 0.1 per tool call), not measured.
+the tokeniser o200k_base, because Claude's is not public, and priced at 2 and 10 dollars per million input and output
+tokens, without the model's thinking. The seconds are assumed (2.0 per model call and 0.1 per tool call), not measured.
 """
 import importlib.util
 import math
@@ -35,7 +35,7 @@ from minimal_harness import text_response, tool_response  # noqa: E402  (on the 
 
 SEEDS = 5
 CATCHABLE = 0.4                  # share of wrong answers that are made up, and so fail B's check
-RATE_IN, RATE_OUT = 3.00, 15.00  # dollars per million tokens, Claude Sonnet 4.6
+RATE_IN, RATE_OUT = 2.00, 10.00  # dollars per million tokens, Claude Sonnet 5.6
 CALL_S, TOOL_S = 2.0, 0.1        # simulated seconds per model call and per tool call
 T_19 = 2.093                     # two-sided 95% t quantile, 19 degrees of freedom
 ERR = [0.0, 0.0, 0.05, 0.05, 0.1, 0.1, 0.15, 0.2, 0.25, 0.3,

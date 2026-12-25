@@ -3,7 +3,7 @@ slug: 02-anatomy-of-a-harness
 title: "02 - The anatomy of a harness"
 summary: "A harness is eleven components around one loop: four that feed the model, four that govern it and two at larger scale. Four make a system a harness; naming them turns a flaky agent into a diagnosis."
 date: 2026-07-08
-updated: 2026-12-23
+updated: 2026-12-25
 status: complete
 part: "Part I - Foundations"
 level: beginner

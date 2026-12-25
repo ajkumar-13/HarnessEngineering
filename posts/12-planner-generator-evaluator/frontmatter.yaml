@@ -3,7 +3,7 @@ slug: 12-planner-generator-evaluator
 title: "12 - Planner, generator, evaluator: separating the roles"
 summary: "A model tends to go easy on its own work, so a separate evaluator grades it against a contract agreed before the work. The split is expensive, and it is worth its price where a check needs judgement."
 date: 2026-08-01
-updated: 2026-12-24
+updated: 2026-12-25
 status: complete
 part: "Part III - Control and reliability"
 level: intermediate

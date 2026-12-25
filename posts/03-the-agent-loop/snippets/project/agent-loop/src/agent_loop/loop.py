@@ -40,6 +40,8 @@ def _signature(tool_uses: list[ToolUse]) -> str:
 def run(model: Model, tools: Sequence[Tool], task: str, *,
         system: str | None = None, max_iters: int = 12,
         token_budget: int | None = None, no_progress_window: int = 3) -> Result:
+    if max_iters < 1 or no_progress_window < 2 or not (token_budget is None or token_budget > 0):
+        raise ValueError("max_iters needs at least 1, no_progress_window at least 2, token_budget more than 0")
     tool_map = {t.name: t for t in tools}
     messages: list[dict] = [{"role": "user", "content": task}]
     tokens_used = 0
@@ -74,5 +76,5 @@ def run(model: Model, tools: Sequence[Tool], task: str, *,
                             "content": output})
         messages.append({"role": "user", "content": results})
 
-    # --- stop (2): the backstop, so that every loop comes to an end ---------
+    # --- stop (2): the backstop, which ends every loop whose tools return ---
     return Result(None, StopReason.MAX_ITERS, max_iters, tokens_used, messages)

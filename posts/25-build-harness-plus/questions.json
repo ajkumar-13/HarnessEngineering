@@ -239,12 +239,12 @@
         "hooks"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "The team adds a tool `publish` that force-pushes to main. An approval gate with a real reviewer has been passed to `run`, and the deny-list hook is in place as well. The model calls `publish` with `{\"branch\": \"main\"}`. The push goes out, and nobody was asked. The approval gate works as it should. What did the team forget when it registered the tool? Answer in one sentence.",
       "answer": {
         "model": "They did not mark `publish` as sensitive, so the policy never sent the call to the reviewer.",
         "accept": [
-          "^(?!.*\\b(bash|hook (is|was|must|should|needs?)|(is|was|already|being|too|although|because) (it (is|was) )?(already )?(marked |flagged )?(as )?sensitive|sensitive (tools?|calls?) (always|never|are|do)|sensitive ?=? ?(is |was )?(set to )?true (is|was|stops|lets|skips|made)(?! (missing|not|forgotten|left)))\\b)(?=.*\\bsensitiv\\w*)"
+          "^(?!.*\\b((they|team|we|it) (had |have |has |already |correctly )*(marked|flagged|labelled|declared) (it |publish |`publish` |the tool |already )*(as )?sensitive|bash|hook (is|was|must|should|needs?)|(is|was|already|being|too|although|because) (it (is|was) )?(already )?(marked |flagged )?(as )?sensitive|sensitive (tools?|calls?) (always|never|are|do)|sensitive ?=? ?(is |was )?(set to )?true (is|was|stops|lets|skips|made)(?! (missing|not|forgotten|left)))\\b)(?=.*\\bsensitiv\\w*)"
         ]
       },
       "explanation": "The policy asks only about tools that are marked `sensitive`, and the mark is off unless somebody sets it. The hook does not help, because the text of the call contains none of its patterns: it cannot see what the tool will do. A forgotten mark gives no error, so the safer policy asks about every tool that nobody has classified.",

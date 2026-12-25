@@ -115,8 +115,8 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "A harness loads 18 tool schemas averaging 450 tokens each on every turn of a 25-turn run, with no prompt caching. At 3 dollars per million input tokens, how many definition tokens does the run read, and what do they cost in dollars?",
+      "updated": "2026-12-25",
+      "prompt": "A harness loads 18 tool schemas averaging 450 tokens each on every turn of a 25-turn run, with no prompt caching. At 2 dollars per million input tokens, how many definition tokens does the run read, and what do they cost in dollars?",
       "answer": {
         "parts": [
           {
@@ -127,13 +127,13 @@
           },
           {
             "label": "cost",
-            "value": 0.6075,
-            "tolerance": 0.005,
+            "value": 0.405,
+            "tolerance": 0.006,
             "unit": "dollars"
           }
         ]
       },
-      "precision_note": "$18 \\times 450 = 8{,}100$ tokens of definitions, re-read on each of 25 turns: $8{,}100 \\times 25 = 202{,}500$ tokens; at 3 dollars per million, $202{,}500 \\times 3 / 10^6 = 0.6075$ dollars. The tolerance accepts 0.61 and 0.6075 and rejects the once-per-run figure (0.02) and 0.60.",
+      "precision_note": "$18 \\times 450 = 8{,}100$ tokens on each of 25 turns: $202{,}500$ tokens; $202{,}500 \\times 2 / 10^6 = 0.405$ dollars. The tolerance accepts 0.40 and 0.41 and rejects the cost of a single turn (0.0162).",
       "explanation": "Every definition is read again on every turn. So the cost is the size of all definitions, times the number of turns, times the price.",
       "hints": [
         "First find the size of all the definitions on one turn.",
@@ -156,14 +156,14 @@
         "swap"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "A run of three turns sends requests of 1,000, 1,200 and 1,400 tokens. A token read from the cache costs 0.1 of the normal rate, and every other token costs 1.25, because it is stored. A request can reuse the one before it only if it starts with exactly that request. If the harness appends a new schema, this always holds. If it swaps the schema into the tool block on turn 2, it fails on turn 2 only. How many times as large is the bill with the swap? Give two decimal places.",
+      "updated": "2026-12-25",
+      "prompt": "A run of three turns sends requests of 1,000, 1,200 and 1,400 tokens. A token read from the cache costs 0.05 of the normal rate, and every other token costs 1.25, because it is stored. A request can reuse the one before it only if it starts with exactly that request. If the harness appends a new schema, this always holds. If it swaps the schema into the tool block on turn 2, it fails on turn 2 only. How many times as large is the bill with the swap? Give two decimal places.",
       "answer": {
-        "value": 1.58,
-        "tolerance": 0.005,
+        "value": 1.645,
+        "tolerance": 0.0075,
         "unit": "times"
       },
-      "precision_note": "Append: $1{,}000 \\times 1.25 + (1{,}000 \\times 0.1 + 200 \\times 1.25) + (1{,}200 \\times 0.1 + 200 \\times 1.25) = 1{,}250 + 350 + 370 = 1{,}970$. Swap: $1{,}250 + 1{,}200 \\times 1.25 + 370 = 3{,}120$. Ratio $3{,}120 / 1{,}970 = 1.5838$. Billing writes at 1.0 instead gives 1.56, and comparing tokens sent gives 1.00; both fall outside the tolerance. The rule is the one `prefix_cache.py` applies.",
+      "precision_note": "Append: $1{,}250 + (50 + 250) + (60 + 250) = 1{,}860$. Swap: $1{,}250 + 1{,}200 \\times 1.25 + 310 = 3{,}060$. Ratio $1.645$; the tolerance accepts 1.64 and 1.65. Billing writes at 1.0 gives 1.63, and comparing tokens sent gives 1.00; both fall outside it.",
       "explanation": "Both runs send the same tokens. The swap changes the front of the request on turn 2, so all 1,200 tokens of that turn are stored again. With appending, 1,000 of them are cheap to read.",
       "hints": [
         "First work out for each turn how many tokens are reused.",
@@ -185,12 +185,12 @@
         "system-prompt"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A harness has a fixed tool block and appends every new schema to the conversation. Still, on each turn that loads a skill, the whole history is stored again. Then somebody finds this line, which the harness keeps up to date: \"Loaded skills: 2 of 8\". It stands directly below the catalogue. In which part of the request does it stand?",
       "answer": {
         "model": "In the system prompt, which comes before the messages.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?:(?!\\b(system|tools?|messages?|conversation|history|not|never|isn't|before|after|behind|between|below|above|follows)\\b)[\\s\\S])*\\bsystem\\b(?!\\s*(prompt\\s*)?(is|was)\\s+(not|wrong))",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?:(?!\\b(system|tools?|messages?|conversation|history|not|never|isn['\\u2019]t|before|after|behind|between|below|above|follows)\\b)[\\s\\S])*\\bsystem\\b(?!\\s*(prompt\\s*)?(is|was)\\s+(not|wrong))",
           "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?:it (is|stands) )?not (in|part of|among) (the )?(tools?( block)?|messages?|conversation|history)[\\s,;:]*(but|it is|it stands|rather)?[\\s\\S]{0,20}?\\bin (the )?system\\b"
         ]
       },
@@ -266,12 +266,12 @@
         "process-boundary"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A lottery office gives its agent a tool that looks up winning tickets. The tool's code needs the password of the ticket database, and the harness's process must never hold that password. The team puts the tool behind MCP. Where must the code that uses the password run?",
       "answer": {
         "model": "In the MCP server, which is a process of its own.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?:(?!\\b(client|host|harness|model|skill|server|process|not|never|outside|isn't|without)\\b)[\\s\\S])*\\b(server|(separate|different|other|another|own)\\s+process)\\b(?!\\s+(is|was)\\s+(not|wrong))",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?:(?!\\b(client|host|harness|model|skill|server|process|not|never|outside|isn['\\u2019]t|without)\\b)[\\s\\S])*\\b(server|(separate|different|other|another|own)\\s+process)\\b(?!\\s+(is|was)\\s+(not|wrong))",
           "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]{0,20}?\\b(not (in|inside|on)|outside( of)?|away from) (the )?(harness|client|host|model)[^.;]{0,30}?\\b(in|on|inside|behind) (the |a |an )?((mcp|own|separate) )?(server|separate process)\\b"
         ]
       },
@@ -617,7 +617,7 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "stimulus": {
         "kind": "code",
         "language": "text",
@@ -630,7 +630,7 @@
         "tolerance": 1,
         "unit": "tokens"
       },
-      "precision_note": "Eager: $150 \\times 2 \\times 79 = 23{,}700$ tokens; catalogue: $150 \\times 13 = 1{,}950$; saving $23{,}700 - 1{,}950 = 21{,}750$ tokens per turn. Forgetting the two schemas per skill gives 9,900, and forgetting that the catalogue still costs something gives 23,700; both fall outside the tolerance. The averages are the snippet's illustrative counts.",
+      "precision_note": "Eager: $150 \\times 2 \\times 79 = 23{,}700$ tokens; catalogue: $150 \\times 13 = 1{,}950$; saving $21{,}750$ per turn. Forgetting the two schemas per skill gives 9,900, and forgetting the catalogue gives 23,700; both fall outside the tolerance.",
       "explanation": "The catalogue has to be paid for on every turn too, but one line for each skill is a small part of the schemas that it stands for. The saving is the schemas minus the catalogue.",
       "hints": [
         "First work out the size of all the schemas.",
@@ -652,15 +652,16 @@
         "skill-md"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A bakery's agent has a skill for wedding cakes. Its description says \"Helps with orders.\" Its instructions begin with \"Use this only for wedding cakes.\" Still, the agent loads the skill for every order of bread rolls. In one sentence, why does the line about wedding cakes not prevent that?",
       "answer": {
         "model": "Because the model reads the instructions only after it has loaded the skill, and it decides from the name and the description.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(reads?|sees?)\\s+(it|them|that|this|the\\s+(line|instructions?|sentence|body))\\s+before\\s+(it\\s+)?(load|decid|open|choos))[\\s\\S]*(\\b(only|just|solely|first|not|cannot|never|until|too late|already|by then)\\b|n['\\u2019]t\\b)[\\s\\S]*\\b(after|once|when|until|unless|before|already|too late|by then)\\b[\\s\\S]*\\b(load\\w*|open\\w*|decid\\w*|decision|cho(ose|ice|sen))\\b",
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\b(decid\\w*|decision|choos\\w*|choice|cho(ice|sen)|select\\w*|match\\w*|sees?|looks?|knows?|reads?)\\b[^.;]{0,50}\\b(name|description)\\b",
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\bdescription\\b[^.;]{0,40}\\b(decides|triggers?|is what|is all|determines)\\b",
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)[\\s\\S]*\\balready\\s+(been\\s+)?(loaded|open|opened|chosen|decided)\\b"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets|comes|enters|arrives)\\s+[^.;,]{0,20}\\b(after|once|too late|when it (is|has))\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets)\\s+(not|never)\\s+(read|seen|used|looked))(?![\\s\\S]*(\\b(not|never|cannot|without)|n['\\u2019]t)\\s+(read|see|look|know|use|check)\\w*\\s+(at\\s+)?(the\\s+|its\\s+)?(name|description)\\b)(?![\\s\\S]*\\bbefore\\s+(it\\s+(reads|sees)\\s+|reading\\s+|seeing\\s+)?the\\s+description\\b)(?![\\s\\S]*\\binstructions?\\s+(are|is|come|comes|get|gets)\\s+(read|seen|loaded)?\\s*(first|before\\s+(it|the\\s+model)\\s+(load|decid|choos)))(?![\\s\\S]*\\b(reads?|sees?)\\s+(it|them|that|this|the\\s+(line|instructions?|sentence|body))\\s+before\\s+(it\\s+)?(load|decid|open|choos))[\\s\\S]*(\\b(only|just|solely|first|not|cannot|never|until|too late|already|by then)\\b|n['\\u2019]t\\b)[\\s\\S]*\\b(after|once|when|until|unless|before|already|too late|by then)\\b[\\s\\S]*\\b(load\\w*|open\\w*|decid\\w*|decision|cho(ose|ice|sen))\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets|comes|enters|arrives)\\s+[^.;,]{0,20}\\b(after|once|too late|when it (is|has))\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets)\\s+(not|never)\\s+(read|seen|used|looked))(?![\\s\\S]*(\\b(not|never|cannot|without)|n['\\u2019]t)\\s+(read|see|look|know|use|check)\\w*\\s+(at\\s+)?(the\\s+|its\\s+)?(name|description)\\b)(?![\\s\\S]*\\bbefore\\s+(it\\s+(reads|sees)\\s+|reading\\s+|seeing\\s+)?the\\s+description\\b)(?![\\s\\S]*\\binstructions?\\s+(are|is|come|comes|get|gets)\\s+(read|seen|loaded)?\\s*(first|before\\s+(it|the\\s+model)\\s+(load|decid|choos)))[\\s\\S]*\\b(decid\\w*|decision|choos\\w*|choice|chosen|select\\w*|match\\w*|pick\\w*|judg\\w*|goes|based|rel(y|ies)|trigger\\w*|sees?|looks?|knows?|reads?)\\b[^.;]{0,50}\\b(name|description)\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets|comes|enters|arrives)\\s+[^.;,]{0,20}\\b(after|once|too late|when it (is|has))\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets)\\s+(not|never)\\s+(read|seen|used|looked))(?![\\s\\S]*(\\b(not|never|cannot|without)|n['\\u2019]t)\\s+(read|see|look|know|use|check)\\w*\\s+(at\\s+)?(the\\s+|its\\s+)?(name|description)\\b)(?![\\s\\S]*\\bbefore\\s+(it\\s+(reads|sees)\\s+|reading\\s+|seeing\\s+)?the\\s+description\\b)(?![\\s\\S]*\\binstructions?\\s+(are|is|come|comes|get|gets)\\s+(read|seen|loaded)?\\s*(first|before\\s+(it|the\\s+model)\\s+(load|decid|choos)))[\\s\\S]*\\bdescription\\b[^.;]{0,40}\\b(decides|triggers?|is what|is all|determines)\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets|comes|enters|arrives)\\s+[^.;,]{0,20}\\b(after|once|too late|when it (is|has))\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets)\\s+(not|never)\\s+(read|seen|used|looked))(?![\\s\\S]*(\\b(not|never|cannot|without)|n['\\u2019]t)\\s+(read|see|look|know|use|check)\\w*\\s+(at\\s+)?(the\\s+|its\\s+)?(name|description)\\b)(?![\\s\\S]*\\bbefore\\s+(it\\s+(reads|sees)\\s+|reading\\s+|seeing\\s+)?the\\s+description\\b)(?![\\s\\S]*\\binstructions?\\s+(are|is|come|comes|get|gets)\\s+(read|seen|loaded)?\\s*(first|before\\s+(it|the\\s+model)\\s+(load|decid|choos)))[\\s\\S]*\\balready\\s+(been\\s+)?(loaded|open|opened|chosen|decided)\\b",
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets|comes|enters|arrives)\\s+[^.;,]{0,20}\\b(after|once|too late|when it (is|has))\\b)(?![\\s\\S]*\\bdescription\\s+(is|was|gets)\\s+(not|never)\\s+(read|seen|used|looked))(?![\\s\\S]*(\\b(not|never|cannot|without)|n['\\u2019]t)\\s+(read|see|look|know|use|check)\\w*\\s+(at\\s+)?(the\\s+|its\\s+)?(name|description)\\b)(?![\\s\\S]*\\bbefore\\s+(it\\s+(reads|sees)\\s+|reading\\s+|seeing\\s+)?the\\s+description\\b)(?![\\s\\S]*\\binstructions?\\s+(are|is|come|comes|get|gets)\\s+(read|seen|loaded)?\\s*(first|before\\s+(it|the\\s+model)\\s+(load|decid|choos)))[\\s\\S]*\\b(in|inside|part of)\\s+(the\\s+)?(instructions|body)\\b[^.;]{0,20}\\b(not|rather than|instead of)\\s+(in\\s+)?(the\\s+)?description\\b"
         ]
       },
       "explanation": "The line stands in the instructions, and those enter the window only when the skill has been loaded. The decision falls earlier, from the name and the description, and \"Helps with orders\" fits bread rolls as well as cakes. So the limit belongs in the description.",

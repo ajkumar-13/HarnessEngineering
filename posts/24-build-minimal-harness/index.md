@@ -79,7 +79,7 @@ minimal-harness/
     └── test_harness.py        138       ten tests, no network, no key
 ```
 
-The numbers count every line, comments included, as [post 20](hrn-020) does for the same files. [`line_count.py`](codebox) also counts without comments, docstrings and blank lines, and then 332 of the 520 lines are left. The function that drives everything, `run` in [`harness.py`](codebox), has 41 such lines.
+The numbers count every line, comments included, as [post 20](hrn-020) does for the same files. [`line_count.py`](codebox) also counts without comments, docstrings and blank lines, and then 333 of the 520 lines are left. The function that drives everything, `run` in [`harness.py`](codebox), has 41 such lines.
 
 Small is not a virtue in itself. But a function of 41 lines can be read in one sitting and compared with what it promises. We will need that.
 
@@ -151,7 +151,7 @@ This is where the agent touches the world. It gets two tools: `write_file`, whic
         if problems:
             return "error: invalid input: " + "; ".join(problems)
         try:
-            return tool.run(tool_input)
+            return str(tool.run(tool_input))
         except Exception as e:  # a tool must not crash the loop
             return f"error: {type(e).__name__}: {e}"
 ```
@@ -303,7 +303,7 @@ Three things about these lines are easy to get wrong.
 
 You have now seen the budget check twice, once here and once in the gate block. For some time there was only this one. A model that kept saying "done", and kept being rejected, never came past it, and the run went on to the cap. The ceiling in tokens had become a ceiling in turns without telling anyone.
 
-We found this in an audit of the series on 4 September 2026 and repaired it. The suite had been green all the time, because its test for `budget` covered only the path with tools. A tenth test now holds the second path.
+The suite was green all the time, because its test for `budget` covered only the path with tools. A tenth test now holds the second path.
 
 ### The ceiling comes one call late
 
@@ -465,11 +465,11 @@ Write a script that provokes exactly one behaviour, run it, and check the *stop 
 | `test_gate_passes_verified_solution` | the intended exit: a final answer that passes, at iteration 2 |
 | `test_gate_rejects_then_accepts_after_feedback` | a rejection, a report in the transcript, and a recovery |
 | `test_no_verifier_means_final_answer_completes` | a run without a gate ends at the first final answer |
-| `test_max_iters_backstop_when_gate_never_passes` | the cap ends a run whose gate never passes |
+| `test_max_iters_backstop_when_gate_never_passes` | the cap ends a run whose gate never passes, also with files that try to look right |
 | `test_budget_stops_the_run` | the budget fires on the path with tool calls |
 | `test_no_progress_detection` | the detector fires at the third repeat |
 | `test_bash_tool_denies_dangerous_commands` | the deny-list refuses `rm -rf /` and lets `echo hi` through |
-| `test_schema_rejects_malformed_tool_call` | a wrong call becomes an observation, not a crash |
+| `test_schema_rejects_malformed_tool_call` | a wrong call, or a result that is no text, becomes an observation and not a crash |
 | `test_validate_catches_missing_and_extra_properties` | the schema is enforced in both directions |
 | `test_budget_stops_the_run_when_the_gate_keeps_rejecting` | the budget fires after a rejection too, at most one iteration late |
 
@@ -519,8 +519,8 @@ def go_live():
 The script never calls `go_live()`. It puts a recorder in the place of Anthropic's client and prints the request that *would* go out:
 
 ```text
-model: claude-sonnet-5
-max_tokens: 1024
+model: claude-sonnet-5-6
+max_tokens: 16000
 tools: ['write_file', 'bash']
 messages: 1, first from user
 keys sent: ['max_tokens', 'messages', 'model', 'tools']
@@ -528,11 +528,11 @@ keys sent: ['max_tokens', 'messages', 'model', 'tools']
 
 The budget of 200,000 tokens is illustrative. At 2 dollars per million input tokens and 10 per million output tokens, it is worth between 0.40 and 2 dollars, plus the call that overshoots.
 
-> **Good to know.** On 24 December 2026, Anthropic's [model page](https://platform.claude.com/docs/en/models/sonnet-5/overview) lists `claude-sonnet-5` as a legacy model that is still available. The current Sonnet is `claude-sonnet-5-6`, at the same price per token. A model name in a default is a date stamp. Make it a setting.
+> **Good to know.** On 25 December 2026, `claude-sonnet-5-6` is Anthropic's [current Sonnet](https://platform.claude.com/docs/en/models/sonnet-5-6/overview). The one before it, `claude-sonnet-5`, still answers, at the same price per token. A model name in a default is a date stamp. Make it a setting.
 
 ### What bites on the first day
 
-**`max_tokens` is 1,024.** On Claude Sonnet 5, thinking is on by default, and it [counts towards](https://platform.claude.com/docs/en/build-with-claude/thinking) this limit. The examples on that page allow 16,000. A reply that is cut off in the middle of a text has no tool call, so `is_final()` takes it for an answer. With a gate, you pay for a rejection. Without one, half a sentence leaves as `completed`, or an empty text, if the thinking has used up the limit.
+**A reply can be cut off.** Claude Sonnet 5.6 always thinks first, and that [counts towards](https://platform.claude.com/docs/en/build-with-claude/thinking) `max_tokens`. So the adapter allows 16,000. A limit of 1,024 may be gone before the first word. A reply that is cut off in the middle of a text has no tool call, so `is_final()` takes it for an answer. With a gate, you pay for a rejection. Without one, half a sentence leaves as `completed`, or an empty text. A refusal counts as an answer too.
 
 If the cut falls inside a tool call, the loop tries to run half a call. The repair for all of this is the `stop_reason` check of post 03: run tools only on `tool_use`, and accept an answer only on `end_turn` or `stop_sequence`.
 
@@ -566,7 +566,7 @@ the deny list has 8 patterns; four payloads it does not name:
 
 With the real runner, all four would go straight to the shell. And `grep sudo log.txt`, which only reads, is refused.
 
-A deny-list stops what somebody has thought of. An **allow-list**, which names what may run, and a boundary set by the operating system also stop the rest, as far as they reach (post 14). In the Open Worldwide Application Security Project's top ten for language-model applications this risk is [LLM06:2025, excessive agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/). Its page gives a simpler cure too: avoid tools as open-ended as "run a shell command" where you can.
+A deny-list stops what somebody has thought of. An **allow-list**, which names what may run, and a boundary set by the operating system also stop the rest, as far as they reach (post 14). In the Open Worldwide Application Security Project's top ten for language-model applications this risk is [LLM03:2026, excessive agency](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/). The [2025 page](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) gives a simpler cure too: avoid tools as open-ended as "run a shell command" where you can.
 
 The second gap is less well known, because it is in the gate.
 
@@ -700,8 +700,8 @@ A last look at the traps, each of which you have now met:
 - Vivek Trivedy, ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain, 10 March 2026): the source of `Agent = Model + Harness`.
 - Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026), and HumanLayer, ["Skill Issue: Harness Engineering for Coding Agents"](https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents) (12 March 2026): the equation made popular, and "success is silent, and only failures produce verbose output".
 - Databricks, ["What is an AI Agent Harness?"](https://www.databricks.com/blog/ai-harness) (17 June 2026): eight basic components, a good list to hold against this build.
-- OWASP, ["OWASP Top 10 for LLM Applications"](https://owasp.org/www-project-top-10-for-large-language-model-applications/) (2025): LLM06, excessive agency.
-- Anthropic, ["Claude Sonnet 5"](https://platform.claude.com/docs/en/models/sonnet-5/overview) and [bash tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool) (both checked on 24 December 2026): the model behind the adapter's default name, and a shell with fewer holes.
+- OWASP, ["GenAI LLM Top 10 2026"](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) (August 2026): LLM03, excessive agency.
+- Anthropic, ["Claude Sonnet 5.6"](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (checked on 25 December 2026) and [bash tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool) (checked on 24 December 2026): the model behind the adapter's default name, and a shell with fewer holes.
 - [The RAG chatbot build](ctx-028) in *Context Engineering*: the same exercise for retrieval.
 
 ## What to read next

@@ -1,4 +1,4 @@
-"""Build #1 — a minimal agent harness from scratch.
+"""Build #1: a minimal agent harness from scratch.
 
 Companion to Harness Engineering, Post 24. Loop + tools + a verification gate +
 layered stop conditions, assembled from the Part I to III primitives.

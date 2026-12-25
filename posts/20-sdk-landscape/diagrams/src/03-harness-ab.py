@@ -70,10 +70,10 @@ with fig.data():
 
 rows = [["", "A", "B"],
         ["resolved, of 100 runs", str(solved["A"]), str(solved["B"])],
-        ["cost per resolved task", "$0.00260", "$0.00286"],
+        ["cost per resolved task", "$0.00174", "$0.00191"],
         ["simulated seconds per run", "4.1", "4.5"]]
 assert "  124              80%" in BODY and "you need about 124" in BODY
-for cell in ("$0.00260", "$0.00286", "4.1", "4.5"):
+for cell in ("$0.00174", "$0.00191", "4.1", "4.5"):
     assert cell in BODY, cell
 fig.table(body.x, body.y + 248, rows, [232, 96, 96], col_align=["start", "end", "end"])
 fig.text(body.x, body.y + 408, f"Measured {sign(lift)}, 95% interval {sign(low)} to {sign(high)};", "note")

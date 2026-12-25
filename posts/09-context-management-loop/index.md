@@ -13,11 +13,11 @@ Reading the full post? Leave this closed, because it gives away the answers.
 
 - **Offload first.** Write a huge output to disk before it enters the history, and leave a pointer. Nothing is lost, and the prompt cache is not touched.
 - **Clear what you can fetch again.** Old file reads and searches become one-line stubs. A payment or a live reading must not, because "run it again" would be a lie.
-- **Compact rarely, and then deeply.** At the prices of Claude Sonnet 4.6, shrinking 160,000 tokens to 25,000 pays for itself after 4.2 calls, and shrinking them to 130,000 needs 62.5. Where cache reads are cheaper, both take longer.
+- **Compact rarely, and then deeply.** At the prices of Claude Sonnet 5.6, shrinking 160,000 tokens to 25,000 pays for itself after 8.3 calls, and shrinking them to 130,000 needs 125.
 - **Cut between a tool result and the next call.** A cut that separates a call from its result makes the next request invalid.
 - **Reset when a shorter history is not enough.** Only what is on disk survives, and the new window knows only what the handoff tells it.
 - **Fewer tokens is not the same as a smaller bill.** Each rewrite of the history is stored in the cache again, at a premium.
-- **Measure it.** In one controlled comparison, a lighter window cut the cost by about half for most models, and one of the five setups then solved fewer tasks (36.4% instead of 40.4%).
+- **Measure it.** In one controlled comparison, a lighter window cut the cost by about half for most models, and one of the five setups then solved clearly fewer tasks (36.4% instead of 40.4%).
 
 **Have ten minutes?** Read [Section 4](#4-clear-retire-spent-tool-results-nearly-lossless) for what is safe to clear, [Section 5](#5-compact-summarise-the-older-turns-lossy) for the cut, and [Section 7](#7-what-each-move-costs-the-prompt-cache) for the bill.
 
@@ -336,7 +336,7 @@ Among the state, list the scratch files that offloading has written. A pointer t
 
 > **Tip.** Test the handoff before you need it. Give a fresh window this file and nothing else, and ask for the next concrete action. If it has to ask you something, a field is missing.
 
-In a trace, a poor handoff shows up as repeated work at the start of each window: the new session settles again what the last one had already settled. A reset done over and over against a written spec is the **Ralph loop** of [post 18](hrn-018). [An animated version](diagrams/05-context-reset.svg) of the figure shows a window that fills, clears in one frame, and leaves the handoff file standing.
+In a trace, a poor handoff shows up as repeated work at the start of each window: the new session settles again what the last one had already settled. A reset done over and over against a written spec is the **Ralph loop** of [post 18](hrn-018).
 
 ---
 
@@ -352,7 +352,7 @@ It is not a total loss. Put a breakpoint at the end of the system prompt, and af
 
 ### The arithmetic
 
-Take a session of 160,000 tokens and a brief of 5,000, both illustrative. We use Claude Sonnet 4.6, as in post 03 ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 23 December 2026). Measured against normal input at 3 dollars per million tokens, output costs 5 times as much, writing to the cache 1.25 times, and reading from it 0.1 times. A **token-equivalent** is the price of one normal input token.
+Take a session of 160,000 tokens and a brief of 5,000, both illustrative. We use Claude Sonnet 5.6, as in post 03 ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 25 December 2026). Measured against normal input at 2 dollars per million tokens, output costs 5 times as much, writing to the cache 1.25 times, and reading from it 0.05 times. A **token-equivalent** is the price of one normal input token.
 
 A **deep** compaction shrinks the session to 25,000 tokens. A **shallow** one stops at 130,000.
 
@@ -371,41 +371,41 @@ A **deep** compaction shrinks the session to 25,000 tokens. A **shallow** one st
 
 One compaction has two costs. The summary call reads the old session from the cache and writes the brief. The next call then stores the new, shorter prefix, where it would otherwise have read the old one. For the deep compaction:
 
-$$0.1 \times 160{,}000 + 5 \times 5{,}000 + (1.25 \times 25{,}000 - 0.1 \times 160{,}000) = 56{,}250$$
+$$0.05 \times 160{,}000 + 5 \times 5{,}000 + (1.25 \times 25{,}000 - 0.05 \times 160{,}000) = 56{,}250$$
 
-After that, each call reads 135,000 tokens fewer, which saves $0.1 \times 135{,}000 = 13{,}500$. [`cache_cost.py`](codebox) does this for both:
+After that, each call reads 135,000 tokens fewer, which saves $0.05 \times 135{,}000 = 6{,}750$. [`cache_cost.py`](codebox) does this for both:
 
 | In token-equivalents | Deep, to 25,000 | Shallow, to 130,000 |
 |---|---|---|
-| Summary call: read the session, write the brief | 41,000 | 41,000 |
-| First call after: store the new prefix, less the read it replaces | 15,250 | 146,500 |
+| Summary call: read the session, write the brief | 33,000 | 33,000 |
+| First call after: store the new prefix, less the read it replaces | 23,250 | 154,500 |
 | **The compaction** | **56,250** | **187,500** |
-| Saved on every later call | 13,500 | 3,000 |
-| Later calls until it has paid for itself | 4.2 | 62.5 |
+| Saved on every later call | 6,750 | 1,500 |
+| Later calls until it has paid for itself | 8.3 | 125 |
 
-![A line chart of the net cost of a compaction, in token-equivalents, against the number of later calls, for two dashed illustrative lines. The deep compaction starts at 56,250 and crosses zero after 4.2 calls; the shallow one starts at 187,500 and crosses zero after 62.5 calls.](diagrams/03-break-even.svg)
+![A line chart of the net cost of a compaction, in token-equivalents, against the number of later calls, for two dashed illustrative lines. The deep compaction starts at 56,250 and crosses zero after 8.3 calls; the shallow one starts at 187,500 and crosses zero after 125 calls.](diagrams/03-break-even.svg)
 
 *The line falls by the saving of each later call. Below zero, the compaction has earned its price.*
 
 So **compact rarely and deeply**. Going from 160,000 to 25,000 in ten small steps costs 23.5 times as much as in one, if we count only the compactions themselves.
 
-> **Tip.** Send the summary request while the cache is still warm, as the same conversation with "summarise the above" at the end. If you paste the old turns into a new request instead, you pay full price for them. The deep compaction then costs 180,250 and needs 13.4 calls.
+> **Tip.** Send the summary request while the cache is still warm, as the same conversation with "summarise the above" at the end. If you paste the old turns, here 140,000 tokens, into a new request instead, you pay full price for them. The deep compaction then costs 188,250 and needs 27.9 calls.
 
 <details>
 <summary>Show the script's output</summary>
 
 ```text
-multipliers: output 5x, cache write 1.25x, cache read 0.1x of base input
+multipliers: output 5x, cache write 1.25x, cache read 0.05x of base input
 line item                                                 deep   shallow
 session after the compaction (tokens)                   25,000   130,000
-summary call: cached prefix read warm at 0.1x           16,000    16,000
+summary call: cached prefix read warm at 0.05x           8,000     8,000
 summary call: 5,000 output tokens at 5x                 25,000    25,000
-first call after: write at 1.25x less read at 0.1x      15,250   146,500
+first call after: write at 1.25x less read at 0.05x     23,250   154,500
 the compaction event                                    56,250   187,500
-saved on every later call                               13,500     3,000
-calls to break even                                        4.2      62.5
-deep, summary call sent cold at 1x: event 180,250, break even after 13.4 calls
-deep event in dollars: $0.17; saved per later call: $0.0405
+saved on every later call                                6,750     1,500
+calls to break even                                        8.3     125.0
+deep, summary call sent cold at 1x: event 188,250, break even after 27.9 calls
+deep event in dollars: $0.11; saved per later call: $0.0135
 ten shallow compactions to the same 25,000: 1,321,875, 23.5 times one deep one
 ```
 
@@ -413,13 +413,13 @@ ten shallow compactions to the same 25,000: 1,321,875, 23.5 times one deep one
 
 ### How far these numbers reach
 
-**Both waiting times depend on a read price of 0.1.** On Claude Opus 5.6 and Sonnet 5.6 a cache read costs only 0.05 times the input price, and on a few models still less. The compaction costs the same number of token-equivalents, and each later call saves half as much. At 0.05, the compactions pay for themselves after 8.3 calls and 125. The cheaper the reads, the less a compaction earns.
+**Both waiting times depend on the read price.** Many older Claude models read at 0.1 times the input price. There, the same compactions pay for themselves twice as fast, after 4.2 calls and 62.5. On the few models that read at 0.025 times, they need twice as long as here. The cheaper the reads, the less a compaction earns.
 
-**Money is not the only reason.** You also compact to get room and a cleaner window, and this script puts no price on either.
+**So money is often the weaker reason.** You also compact to get room and a cleaner window, and this script puts no price on either.
 
 **The cost script is strict in one place and kind in another.** It stores the whole new prefix again, although the tools and the system prompt could keep an entry of their own, so a real bill can be a little lower. It also assumes that the old session is still in the cache, and that nothing new is added to the history.
 
-**The percentages in this post are upper limits.** Our other scripts count how much of a request is byte for byte the same as the call just before it. A provider may find less, because it stores an entry only where a breakpoint stands, and looks back at most 20 positions for one. It also has a minimum: the 773 tokens of tools and system prompt in our toy are too few for Sonnet 4.6, which caches nothing under 1,024.
+**The percentages in this post are upper limits.** Our other scripts count how much of a request is byte for byte the same as the call just before it. A provider may find less, because it stores an entry only where a breakpoint stands, and looks back at most 20 positions for one. It also stores nothing below a minimum, 512 tokens on Sonnet 5.6.
 
 ### Clearing has a bill too
 
@@ -438,8 +438,6 @@ The safe habit is to clear rarely and a lot at a time. This is the purpose of `c
 
 </details>
 
-[Post 23](hrn-023) adds up what a stable prefix saves over a whole run.
-
 ---
 
 ## 8. Prevention: keeping bytes out of the prefix
@@ -451,7 +449,7 @@ Clearing, compacting and resetting are **corrective**. They change a history tha
 - **Offloading at the tool boundary,** inside the tool wrapper. The log never enters the history. If the same function runs ten turns later, it is a clear, with the bill of a clear: 46% instead of 95% in Section 3.
 - **Progressive disclosure** ([post 07](hrn-007)), which loads the description of a tool only when a task needs it, whether the tool is your own or comes over the Model Context Protocol (MCP).
 
-The second one has a condition: *append* a new description, and never swap it into the tool block. That block stands at the very front, so a change there loses the stored version of everything behind it. Anthropic has a beta for appending, `inline-tools-2026-09-15`. It sends the new definition in a message and leaves the tool list as it was.
+The second one has a condition: *append* a new description, and never swap it into the tool block. Anthropic has a beta for appending, `inline-tools-2026-09-15`. It sends the new definition in a message and leaves the tool list as it was.
 
 ---
 
@@ -544,7 +542,7 @@ With the cut repaired, you let blend 79 finish. No call is open. The session hol
 <details>
 <summary>Check your answer</summary>
 
-**B.** Now the summary call reads 160,000 tokens at a tenth of the price. After lunch the cache is empty, and the same reading costs 144,000 token-equivalents more. The first call after lunch has to store its history again in any case, and 25,000 tokens are cheaper to store than 160,000. Plan C is the ten shallow compactions of Section 7.
+**B.** Now the summary call reads 160,000 tokens at a twentieth of the price. After lunch the cache is empty, and the same reading costs 152,000 token-equivalents more. The first call after lunch has to store its history again in any case, and 25,000 tokens are cheaper to store than 160,000. Plan C is the ten shallow compactions of Section 7.
 
 </details>
 

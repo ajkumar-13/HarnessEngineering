@@ -1,8 +1,9 @@
 """Offline demo of the tools package.
 
 It builds a registry with the bash tool and sends it three calls: a safe command,
-which runs in a real shell, a dangerous one, which the deny-list blocks, and a
+which runs in a real bash, a dangerous one, which the deny-list blocks, and a
 malformed one, which the schema check rejects. All three come back as text.
+On Windows, bash comes with Git for Windows; without it, the first call says so.
 There is no sandbox here.
 """
 from .bash_tool import make_bash_tool

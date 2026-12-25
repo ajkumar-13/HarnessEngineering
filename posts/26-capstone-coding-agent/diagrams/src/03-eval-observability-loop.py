@@ -54,16 +54,16 @@ off_res, off_cost, off_repeats = results[99]
 n_tasks = len(ab.mkspec().tasks)
 p = ab.sign_test(0, len(on_res.completed) - len(off_res.completed))
 assert (len(on_res.completed), len(off_res.completed), n_tasks) == (2, 2 - 2, 2)
-assert f"{on_cost.cost():.4f}" == f"{off_cost.cost():.4f}" == "0.0193" and f"{p:.2f}" == "0.50"
+assert f"{on_cost.cost():.4f}" == f"{off_cost.cost():.4f}" == "0.0124" and f"{p:.2f}" == "0.50"
 for phrase in ["localises a failure to attempt 1 of add, at evaluate, ok=False",
-               "here 2 of 2 resolved against 0 of 2 at the same 0.0193 dollars, p = 0.50, not callable"]:
+               "here 2 of 2 resolved against 0 of 2 at the same 0.0124 dollars, p = 0.50, not callable"]:
     assert phrase in BODY, phrase
 
 fig = Figure(
     "03-eval-observability-loop", "The model stays fixed; the harness changes",
     "Four cards in a clockwise cycle. The harness runs with the model held fixed and emits a trace. The trace "
     "localises the failure to attempt 1 of add, at evaluate, ok=False. An A/B with the model held fixed decides "
-    "whether a change helps: ratchet on 2 of 2 tasks resolved, ratchet off 0 of 2, both at 0.0193 dollars; a sign "
+    "whether a change helps: ratchet on 2 of 2 tasks resolved, ratchet off 0 of 2, both at 0.0124 dollars; a sign "
     "test gives p = 0.50, not callable on two tasks. The fix is kept: as a rule, which the project does, and as a "
     "task in a fixed set, which is left to you. An arrow returns to the run with the changed harness.",
     subtitle="Computed from spec_run.py and ab_demo.py on the demo's two-task spec.",

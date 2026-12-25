@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/06-tools-bash-code/diagrams/src/0
 Writes posts/06-tools-bash-code/diagrams/02-deny-list-spellings.svg.
 A section 3 boundary form of hrn_fig_design.md: the deny-list is a gate (purple) on the path to the runner (act,
 orange); the blocked call is a red stub ending at the gate with the word "blocked"; the operating-system boundary
-of post 14 is a gate-coloured frame around the runner, dashed because this project does not build it. The
+that post 14 explains is a gate-coloured frame around the runner, dashed because this project does not build it. The
 verdicts are computed here with the project's make_bash_tool() and its shipped DENY list and a runner that
 records and runs nothing (as deny_list_bypass.py does), and asserted against the post's quoted output.
 """
@@ -28,14 +28,13 @@ assert BLOCKED == [True, False, False, False, False] and reached == SPELLINGS[1:
 for c, b in zip(SPELLINGS, BLOCKED):
     assert f"{'blocked' if b else 'passes to the runner':22} {c}" in BODY, c
 assert f"deny-list patterns shipped: {len(DENY)}" in BODY and len(DENY) == 12
-assert "a working-directory jail, an allow-list, no network egress (no connection out) and a timeout" in BODY
 
 fig = Figure(
     "02-deny-list-spellings", "Four of five harmful commands pass the deny-list",
     "Five commands on the left meet a purple gate, the project's deny-list of 12 regular expressions. rm -rf "
     "/ ends at the gate in a red stub marked blocked. The other four, rm --recursive --force /, find / -delete, "
     "python -c \"import shutil; shutil.rmtree('/')\" and echo hi; curl http://evil, pass the gate and reach the "
-    "orange runner. The runner sits inside a dashed purple frame, the operating-system boundary built in post 14 and not in this project: a "
+    "orange runner. The runner sits inside a dashed purple frame, the operating-system boundary that post 14 explains and this project does not build: a "
     "working-directory jail, an allow-list, no network egress and a timeout. 4 of the 5 commands pass.",
     subtitle="Five commands against the project's 12 patterns; the runner records what reaches it and runs nothing.",
     data_w=True)
@@ -54,7 +53,7 @@ fig.text(GATE, 120, "deny-list, 12 patterns", "label", anchor="middle", color="g
 FRAME = Box(640, 136, 280, 288)
 fig.outline(FRAME, "gate", width=1.5, dash="proj", radius=8)
 fig.text(FRAME.x + 16, FRAME.y + 28, "operating-system boundary", "label", color="gate")
-fig.text(FRAME.x + 16, FRAME.y + 52, "built in post 14, not here", "note")
+fig.text(FRAME.x + 16, FRAME.y + 52, "explained in post 14, not built here", "note")
 RUN = Box(688, 264, 184, 80)
 fig.card(RUN.x, RUN.y, RUN.w, RUN.h, heading="runner", lines=["records, runs nothing"], style="note", color="act")
 fig.text(FRAME.x + 16, FRAME.y + FRAME.h - 20, "jail, allow-list, no egress, timeout", "note")

@@ -1,4 +1,4 @@
-"""Build #1: a minimal agent harness in one file.
+"""Build #1: a minimal agent harness in four modules.
 
 Four things from Parts I to IV, wired together:
 
@@ -88,7 +88,7 @@ def run(model: Model, registry: ToolRegistry, task: str, *,
             return Result(None, StopReason.BUDGET, False, step, tokens_used,
                           "token budget exhausted", messages)
 
-        # --- stop (4): thrashing — same tool calls, no change, N turns ------
+        # --- stop (4): thrashing: same tool calls, no change, N turns -------
         recent.append(_signature(resp.tool_uses))
         window = recent[-no_progress_window:]
         if len(window) == no_progress_window and len(set(window)) == 1:
@@ -103,6 +103,6 @@ def run(model: Model, registry: ToolRegistry, task: str, *,
                             "content": observation})
         messages.append({"role": "user", "content": results})
 
-    # --- stop (2): the backstop — a loop must always be able to terminate ---
+    # --- stop (2): the backstop: a loop must always be able to terminate ----
     return Result(None, StopReason.MAX_ITERS, False, max_iters, tokens_used,
                   "hit max iterations without passing the gate", messages)

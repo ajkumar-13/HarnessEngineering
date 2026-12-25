@@ -2,7 +2,9 @@
 
 The calculator walks the syntax tree of the expression instead of calling
 `eval`, because a tool is a place where things get executed. It accepts numbers
-and basic arithmetic. Sandboxing tools in general is a subject of its own.
+and basic arithmetic, and it refuses powers so large that the sum would never
+end: the loop's exits are checked between tool calls and cannot stop a tool.
+Sandboxing tools in general is a subject of its own.
 """
 from __future__ import annotations
 
@@ -11,9 +13,19 @@ import operator
 from dataclasses import dataclass, field
 from typing import Callable
 
+MAX_BITS = 10_000   # the largest power of whole numbers, about 3,000 digits
+
+
+def _power(base, exponent):
+    whole = isinstance(base, int) and isinstance(exponent, int)
+    if whole and abs(base) > 1 and base.bit_length() * exponent > MAX_BITS:
+        raise ValueError("power too large")
+    return base ** exponent
+
+
 _OPS = {
     ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
-    ast.Div: operator.truediv, ast.Mod: operator.mod, ast.Pow: operator.pow,
+    ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod, ast.Pow: _power,
     ast.USub: operator.neg, ast.UAdd: operator.pos,
 }
 
@@ -22,13 +34,13 @@ _OPS = {
 class Tool:
     name: str
     description: str
-    run: Callable[[dict], str]
+    run: Callable[[dict], str]   # returns text, which goes into the tool_result as it is
     input_schema: dict = field(default_factory=lambda: {
         "type": "object", "properties": {}, "additionalProperties": True})
 
 
 def _eval(node):
-    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):   # not True
         return node.value
     if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
         return _OPS[type(node.op)](_eval(node.left), _eval(node.right))
@@ -38,8 +50,8 @@ def _eval(node):
 
 
 def _calculator(args: dict) -> str:
-    expr = str(args.get("expression", ""))
     try:
+        expr = str(args.get("expression", "")).strip()
         return str(_eval(ast.parse(expr, mode="eval").body))
     except Exception as e:  # a tool returns errors as observations, it never raises
         return f"error: {e}"

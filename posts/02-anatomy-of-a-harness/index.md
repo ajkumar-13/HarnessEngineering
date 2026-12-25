@@ -252,10 +252,10 @@ Now we can do for the agent what the yard does for a caravan. Take the sentence 
 | "It tried the whole thing in one go and made a mess." | one-shotting | governs | 06 verification: separate planner, generator and evaluator | [post 12](hrn-012) |
 | "It has been going in circles for twenty minutes." | doom loop | core | 01 loop: the no-progress exit (4) | [post 03](hrn-003) |
 | "It keeps ignoring a convention the team agreed last week." | silent drift | feeds, then governs | 05 memory file, enforced by a 07 hook | [post 10](hrn-010) |
-| "It ran a force-push nobody asked for." | destructive action | governs | 07 deny-list hook, plus an 08 sandbox | [post 14](hrn-014) |
+| "It ran a force-push nobody asked for." | destructive action | governs | 07 deny-list hook, plus an 08 sandbox | [posts 13](hrn-013) and [14](hrn-014) |
 | "It failed, and nobody can say where." | none | governs | 11 observability | [post 21](hrn-021) |
 
-Two rows are easy to misread. "It wraps up early" sounds like a weak model, and it is often a crowded window: the same model was thorough an hour ago. The model matters too: Anthropic [reports](https://www.anthropic.com/engineering/harness-design-long-running-apps) that Claude Opus 4.5 largely stopped rushing to finish, so its harness could do without resets. In the last row, the complaint does not point to the part that failed. It points to the part that is missing.
+Two rows are easy to misread. "It wraps up early" sounds like a weak model, and it is often a crowded window: the same model was thorough an hour ago. In the last row, the complaint does not point to the part that failed. It points to the part that is missing.
 
 For everything that the table does not cover, ask what would have prevented the failure:
 

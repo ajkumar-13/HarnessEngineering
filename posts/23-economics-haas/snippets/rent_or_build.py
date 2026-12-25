@@ -32,7 +32,7 @@ def crossover(rented_per_run, own_per_run=0.0):
 
 
 def main():
-    token_bill = 0.3293   # the running example on a rolling breakpoint, from run_meter.py
+    token_bill = 0.1959   # the running example on a rolling breakpoint, from run_meter.py
     for label, seconds in (("36-second run", 36), ("eight-hour run", 8 * 3600)):
         s, r = session_metered(seconds), resource_metered(seconds)
         print(f"{label}: session-metered ${s:.4f}, resource-metered ${r:.4f}", end="")

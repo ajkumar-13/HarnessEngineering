@@ -2,13 +2,21 @@
 
 The runner is the function that starts the command. The deny-list is checked before
 it, so a command that matches a pattern is refused and never starts. The runner is
-passed in from outside, which lets the tests work without a real shell. This is a
-first filter and not a boundary: post 14 adds the sandbox. The output is not
+passed in from outside, which lets most tests work without a real shell. This is a
+first filter and not a boundary: post 14 explains the sandbox. The output is not
 shortened either, so a long log goes back to the model as it is.
 """
 from __future__ import annotations
 
+import contextlib
+import os
 import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 from typing import Callable
 
 from .registry import Tool
@@ -38,12 +46,63 @@ BASH_DESCRIPTION = (
 )
 
 
+def find_bash() -> str | None:
+    """The path of bash, or None. On Windows, it is the bash that comes with Git."""
+    if sys.platform != "win32":
+        return shutil.which("bash")
+    # A plain search could find System32's bash.exe, which starts a separate Linux.
+    git = shutil.which("git")
+    folders = list(Path(git).parents) if git else []
+    folders.append(Path(os.environ.get("ProgramFiles", "C:/Program Files")) / "Git")
+    for folder in folders:
+        if (folder / "bin" / "bash.exe").exists():
+            return str(folder / "bin" / "bash.exe")
+    return None
+
+
+def kill_tree(proc: subprocess.Popen) -> None:
+    """End the shell and the programs it started. Killing only the shell leaves them running.
+
+    On Windows, a program whose own parent has already ended is not found and goes on.
+    """
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+    else:
+        os.killpg(proc.pid, signal.SIGKILL)
+    proc.wait()
+
+
 def subprocess_runner(command: str, timeout: float) -> "tuple[str, int]":
-    import subprocess
-    proc = subprocess.run(command, shell=True, capture_output=True,
-                          text=True, timeout=timeout)
-    output = (proc.stdout or "") + (proc.stderr or "")
-    return output.strip(), proc.returncode
+    """Run the command in bash and return what it printed, with the exit status.
+
+    A program that the command leaves in the background (`server &`) goes on running
+    after the shell has ended.
+    """
+    bash = find_bash()
+    if bash is None:
+        raise RuntimeError("bash not found; on Windows, install Git for Windows")
+    # Output goes to a file, not a pipe: a pipe stays open as long as any program holds it.
+    out, path = tempfile.mkstemp()
+    try:
+        # The command travels in a variable, because Windows can change quotes, backslashes
+        # and line breaks in an argument. No stdin, so a command that asks does not wait.
+        proc = subprocess.Popen([bash, "-c", 'eval "$HARNESS_COMMAND"'],
+                                env={**os.environ, "HARNESS_COMMAND": command},
+                                stdin=subprocess.DEVNULL, stdout=out,
+                                stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            code = proc.wait(timeout)
+        except subprocess.TimeoutExpired:
+            kill_tree(proc)
+            raise TimeoutError(f"stopped after {timeout:g} seconds") from None
+        except BaseException:           # Ctrl-C must not leave the command running
+            kill_tree(proc)
+            raise
+        return Path(path).read_text(encoding="utf-8", errors="replace").rstrip(), code
+    finally:
+        os.close(out)
+        with contextlib.suppress(OSError):   # a background program may still hold the file
+            os.unlink(path)
 
 
 def make_bash_tool(runner: Runner = subprocess_runner, *, timeout: float = 10.0,

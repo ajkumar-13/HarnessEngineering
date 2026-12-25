@@ -45,9 +45,9 @@ A town wants a mural on the long wall behind the station: an orchard in spring, 
 
 It works better than you would expect. The sketch hangs in a glass case by the wall. Under it is a notebook, where yesterday's painter has written what is finished, what comes next, and that the green in the left bucket is the wrong green. The rest of the news is on the wall.
 
-A harness has the same problem when a job is bigger than one context window: a whole application, or a change through hundreds of files. One agent in one long session fills its window, and its work tends to get worse on the way (context rot, see [context failure modes](ctx-006) in *Context Engineering*). Some models also stop early because they believe that the window is nearly full (context anxiety, [post 05](hrn-005)). [Post 09](hrn-009) wipes the window when nothing else helps. Here we wipe it after *every* task, on purpose.
+A harness has the same problem when a job is bigger than one context window: a whole application, or a change through hundreds of files. One agent in one long session fills its window, and its work tends to get worse on the way (context rot, see [context failure modes](ctx-006) in *Context Engineering*). Some models also stop early because they believe that the window is nearly full (context anxiety, [post 05](hrn-005)). [Post 09](hrn-009) wipes the window when nothing else helps. Here we wipe it after *every* task.
 
-Will larger windows make this unnecessary? They help, but the jobs grow too. METR, a research organisation, measures how long a software task a model completes with 50% reliability, in hours that a human expert would need. In 2025 that length was doubling "approximately every seven months since 2019" ([Kwa et al.](https://arxiv.org/abs/2503.14499)). Its [latest estimate](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) (20 November 2026), on a different and harder set of tasks, is roughly 3.6 months, with a 95% interval from 2.1 to 4.9. This says nothing about windows. The conclusion is ours: people hand over bigger jobs as soon as agents can do them.
+Will larger windows make this unnecessary? They help, but the jobs grow too. METR, a research organisation, measures how long a software task a model completes with 50% reliability, in hours that a human expert would need. In 2025 that length was doubling "approximately every seven months since 2019" ([Kwa et al.](https://arxiv.org/abs/2503.14499)). Its [latest estimate](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) (20 November 2026), on its old tasks plus harder ones, is roughly 3.6 months, with a 95% interval from 2.1 to 4.9. The conclusion is ours: people hand over bigger jobs as soon as agents can do them.
 
 > **Good to know.** METR's tasks are "coherent, self-contained units of work" that cannot easily be split into independent pieces. A thousand separate one-hour problems count as a one-hour task, done a thousand times ([METR](https://metr.org/time-horizons/)). A Ralph loop needs the other kind of job, the one that you *can* cut into pieces.
 
@@ -132,35 +132,35 @@ Inside an iteration, the calls usually follow each other within seconds. The dan
 
 </details>
 
-[`reset_cost.py`](codebox) prices a prefix of 12,000 tokens over 50 iterations, both illustrative, with the prices of Claude Sonnet 4.6: 3 dollars per million input tokens, and 0.1 times that for a cache read ([Pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 24 December 2026).
+[`reset_cost.py`](codebox) prices a prefix of 12,000 tokens over 50 iterations, both illustrative, with the prices of Claude Sonnet 5.6: 2 dollars per million input tokens, and 0.05 times that for a cache read ([Pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 25 December 2026).
 
-![Two bar charts of the frozen prefix's cost over 50 iterations, computed. First calls only: no cache $1.80; five-minute tier, warm, $0.22; five-minute tier, cold after about eight minutes without a read, $2.25, in red; one-hour tier $0.25. With 20 calls inside each iteration: $36.00, $3.64, $5.67 and $3.67.](diagrams/03-reset-cost.svg)
+![Two bar charts of the frozen prefix's cost over 50 iterations, computed. First calls only: no cache $1.20; five-minute tier, warm, $0.09; five-minute tier, cold after about eight minutes without a read, $1.50, in red; one-hour tier $0.11. With 20 calls inside each iteration: $24.00, $1.23, $2.64 and $1.25.](diagrams/03-reset-cost.svg)
 
 *Left, the resets alone. Right, the same loop with 20 calls in each iteration.*
 
-The left side is the price of forgetting. Warm, it is one write and 49 reads, $0.22. Cold, it is fifty writes, $2.25, against $1.80 without a cache. The right side puts this into proportion. An iteration makes many calls, and all but the first find the prefix warm. The cold loop then costs $5.67 instead of $3.64, and it is still 84% cheaper than no cache.
+The left side is the price of forgetting. Warm, it is one write and 49 reads, $0.09. Cold, it is fifty writes, $1.50, against $1.20 without a cache. On the right, all but the first call of each iteration find the prefix warm. The cold loop costs $2.64, 89% less than no cache, but more than twice the $1.23 of a warm one. Reads are so cheap that the fifty writes are more than half of that bill.
 
 <details>
 <summary>Show the script's output</summary>
 
 ```text
-frozen prefix 12,000 tokens, 50 iterations, $3.00 per million input tokens (Claude Sonnet 4.6)
-one full read $0.0360; five-minute write $0.0450; one-hour write $0.0720; cache read $0.0036
+frozen prefix 12,000 tokens, 50 iterations, $2.00 per million input tokens (Claude Sonnet 5.6)
+one full read $0.0240; five-minute write $0.0300; one-hour write $0.0480; cache read $0.0012
 tier                re-entry gap      writes  reads  re-entry only   with 20 calls inside
-no cache configured any gap              n/a    n/a          $1.80                 $36.00
-five-minute tier    under 5 minutes        1     49          $0.22                  $3.64
-five-minute tier    about 8 minutes       50      0          $2.25                  $5.67
-one-hour tier       about 8 minutes        1     49          $0.25                  $3.67
+no cache configured any gap              n/a    n/a          $1.20                 $24.00
+five-minute tier    under 5 minutes        1     49          $0.09                  $1.23
+five-minute tier    about 8 minutes       50      0          $1.50                  $2.64
+one-hour tier       about 8 minutes        1     49          $0.11                  $1.25
 (writes and reads count the re-entry calls)
 re-entry only: a cold five-minute tier costs 25% more than no cache at all
-with 20 calls inside: cold re-entries cost 56% more than warm ones, and 84% less than no cache
+with 20 calls inside: cold re-entries cost 115% more than warm ones, and 89% less than no cache
 ```
 
-Reads are cheaper on newer models: 0.05 times the input price on Claude Opus 5.6 and Sonnet 5.6. The 25% stays the same there, because a cold first call reads nothing. A prefix also has a minimum length, 1,024 tokens on Sonnet 4.6 and 512 on the two newer ones. The toy of Section 3 would not be cached at all.
+A prefix also has a minimum length, 512 tokens on Sonnet 5.6. The toy of Section 3 would not be cached at all.
 
 </details>
 
-So **choose the lifetime from the longest gap between the starts of two calls,** and not from the length or the number of the iterations. If a gap is longer than five minutes, pay for the hour. Or keep the entry warm during the wait with a request that has `max_tokens: 0`. It reads the prefix, writes no answer, and has to be sent "at least every 5 minutes".
+So **choose the lifetime from the longest gap between the starts of two calls,** and not from the length of the iterations. If a gap is longer than five minutes, pay for the hour. Or keep the entry warm during the wait with a request that has `max_tokens: 0`. It reads the prefix, writes no answer, and has to be sent "at least every 5 minutes".
 
 > **Tip.** No error message tells you that the cache is cold. Look at the usage figures of the first call in each iteration. If they show cache writes where you expected reads, a gap is too long or something in the prefix has changed.
 

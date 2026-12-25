@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import Callable, List, Optional, Tuple
 
 
-@dataclass
+@dataclass(frozen=True)                 # frozen, because all hooks share the one ALLOW below
 class Decision:
     """The verdict of a pre-tool hook: allow the call, or block it with a reason."""
 
@@ -67,7 +67,7 @@ def post_edit_tests(
     """
 
     def hook(path: str, content: str) -> Optional[str]:
-        if not path.endswith(".py"):
+        if not str(path).lower().endswith(".py"):
             return None
         ok, report = run_tests()
         return None if ok else f"tests failed after editing {path}: {report}"
@@ -93,19 +93,26 @@ class HookRegistry:
     def check_tool(self, tool: str, args: str) -> Decision:
         """Ask the pre-tool hooks in order; the first block wins.
 
-        A hook that crashes is not caught here: its error goes to the caller.
+        Only a real True lets the call through. A hook that crashes is not caught here:
+        its error goes to the caller.
         """
         for hook in self.pre_tool:
             decision = hook(tool, args)
-            if not decision.allow:
-                return decision
+            if decision.allow is not True:
+                return block(decision.reason or "blocked: no reason given")
         return ALLOW
 
     def after_edit(self, path: str, content: str) -> List[str]:
-        """Run every post-edit hook and return all problems. An empty list means that there are none."""
+        """Run every post-edit hook and return all problems. An empty list means that there are none.
+
+        A hook that crashes becomes a problem on the list, so that the others are still heard.
+        """
         problems = []
         for hook in self.post_edit:
-            problem = hook(path, content)
+            try:
+                problem = hook(path, content)
+            except Exception as error:
+                problem = f"post-edit hook failed: {type(error).__name__}: {error}"
             if problem:
                 problems.append(problem)
         return problems

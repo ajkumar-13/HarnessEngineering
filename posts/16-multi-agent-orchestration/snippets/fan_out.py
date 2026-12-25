@@ -8,9 +8,9 @@ No model is called. The workers and the lead are plain code, so the answers are 
 ones. What is real is the text that each agent would be sent. It is counted with OpenAI's o200k_base encoding, because
 Claude's tokeniser is not public.
 
-Prices are those of Claude Sonnet 4.6 (Anthropic's pricing page, 24 December 2026): $3 per million input tokens and
-$15 per million output tokens. Writing to the prompt cache costs 1.25 times the input price, and reading from it 0.1
-times. Only the shared prefix is cached, which is the system prompt and the tool descriptions. The lead's first call
+Prices are those of Claude Sonnet 5.6 (Anthropic's pricing page, 25 December 2026): $2 per million input tokens and
+$10 per million output tokens. Writing to the prompt cache costs 1.25 times the input price, and reading from it 0.05
+times. The model's thinking, which is billed as output, is left out. Only the shared prefix is cached, which is the system prompt and the tool descriptions. The lead's first call
 stores it, and the later calls read it. That works because the workers start after the lead has answered: an entry can
 be read only once the first response has started.
 
@@ -26,9 +26,9 @@ from concurrent.futures import ThreadPoolExecutor
 import tiktoken
 
 ENC = tiktoken.get_encoding("o200k_base")
-RATE_IN, RATE_OUT = 3.00, 15.00            # dollars per million tokens, Claude Sonnet 4.6
-CACHE_WRITE, CACHE_READ = 1.25, 0.10       # multiples of the input rate, five-minute tier
-MIN_CACHEABLE = 1024                       # Sonnet 4.6: shorter prefixes are not cached at all
+RATE_IN, RATE_OUT = 2.00, 10.00            # dollars per million tokens, Claude Sonnet 5.6
+CACHE_WRITE, CACHE_READ = 1.25, 0.05       # multiples of the input rate, five-minute tier
+MIN_CACHEABLE = 512                        # Sonnet 5.6: shorter prefixes are not cached at all
 SCALE = 100                                # simulated seconds are slept at 1/100 scale
 PLAN_S, MERGE_S, RECONCILE_S = 5, 5, 15    # illustrative seconds for the lead's calls
 WORKER_S = [10, 10, 10, 90]                # illustrative seconds per worker; one slice is slow

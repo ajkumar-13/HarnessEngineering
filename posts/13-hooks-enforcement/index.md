@@ -47,7 +47,7 @@ The supermarket across the road has no sign. It has a coin lock on every trolley
 
 A rule in a prompt is the sign. "Never force-push to main." "Never commit a secret." The model can forget it, reason its way round it, or be talked out of it by a hostile text that arrived in a tool result ([post 07](hrn-007)). [Post 10](hrn-010) has the numbers on how often such lines are followed. A **hook** is the coin lock: **deterministic** code, meaning that the same input gets the same verdict, which the harness runs at a fixed point. It is component 07 of [post 02](hrn-002)'s map.
 
-Workplace safety has ranked its measures in this way for decades. The American institute NIOSH lists five kinds, from most to least effective: elimination, substitution, engineering controls, administrative controls, and protective equipment. The first three rank higher because they work "without significant human interaction". Administrative controls, such as training and job rotation, "require significant and ongoing effort by workers and their supervisors" ([Hierarchy of Controls](https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html), 15 May 2024). By analogy, a prompt rule is an administrative control and a hook an engineering control. The sandbox of [post 14](hrn-014) is closer to substitution.
+Workplace safety has ranked its measures in this way for decades. The American institute NIOSH lists five kinds, from most to least effective: elimination, substitution, engineering controls, administrative controls, and protective equipment. The first three rank higher because they work "without significant human interaction". Administrative controls, such as training and job rotation, "require significant and ongoing effort by workers and their supervisors" ([Hierarchy of Controls](https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html), updated 28 October 2026). By analogy, a prompt rule is an administrative control and a hook an engineering control. The sandbox of [post 14](hrn-014) is closer to substitution.
 
 ---
 
@@ -60,7 +60,7 @@ Addy Osmani names four places for a hook: "before a tool call, after a file edit
 - **Post-edit** can only *report*. It runs the type checker or the tests after a file has changed. The change is on the disk by then.
 - **Pre-commit** can **block** the commit. This is usually git's own hook, one layer below the agent. So it also runs when a person commits.
 
-Real products have more of them. Claude Code's ["Hooks reference"](https://code.claude.com/docs/en/hooks) lists 35 events, and 17 can block something (checked on 24 December 2026). "Post-edit" is not one of them by name. It is a `PostToolUse` hook with a **matcher**, a filter on the tool's name, set to `Edit|Write`. [The modern agentic workflow](ctx-026) in *Context Engineering* places six of the events on the loop.
+Real products have more of them. Claude Code's ["Hooks reference"](https://code.claude.com/docs/en/hooks) lists 35 events, and exit code 2 blocks something at 17 of them (checked on 25 December 2026). "Post-edit" is not one of them by name. It is a `PostToolUse` hook with a **matcher**, a filter on the tool's name, set to `Edit|Write`. [The modern agentic workflow](ctx-026) in *Context Engineering* places six of the events on the loop.
 
 > **Good to know.** In Claude Code, session start comes round more than once. The event also fires after compaction ([post 09](hrn-009)), when a summary may have swallowed your rules. A hook with the matcher `compact` puts them back.
 
@@ -78,7 +78,7 @@ DEFAULT_DENY: List[Tuple[str, str]] = [
 ]
 ```
 
-The first one looks for `rm -rf`, followed by the root folder, the home folder or a star.
+The first one blocks `rm -rf` on every absolute path, on `~` and on a star.
 
 > **Predict first.** Everything that the agent has made today is in a folder called `workspace`. It now sends `rm -rf workspace` through this hook. What happens?
 >
@@ -394,7 +394,7 @@ The repaired force-push pattern is `\bgit\s+push\b.*(--force(?![\w-])|\s-f\b)`. 
 
 ## 8. Make it run
 
-The project is one module, [`hooks.py`](codebox), with nine tests that run offline. Its demo lets `ls -la` through, blocks `rm -rf /` and `git push --force`, and reports a broken edit. The four scripts of this post are in the same panel: [`block_vs_report.py`](codebox), [`guard_failures.py`](codebox), [`override.py`](codebox) and [`near_miss.py`](codebox).
+The project is one module, [`hooks.py`](codebox), with thirteen offline tests. Its demo lets `ls -la` through, blocks `rm -rf /` and `git push --force`, and reports a broken edit. The four scripts are in the same panel.
 
 ## Case file: thirty-one people in a wet meadow
 
@@ -470,7 +470,7 @@ A last look at the traps, each of which you have now met:
 - Anthropic, ["Hooks reference"](https://code.claude.com/docs/en/hooks): all events, exit codes, JSON answers, timeouts and `onFailure`. Its ["permission modes"](https://code.claude.com/docs/en/permission-modes) page says which folders are protected in which mode.
 - OpenAI, ["Hooks"](https://learn.chatgpt.com/docs/hooks): the same idea in Codex, with a table of the tools that its hooks do not see.
 - Addy Osmani, ["Agent Harness Engineering"](https://addyosmani.com/blog/agent-harness-engineering/) (19 April 2026): hooks as the enforcement layer, and the ratchet.
-- NIOSH, ["Hierarchy of Controls"](https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html) (15 May 2024): why a measure that needs no cooperation ranks higher.
+- NIOSH, ["Hierarchy of Controls"](https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html) (15 May 2024, updated 28 October 2026): why a measure that needs no cooperation ranks higher.
 - Git, ["githooks"](https://git-scm.com/docs/githooks), ["git-commit"](https://git-scm.com/docs/git-commit) and ["git-push"](https://git-scm.com/docs/git-push): the hooks on your own computer, and `--no-verify`.
 - ai-boost, ["awesome-harness-engineering"](https://github.com/ai-boost/awesome-harness-engineering) (2026): a reading list with parts on permissions and on verification.
 - [The modern agentic workflow](ctx-026) in *Context Engineering*: hooks in daily work, with one that guards edits.

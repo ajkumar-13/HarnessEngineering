@@ -117,12 +117,12 @@
         "verifiable-increment"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "One task in a Ralph loop for a timetable app says: \"Build the search page: the text field, the filter, the sort order and the map.\" After the iteration, the field and the filter work and the map does not. The only check for the page says `fail`. How should this task have been cut, and what does each piece need?",
       "answer": {
         "model": "Into four tasks, one for each part of the page, each with a check of its own that can say yes or no.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|not sure)\\b)(?![\\s\\S]*\\b((?<!yes or )(?<!yes/)no|without|lacks?|skip\\w*|fewer|(none|not\\s+all|only\\s+(one|some))\\s+of\\s+(them|these|the\\s+\\w+)\\s+needs?|(needs?|do|does)\\s*(not|n't)(\\s+need)?|never\\s+needs?|need\\s+not\\s+have)\\s+(a\\s+|an\\s+|any\\s+|own\\s+|separate\\s+|its\\s+|the\\s+|more\\s+)*(checks?|tests?|gates?|verif\\w*)\\b(?!\\s+(covers|for\\s+the\\s+(whole|page))))(?![\\s\\S]*\\b(checks?|tests?)\\s+(for\\s+(each|every|all)(\\s+\\w+)?\\s+)?(are|is|would\\s+be)\\s+(not\\s+(needed|necessary)|unnecessary|optional|superfluous|pointless)\\b)(?![\\s\\S]*(\\b(not|never|no\\s+need\\s+to)|n't)\\s+(be\\s+|have\\s+been\\s+|to\\s+|need\\s+to\\s+be\\s+)*(split|cut|divided?|break|broken)\\b(?!\\s+(it\\s+)?(up\\s+)?(small|fine|far|enough)))(?![\\s\\S]*(?<!not )(?<!not a )(?<!not just )(?<!instead of )(?<!instead of a )(?<!than )(?<!than a )(?<!because )(?<!because a )(?<!since )(?<!since a )\\b(one|single|same|shared|common|joint|existing)\\s+(\\w+\\s+)?(check|test|gate)\\s+(for\\s+(all|the\\s+(\\w+\\s+)?page|everything|them|the\\s+(whole|entire|lot))|at\\s+the\\s+end|covers|when))(?![\\s\\S]*\\b(check\\w*|test\\w*|verif\\w*)\\s+(it\\s+|them\\s+|all\\s+|everything\\s+)*(together|at\\s+the\\s+(very\\s+)?end|once\\s+at)\\b)(?![\\s\\S]*\\b(two|2|three|3|five|5)\\s+(\\w+\\s+)?(tasks?|pieces?|parts?|iterations?|steps?)\\b)(?![\\s\\S]*\\b(as|into|in|remain|stay)\\s+(one|a\\s+single)\\s+(task|piece|step)\\b(?!\\s+(for|per)\\b))(?![\\s\\S]*\\b(larger|bigger|merge\\w*|combin\\w*|(keep|leave)\\s+(it|them)\\s+(together|as)|by\\s+file|split\\s+the\\s+(check|test))\\b)(?=[\\s\\S]*\\b(four|4|separate(ly)?|split|(cut|divided?|break|broken)\\s+(\\w+\\s+){0,3}(up|into|down)|small(er)?|individual(ly)?|own\\s+(task|iteration|step)|(task|iteration|step)\\s+of\\s+its\\s+own|one\\s+by\\s+one|(task|iteration|step|one|piece)\\s+(for\\s+each|for\\s+every|per))\\b)(?=[\\s\\S]*\\b(check\\w*|test\\w*|gates?|criteri\\w+|verif\\w+|pass(es)?\\s*(or|/)\\s*fails?|yes\\s+or\\s+no)\\b)[\\s\\S]+$"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|not sure)\\b)(?![\\s\\S]*\\b((?<!yes or )(?<!yes/)no|without|lacks?|skip\\w*|fewer|(none|not\\s+all|only\\s+(one|some))\\s+of\\s+(them|these|the\\s+\\w+)\\s+needs?|(needs?|do|does)\\s*(not|n['’]t)(\\s+need)?|never\\s+needs?|need\\s+not\\s+have)\\s+(a\\s+|an\\s+|any\\s+|own\\s+|separate\\s+|its\\s+|the\\s+|more\\s+)*(checks?|tests?|gates?|verif\\w*)\\b(?!\\s+(covers|for\\s+the\\s+(whole|page))))(?![\\s\\S]*\\b(checks?|tests?)\\s+(for\\s+(each|every|all)(\\s+\\w+)?\\s+)?(are|is|would\\s+be)\\s+(not\\s+(needed|necessary)|unnecessary|optional|superfluous|pointless)\\b)(?![\\s\\S]*(\\b(not|never|no\\s+need\\s+to)|n['’]t)\\s+(be\\s+|have\\s+been\\s+|to\\s+|need\\s+to\\s+be\\s+)*(split|cut|divided?|break|broken)\\b(?!\\s+(it\\s+)?(up\\s+)?(small|fine|far|enough)))(?![\\s\\S]*(?<!not )(?<!not a )(?<!not just )(?<!instead of )(?<!instead of a )(?<!than )(?<!than a )(?<!because )(?<!because a )(?<!since )(?<!since a )\\b(one|single|same|shared|common|joint|existing)\\s+(\\w+\\s+)?(check|test|gate)\\s+(for\\s+(all|the\\s+(\\w+\\s+)?page|everything|them|the\\s+(whole|entire|lot))|at\\s+the\\s+end|covers|when))(?![\\s\\S]*\\b(check\\w*|test\\w*|verif\\w*)\\s+(it\\s+|them\\s+|all\\s+|everything\\s+)*(together|at\\s+the\\s+(very\\s+)?end|once\\s+at)\\b)(?![\\s\\S]*\\b(two|2|three|3|five|5)\\s+(\\w+\\s+)?(tasks?|pieces?|parts?|iterations?|steps?)\\b)(?![\\s\\S]*\\b(as|into|in|remain|stay)\\s+(one|a\\s+single)\\s+(task|piece|step)\\b(?!\\s+(for|per)\\b))(?![\\s\\S]*\\b(larger|bigger|merge\\w*|combin\\w*|(keep|leave)\\s+(it|them)\\s+(together|as)|by\\s+file|split\\s+the\\s+(check|test))\\b)(?=[\\s\\S]*\\b(four|4|separate(ly)?|split|(cut|divided?|break|broken)\\s+(\\w+\\s+){0,3}(up|into|down)|small(er)?|individual(ly)?|own\\s+(task|iteration|step)|(task|iteration|step)\\s+of\\s+its\\s+own|one\\s+by\\s+one|(each|every|a|one)\\s+(\\w+\\s+){0,6}?(becomes?|be|is|gets?|as|into|in)\\s+(a\\s+|its\\s+|an\\s+)?(\\w+\\s+)?(task|iteration|step)|(task|iteration|step|one|piece)\\s+(for\\s+each|for\\s+every|per))\\b)(?=[\\s\\S]*\\b(check\\w*|test\\w*|gates?|criteri\\w+|verif\\w+|pass(es)?\\s*(or|/)\\s*fails?|yes\\s+or\\s+no)\\b)[\\s\\S]+$"
         ]
       },
       "explanation": "Four parts under one check give one answer, and `fail` does not say which part is missing. Cut it into one task for each part, each with a check of its own. Then each iteration ends with a clear yes or no and a commit that a person can review.",
@@ -146,18 +146,18 @@
         "cost"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
-      "prompt": "A Ralph loop's frozen prefix is 20,000 tokens and the loop runs 40 iterations. Input costs 3 dollars per million tokens; a five-minute cache write costs 1.25 times that and a cache read 0.1 times. Every re-entry starts within five minutes of the last read, so only the first iteration writes. Counting only the re-entry call of each iteration, what does the prefix cost over the run, in dollars?",
+      "updated": "2026-12-25",
+      "prompt": "A Ralph loop's frozen prefix is 20,000 tokens and the loop runs 40 iterations. Input costs 2 dollars per million tokens; a five-minute cache write costs 1.25 times that and a cache read 0.05 times. Every re-entry starts within five minutes of the last read, so only the first iteration writes. Counting only the re-entry call of each iteration, what does the prefix cost over the run, in dollars? Give three decimals.",
       "answer": {
-        "value": 0.309,
-        "tolerance": 0.004,
+        "value": 0.128,
+        "tolerance": 0.001,
         "unit": "dollars"
       },
-      "precision_note": "In dollars: $20{,}000 \\times 3 / 10^6 = 0.06$ for a full read; one write $0.06 \\times 1.25 = 0.075$; 39 reads $39 \\times 0.006 = 0.234$; total $0.309$, the arithmetic of reset_cost.py with these inputs. One write plus 40 reads ($0.315$) and no cache ($2.40$) fall outside the tolerance.",
-      "explanation": "One write and 39 reads: 0.075 + 39 × 0.006 = 0.309 dollars. The dearer write is paid once, and every later re-entry finds the prefix in the cache and reads it at a tenth of the price.",
+      "precision_note": "In dollars: $20{,}000 \\times 2 / 10^6 = 0.04$ for a full read; one write $0.04 \\times 1.25 = 0.05$; 39 reads $39 \\times 0.002 = 0.078$; total $0.128$, the arithmetic of reset_cost.py with these inputs. One write plus 40 reads ($0.130$) and no cache ($1.60$) fall outside the tolerance.",
+      "explanation": "One write and 39 reads: 0.05 + 39 × 0.002 = 0.128 dollars. The dearer write is paid once, and every later re-entry finds the prefix in the cache and reads it at a twentieth of the price.",
       "hints": [
         "Price one full read of the prefix first.",
-        "One iteration writes at 1.25 times; the other 39 read at 0.1 times."
+        "One iteration writes at 1.25 times; the other 39 read at 0.05 times."
       ]
     },
     {
@@ -175,26 +175,26 @@
         "cache-clock"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
-      "prompt": "The same loop (a 20,000-token frozen prefix, 40 iterations, 3 dollars per million input tokens) now runs an end-to-end gate of about eight minutes between iterations, so every re-entry finds the five-minute entry expired. Price the prefix over the run, counting only re-entry calls, on the five-minute tier (writes 1.25 times base) and on the one-hour tier (writes 2 times base, reads 0.1 times).",
+      "updated": "2026-12-25",
+      "prompt": "The same loop (a 20,000-token frozen prefix, 40 iterations, 2 dollars per million input tokens) now runs an end-to-end gate of about eight minutes between iterations, so every re-entry finds the five-minute entry expired. Price the prefix over the run, counting only re-entry calls, on the five-minute tier (writes 1.25 times base) and on the one-hour tier (writes 2 times base, reads 0.05 times). Give three decimals.",
       "answer": {
         "parts": [
           {
             "label": "five-minute tier",
-            "value": 3.0,
+            "value": 2.0,
             "tolerance": 0.01,
             "unit": "dollars"
           },
           {
             "label": "one-hour tier",
-            "value": 0.354,
-            "tolerance": 0.005,
+            "value": 0.158,
+            "tolerance": 0.001,
             "unit": "dollars"
           }
         ]
       },
-      "precision_note": "In dollars: full read $0.06$; five-minute write $0.075$, one-hour write $0.12$, read $0.006$. Five-minute, cold: $40 \\times 0.075 = 3.00$. One-hour: $0.12 + 39 \\times 0.006 = 0.354$; one write plus 40 reads ($0.36$) falls outside the tolerance. Computed as reset_cost.py computes its rows.",
-      "explanation": "On the five-minute tier, every re-entry writes the prefix again: 40 × 0.075 = 3.00 dollars. The one-hour entry survives the gaps of eight minutes. It is written once, at 2 times the price, and read 39 times: 0.12 + 39 × 0.006 = 0.354 dollars.",
+      "precision_note": "In dollars: full read $0.04$; five-minute write $0.05$, one-hour write $0.08$, read $0.002$. Five-minute, cold: $40 \\times 0.05 = 2.00$. One-hour: $0.08 + 39 \\times 0.002 = 0.158$; one write plus 40 reads ($0.160$) falls outside the tolerance. Computed as reset_cost.py computes its rows.",
+      "explanation": "On the five-minute tier, every re-entry writes the prefix again: 40 × 0.05 = 2.00 dollars. The one-hour entry survives the gaps of eight minutes. It is written once, at 2 times the price, and read 39 times: 0.08 + 39 × 0.002 = 0.158 dollars.",
       "hints": [
         "For each tier, decide how many of the 40 re-entries write and how many read.",
         "A one-hour write costs 2 times a full read of the prefix."
@@ -386,12 +386,12 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "Another team lets the *agent* run the checks and write `status.json`, to save time. Their driver only reads the file, and stops as soon as every bit is true. What can go wrong there that cannot go wrong in this way when the driver runs the checks?",
       "answer": {
         "model": "The agent can set a bit to true although the check fails or was never run, and the driver stops on the agent's word.",
         "accept": [
-          "^(?![\\s\\S]*\\b(not\\s+sure|nothing|no\\s+(problem|difference|harm|risk)|harmless|is\\s+fine|just\\s+as\\s+(safe|good)|truthful\\w*|honestly|overwrit\\w*|runs?\\s+longer|to\\s+the\\s+cap)\\b)(?![\\s\\S]*\\b(agent|model|it)\\s+(cannot|can't|can\\s+not|could\\s+not|couldn't|never|will\\s+not|won't|would\\s+not)\\s+(set|mark|write|claim|lie|cheat|fake|edit|touch|change|say|report|declare)\\w*\\b)(?![\\s\\S]*\\bdriver\\s+(can\\s+|could\\s+|may\\s+|might\\s+)?(marks?|sets?|writes?|flips?|lies?|cheats?)\\b)(?![\\s\\S]*\\bto\\s+false\\b)(?![\\s\\S]*\\b(when|if|once|after)\\s+(all\\s+|the\\s+|its\\s+|every\\s+)*(checks?|tests?)\\s+(has\\s+|have\\s+)?(really\\s+)?(pass|succeed)\\w*)[\\s\\S]*(\\b(agent|model|it)\\b[\\s\\S]{0,40}\\b(mark|sett?|writ|flip|claim|say|report|declar|put|tick|record|pretend|edit|chang)\\w*\\b[\\s\\S]{0,80}\\b(true|pass\\w*|done|finished|complete\\w*|success\\w*|green|works?|working|correct|ok|ready)\\b|\\b(agent|model|it)\\b[\\s\\S]{0,30}\\b(lies?|lying|cheat\\w*|fak\\w+|falsif\\w+|mislead\\w*|victory|overclaim\\w*)\\b|\\b(false|wrong|premature|fake)\\s+(completion|success|pass\\w*|done|true|claim|victory|bits?|report)\\b|\\b(victory\\s+(declaration|too\\s+early)|self-?\\s?report\\w*|own\\s+(home)?work|say-so)\\b|\\bdriver\\b[\\s\\S]{0,30}\\b(believ\\w*|trust\\w*|relies|rely\\w*|depends?|takes?|goes\\s+by|stops\\s+on)\\b[\\s\\S]{0,30}\\b(agent|model|file|word|claim|status|report|bits?)\\b|\\b(bits?|file|status(\\.json)?)\\b[\\s\\S]{0,40}\\b(true|pass\\w*|done|finished|complete\\w*|success\\w*|green|works?|working|correct|ok|ready)\\b[\\s\\S]{0,40}\\b(although|though|but|while|even|when|without)\\b[\\s\\S]{0,50}\\b(never|not|n't|fail\\w*|broken|untested|without|no|having)\\b|\\btrue\\b[\\s\\S]{0,25}\\b(although|though|but|while|even\\s+(if|though)|without)\\b[\\s\\S]{0,40}\\b(never|not|no|fail\\w*|broken|running|nothing|having)\\b)"
+          "^(?![\\s\\S]*\\b(not\\s+sure|nothing|no\\s+(problem|difference|harm|risk)|harmless|is\\s+fine|just\\s+as\\s+(safe|good)|truthful\\w*|honestly|overwrit\\w*|runs?\\s+longer|to\\s+the\\s+cap)\\b)(?![\\s\\S]*\\b(agent|model|it)\\s+(cannot|can['’]t|can\\s+not|could\\s+not|couldn['’]t|never|will\\s+not|won['’]t|would\\s+not)\\s+(set|mark|write|claim|lie|cheat|fake|edit|touch|change|say|report|declare)\\w*\\b)(?![\\s\\S]*\\bdriver\\s+(can\\s+|could\\s+|may\\s+|might\\s+)?(marks?|sets?|writes?|flips?|lies?|cheats?)\\b)(?![\\s\\S]*\\bto\\s+false\\b)(?![\\s\\S]*\\b(when|if|once|after)\\s+(all\\s+|the\\s+|its\\s+|every\\s+)*(checks?|tests?)\\s+(has\\s+|have\\s+)?(really\\s+)?(pass|succeed)\\w*)[\\s\\S]*(\\b(agent|model|it)\\b[\\s\\S]{0,40}\\b(mark|sett?|writ|flip|claim|say|report|declar|put|tick|record|pretend|edit|chang)\\w*\\b[\\s\\S]{0,80}\\b(true|pass\\w*|done|finished|complete\\w*|success\\w*|green|works?|working|correct|ok|ready)\\b|\\b(agent|model|it)\\b[\\s\\S]{0,30}\\b(lies?|lying|cheat\\w*|fak\\w+|falsif\\w+|mislead\\w*|victory|overclaim\\w*)\\b|\\b(false|wrong|premature|fake)\\s+(completion|success|pass\\w*|done|true|claim|victory|bits?|report)\\b|\\b(victory\\s+(declaration|too\\s+early)|self-?\\s?report\\w*|own\\s+(home)?work|say-so)\\b|\\b(agent|model)(['’]s)?\\s+(\\w+\\s+)?(word|claims?|opinion|judge?ment)\\b|\\bdriver\\b[\\s\\S]{0,30}\\b(believ\\w*|trust\\w*|relies|rely\\w*|depends?|takes?|goes\\s+by|stops\\s+on)\\b[\\s\\S]{0,30}\\b(agent|model|file|word|claim|status|report|bits?)\\b|\\b(bits?|file|status(\\.json)?)\\b[\\s\\S]{0,40}\\b(true|pass\\w*|done|finished|complete\\w*|success\\w*|green|works?|working|correct|ok|ready)\\b[\\s\\S]{0,40}\\b(although|though|but|while|even|when|without)\\b[\\s\\S]{0,50}\\b(never|not|n['’]t|fail\\w*|broken|untested|without|no|having)\\b|\\btrue\\b[\\s\\S]{0,25}\\b(although|though|but|while|even\\s+(if|though)|without)\\b[\\s\\S]{0,40}\\b(never|not|no|fail\\w*|broken|running|nothing|having)\\b)"
         ]
       },
       "explanation": "The bits are now the agent's own report. It can set a bit to true for something that fails or that it never tested, and the driver ends the run on its word. That is victory declaration with a file in between. If the driver runs the checks, a wrong bit is overwritten.",

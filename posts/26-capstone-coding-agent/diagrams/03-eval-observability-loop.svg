@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-eval-observability-loop-title" aria-describedby="hrn-03-eval-observability-loop-desc">
 <title id="hrn-03-eval-observability-loop-title">The model stays fixed; the harness changes</title>
-<desc id="hrn-03-eval-observability-loop-desc">Four cards in a clockwise cycle. The harness runs with the model held fixed and emits a trace. The trace localises the failure to attempt 1 of add, at evaluate, ok=False. An A/B with the model held fixed decides whether a change helps: ratchet on 2 of 2 tasks resolved, ratchet off 0 of 2, both at 0.0193 dollars; a sign test gives p = 0.50, not callable on two tasks. The fix is kept: as a rule, which the project does, and as a task in a fixed set, which is left to you. An arrow returns to the run with the changed harness.</desc>
+<desc id="hrn-03-eval-observability-loop-desc">Four cards in a clockwise cycle. The harness runs with the model held fixed and emits a trace. The trace localises the failure to attempt 1 of add, at evaluate, ok=False. An A/B with the model held fixed decides whether a change helps: ratchet on 2 of 2 tasks resolved, ratchet off 0 of 2, both at 0.0124 dollars; a sign test gives p = 0.50, not callable on two tasks. The fix is kept: as a rule, which the project does, and as a task in a fixed set, which is left to you. An arrow returns to the run with the changed harness.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -150,7 +150,7 @@
 <rect x="520" y="336" width="400" height="112" rx="8" class="f-purple-soft"/>
 <rect x="520" y="336" width="400" height="112" rx="8" class="w1 nofill s-purple-line" data-fit="skip"/>
 <text x="536" y="368" class="t-head" data-w="115">3. A/B: decide</text>
-<text x="536" y="400" class="t-label" data-w="276">ratchet on 2 of 2, off 0 of 2, $0.0193 each</text>
+<text x="536" y="400" class="t-label" data-w="276">ratchet on 2 of 2, off 0 of 2, $0.0124 each</text>
 <text x="536" y="424" class="t-label" data-w="214">p = 0.50: not callable on 2 tasks</text>
 <rect x="40" y="336" width="400" height="112" rx="8" class="f-green-soft"/>
 <rect x="40" y="336" width="400" height="112" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>

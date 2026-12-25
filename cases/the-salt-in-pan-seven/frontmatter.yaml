@@ -1,0 +1,15 @@
+id: hrn-c01
+slug: the-salt-in-pan-seven
+title: "Case: the salt in pan seven"
+summary: "A crust of salt disappears overnight from a pan by the sea, and the log of the agent that looks after the gates says that all went well. You follow one evening minute by minute, and decide how a gate is closed from now on."
+date: 2026-12-25
+updated: 2026-12-25
+status: complete
+kind: case
+part: "Part I - Foundations"
+after_post: hrn-005
+level: intermediate
+reading_time: 9
+tags: [agent-loop, stop-conditions, failure-modes, tools, debugging, mystery-case]
+hero: diagrams/01-the-pan-and-its-gate.svg
+prerequisites: [hrn-001, hrn-002, hrn-003, hrn-004, hrn-005]

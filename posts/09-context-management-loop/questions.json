@@ -167,18 +167,18 @@
         "break-even"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "A session holds 160,000 tokens. A compaction brings it to 40,000, with a brief of 5,000 output tokens. Use the prices of Claude Sonnet 4.6, relative to normal input: output 5×, writing to the five-minute cache 1.25×, reading from it 0.1×. The summary call reads the 160,000 tokens from the cache and writes the brief. The first call after it writes the new prefix instead of reading the old one. Every later call reads the shorter prefix. After how many later calls has the compaction paid for itself? Give one decimal place.",
+      "updated": "2026-12-25",
+      "prompt": "A session holds 160,000 tokens. A compaction brings it to 40,000, with a brief of 5,000 output tokens. Use the prices of Claude Sonnet 5.6, relative to normal input: output 5×, writing to the five-minute cache 1.25×, reading from it 0.05×. The summary call reads the 160,000 tokens from the cache and writes the brief. The first call after it writes the new prefix instead of reading the old one. Every later call reads the shorter prefix. After how many later calls has the compaction paid for itself? Give one decimal place.",
       "answer": {
-        "value": 6.25,
+        "value": 12.5,
         "tolerance": 0.06,
         "unit": "calls"
       },
-      "precision_note": "The compaction: $16{,}000 + 5 \\times 5{,}000 + (1.25 \\times 40{,}000 - 16{,}000) = 16{,}000 + 25{,}000 + 34{,}000 = 75{,}000$ token-equivalents. Saved per later call: $0.1 \\times 120{,}000 = 12{,}000$. So $75{,}000 / 12{,}000 = 6.25$. Leaving out the brief gives 4.17, and leaving out the read that the first call no longer makes gives 7.58. Both are outside the tolerance.",
-      "explanation": "Add the summary call to the extra price of the first call after it. Then divide by what each later call saves, which is the reading price of the 120,000 tokens that are gone. At a lower reading price, as on Claude Sonnet 5.6, the same compaction would need more calls.",
+      "precision_note": "The compaction: $8{,}000 + 25{,}000 + (50{,}000 - 8{,}000) = 75{,}000$ token-equivalents. Saved per later call: $0.05 \\times 120{,}000 = 6{,}000$. So 12.5 calls. Leaving out the brief gives 8.3, and leaving out the read that the first call no longer makes gives 13.8. Both fall outside the tolerance.",
+      "explanation": "Add the summary call to the extra price of the first call after it. Then divide by what each later call saves, which is the reading price of the 120,000 tokens that are gone. At a reading price of 0.1×, as on many older models, half as many calls would do.",
       "hints": [
         "Split the cost in two: the summary call (a read and an output), and the first call after it (a write instead of a read).",
-        "Each later call saves 0.1× of the tokens that were removed."
+        "Each later call saves 0.05× of the tokens that were removed."
       ]
     },
     {
@@ -287,12 +287,12 @@
         "render-order"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A harness marks two cache breakpoints: one at the end of its system prompt, and one at the last message. On the same call it compacts the history and also puts a new tool at the top of its tool list. Which part of this request can still be read from the prompt cache?",
       "answer": {
         "model": "Nothing. The tools come first, so both stored entries contain the old tool list.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(except|but|besides|apart\\s+from|other\\s+than|beyond|only)\\b)(?![\\s\\S]*\\bnothing\\s+(else|(is|was|gets|has\\s+to\\s+be|needs\\s+to\\s+be|will\\s+be)\\s+(\\w+\\s+)?(lost|invalidated|rewritten|re-?written|missed|changed|stored|written|broken)|changes|breaks)\\b)(?![\\s\\S]*\\b(not|isn'?t)\\s+(nothing|none|zero)\\b)(?![\\s\\S]*\\bjust\\s+the\\b)(?![\\s\\S]*\\b(system\\s+prompt|tools?)\\b[^.]{0,30}\\bstill\\b)(?![\\s\\S]*\\b(nothing|none)\\s+(of|from|in)\\s+the\\s+(history|messages?|conversation)\\b(?![\\s\\S]*\\b(n?or|none\\s+of)\\s+(the\\s+)?system\\b))(?=[\\s\\S]*(\\b(nothing|none|zero|nil)\\b|\\bno\\s+(cache\\s+)?(hits?|reads?|reuse)\\b|\\bneither\\s+(the\\s+)?(system|messages?|history|entry|of)\\b|\\bno\\s+(part|parts|tokens?|segment|block)\\b|\\bnot\\s+(a\\s+single|one|any)\\s+(part|token|block|segment)\\b|^\\s*0\\s*(%|tokens?|percent)?\\W*$))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(except|but|besides|apart\\s+from|other\\s+than|beyond|only)\\b)(?![\\s\\S]*\\bnothing\\s+(else|(is|was|gets|has\\s+to\\s+be|needs\\s+to\\s+be|will\\s+be)\\s+(\\w+\\s+)?(lost|invalidated|rewritten|re-?written|missed|changed|stored|written|broken)|changes|breaks)\\b)(?![\\s\\S]*\\b(not|isn['\\u2019]?t)\\s+(nothing|none|zero)\\b)(?![\\s\\S]*\\bjust\\s+the\\b)(?![\\s\\S]*\\b(system\\s+prompt|tools?)\\b[^.]{0,30}\\bstill\\b)(?![\\s\\S]*\\b(nothing|none)\\s+(of|from|in)\\s+the\\s+(history|messages?|conversation)\\b(?![\\s\\S]*\\b(n?or|none\\s+of)\\s+(the\\s+)?system\\b))(?=[\\s\\S]*(\\b(nothing|none|zero|nil)\\b|\\bno\\s+(cache\\s+)?(hits?|reads?|reuse)\\b|\\bneither\\s+(the\\s+)?(system|messages?|history|entry|of)\\b|\\bno\\s+(part|parts|tokens?|segment|block)\\b|\\bnot\\s+(a\\s+single|one|any)\\s+(part|token|block|segment)\\b|^\\s*0\\s*(%|tokens?|percent)?\\W*$))[\\s\\S]*\\S"
         ]
       },
       "explanation": "The request is ordered tools, then system prompt, then messages. A compaction alone would leave the entry that ends at the system prompt valid. The new tool stands in front of that breakpoint, so this entry no longer matches either.",
@@ -317,36 +317,36 @@
         "deep-vs-shallow"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "With a brief of 5,000 tokens, compacting a session from 160,000 to 130,000 tokens needs 62.5 later calls to pay for itself. A team halves the brief to 2,500 tokens. The session still ends at 130,000 tokens, and the prices are those of Claude Sonnet 4.6 (output 5×, cache write 1.25×, cache read 0.1×). What happens to the 62.5?",
+      "updated": "2026-12-25",
+      "prompt": "With a brief of 5,000 tokens, compacting a session from 160,000 to 130,000 tokens needs 125 later calls to pay for itself. A team halves the brief to 2,500 tokens. The session still ends at 130,000 tokens, and the prices are those of Claude Sonnet 5.6 (output 5×, cache write 1.25×, cache read 0.05×). What happens to the 125?",
       "select": "single",
       "options": [
         {
           "key": "a",
-          "text": "It falls to about 58, because most of the bill is storing the 130,000 tokens that stay.",
+          "text": "It falls to about 117, because most of the bill is storing the 130,000 tokens that stay.",
           "correct": true,
           "feedback": "Correct. The brief costs 12,500 token-equivalents less, and the whole bill falls only from 187,500 to 175,000."
         },
         {
           "key": "b",
-          "text": "It falls to about 31, because the brief is half as long.",
+          "text": "It falls to about 62, because the brief is half as long.",
           "correct": false,
           "feedback": "Only the output halves, from 25,000 to 12,500. The cost of storing the surviving 130,000 tokens is the same as before."
         },
         {
           "key": "c",
-          "text": "It stays at 62.5, because the length of the brief does not count.",
+          "text": "It stays at 125, because the length of the brief does not count.",
           "correct": false,
           "feedback": "The brief is output, at five times the input price. It counts, and it is a small part of this bill."
         },
         {
           "key": "d",
-          "text": "It falls to about 4, because the compaction is now a deep one.",
+          "text": "It falls to about 8, because the compaction is now a deep one.",
           "correct": false,
           "feedback": "Deep and shallow describe how far the session shrinks. It still ends at 130,000 tokens, so this is as shallow as before."
         }
       ],
-      "explanation": "The bill was 25,000 for the brief and 162,500 for storing the new prefix; the read in the summary call and the read that the first call no longer makes cancel out. With half the brief it is 175,000. Each later call still saves 3,000, so it takes 58.3 calls. To make a compaction pay, shrink what stays.",
+      "explanation": "The bill was 25,000 for the brief and 162,500 for storing the new prefix; the read in the summary call and the read that the first call no longer makes cancel out. With half the brief it is 175,000. Each later call still saves 1,500, so it takes 116.7 calls. To make a compaction pay, shrink what stays.",
       "hints": [
         "Write the bill as two parts: the brief, and storing what stays.",
         "The saving per later call does not change."

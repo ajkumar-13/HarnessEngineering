@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-append-vs-swap-title" aria-describedby="hrn-02-append-vs-swap-desc">
 <title id="hrn-02-append-vs-swap-title">Swapping the tool block loses the cached front</title>
-<desc id="hrn-02-append-vs-swap-desc">A line chart of tokens reused from the prompt cache on each of six turns, for the same run built three ways. Eager loading, all 13 skill schemas in the tool block, reuses 0, then 1,427, 1,454, 1,480, 1,504 and 1,528, and is billed 2,681 token-equivalents. Swap, which rebuilds the tool block, reuses nothing on turns 1 to 5 and 506 on turn 6, billed 3,397. Append reuses 0, 405, 667, 693, 861 and 885, billed 1,489. Cache reads count 0.1 and writes 1.25 of the base rate, and a request may reuse only the one before it. Illustrative counts.</desc>
+<desc id="hrn-02-append-vs-swap-desc">A line chart of tokens reused from the prompt cache on each of six turns, for the same run built three ways. Eager loading, all 13 skill schemas in the tool block, reuses 0, then 1,427, 1,454, 1,480, 1,504 and 1,528, and is billed 2,311 token-equivalents. Swap, which rebuilds the tool block, reuses nothing on turns 1 to 5 and 506 on turn 6, billed 3,372. Append reuses 0, 405, 667, 693, 861 and 885, billed 1,313. Cache reads count 0.05 and writes 1.25 of the base rate, and a request may reuse only the one before it. Illustrative counts.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -178,14 +178,14 @@
 <path d="M610.8,424.4 H618 V431.6 H610.8 Z" class="f-red s-surface w1"/>
 <path d="M740.4,329.52 H747.6 V336.73 H740.4 Z" class="f-red s-surface w1"/>
 </g>
-<text x="756" y="146.5" class="t-note f-ink" data-w="124">eager: billed 2,681</text>
-<text x="756" y="267.06" class="t-note f-green-ink" data-w="136">append: billed 1,489</text>
-<text x="756" y="338.12" class="t-note f-red-ink" data-w="120">swap: billed 3,397</text>
+<text x="756" y="146.5" class="t-note f-ink" data-w="124">eager: billed 2,311</text>
+<text x="756" y="267.06" class="t-note f-green-ink" data-w="136">append: billed 1,313</text>
+<text x="756" y="338.12" class="t-note f-red-ink" data-w="120">swap: billed 3,372</text>
 </g>
 <text x="96" y="116" class="t-note" data-w="199">tokens reused from the cache</text>
 <text x="420" y="472" text-anchor="middle" class="t-note" data-w="27">turn</text>
 <g data-grid="skip">
 <text x="420" y="414" text-anchor="middle" class="t-label f-red-ink" data-w="236">tool block changed: nothing reused</text>
 </g>
-<text x="40" y="504" class="t-note" data-w="667">Billed in token-equivalents. Swap sends the fewest tokens and pays 2.28 times as much as append.</text>
+<text x="40" y="504" class="t-note" data-w="667">Billed in token-equivalents. Swap sends the fewest tokens and pays 2.57 times as much as append.</text>
 </svg>

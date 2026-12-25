@@ -1,9 +1,9 @@
 """What a compaction costs with a prompt cache: a deep one against a shallow one (Section 7).
 
 Costs are in token-equivalents: one is the price of a normal input token. The prices are those of Claude
-Sonnet 4.6 on Anthropic's pricing page (checked on 23 December 2026), in dollars per million tokens:
-input 3, output 15 (5x), writing to the five-minute cache 3.75 (1.25x), reading from it 0.30 (0.1x).
-Other models read at 0.05x or less, and then both compactions need more calls to pay for themselves.
+Sonnet 5.6 on Anthropic's pricing page (checked on 25 December 2026), in dollars per million tokens:
+input 2, output 10 (5x), writing to the five-minute cache 2.50 (1.25x), reading from it 0.10 (0.05x).
+On a model that reads at 0.1x, both compactions pay for themselves in half as many calls.
 The session sizes and the length of the summary are illustrative.
 
   Without a compaction, every later call reads the whole 160,000 tokens from the cache.
@@ -17,7 +17,7 @@ In the output, compare the two columns. The line that differs most is the first 
 """
 import math
 
-INPUT, OUTPUT, WRITE, READ = 3.00, 15.00, 3.75, 0.30            # dollars per million tokens
+INPUT, OUTPUT, WRITE, READ = 2.00, 10.00, 2.50, 0.10            # dollars per million tokens
 OUT_X, WRITE_X, READ_X = OUTPUT / INPUT, WRITE / INPUT, READ / INPUT
 BEFORE, SUMMARY = 160_000, 5_000                                 # the session, and the brief a model writes
 
@@ -57,9 +57,9 @@ if __name__ == "__main__":
     print(f"multipliers: output {OUT_X:g}x, cache write {WRITE_X:g}x, cache read {READ_X:g}x of base input")
     print(f"{'line item':<52}{'deep':>10}{'shallow':>10}")
     print(f"{'session after the compaction (tokens)':<52}{rows['deep']['after']:>10,}{rows['shallow']['after']:>10,}")
-    for key, label in (("read", "summary call: cached prefix read warm at 0.1x"),
+    for key, label in (("read", "summary call: cached prefix read warm at 0.05x"),
                        ("output", f"summary call: {SUMMARY:,} output tokens at {OUT_X:g}x"),
-                       ("premium", "first call after: write at 1.25x less read at 0.1x"),
+                       ("premium", "first call after: write at 1.25x less read at 0.05x"),
                        ("total", "the compaction event"), ("saved", "saved on every later call")):
         print(f"{label:<52}{rows['deep'][key]:>10,.0f}{rows['shallow'][key]:>10,.0f}")
     print(f"{'calls to break even':<52}{rows['deep']['calls']:>10.1f}{rows['shallow']['calls']:>10.1f}")
@@ -69,4 +69,4 @@ if __name__ == "__main__":
           f"saved per later call: ${rows['deep']['saved'] * INPUT / 1e6:.4f}")
     ten = ten_steps()
     print(f"ten shallow compactions to the same 25,000: {ten:,.0f}, {ten / rows['deep']['total']:.1f} times one deep one")
-    assert math.isclose(rows["deep"]["calls"], 56_250 / 13_500) and math.isclose(rows["shallow"]["calls"], 187_500 / 3_000)
+    assert math.isclose(rows["deep"]["calls"], 56_250 / 6_750) and math.isclose(rows["shallow"]["calls"], 187_500 / 1_500)

@@ -130,12 +130,12 @@
         "context-management"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "Name component 04 of the map. It keeps the window of a long-running loop useful as it fills up.",
       "answer": {
         "model": "Context management.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\bnot\\s+(called\\s+|named\\s+)?context\\s+management)(?![\\s\\S]*\\b(tools?|state|memory|loop|verification|hooks|permissions)\\s*(,|/|\\bor\\b|\\band\\b)\\s*context)(?![\\s\\S]*\\bcontext(-|\\s+)(window\\s+)?management\\s*(,|/|\\bor\\b|\\band\\b)\\s*(tools?|state|memory|loop|verification|hooks|permissions)\\b)[\\s\\S]*\\bcontext(-|\\s+)(window\\s+)?management\\b"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*(?:\\b(?:not|never|no)|n['’]t)\\s+(?:called\\s+|named\\s+)?(?:the\\s+)?(?:context(?:-|\\s+)(?:window\\s+)?manag(?:ement|ing|er)|manag(?:e|es|ing|ement\\s+of)\\s+(?:the\\s+|its\\s+|your\\s+)?(?:model['’]s\\s+)?context))(?![\\s\\S]*(?<!not )(?<!not the )\\b(?:tools?|state|memory|loop|verification|hooks|permissions|orchestration|observability)\\s*(?:,|/|\\bor\\b|\\band\\b)\\s*(?:the\\s+)?(?:context|manag))(?![\\s\\S]*\\b(?:context(?:-|\\s+)(?:window\\s+)?manag(?:ement|ing|er)|manag(?:e|es|ing|ement\\s+of)\\s+(?:the\\s+|its\\s+|your\\s+)?(?:model['’]s\\s+)?context)\\b(?:\\s+window)?\\s*(?:,|/|\\bor\\b|\\band\\b)\\s*(?:the\\s+)?(?:tools?|state|memory|loop|verification|hooks|permissions|orchestration|observability)\\b)[\\s\\S]*\\b(?:context(?:-|\\s+)(?:window\\s+)?manag(?:ement|ing|er)|manag(?:e|es|ing|ement\\s+of)\\s+(?:the\\s+|its\\s+|your\\s+)?(?:model['’]s\\s+)?context)\\b"
         ]
       },
       "explanation": "Component 04 is context management, one of the four that feed the model. It works against context rot while the agent runs: it offloads, clears, compacts and resets. Post 09 explains it.",
@@ -286,7 +286,7 @@
         "failure-modes"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "Match each complaint to the component that you should change first. Two components on the right fit none of the complaints.",
       "answer": {
         "a": "a",
@@ -298,11 +298,11 @@
       "left": [
         {
           "key": "a",
-          "text": "\"It said it was done, and it wasn't.\""
+          "text": "\"The report says that all invoices are booked. Nine are still open.\""
         },
         {
           "key": "b",
-          "text": "\"It has been going in circles for twenty minutes.\""
+          "text": "\"It has asked the same server the same thing since lunch.\""
         },
         {
           "key": "c",
@@ -310,11 +310,11 @@
         },
         {
           "key": "d",
-          "text": "\"It ran a force-push nobody asked for.\""
+          "text": "\"It dropped a database table while tidying up.\""
         },
         {
           "key": "e",
-          "text": "\"It failed, and nobody can say where.\""
+          "text": "\"The run broke off, and we have no record of what it did.\""
         }
       ],
       "right": [
@@ -368,8 +368,8 @@
         "silent-drift"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
-      "prompt": "\"It keeps ignoring a convention the team agreed last week.\" Which change does the map suggest?",
+      "updated": "2026-12-25",
+      "prompt": "\"We decided on Monday to write dates day first. It still puts the month first.\" Which change does the map suggest?",
       "select": "single",
       "options": [
         {
@@ -417,12 +417,12 @@
         "custom"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "An SDK ships a hook system, a permission model and tool dispatch. That is the mechanism. In a word or a short phrase, what do you still have to supply for each of the three?",
       "answer": {
         "model": "The policy: the hooks themselves, the permission rules and the tools.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(nothing|no polic(y|ies)|none)\\b)(?![\\s\\S]*\\b(sdk|vendor|harness)\\s+(supplies|ships|writes|provides|gives)\\s+(the\\s+)?(polic|rules|hooks|tools))(?![\\s\\S]*\\bteam\\s+(supplies|writes|provides|adds)\\s+(only\\s+)?(the\\s+)?(mechanism|machinery))[\\s\\S]*\\b(polic(y|ies)|rules?|the (actual\\s+)?hooks|its own hooks|own tools)\\b"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:nothing|no\\s+polic(?:y|ies)|none)\\b)(?![\\s\\S]*(?:\\b(?:not|never|without)|n['’]t)\\s+(?:write\\s+|supply\\s+|need\\s+)?(?:the\\s+|an?\\s+|any\\s+|my\\s+|your\\s+)?(?:polic(?:y|ies)|rules?|the\\s+(?:actual\\s+)?hooks|(?:its|my|your|our)\\s+own\\s+(?:hooks|tools)|own\\s+tools)\\b)(?![\\s\\S]*\\bmechanisms?\\s*(?:,|/|\\band\\b|\\bor\\b|\\brather\\s+than\\b|\\binstead\\s+of\\b)\\s*(?:the\\s+)?polic)(?![\\s\\S]*\\bpolic(?:y|ies)\\s*(?:/|\\band\\b|\\bor\\b)\\s*(?:the\\s+)?mechanism)(?![\\s\\S]*\\b(?:sdk|vendor|harness)\\s+(?:supplies|ships|writes|provides|gives)\\s+(?:the\\s+)?(?:polic|rules|hooks|tools))(?![\\s\\S]*\\bteam\\s+(?:supplies|writes|provides|adds)\\s+(?:only\\s+)?(?:the\\s+)?(?:mechanism|machinery))[\\s\\S]*\\b(?:polic(?:y|ies)|rules?|the\\s+(?:actual\\s+)?hooks|(?:its|my|your|our)\\s+own\\s+(?:hooks|tools)|own\\s+tools)\\b"
         ]
       },
       "explanation": "You inherit the mechanism, and the policy is yours. The SDK gives you a hook system, and you write the hooks. It gives you a permission model, and you write the rules. It gives you tool dispatch, and you write the tools.",

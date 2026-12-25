@@ -75,16 +75,23 @@ class ScriptedModel:
         return resp
 
 
+# The stop reasons of a complete response. Any other value means cut off, refused or paused.
+COMPLETE = {"end_turn", "stop_sequence", "tool_use"}
+
+
 @dataclass
 class AnthropicModel:
     """Real adapter over the Anthropic Messages API.
 
-    It needs the `anthropic` package and an API key, and the offline tests do not
-    cover it. The message format the loop maintains is already
+    It needs the `anthropic` package and an API key. The offline tests put a fake
+    client in its place. The message format the loop maintains is already
     Anthropic-native, so this simply forwards it.
+
+    An incomplete response raises an error, which ends the run. A production loop
+    would act on each `stop_reason` instead, for example continue a paused turn.
     """
-    model: str = "claude-sonnet-5"
-    max_tokens: int = 1024
+    model: str = "claude-sonnet-5-6"
+    max_tokens: int = 16_000   # thinking counts towards it, so leave room for the answer
     _client: object = None
 
     def respond(self, system, messages, tools) -> ModelResponse:
@@ -100,6 +107,9 @@ class AnthropicModel:
         if api_tools:
             kwargs["tools"] = api_tools
         resp = self._client.messages.create(**kwargs)
+        # The loop takes "no tool call" for an answer, and half a sentence has no tool call either.
+        if resp.stop_reason not in COMPLETE:
+            raise RuntimeError(f"incomplete response: stop_reason is {resp.stop_reason!r}")
         blocks = [b.model_dump() for b in resp.content]
         tool_uses = [ToolUse(b["id"], b["name"], b["input"])
                      for b in blocks if b.get("type") == "tool_use"]

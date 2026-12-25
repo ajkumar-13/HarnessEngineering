@@ -119,13 +119,13 @@
         "equation"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "Write the equation that names the discipline, with the agent on the left-hand side.",
       "answer": {
         "model": "Agent = Model + Harness",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(wrong|incorrect|false|mistaken)\\b)(?![\\s\\S]*\\bnot\\s+[`\\\"']?agents?\\s*(=|equals\\b|is\\b))[\\s\\S]*\\bagents?\\s*(=|equals|is)\\s*(the\\s+|a\\s+)?model\\s*(\\+|plus|and)\\s*(the\\s+|a\\s+)?harness\\b(?!\\s*(\\+|plus)\\s*\\w)(?!\\s+and\\s+(an?\\s+|the\\s+)?(orchestration|orchestrator|prompts?|context|scaffold|scaffolding|memory|tools?)\\b)",
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(wrong|incorrect|false|mistaken)\\b)(?![\\s\\S]*\\bnot\\s+[`\\\"']?agents?\\s*(=|equals\\b|is\\b))[\\s\\S]*\\bagents?\\s*(=|equals|is)\\s*(the\\s+|a\\s+)?harness\\s*(\\+|plus|and)\\s*(the\\s+|a\\s+)?model\\b(?!\\s*(\\+|plus)\\s*\\w)(?!\\s+and\\s+(an?\\s+|the\\s+)?(orchestration|orchestrator|prompts?|context|scaffold|scaffolding|memory|tools?)\\b)"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:wrong|incorrect|false|mistaken)\\b)[\\s\\S]*\\bagents?\\b[\\s`\\x22*()]*(?:=|:|(?:equals|is(?:\\s+equal\\s+to)?|means|(?:consists|is\\s+made(?:\\s+up)?|is\\s+composed)\\s+of|combines|comprises)\\b)[\\s`\\x22*()]*(?:the\\s+|an?\\s+)?(?:(?:large\\s+)?language\\s+|ai\\s+)?(?:model|llm)\\b[\\s`\\x22*()]*(?:\\+|&|plus|and|with|together\\s+with)[\\s`\\x22*()]*(?:the\\s+|an?\\s+|its\\s+)?harness\\b(?![\\s`\\x22*()]*(?:\\+|&|plus\\b|minus\\b|-|/|\\*\\s*\\w))(?!\\s+and\\s+(?:an?\\s+|the\\s+)?(?:orchestrat|prompt|context|scaffold|memory|tools?\\b))",
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:wrong|incorrect|false|mistaken)\\b)[\\s\\S]*\\bagents?\\b[\\s`\\x22*()]*(?:=|:|(?:equals|is(?:\\s+equal\\s+to)?|means|(?:consists|is\\s+made(?:\\s+up)?|is\\s+composed)\\s+of|combines|comprises)\\b)[\\s`\\x22*()]*(?:the\\s+|an?\\s+|its\\s+)?harness\\b[\\s`\\x22*()]*(?:\\+|&|plus|and|with|together\\s+with)[\\s`\\x22*()]*(?:the\\s+|an?\\s+)?(?:(?:large\\s+)?language\\s+|ai\\s+)?(?:model|llm)\\b(?![\\s`\\x22*()]*(?:\\+|&|plus\\b|minus\\b|-|/|\\*\\s*\\w))(?!\\s+and\\s+(?:an?\\s+|the\\s+)?(?:orchestrat|prompt|context|scaffold|memory|tools?\\b))"
         ]
       },
       "explanation": "Section 2 quotes Trivedy's article (LangChain blog, 10 March 2026), which gives `Agent = Model + Harness`. The model supplies the reasoning, and the harness is everything else.",
@@ -148,12 +148,12 @@
         "context-engineering"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "In one sentence, say how context engineering relates to harness engineering.",
       "answer": {
         "model": "Context engineering decides what the model sees on one call, and it is one component inside harness engineering, which designs the machine that decides which calls to make and when to stop.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\bharness( engineering)?\\s+(is|sits|lives|belongs)\\b[^.;]{0,20}\\b(inside|within|part of|a component of|a subset of)\\b[^.;]{0,20}\\bcontext)(?![\\s\\S]*\\b(is|are)\\s+(just |simply |merely |really |basically )?(a rebrand|a new name|the same thing|a synonym|identical|interchangeable))(?![\\s\\S]*(?<!not )(?<!n't )\\breplac(es|ed|ing)\\b)(?![\\s\\S]*(?<!not )\\b(outside|separate from|independent of)\\s+(the\\s+)?harness)(?![\\s\\S]*\\bcontext( engineering| management)?\\s+(contains|includes|encompasses|wraps|subsumes)\\b)(?![\\s\\S]*\\bcontext( engineering| management)?\\s+(is\\s+not|isn't|is\\s+never|does\\s+not\\s+(sit|live|belong)|doesn't\\s+(sit|live|belong))\\s+(just\\s+|really\\s+)?(an?\\s+|one\\s+)?(component|part|piece|subset|element|inside|within|in)\\b)[\\s\\S]*(context( engineering| management)?\\b[^.;]{0,70}\\b(is|sits|lives|belongs|becomes|forms|remains|counts)\\b[^.;]{0,30}\\b(component|part|piece|subset|element|job|sub-?discipline|inside|within)\\b[^.;]{0,40}\\bharness|harness( engineering)?\\b[^.;]{0,40}\\b(contains|includes|encompasses|wraps|subsumes|has)\\b[^.;]{0,40}\\bcontext|\\bharness[\\s\\S]{0,200}\\bcontext( engineering| management)?\\b[^.;]{0,70}\\b(is|sits|lives|belongs)\\b[^.;]{0,30}\\b(component|part|piece|subset|element)\\s+(inside|within|of|in)\\s+it\\b|(?=[\\s\\S]*\\bharness)\\bcontext( engineering| management)?\\b[^.]{0,120}[;:,]\\s*it\\s+(is|sits|lives|belongs)\\b[^.;]{0,30}\\b(component|part|piece|subset|element|inside|within)\\b[^.;]{0,40}\\b(harness|it)\\b)"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(?:component|part|piece|subset|element|job|task|aspect|layer|(?:sub-?)?(?:field|discipline)|branch|slice|portion|subcategory)\\s+(?:of|in|inside|within|to)\\s+(?:the\\s+)?context\\b)(?![\\s\\S]*\\bharness(?: engineering)?\\s+(?:is|sits|lives|belongs|falls|happens)\\s+(?:\\w+\\s+)?(?:inside|within|in|under|to)\\s+(?:the\\s+)?context\\b)(?![\\s\\S]*\\bcontext(?: engineering| management)?\\s+(?:contains|includes|encompasses|wraps|subsumes|surrounds)\\b[^.;,]{0,25}\\bharness)(?![\\s\\S]*\\bcontext(?: engineering| management)?\\s+is\\s+(?:an?|the)\\s+(?:superset|umbrella|broader|larger|wider|bigger|parent)\\b)(?![\\s\\S]*(?:\\b(?:not|never|neither|nor)\\b|n['’]t\\b)(?:(?!\\bbut\\b)[^.;,:]){0,25}\\b(?:(?:component|part|piece|subset|element|job|task|aspect|layer|(?:sub-?)?(?:field|discipline)|branch|slice|portion|subcategory)|inside|within|contain\\w*|includ\\w*|belong\\w*)\\b)(?![\\s\\S]*(?<!not )(?<!n['’]t )\\b(?:the\\s+same(?:\\s+thing)?|identical|synonyms?|interchangeable|unrelated|nothing\\s+to\\s+do|rebrand\\w*|a\\s+new\\s+name|independent\\s+of|separate\\s+from|outside)\\b)(?![\\s\\S]*(?<!not )(?<!n['’]t )\\b(?:has\\s+)?replac(?:es|ed|ing)\\b)[\\s\\S]*(?:(?:\\bcontext\\b[^.]{0,160}|^\\W*(?:it|this|a|an|one|the)\\b[^.;]{0,40})\\b(?:component|part|piece|subset|element|job|task|aspect|layer|(?:sub-?)?(?:field|discipline)|branch|slice|portion|subcategory)\\s+(?:\\w+\\s+)?(?:of|in|inside|within|to)\\s+(?:\\w+\\s+){0,3}harness|(?:\\bcontext\\b|^\\W*it\\b)[^.]{0,120}\\b(?:inside|within|under|(?:contained|included|nested|embedded|sits|lives|happens|covered)\\s+(?:in|by)|belongs\\s+to|falls\\s+under)\\s+(?:\\w+\\s+){0,2}harness|\\bharness[^.;]{0,60}\\b(?:contains?|includes?|encompass(?:es)?|wraps|subsumes|covers|surrounds|has|uses|superset|umbrella|broader|larger|wider|bigger|parent)\\b[^.]{0,90}\\bcontext\\b|\\bharness[\\s\\S]{0,200}\\bcontext\\b[^.;]{0,80}\\b(?:(?:component|part|piece|subset|element|job|task|aspect|layer|(?:sub-?)?(?:field|discipline)|branch|slice|portion|subcategory)\\s+(?:of|in|inside|within)|inside|within)\\s+(?:it|that|this)\\b|\\bharness[\\s\\S]{0,140}\\bincluding\\s+(?:that|it|this|the\\s+(?:former|first))\\b)"
         ]
       },
       "explanation": "Section 3: context engineering designs what the model sees on one call. Harness engineering designs the machine that decides which calls to make, in what order, with what tools, and when to stop. Filling the window is one of the harness's jobs, the component that this series calls context management.",
@@ -386,7 +386,7 @@
         "snippet"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "In the post's stuck run, the same failing edit starts on turn 3. Turn $n$ reads $4{,}000 + 1{,}200(n - 1)$ tokens and writes 400 (illustrative sizes). The no-progress window is widened from 3 to 5. On which turn does exit (4) fire now, and how many tokens, read plus written, has the run used by then?",
       "stimulus": {
         "kind": "code",
@@ -410,7 +410,7 @@
           }
         ]
       },
-      "precision_note": "The identical edits are on turns 3, 4, 5, ..., so five in a row first happens on turn 7. Read = 7 x 4,000 + 1,200 x (0 + 1 + ... + 6) = 28,000 + 25,200 = 53,200; written = 7 x 400 = 2,800; total 56,000. snippets/harness_loop.py's run_loop(window=5) prints no_progress 7 56000. Firing on turn 5 (window 3) gives 34,000.",
+      "precision_note": "Five identical edits, turns 3 to 7. Read = 7 x 4,000 + 1,200 x (0 + 1 + ... + 6) = 53,200; written = 7 x 400 = 2,800; total 56,000. harness_loop.py's run_loop(window=5) returns no_progress on turn 7 with 56,000 tokens. Firing on turn 5 (window 3) gives 34,000.",
       "explanation": "The stuck edit starts on turn 3, so a window of 5 sees five identical calls on turn 7. By then the run has read $\\sum_{n=1}^{7} (4{,}000 + 1{,}200(n-1)) = 53{,}200$ tokens and written $2{,}800$, a total of $56{,}000$. A wider window raises fewer false alarms, and it lets a stuck run cost more.",
       "hints": [
         "The first identical edit is on turn 3. On which turn is the fifth?",
@@ -473,7 +473,7 @@
         "tokens"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "Take the same stuck run, now with a token budget of 60,000 as the only exit. The loop adds the tokens that each turn reads and writes, and it stops when the running total reaches the budget. On which turn does exit (3) fire, and by how many tokens is the run over its budget by then?",
       "answer": {
         "parts": [
@@ -491,7 +491,7 @@
           }
         ]
       },
-      "precision_note": "Running totals (read plus 400 written per turn): 4,400; 10,000; 16,800; 24,800; 34,000; 44,400; 56,000; 68,800. The first at or above 60,000 is turn 8, 68,800 - 60,000 = 8,800 over. run_loop(token_budget=60_000) prints budget on turn 8 with 68,800 tokens. Stopping on turn 7 (56,000) is the nearest wrong answer.",
+      "precision_note": "Running totals: 4,400; 10,000; 16,800; 24,800; 34,000; 44,400; 56,000; 68,800. The first at or above 60,000 is turn 8, 8,800 over. run_loop(token_budget=60_000) returns budget on turn 8 with 68,800 tokens. Stopping on turn 7 (56,000) is the nearest wrong answer.",
       "explanation": "The loop checks the budget after it has paid for a turn, so the run usually ends somewhat over it. After turn 7 the total is $56{,}000$, still under the budget. After turn 8 it is $68{,}800$, so exit (3) fires on turn 8, $8{,}800$ tokens over. A budget knows the size of a run. It does not see that the run stopped making progress long before.",
       "hints": [
         "Turn n reads 4,000 + 1,200(n - 1) tokens and writes 400. Keep a running total.",
@@ -706,12 +706,12 @@
         "orchestration"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "A harness drives one model through its loop. What do we call the layer above it, which coordinates several agents as units?",
       "answer": {
         "model": "Orchestration.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*\\b(not|isn't|is not)\\s+(an?\\s+|the\\s+)?orchestrat)(?!\\s*(it\\s+is\\s+|it's\\s+)?(called\\s+)?(the\\s+|a\\s+|an\\s+)?(harness|scaffold|scaffolding|model|workflow|agent)\\b)(?![\\s\\S]*\\b(harness|scaffold|model|workflow)\\s*,\\s*(harness|scaffold|orchestration|model|workflow)\\b)[\\s\\S]*\\borchestrat(ion|or|ors|ing)\\b"
+          "^(?![\\s\\S]*\\b(?:maybe|perhaps|possibly|probably|i think|i guess|not sure|might be|could be)\\b)(?![\\s\\S]*(?:\\b(?:not|never)|n['’]t)\\s+(?:called\\s+)?(?:an?\\s+|the\\s+)?orchestrat)(?!\\s*(?:it\\s+is\\s+|it['’]s\\s+)?(?:called\\s+)?(?:the\\s+|an?\\s+)?(?:harness|scaffold(?:ing)?|model|workflow|loop)\\b)(?![\\s\\S]*(?<!not )(?<!not the )\\b(?:harness|scaffold(?:ing)?|model|workflow|loop)\\s*(?:,|/|\\bor\\b)\\s*(?:the\\s+)?orchestrat)(?![\\s\\S]*\\borchestrat\\w*\\s*(?:,|/|\\bor\\b)\\s*(?:the\\s+|an?\\s+)?(?:harness|scaffold(?:ing)?|model|workflow|loop)\\b)[\\s\\S]*\\borchestrat\\w*"
         ]
       },
       "explanation": "Section 4: a harness drives one model through its loop, and an orchestrator manages many agents. Part IV of the series is about this layer.",

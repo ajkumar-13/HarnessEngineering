@@ -17,7 +17,7 @@ from figkit import Figure, text_width  # noqa: E402
 POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 for phrase in (
-    "the agent ships a pull request (PR) with a commented-out test, and he merges it by accident",
+    "the agent ships a pull request (PR) with a commented-out test, and it is merged by accident",
     "says 'never comment out tests; delete them or fix them.'",
     "The next version of my pre-commit hook greps for `.skip(` and `xit(` in the diff.",
     "The next version of my reviewer subagent flags commented-out tests as a blocker",

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" role="img" aria-labelledby="hrn-02-multi-context-run-title" aria-describedby="hrn-02-multi-context-run-desc">
 <title id="hrn-02-multi-context-run-title">Each call starts fresh; the stores carry on</title>
-<desc id="hrn-02-multi-context-run-desc">Three generator calls of the capstone's driver on the demo spec, left to right, each a fresh context showing what the driver handed it. Call 1, task add: no report, 0 rules; it writes calc.py and the verdict is fail, drawn red, and the ratchet learns one rule. Call 2, task add: the last report and 1 rule; calc.py, verdict pass. Call 3, task is_even: no report, because the report stays with its task, and 1 rule; parity.py, verdict pass. Below, the state after each call: commits 0, 1, 2; rules held 1, 1, 1; the cost meter at 0.00645, 0.01290 and 0.01935 dollars. The run stops on exit (1), spec complete.</desc>
+<desc id="hrn-02-multi-context-run-desc">Three generator calls of the capstone's driver on the demo spec, left to right, each a fresh context showing what the driver handed it. Call 1, task add: no report, 0 rules; it writes calc.py and the verdict is fail, drawn red, and the ratchet learns one rule. Call 2, task add: the last report and 1 rule; calc.py, verdict pass. Call 3, task is_even: no report, because the report stays with its task, and 1 rule; parity.py, verdict pass. Below, the state after each call: commits 0, 1, 2; rules held 1, 1, 1; the cost meter at 0.00415, 0.00830 and 0.01245 dollars. The run stops on exit (1), spec complete.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -221,13 +221,13 @@
 <text x="40" y="592" class="t-label" data-w="72">cost meter</text>
 <rect x="168" y="568" width="200" height="40" rx="8" class="f-green-soft"/>
 <rect x="168" y="568" width="200" height="40" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
-<text x="268" y="592" text-anchor="middle" class="t-value f-green-ink" data-w="64">$0.00645</text>
+<text x="268" y="592" text-anchor="middle" class="t-value f-green-ink" data-w="64">$0.00415</text>
 <rect x="432" y="568" width="200" height="40" rx="8" class="f-green-soft"/>
 <rect x="432" y="568" width="200" height="40" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
-<text x="532" y="592" text-anchor="middle" class="t-value f-green-ink" data-w="64">$0.01290</text>
+<text x="532" y="592" text-anchor="middle" class="t-value f-green-ink" data-w="64">$0.00830</text>
 <rect x="696" y="568" width="200" height="40" rx="8" class="f-green-soft"/>
 <rect x="696" y="568" width="200" height="40" rx="8" class="w1 nofill s-green-line" data-fit="skip"/>
-<text x="796" y="592" text-anchor="middle" class="t-value f-green-ink" data-w="64">$0.01935</text>
+<text x="796" y="592" text-anchor="middle" class="t-value f-green-ink" data-w="64">$0.01245</text>
 <path d="M268,376 L268,453" class="s-red w15 nofill" marker-end="url(#hrn-02-multi-context-run-arrow-red)"/>
 <text x="280" y="436" class="t-note f-red-ink" data-w="83">learns a rule</text>
 <text x="40" y="684" class="t-note" data-w="563">The report stays with its task; the rule, the commits and the meter cross every reset.</text>

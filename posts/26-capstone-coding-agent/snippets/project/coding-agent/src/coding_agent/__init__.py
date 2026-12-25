@@ -1,4 +1,4 @@
-"""Capstone — a long-running, trusted coding-agent harness.
+"""Capstone: a long-running, trusted coding-agent harness.
 
 Companion to Harness Engineering, Post 26. Ties the series together: a Ralph-style
 long-horizon driver (Posts 18-19), separated planner/generator/evaluator roles

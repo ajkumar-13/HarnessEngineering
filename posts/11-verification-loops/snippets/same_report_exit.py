@@ -25,7 +25,7 @@ def solve_until_stuck(generate, verify, *, max_attempts=5, window=3):
         result = verify(candidate)
         if result.ok:
             return Solution(candidate, attempt, verified=True)
-        reports.append(result.report)          # keep every report, not only the last one
+        reports.append(result.report)
         if len(reports) >= window and len(set(reports[-window:])) == 1:   # exit (4): no progress
             return Solution(candidate, attempt, verified=False, report=result.report)
         feedback = result.report

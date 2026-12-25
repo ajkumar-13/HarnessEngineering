@@ -395,8 +395,8 @@
         "sizing"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
-      "prompt": "A team plans a sweep every night: 80 tasks, four seeds, two versions of the harness. Each run sends 276,600 input tokens at 3 dollars per million. Leave out output and caching. How many runs is one sweep, and what does its input cost in dollars?",
+      "updated": "2026-12-25",
+      "prompt": "A team plans a sweep every night: 80 tasks, four seeds, two versions of the harness. Each run sends 276,600 input tokens at 2 dollars per million. Leave out output and caching. How many runs is one sweep, and what does its input cost in dollars?",
       "answer": {
         "parts": [
           {
@@ -407,14 +407,14 @@
           },
           {
             "label": "spend",
-            "value": 531.07,
-            "tolerance": 0.7,
+            "value": 354.05,
+            "tolerance": 2.1,
             "unit": "dollars"
           }
         ]
       },
-      "precision_note": "$80 \\times 4 \\times 2 = 640$ runs; $640 \\times 276{,}600 \\times 3 / 10^6 = 531.07$ dollars, or 531.20 with the per-run price rounded to 0.83 first; both are inside the tolerance (snippets/sweep_plan.py's arithmetic). One configuration's spend, 265.54, is not.",
-      "explanation": "Tasks, seeds and versions multiply. One run costs $276{,}600 \\times 3 / 10^6 \\approx 0.83$ dollars, and 640 of them cost about 531. This happens every night, so work it out before the first one.",
+      "precision_note": "$80 \\times 4 \\times 2 = 640$ runs; $640 \\times 276{,}600 \\times 2 / 10^6 = 354.05$ dollars, or 352.00 with the per-run price rounded to 0.55 first; both are inside the tolerance (snippets/sweep_plan.py's arithmetic). One configuration's spend, 177.02, is not.",
+      "explanation": "Tasks, seeds and versions multiply. One run costs $276{,}600 \\times 2 / 10^6 \\approx 0.55$ dollars, and 640 of them cost about 354. This happens every night, so work it out before the first one.",
       "hints": [
         "Multiply tasks, seeds and versions.",
         "Work out the price of one run first."
@@ -493,12 +493,12 @@
         "grader-validation"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "A task says: \"Sort the names in `names.txt`.\" Its grader checks that the file still has as many lines as at the start. You know three cheap checks for a grader: the empty run, the oracle and the re-grade. Which of them shows that this grader is useless?",
       "answer": {
         "model": "The empty run: a file that nobody has touched has the right number of lines, so doing nothing passes.",
         "accept": [
-          "^(?![\\s\\S]*\\b(?:either|not sure|maybe|i guess|all three|none of the three)\\b)(?![\\s\\S]*\\b(?:empty(?: \\w+)?|nothing|it) (?:always |then )?(?:fails|is rejected|would fail|will fail|finds nothing)\\b)(?![\\s\\S]*\\bempty(?: \\w+)? (?:can ?not|can't|does(?:n't| not)|won't|will not|and|or|&) ?(?:show|find|catch|help|reveal|detect|the oracle|the re-?grad|oracle|re-?grad))(?![\\s\\S]*\\b(?:(?:zero|no) lines|empty(?: \\w+)? never))(?:not (?:the )?(?:oracle|re-?grade?)(?:,? (?:n?or) (?:the )?(?:oracle|re-?grade?))?,? (?:but )?)?(?:(?!oracle|re-?grad|twice|known|reference|judge|\\bnot\\b|n't|never).)*?(?:\\bempty\\b|\\b(?:do(?:es|ing)?|did|hand(?:ing|s)? in|chang(?:es|ing)|submit(?:s|ting)?) nothing\\b|\\bno (?:changes|work)\\b|\\bwithout (?:any |the )?work\\b)"
+          "^(?![\\s\\S]*\\bempty(?: \\w+)?,? (?:and |or |& ?)?(?:the )?(?:oracle|re-?grad\\w*)(?: run)?\\s*(?:$|[.,&]|and\\b|or\\b))(?![\\s\\S]*\\b(?:either|not sure|maybe|i guess|all three|none of the three)\\b)(?![\\s\\S]*\\b(?:empty(?: \\w+)?|nothing|it) (?:always |then )?(?:fails|is rejected|would fail|will fail|finds nothing)\\b)(?![\\s\\S]*\\bempty(?: \\w+)? (?:can ?not|can['’]t|does(?:n['’]t| not)|won['’]t|will not|and|or|&) ?(?:show|find|catch|help|reveal|detect|the oracle|the re-?grad|oracle|re-?grad))(?![\\s\\S]*\\b(?:(?:zero|no) lines|empty(?: \\w+)? never))(?:not (?:the )?(?:oracle|re-?grade?)(?:,? (?:n?or) (?:the )?(?:oracle|re-?grade?))?,? (?:but )?)?(?:(?!oracle|re-?grad|twice|known|reference|judge|\\bnot\\b|n['’]t|never).)*?(?:\\bempty\\b|\\b(?:do(?:es|ing)?|did|hand(?:ing|s)? in|chang(?:es|ing)|submit(?:s|ting)?) nothing\\b|\\bno (?:changes|work)\\b|\\bwithout (?:any |the )?work\\b)"
         ]
       },
       "explanation": "An untouched file has as many lines as at the start, so the empty run passes, and it should fail. The other two notice nothing: the sorted file has the right number of lines as well, and counting them twice gives the same answer.",
@@ -521,12 +521,12 @@
         "task-difficulty"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "A team wants to compare two harnesses for its support agent, with the same model. Harness A handles Monday's 80 tickets, and harness B handles Tuesday's 80. B solves more. Leave pure chance aside. In one sentence, what else, besides a better harness, can explain B's lead?",
       "answer": {
         "model": "The tickets were different, so Tuesday's may simply have been easier than Monday's.",
         "accept": [
-          "^(?![\\s\\S]*\\b(?:not sure|i guess|no idea|(?:does|do)(?:n't| not) matter|(?:n't|not|no) (?:easier|harder|different)|(?:pure|random|just|only) (?:chance|luck))\\b)(?![\\s\\S]*\\b(?:harness(?:es)?|model|prompt|seeds?|grader|tools?) (?:was|were|is|are) (?:\\w+ )?(?:different|easier|better|worse|simpler))(?![\\s\\S]*\\bbetter (?:at|with)\\b)(?![\\s\\S]*\\b(?:handles?|solves?)\\b[^.;]{0,50}\\b(?:better|because)\\b)(?![\\s\\S]*\\b(?:were|are|was|is) (?:(?:exactly |about |all )?the same|identical|equally|just as|as (?:hard|easy)))(?=[\\s\\S]*(?:\\b(?:(?:tickets?|tasks?|cases?|questions?|problems?|requests?|work(?:load)?|days?|sets?|mix|samples?|ones)|monday|tuesday|they)\\b[^.;]{0,60}\\b(?:(?:easier|easy|simpler|harder|hard|difficult|tougher|trickier|demanding|complex|complicated|different|unequal|varied)|differ(?:s|ed)?|var(?:y|ies)|own set|(?:\\w+n't|not) (?:\\w+ )?(?:the same|identical|comparable))\\b|\\b(?:(?:easier|easy|simpler|harder|hard|difficult|tougher|trickier|demanding|complex|complicated|different|unequal|varied)|not the same|never \\w+ the same|own|other) (?:\\w+ )?(?:tickets?|tasks?|cases?|questions?|problems?|requests?|work(?:load)?|days?|sets?|mix|samples?|ones)\\b|\\b(?:ticket|task|case|question) difficulty|\\bdifficulty of\\b))"
+          "^(?![\\s\\S]*(?:^|[.;,] ?|\\b(?:the|on|because|since|that|had|and|perhaps|maybe) )(?:on )?(?:tuesday|harness b|b(?=['’]s| (?:\\w+ )?(?:had|got|received|handled)\\b))\\b(?:(?!\\b(?:less|fewer|not|no|never|than|monday|harness a|a['’]s|\\w+n['’]t)\\b)[^.;]){0,50}\\b(?:harder|hard|tougher|tough|trickier|difficult|complex|complicated|demanding)\\b)(?![\\s\\S]*(?:^|[.;,] ?|\\b(?:the|on|because|since|that|had|and|perhaps|maybe) )(?:on )?(?:monday|harness a|a(?=['’]s| (?:\\w+ )?(?:had|got|received|handled)\\b))\\b(?:(?!\\b(?:less|fewer|not|no|never|than|tuesday|harness b|b|\\w+n['’]t)\\b)[^.;]){0,50}\\b(?:easier|easy|simpler|simple)\\b)(?![\\s\\S]*\\b(?:not sure|i guess|no idea|(?:does|do)(?:n['’]t| not) matter|(?:n['’]t|not|no) (?:easier|harder|different)|(?:pure|random|just|only) (?:chance|luck))\\b)(?![\\s\\S]*\\b(?:harness(?:es)?|model|prompt|seeds?|grader|tools?) (?:was|were|is|are) (?:\\w+ )?(?:different|easier|better|worse|simpler))(?![\\s\\S]*\\bbetter (?:at|with)\\b)(?![\\s\\S]*\\b(?:handles?|solves?)\\b[^.;]{0,50}\\b(?:better|because)\\b)(?![\\s\\S]*\\b(?:were|are|was|is) (?:(?:exactly |about |all )?the same|identical|equally|just as|as (?:hard|easy)))(?=[\\s\\S]*(?:\\b(?:(?:tickets?|tasks?|cases?|questions?|problems?|requests?|work(?:load)?|days?|sets?|mix|samples?|ones)|monday|tuesday|they)\\b[^.;]{0,60}\\b(?:(?:easier|easy|simpler|harder|hard|difficult|tougher|trickier|demanding|complex|complicated|different|unequal|varied)|differ(?:s|ed)?|var(?:y|ies)|own set|(?:\\w+n['’]t|not) (?:\\w+ )?(?:the same|identical|comparable))\\b|\\b(?:(?:easier|easy|simpler|harder|hard|difficult|tougher|trickier|demanding|complex|complicated|different|unequal|varied)|not the same|never \\w+ the same|own|other) (?:\\w+ )?(?:tickets?|tasks?|cases?|questions?|problems?|requests?|work(?:load)?|days?|sets?|mix|samples?|ones)\\b|\\b(?:ticket|task|case|question) difficulty|\\bdifficulty of\\b))"
         ]
       },
       "explanation": "The two harnesses never met the same ticket. If Tuesday brought easier ones, B leads without being better. Give both harnesses the same tickets and take the difference ticket by ticket: then a hard ticket is hard for both, and that part drops out.",

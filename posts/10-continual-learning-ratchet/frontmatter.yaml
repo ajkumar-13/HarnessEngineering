@@ -3,7 +3,7 @@ slug: 10-continual-learning-ratchet
 title: "10 - Continual learning and the ratchet: every mistake becomes a rule"
 summary: "The model does not learn between sessions, but the harness can, through a memory file read at every session start. The ratchet turns a failure into up to three things: a memory line, a hook and a reviewer check."
 date: 2026-07-24
-updated: 2026-12-23
+updated: 2026-12-25
 status: complete
 part: "Part II - Core primitives"
 level: intermediate

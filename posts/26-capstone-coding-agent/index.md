@@ -35,7 +35,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 > - Follow one failure from the verifier's report to a learned rule and the attempt that passes, and say why a restart forgets a rule the rules file still holds.
 > - Map the companion's three stop reasons onto the four exits, and read from its eight tests what each pins and what it leaves unseen.
 > - Run a harness A/B with the model held fixed, read it as resolved rate against cost, and say why a two-task set cannot be called.
-> - Price a run from the cost meter with and without its cached prefix, and name the cache writes the meter leaves out.
+> - Price a run from the cost meter with and without its cached prefix, and name the cache writes the driver leaves out.
 > - Name every seam the capstone leaves open and where each wires into the driver, describe its deployment shape, and order the work to ship next.
 
 ---
@@ -70,7 +70,7 @@ A scripted function plays the model, so everything runs offline and gives the sa
 
 ## 2. The layout
 
-The source has 429 lines in seven files, comments included, and imports only Python's standard library. The driver is the longest file, with 135 lines, because the other parts meet there. [`__main__.py`](codebox) is a demo with a spec of two tasks.
+The source has 455 lines in seven files, comments included, and imports only Python's standard library. The driver is the longest file, because the other parts meet there. [`__main__.py`](codebox) is a demo with a spec of two tasks.
 
 <details>
 <summary>Show every file with its size</summary>
@@ -82,14 +82,14 @@ coding-agent/
   src/coding_agent/
     __init__.py           20   the public surface, re-exported
     __main__.py           52   the offline demo
-    core.py               73   Workspace, Task, Spec, VerifyResult, the verifier
-    driver.py            135   plan() and build(): the long-horizon loop
-    memory.py             36   Ratchet: learn(), as_context()
+    core.py               80   Workspace, Task, Spec, VerifyResult, the verifier
+    driver.py            140   plan() and build(): the long-horizon loop
+    memory.py             37   Ratchet: learn(), as_context()
     observe.py            63   Span, Tracer: nested spans, render()
-    cost.py               50   CostMeter: prices, cache discount, ceiling
+    cost.py               63   CostMeter: prices, cache rates, ceiling
   tests/
-    test_coding_agent.py 104   8 tests
-source: 429 lines across 7 modules; tests: 104 lines
+    test_coding_agent.py 151   8 tests
+source: 455 lines across 7 modules; tests: 151 lines
 imports from outside the standard library: none
 ```
 
@@ -110,15 +110,17 @@ What is a "fresh context" here? Exactly three arguments: the task, the last fail
                     # budget is an economic stop condition, checked before spend
                     if cost.over_budget():
                         run_span.set("stop.reason", "budget")
-                        return BuildResult(False, completed, commits, ratchet.rules,
-                                           cost, "budget", task.name, tracer.root if tracer else None)
+                        return BuildResult(False, completed, commits, ratchet.rules[known:],
+                                           replace(cost), "budget", task.name,
+                                           run_span if tracer else None)
 
                     with _maybe_span(tracer, "attempt", index=attempt) as att:
                         with _maybe_span(tracer, "generate"):
-                            files = generator(task, feedback, ratchet.as_context())
-                            workspace.files.update(files)
+                            # booked before the call: one that fails may cost as well
                             cost.add(input_tokens=in_tok, cached_tokens=cached_tok,
                                      output_tokens=out_tok, seconds=seconds_per_attempt)
+                            files = generator(task, feedback, ratchet.as_context())
+                            workspace.files.update(files)
 
                         with _maybe_span(tracer, "evaluate") as ev:
                             verdict = task.verify(workspace)
@@ -137,7 +139,7 @@ What is a "fresh context" here? Exactly three arguments: the task, the last fail
                             ratchet.learn(rule_from(task, verdict.report))
 ```
 
-Do not copy this into anything live. Several of its lines have faults, and we will come to them one after the other.
+Do not copy this into anything live. Several of its lines have faults, and we will come to them.
 
 Around it runs a second loop, over the tasks of the spec. It sets `feedback = None` at the start of each one. So a report stays with its task, and a rule goes everywhere.
 
@@ -153,11 +155,14 @@ def build(spec: Spec, generator: Generator, *,
           max_attempts: int = 3,
           learn_after: int = 1,
           rule_from: Callable[[Task, str], str] = _default_rule,
-          tokens_per_attempt: tuple = (2000, 1500, 300),  # (input, cached, output)
+          tokens_per_attempt: tuple = (500, 1500, 300),  # (fresh, cached, output)
           seconds_per_attempt: float = 1.5) -> BuildResult:
+    if not spec.tasks or max_attempts < 1:
+        raise ValueError("a build needs a task and an attempt")
     workspace = workspace if workspace is not None else Workspace()
     ratchet = ratchet if ratchet is not None else Ratchet()
     cost = cost if cost is not None else CostMeter()
+    known = len(ratchet.rules)                          # older rules are not this run's
     commits: List[Commit] = []
     completed: List[str] = []
     in_tok, cached_tok, out_tok = tokens_per_attempt
@@ -174,13 +179,13 @@ def build(spec: Spec, generator: Generator, *,
                 task_span.set("passed", passed)
                 if not passed:
                     run_span.set("stop.reason", "task_failed")
-                    return BuildResult(False, completed, commits, ratchet.rules,
-                                       cost, "task_failed", task.name,
-                                       tracer.root if tracer else None)
+                    return BuildResult(False, completed, commits, ratchet.rules[known:],
+                                       replace(cost), "task_failed", task.name,
+                                       run_span if tracer else None)
 
         run_span.set("stop.reason", "spec_complete")
-    return BuildResult(True, completed, commits, ratchet.rules, cost,
-                       "spec_complete", None, tracer.root if tracer else None)
+    return BuildResult(True, completed, commits, ratchet.rules[known:], replace(cost),
+                       "spec_complete", None, run_span if tracer else None)
 ```
 
 </details>
@@ -193,7 +198,7 @@ The demo asks for two functions, `add` and `is_even`. The scripted model gets `a
   call 3: task is_even  handed no report, 1 rule(s); wrote parity.py; verdict pass; commits 2
 ```
 
-![Three generator calls left to right, each a fresh context showing what the driver handed it: call 1 on task add with no report and 0 rules, verdict fail in red; call 2 on add with the last report and 1 rule, verdict pass; call 3 on is_even with no report and 1 rule, verdict pass. Below, the state after each call: the ratchet holds 1 rule after each call, commits rise 0, 1, 2, and the cost meter reads 0.00645, 0.01290 and 0.01935 dollars.](diagrams/02-multi-context-run.svg)
+![Three generator calls left to right, each a fresh context showing what the driver handed it: call 1 on task add with no report and 0 rules, verdict fail in red; call 2 on add with the last report and 1 rule, verdict pass; call 3 on is_even with no report and 1 rule, verdict pass. Below, the state after each call: the ratchet holds 1 rule after each call, commits rise 0, 1, 2, and the cost meter reads 0.00415, 0.00830 and 0.01245 dollars.](diagrams/02-multi-context-run.svg)
 
 *Three short contexts, one build. The report stays with its task. The rule, the commits and the meter go on.*
 
@@ -264,23 +269,27 @@ The evaluator has more to say. [`core.py`](codebox) builds it from pairs of argu
 ```python
         ns: dict = {}
         try:
-            exec(compile(source, path, "exec"), ns)
+            # dont_inherit: the __future__ import of this module must not reach the file
+            exec(compile(source, path, "exec", dont_inherit=True), ns)
         except Exception as exc:
-            return VerifyResult(False, f"{path} import error: {type(exc).__name__}: {exc}")
+            error = "".join(traceback.format_exception_only(exc)).strip()
+            return VerifyResult(False, f"{path} import error: {error}")
         fn = ns.get(fn_name)
         if not callable(fn):
             return VerifyResult(False, f"no callable {fn_name!r} in {path}")
         for args, expected in cases:
             try:
-                got = fn(*args)
+                given, want = copy.deepcopy((args, expected))   # an attempt must not change the cases
+                if (got := fn(*given)) != want:
+                    return VerifyResult(False, f"{fn_name}{args!r} == {got!r}, expected {expected!r}")
             except Exception as exc:
                 return VerifyResult(False, f"{fn_name}{args!r} raised {type(exc).__name__}")
-            if got != expected:
-                return VerifyResult(False, f"{fn_name}{args!r} == {got!r}, expected {expected!r}")
         return VerifyResult(True)
 ```
 
 With the test for a missing file, just above this block, there are five ways to fail, and each has a sentence of its own. That matters twice here. In the demo, `add(2, 3) == -1, expected 5` goes back to the generator as the report. The same text then becomes the rule. A check that only says "wrong" would leave you with a rule that says "wrong".
+
+The check sees one file at a time. If a later `total.py` imports `calc.py`, the report calls that module missing, because the workspace is a dictionary and not a folder.
 
 > **Good to know.** The last comparison asks the *result* whether it differs from 5. In `awkward_runs.py`, a generated `add` returns a number that claims to be equal to everything, and it passes. Nobody writes that by accident. But a check that runs the agent's code also runs the agent's idea of what "equal" means.
 
@@ -309,9 +318,7 @@ In the first case the whole program ends, and it tells the operating system that
 
 ### What the guards buy you
 
-Would all three together make it safe to leave the agent alone? No. They lower the damage. Post 25 got past its own sandbox in several ways, its approval gate says yes to everything unless you give it a decider, and the whole is no security boundary.
-
-An unattended run also needs isolation by the operating system or a container, as few rights as possible, and work that counts only after a person has looked at it. Even then something can go wrong, and you have decided beforehand how much. The sailor wears a lifejacket. It is not the reason for going to sleep.
+Would all three together make it safe to leave the agent alone? No. They lower the damage. Post 25 got past its own sandbox in several ways, its approval gate says yes to everything unless you give it a decider, and the whole is no security boundary. The sailor wears a lifejacket. It is not the reason for going to sleep.
 
 ---
 
@@ -322,6 +329,7 @@ The logbook of this harness is the **ratchet** of [post 10](hrn-010): each mista
 ```python
     def learn(self, rule: str) -> bool:
         """Record a rule if it is new. Returns True if it was added."""
+        rule = " ".join(rule.splitlines())  # one line in the file is one rule
         if rule in self.rules:
             return False
         self.rules.append(rule)
@@ -364,7 +372,7 @@ With a tracer, the run leaves a tree ([post 21](hrn-021)): the build, its tasks,
 ```text
 rules learned: ['[add] previously failed: add(2, 3) == -1, expected 5']
 commits: ['add', 'is_even']; files in the last commit: ['calc.py', 'parity.py']
-cost: $0.0193, 6000 in (4500 cached), 900 out, 4.5 s
+cost: $0.0124: 1500 fresh in, 4500 read from the cache, 0 stored, 900 out, 4.5 s
 stop reason: spec_complete -> exit (1), completed
 
 build.run  [spec_tasks=2 stop.reason=spec_complete]
@@ -389,7 +397,7 @@ For a build of fifty tasks you would search it for `outcome=fail` and open only 
 
 Does the ratchet earn its place? The method is that of [post 22](hrn-022): keep the model and the tasks fixed, change one thing in the harness, and compare task by task. [`ab_demo.py`](codebox) runs the demo's spec with learning on, and again with `learn_after=99`, a threshold that is never reached. Both runs may make three attempts per task.
 
-> **Predict first.** With learning on, the run needs three attempts for the two tasks and costs $0.0193. What does the run without learning cost?
+> **Predict first.** With learning on, the run needs three attempts for the two tasks and costs $0.0124. What does the run without learning cost?
 >
 > - **A.** Less, because it stops at the first task.
 > - **B.** The same.
@@ -398,13 +406,13 @@ Does the ratchet earn its place? The method is that of [post 22](hrn-022): keep 
 <details>
 <summary>Check your prediction</summary>
 
-**B.** It hands in the same wrong `add` three times, and the cap ends the build. Three attempts, $0.0193, nothing finished. It never gets to `is_even`. Seen on the bill alone, the two harnesses are twins.
+**B.** It hands in the same wrong `add` three times, and the cap ends the build. Three attempts, $0.0124, nothing finished. It never gets to `is_even`. Seen on the bill alone, the two harnesses are twins.
 
 </details>
 
 ```text
-  learn_after=1 (ratchet on)    resolved 2 of 2; spec_complete; completed ['add', 'is_even']; spend $0.0193; per completed task $0.0097; repeated candidates 0
-  learn_after=99 (ratchet off)  resolved 0 of 2; task_failed; completed []; spend $0.0193; per completed task none completed; repeated candidates 2
+  learn_after=1 (ratchet on)    resolved 2 of 2; spec_complete; completed ['add', 'is_even']; spend $0.0124; per completed task $0.0062; repeated candidates 0
+  learn_after=99 (ratchet off)  resolved 0 of 2; task_failed; completed []; spend $0.0124; per completed task none completed; repeated candidates 2
 ```
 
 Two to nothing, at the same price. It looks like a triumph, and it proves nothing, for three reasons:
@@ -440,7 +448,7 @@ A **discordant pair** is a task that one version solved and the other did not. T
 
 For evidence with a real model, look elsewhere. LangChain moved its agent from 52.8% to 66.5%, a gain of 13.7 points, on [Terminal-Bench 2.0](https://www.tbench.ai/) with the model kept at `gpt-5.2-codex` ([Trivedy, 2026](https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering)). In our grades that is *firm*, with the doubts about its reasoning settings that [post 04](hrn-004) lists.
 
-![A four-stage cycle of cards: the harness run emits a trace; the trace localises a failure to attempt 1 of add, at evaluate, ok=False; an A/B with the model held fixed decides whether a change helps, here 2 of 2 resolved against 0 of 2 at the same 0.0193 dollars, p = 0.50, not callable; the fix is kept as a rule, which the project does, and as a task in a fixed set, which is left to you; and the changed harness runs again.](diagrams/03-eval-observability-loop.svg)
+![A four-stage cycle of cards: the harness run emits a trace; the trace localises a failure to attempt 1 of add, at evaluate, ok=False; an A/B with the model held fixed decides whether a change helps, here 2 of 2 resolved against 0 of 2 at the same 0.0124 dollars, p = 0.50, not callable; the fix is kept as a rule, which the project does, and as a task in a fixed set, which is left to you; and the changed harness runs again.](diagrams/03-eval-observability-loop.svg)
 
 *The trace finds the place, the A/B decides, the ratchet keeps the fix. The project does the first and half of the last. The fixed set of tasks is yours to build.*
 
@@ -450,45 +458,45 @@ For evidence with a real model, look elsewhere. LangChain moved its agent from 5
 
 Water is rationed on the boat, and tokens in the harness. The **meter** in [`cost.py`](codebox) adds up tokens, turns them into dollars and compares the sum with a ceiling.
 
-Its default prices are those of Claude Sonnet 4.6: 3 dollars per million input tokens, 15 for output, and a tenth of the input price for what is read from the cache ([Pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 24 December 2026). Put in the prices of your own model, with its own cache discount. On Sonnet 5.6 all three are lower, and a cache read costs a twentieth of the input price.
+Its default prices are those of Claude Sonnet 5.6: 2 dollars per million input tokens, 10 for output, a twentieth of the input price for what is read from the cache, and 1.25 times the input price for storing it there for five minutes ([Pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 25 December 2026). Put in the prices of your own model.
 
-[`cost_table.py`](codebox) takes the demo's 1.9 cents apart. With 4,500 of its 6,000 input tokens from the cache, the run costs $0.0193, and without a cache $(6{,}000 \times 3 + 900 \times 15) / 10^6 = \$0.0315$, or 1.63 times as much. The more a run reads, the wider that gap: 2.17 times for the longest one in the script. The output is 13% of the tokens and 70% of the money, so an answer without padding saves more than it seems to.
+[`cost_table.py`](codebox) takes the demo's 1.2 cents apart. With 4,500 of its 6,000 input tokens from the cache, the run costs $0.0124, and without a cache $(6{,}000 \times 2 + 900 \times 10) / 10^6 = \$0.0210$, or 1.69 times as much. The more a run reads, the wider that gap: 2.33 times for the longest one in the script. The output is 13% of the tokens and 72% of the money, so an answer without padding saves more than it seems to.
 
 <details>
 <summary>Show the script's output</summary>
 
 ```text
-the demo, as the meter prices it: $0.0193 for 6000 in (4500 cached), 900 out
-cached share of input: 75%; output: 13% of the tokens, $0.0135 = 70% of the money
+the demo, as the driver books it: $0.0124 for 1500 fresh in, 4500 read from the cache, 900 out
+cached share of input: 75%; output: 13% of the tokens, $0.0090 = 72% of the money
 
 run shape (3 attempts)          input : output       75% cached   no cache   penalty
-  the demo, generation-heavy     6,000 : 900    ( 6.7 to 1)   $0.0193     $0.0315    1.63x
-  a context-heavy task          12,000 : 1,200  (10.0 to 1)   $0.0297     $0.0540    1.82x
-  a long-horizon re-read        24,000 : 1,200  (20.0 to 1)   $0.0414     $0.0900    2.17x
+  the demo, generation-heavy     6,000 : 900    ( 6.7 to 1)   $0.0124     $0.0210    1.69x
+  a context-heavy task          12,000 : 1,200  (10.0 to 1)   $0.0189     $0.0360    1.90x
+  a long-horizon re-read        24,000 : 1,200  (20.0 to 1)   $0.0258     $0.0600    2.33x
 ```
 
 All token counts here are illustrative. The demo's are the defaults of `build()`.
 
 </details>
 
-> **Find the mistake.** "We went live with `CostMeter(budget_usd=2.00)`," says a colleague. "The agent writes long files now, but we are safe. The run stopped on `budget`, and the meter showed $2.01." Look at the call of `cost.add` in Section 3. What is wrong?
+> **Find the mistake.** "We went live with `CostMeter(budget_usd=2.00)`," says a colleague. "The agent writes long files now, but we are safe. The run stopped on `budget`, and the meter showed $2.00." Look at the call of `cost.add` in Section 3. What is wrong?
 
 <details>
 <summary>Show the mistake</summary>
 
-**The meter never saw the long files.** `in_tok`, `cached_tok` and `out_tok` come from the parameter `tokens_per_attempt`, by default 2,000, 1,500 and 300. The driver books them for every attempt, whatever the model has used. The run stopped after 311 attempts, and the real bill can be any size. This is an attempt counter with a dollar sign. Feed the meter with the usage figures from the provider's answers.
+**The meter never saw the long files.** `in_tok`, `cached_tok` and `out_tok` come from the parameter `tokens_per_attempt`, by default 500 fresh, 1,500 cached and 300 out. The driver books them for every attempt, whatever the model has used. The run stopped after 482 attempts, and the real bill can be any size. This is an attempt counter with a dollar sign. Feed the meter with the usage figures from the provider's answers. There, as in the meter, `input_tokens` leaves out what was read from the cache or stored in it.
 
 </details>
 
-Suppose that you do. Two gaps are left, both named in [post 23](hrn-023).
+Suppose that you do. Then a second gap closes as well, and a third one stays.
 
-**The meter has no price for storing.** A text has to be written to the cache before it can be read, at 1.25 times the input price for five minutes, or twice for an hour. The driver even books the *first* attempt as a cache read. The script puts the writes back:
+**The driver leaves out the storing.** A text has to be stored before it can be read. The meter has a price for that, but the driver books every attempt as a cache read, even the *first*. The script puts the writes back:
 
 ```text
-the write side the meter omits (the demo's attempts, five-minute tier)
-  as metered: every attempt reads                           $0.0193  (-39% against no cache, $0.0315)
-  one write, then reads within five minutes                 $0.0245  (-22% against no cache, $0.0315)
-  a write every attempt, each more than five minutes apart  $0.0349  (+11% against no cache, $0.0315)
+what the driver leaves out: storing the prefix (the demo's attempts, for five minutes)
+  as the driver books it: every attempt reads               $0.0124  (-41% against no cache, $0.0210)
+  one write, then reads within five minutes                 $0.0160  (-24% against no cache, $0.0210)
+  a write every attempt, each more than five minutes apart  $0.0232  (+11% against no cache, $0.0210)
 ```
 
 In the last row each attempt starts so late that the stored text has expired. The prefix then costs 25% more than without a cache, as in [post 18](hrn-018), and the whole attempt 11% more. An attempt is a single call here. A real one makes many, and usually only the first of them comes too late.
@@ -499,7 +507,7 @@ In the last row each attempt starts so late that the stored text has expired. Th
 
 ## 9. The tests
 
-Eight tests, 104 lines, no network, and on our machine all of them together took a few milliseconds. Each pins down one promise:
+Eight tests, 151 lines, no network. Each is about one promise:
 
 <details>
 <summary>Show the eight tests, and what each leaves open</summary>
@@ -507,12 +515,12 @@ Eight tests, 104 lines, no network, and on our machine all of them together took
 | Test | What it pins down | What it leaves open |
 |---|---|---|
 | `test_build_completes_a_passing_spec` | one task, one commit, `spec_complete` | whether earlier tasks still pass at the end |
-| `test_ratchet_learns_from_failure_then_the_fix_lands` | a failure leaves a rule, and the run succeeds | how many attempts it took: the comment says two, and no line checks it |
-| `test_unfixable_task_stops_the_build` | exit (2): the attempts run out, nothing is completed | what a caller would need to go on |
-| `test_budget_ceiling_stops_the_run` | exit (3) fires before an attempt | the attempt that overshoots |
-| `test_ratchet_is_append_only_and_dedupes` | the same rule is not added twice | nearly equal rules, and the file |
-| `test_cost_meter_prices_and_discounts_cache` | the sum for fresh, cached and output tokens | the price of writing, and where the tokens come from |
-| `test_trace_tree_has_the_expected_shape` | the number of spans, and the stop reason on the root | the other values in the tree |
+| `test_ratchet_learns_from_failure_then_the_fix_lands` | a failure leaves a rule, the run succeeds, and a later run without a failure reports no new rule | how many attempts it took: the comment says two, and no line checks it |
+| `test_unfixable_task_stops_the_build` | exit (2), also for five wrong files that try to look right; an empty spec or an empty check is refused | what a caller would need to go on |
+| `test_budget_ceiling_stops_the_run` | exit (3) fires before an attempt, and a call that fails is booked | the attempt that overshoots |
+| `test_ratchet_is_append_only_and_dedupes` | the same rule is not added twice, and each rule is one line | nearly equal rules, and the file |
+| `test_cost_meter_prices_and_discounts_cache` | the sum for fresh, read, stored and output tokens; negative numbers are refused | where the tokens come from |
+| `test_trace_tree_has_the_expected_shape` | the number of spans, the stop reason on the root, a tree for each build | the other values in the tree |
 | `test_commits_snapshot_growing_workspace` | the second commit holds the files of both tasks | whether the first commit stays as it was |
 
 </details>
@@ -548,7 +556,7 @@ We chose the faults ourselves, so 3 of 8 is no measure of quality. But look at w
 
 ### What the suite structurally cannot see
 
-Every generator in the tests returns harmless text at once. None hangs, raises, exits, or writes a file that it should not. So the suite says nothing about Section 5, and it cannot: it never asks.
+One generator in the tests raises an error, and the others return harmless text. None hangs, exits, or writes a file that it should not. So the suite says nothing about Section 5, and it cannot: it never asks.
 
 > **Tip.** Plant a fault on purpose now and then. If no test turns red, you have found your next test.
 
@@ -581,7 +589,7 @@ The natural place for the person is the **pull request** (PR). The agent works o
 
 Two providers have described systems of their own. Both accounts are *reported*, by our grades.
 
-Anthropic's harness, just quoted, has an **initialiser agent** for the first session, which writes the feature list, a start script and a progress file. A **coding agent** then does one feature per session and commits it "with descriptive commit messages". (The two differ only in their first prompt.) That is our driver with the preparation taken out, and it is worth copying. Its successor dropped the resets, though, because newer models could work through one long session ([Rajasekaran, 2026](https://www.anthropic.com/engineering/harness-design-long-running-apps)). So test whether *your* model needs a fresh window for every task.
+Anthropic's harness, just quoted, has an **initialiser agent** for the first session, which writes the feature list, a start script and a progress file. A **coding agent** then does one feature per session and commits it "with descriptive commit messages". That is our driver with the preparation taken out, and it is worth copying. Its successor dropped the resets, though, because newer models could work through one long session ([Rajasekaran, 2026](https://www.anthropic.com/engineering/harness-design-long-running-apps)). So test whether *your* model needs a fresh window for every task.
 
 OpenAI built an internal product of about a million lines in five months, none of them written by hand, with roughly 1,500 merged PRs ([Lopopolo, 2026](https://openai.com/index/harness-engineering/); [InfoQ's summary](https://www.infoq.com/news/2026/02/openai-harness-engineering-codex)). There, people *may* review a PR and do not have to, and agents often merge their own. OpenAI adds that this "should not be assumed to generalize without similar investment". Rajasekaran sets one run of the harness beside one run of a single agent, which is an example and no measurement. So these accounts show that such harnesses are in use, and not what the harness contributes.
 
@@ -642,7 +650,7 @@ The [code panel](codebox) holds the project and five scripts. None calls a model
   a rejected attempt also wrote draft.py       spec_complete; in the commit ['calc.py', 'draft.py']
   add() returns a number equal to everything   spec_complete
   the model call fails in task 2               ConnectionError, no BuildResult
-  a ceiling of $2.00, on 1,000 tasks           budget after 311 attempts, $2.0059
+  a ceiling of $2.00, on 1,000 tasks           budget after 482 attempts, $2.0003
   two tasks, build() called twice              4 generator calls
 ```
 
@@ -731,7 +739,7 @@ A last look at the traps, each of which you have now met:
 - Vivek Trivedy, ["The Anatomy of an Agent Harness"](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness) (LangChain, 10 March 2026) and ["Improving Deep Agents with harness engineering"](https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering) (17 February 2026): the equation of this series, and a comparison with a fixed model.
 - Vivek Trivedy, ["The Claude Code SDK and the Birth of HaaS (Harness as a Service)"](https://www.vtrivedy.com/posts/claude-code-sdk-haas-harness-as-a-service) (23 September 2025): where the name comes from.
 - Geoffrey Huntley, ["Ralph Wiggum as a 'software engineer'"](https://ghuntley.com/ralph/) (14 July 2025): the plain loop that our driver tidies up.
-- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) (checked on 24 December 2026): the prices of reading and writing, and the lifetimes.
+- Anthropic, ["Prompt caching"](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) and ["Pricing"](https://platform.claude.com/docs/en/about-claude/pricing) (checked on 25 December 2026): the prices of reading and writing, and the lifetimes.
 - L. Zheng et al., ["Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"](https://arxiv.org/abs/2306.05685) (NeurIPS 2023): the habits of a judge.
 - [The economics of context](ctx-005) in *Context Engineering*: the stable prefix of a single call.
 

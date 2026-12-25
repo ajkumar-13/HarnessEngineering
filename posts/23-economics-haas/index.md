@@ -2,7 +2,7 @@
 
 > **TL;DR.** An agent pays for its whole history again at every step, so the bill grows much faster than the run. In this post we take one run apart until every cent has a reason, and then look for what makes it cheaper: a cache that moves along, a ceiling that fits the task, a smaller model, a rented harness. One of these can make the bill rise. And at the end, the largest item is one that no token price list mentions.
 
-![Computed cumulative dollars against loop iterations 1 to 40 for one illustrative run at Claude Sonnet 4.6 rates: uncached curves up to 0.94 dollars at 12 iterations and 8.33 at 40, a cached static head runs just below, and a rolling breakpoint rises almost straight, 0.33 and 1.60.](diagrams/01-loop-cost.svg)
+![Computed cumulative dollars against loop iterations 1 to 40 for one illustrative run at Claude Sonnet 5.6 rates: uncached curves up to 0.63 dollars at 12 iterations and 5.56 at 40, a cached static head runs just below, and a rolling breakpoint rises almost straight, 0.20 and 0.81.](diagrams/01-loop-cost.svg)
 
 *The same run, paid for in three ways. Without a cache, the bill bends upwards.*
 
@@ -11,11 +11,11 @@
 
 Reading the full post? Leave this closed, because it gives away the answers.
 
-- **Without a cache, input grows with the square of the turns.** Twelve turns of our example cost 0.94 dollars, and forty cost 8.33.
-- **Cache the conversation, not only its head.** On Claude Sonnet 4.6, a cached head saves 15% of the twelve-turn run, and a breakpoint that moves with the conversation saves 65%.
+- **Without a cache, input grows with the square of the turns.** Twelve turns of our example cost 0.63 dollars, and forty cost 5.56.
+- **Cache the conversation, not only its head.** On Claude Sonnet 5.6, a cached head saves 16% of the twelve-turn run, and a breakpoint that moves with the conversation saves 69%.
 - **What the task is worth gives you an upper limit for the ceiling.** What a run normally costs tells you when something is wrong.
-- **A cheaper model can make a run dearer,** because it starts without a cache. Do the sum with today's prices: with Haiku 4.5 it goes one way, and with Haiku 5.5 the other.
-- **Count per success, and count the people.** In our example the tokens are 0.55 dollars and the review is 9.
+- **A cheaper model can make a run dearer,** because it starts without a cache. Do the sum each time: from Opus 5.6 to Sonnet 5.6 it goes one way, and from Sonnet 5.6 to Haiku 5.5 the other.
+- **Count per success, and count the people.** In our example the tokens are 0.32 dollars and the review is 9.
 - **A rented harness adds a second meter to the token bill.** Ask what that meter does while nobody works.
 - **Volume seldom decides between building and renting.** Control and the cost of leaving do.
 
@@ -49,7 +49,7 @@ An agent without a cache is this second taxi. The model remembers nothing betwee
 
 *Context Engineering* has priced a single call ([the economics of context](ctx-005)). Here we price the whole ride.
 
-> **Predict first.** At turn 3 of 12, the model writes an explanation of 600 tokens. On Claude Sonnet 4.6, an output token costs five times as much as an input token. Without a cache, what costs more over the run?
+> **Predict first.** At turn 3 of 12, the model writes an explanation of 600 tokens. On Claude Sonnet 5.6, an output token costs five times as much as an input token. Without a cache, what costs more over the run?
 >
 > - **A.** Writing it, because output is five times as dear.
 > - **B.** Reading it again on the turns that follow.
@@ -58,11 +58,11 @@ An agent without a cache is this second taxi. The model remembers nothing betwee
 <details>
 <summary>Check your prediction</summary>
 
-**B.** Writing it costs 600 tokens at 15 dollars per million, 0.009 dollars. Then nine later requests carry it along, 5,400 input tokens at 3 dollars per million, 0.0162. An output token is paid once as output, and then as input on every turn until the end.
+**B.** Writing it costs 600 tokens at 10 dollars per million, 0.006 dollars. Then nine later requests carry it along, 5,400 input tokens at 2 dollars per million, 0.0108. An output token is paid once as output, and then as input on every turn until the end.
 
 </details>
 
-Tool results obey the same rule and are larger. A test log of 12,000 tokens that arrives at turn 3 adds 0.32 dollars to a run that otherwise costs 0.94, as [`loop_cost.py`](codebox) works out. That is the economic case for writing a large output to a file and leaving a pointer ([post 08](hrn-008)).
+Tool results obey the same rule and are larger. A test log of 12,000 tokens that arrives at turn 3 adds 0.22 dollars to a run that otherwise costs 0.63, as [`loop_cost.py`](codebox) works out. That is the economic case for writing a large output to a file and leaving a pointer ([post 08](hrn-008)).
 
 ---
 
@@ -95,7 +95,7 @@ If your harness serves two of these modes, give each a ceiling of its own. With 
 
 Start with what the run is worth. Say a solved task is worth 2.00 dollars, and the harness solves 55% of what it tries. Both numbers are illustrative. Then a run that you *start* is worth $2.00 \times 0.55 = 1.10$ dollars on average, because failed runs are billed too. If a person checks each run, subtract what that costs. If your runs cost more than the rest on average, the agent loses money.
 
-With a ceiling of 1.10 that cannot happen, as long as the 55% are right. But this limit says nothing about whether a run is healthy. If runs normally cost 0.33 dollars, one that has reached 0.90 is probably stuck, and it is still well below the ceiling. Set a second mark near the most expensive runs that *succeeded*, and look at what crosses it.
+With a ceiling of 1.10 that cannot happen, as long as the 55% are right. But this limit says nothing about whether a run is healthy. If runs normally cost 0.20 dollars, one that has reached 0.90 is probably stuck, and it is still well below the ceiling. Set a second mark near the most expensive runs that *succeeded*, and look at what crosses it.
 
 > **Watch out.** A lower ceiling is not free. Some runs would have succeeded one turn later, and now you pay for all their turns and get nothing. When you lower a ceiling, count the successes that you cut off, and calculate the success rate again.
 
@@ -105,19 +105,18 @@ A ceiling limits what a run can *spend*. A check after every step limits what it
 
 ## 4. Prompt caching across loop iterations
 
-Now the other tariff. A **prompt cache** stores the front of a request and charges much less for reading it again. The rule is short: a change loses what stands *behind* it ([post 09](hrn-009)). Anthropic's order is tools, system prompt, messages, and these are its prices per million tokens ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 24 December 2026):
+Now the other tariff. A **prompt cache** stores the front of a request and charges much less for reading it again. The rule is short: a change loses what stands *behind* it ([post 09](hrn-009)). Anthropic's order is tools, system prompt, messages, and these are its prices per million tokens ([pricing](https://platform.claude.com/docs/en/about-claude/pricing), checked on 25 December 2026):
 
 | Model | Input | Write, 5 minutes | Write, 1 hour | Read | Output | A write costs as much as |
 |---|---|---|---|---|---|---|
-| Claude Sonnet 4.6 | 3.00 | 3.75 | 6.00 | 0.30 | 15.00 | 12.5 reads |
 | Claude Sonnet 5.6 | 2.00 | 2.50 | 4.00 | 0.10 | 10.00 | 25 reads |
 | Claude Opus 5.6 | 4.00 | 5.00 | 8.00 | 0.20 | 20.00 | 25 reads |
 | Claude Fable 5.2 | 8.00 | 10.00 | 16.00 | 0.20 | 40.00 | 50 reads |
 | Claude Haiku 5.5, up to 100,000 tokens | 0.10 | 0.125 | 0.20 | 0.01 | 0.50 | 12.5 reads |
 
-The multipliers behind it: a write costs 1.25 times the input price, or 2 times for an hour. A read costs 0.1 times on Sonnet 4.6 and the Haiku models, 0.05 on Sonnet 5.6 and Opus 5.6, and 0.025 on Fable 5.2. The last column counts five-minute writes, and it will matter soon. A prefix also has a minimum length, 1,024 tokens on Sonnet 4.6 and 512 on the other four. A shorter one is not cached, and you get no error message.
+The multipliers behind it: a write costs 1.25 times the input price, or 2 times for an hour. A read costs 0.05 times on Sonnet 5.6 and Opus 5.6, 0.025 on Fable 5.2 and 0.1 on Haiku 5.5. The last column counts five-minute writes, and it will matter soon. A prefix also has a minimum length, 512 tokens on all four. A shorter one is not cached, and you get no error message.
 
-> **Watch out.** Do not compare models by this table alone. Claude 4.7 and later models cut the same text into roughly 30% more tokens. And above 100,000 tokens, cached ones included, Haiku 5.5 charges five times as much for the whole request.
+> **Watch out.** Above 100,000 tokens, cached ones included, Haiku 5.5 charges five times as much for the whole request.
 
 ### The prefix is not only the head
 
@@ -133,19 +132,19 @@ history    turns 1 to n-1, never edited       read from the cache
 turn n     the newest result                  breakpoint 4, moves every turn
 ```
 
-You still read the history again at every turn, but at a tenth of the price or less.
+You still read the history again at every turn, but on Sonnet 5.6 at a twentieth of the price.
 
 ### What breaks it
 
-**An edit further up.** A tool list in a new order, a time of day in the system prompt, a memory file that changes in the middle of a run: everything behind the change is written again instead of read. On Sonnet 4.6 the same tokens then cost 12.5 times as much, and on Fable 5.2 50 times. The better the discount, the dearer the accident.
+**An edit further up.** A tool list in a new order, a time of day in the system prompt, a memory file that changes in the middle of a run: everything behind the change is written again instead of read. On Sonnet 5.6 the same tokens then cost 25 times as much, and on Fable 5.2 50 times. The better the discount, the dearer the accident.
 
 On some newer models an edit to anything already sent can even be refused with an error 400, so add new instructions at the end. Compaction rewrites the history on purpose. Do it rarely and thoroughly ([post 09](hrn-009)).
 
-**A very long turn.** From a breakpoint, the provider looks back over 20 blocks of content at most. A turn that adds more misses the stored history, although nobody has edited anything.
+**A very long turn.** From a breakpoint, the provider looks back over 20 positions at most, and a run of tool results counts as one. A turn that adds more than 20 misses the stored history, although nobody has edited anything.
 
 **The clock.** An entry lives for five minutes, counted from the start of the last request that used it. A slow test suite or a person at lunch outlasts that. [Post 18](hrn-018) has the rule: choose the lifetime from the longest gap between the starts of two calls. If each entry has expired before the next call, caching makes the input 25% *dearer* than no cache at all.
 
-The hour has its price too. In our run it costs 9 cents more, and one prevented cold start pays that back only from turn 9 on, when the history is long enough. Anthropic's rule of thumb is to take the hour once about one turn in twenty follows a pause of five minutes to an hour. On Fable 5.2, small requests that keep the short cache warm can be cheaper ([cost guide](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)).
+The hour has its price too. In our run it costs 6 cents more, and one prevented cold start pays that back only from turn 9 on, when the history is long enough. Anthropic's rule of thumb is to take the hour once about one turn in twenty follows a pause of five minutes to an hour. On models with cheap reads, small requests that keep the short cache warm can cost less ([cost guide](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)).
 
 > **Tip.** The answers look the same when the cache is broken, so watch the usage fields in your trace ([post 21](hrn-021)). Across a full day of real traffic, Anthropic found that agent loops read a median of 84% of their input from the cache, and advises you to look for a fault below about 80% ([cost guide](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)). Our example reaches 85.5%.
 
@@ -153,7 +152,7 @@ The hour has its price too. In our run it costs 9 cents more, and one prevented 
 
 ## 5. One run, priced three ways
 
-Here is the whole run on Claude Sonnet 4.6. With a rolling breakpoint, each request reads what the one before it sent, and writes only what is new:
+Here is the whole run on Claude Sonnet 5.6. With a rolling breakpoint, each request reads what the one before it sent, and writes only what is new:
 
 | Turn | Input tokens sent | Read from cache | Written to cache | Output tokens |
 |---|---|---|---|---|
@@ -163,32 +162,32 @@ Here is the whole run on Claude Sonnet 4.6. With a rolling breakpoint, each requ
 | 12 | 40,100 | 37,000 | 3,100 | 600 |
 | **Whole run** | **276,600** | **236,500** | **40,100** | **7,200** |
 
-- **No cache:** 276,600 input tokens cost 0.830 dollars and 7,200 output tokens 0.108. Together that is **0.938**.
-- **A cached head:** 5,000 tokens of tools and system prompt are written once and read eleven times. The other 216,600 input tokens are history, and they still cost the full price. That is **0.793**, 15% less. You have cached the part that does not grow.
-- **A rolling breakpoint:** 236,500 tokens read and 40,100 written cost 0.221 dollars. With the same output that makes **0.329**, 65% less.
+- **No cache:** 276,600 input tokens cost 0.553 dollars and 7,200 output tokens 0.072. Together that is **0.625**.
+- **A cached head:** 5,000 tokens of tools and system prompt are written once and read eleven times. The other 216,600 input tokens are history, and they still cost the full price. That is **0.523**, 16% less. You have cached the part that does not grow.
+- **A rolling breakpoint:** 236,500 tokens read and 40,100 written cost 0.124 dollars. With the same output that makes **0.196**, 69% less.
 
-At forty turns the gap is wider. The run is 3.3 times as long, and without a cache it costs 8.9 times as much, 8.33 dollars. With the rolling breakpoint it costs 4.8 times as much, 1.60 dollars, and 81% is saved.
+At forty turns the gap is wider. The run is 3.3 times as long, and without a cache it costs 8.9 times as much, 5.56 dollars. With the rolling breakpoint it costs 4.1 times as much, 0.81 dollars, and 85% is saved.
 
 <details>
 <summary>Show the script's output</summary>
 
 ```text
 12 iterations: last request 40,100 tokens; input 276,600, of which 236,500 already sent the turn before; output 7,200
-  uncached     $0.938
-  static head  $0.793
-  rolling      $0.329
+  uncached     $0.625
+  static head  $0.523
+  rolling      $0.196
 40 iterations: last request 126,900 tokens; input 2,658,000, of which 2,531,100 already sent the turn before; output 24,000
-  uncached     $8.334
-  static head  $7.811
-  rolling      $1.595
-growth from 12 to 40 iterations: uncached 8.9x, rolling 4.8x, uncached per iteration 2.7x
-saved by the rolling breakpoint: 65% at 12 iterations, 81% at 40; by the static head: 15% at 12
-input side only at 12 iterations: rolling $0.221, uncached $0.830
+  uncached     $5.556
+  static head  $5.188
+  rolling      $0.810
+growth from 12 to 40 iterations: uncached 8.9x, rolling 4.1x, uncached per iteration 2.7x
+saved by the rolling breakpoint: 69% at 12 iterations, 85% at 40; by the static head: 16% at 12
+input side only at 12 iterations: rolling $0.124, uncached $0.553
 ```
 
 </details>
 
-> **Predict first.** With the rolling breakpoint, the run costs 33 cents. It reads 236,500 tokens at 0.1 times the input price, writes 40,100 at 1.25 times, and produces 7,200 output tokens at 5 times. Which is the largest part of the bill?
+> **Predict first.** With the rolling breakpoint, the run costs 20 cents. It reads 236,500 tokens at 0.05 times the input price, writes 40,100 at 1.25 times, and produces 7,200 output tokens at 5 times. Which is the largest part of the bill?
 >
 > - **A.** Storing what is new
 > - **B.** Reading the history again
@@ -197,23 +196,23 @@ input side only at 12 iterations: rolling $0.221, uncached $0.830
 <details>
 <summary>Check your prediction</summary>
 
-**A.** Turn everything into normal input tokens. The writes count as 50,125, the output as 36,000, and all that reading as only 23,650. The largest number of tokens has become the smallest part of the bill.
+**A.** Turn everything into normal input tokens. The writes count as 50,125, the output as 36,000, and all that reading as only 11,825. The largest number of tokens has become the smallest part of the bill.
 
 </details>
 
-[`price_by_model.py`](codebox) takes those 33 cents apart, for the same token counts at four price lists:
+[`price_by_model.py`](codebox) takes those 20 cents apart, for the same token counts at four price lists:
 
 ```text
 model         no cache   cached  = reads + writes + output   saved
-Sonnet 4.6       0.938    0.329  = 0.071 + 0.150  + 0.108       65%
 Sonnet 5.6       0.625    0.196  = 0.024 + 0.100  + 0.072       69%
 Opus 5.6         1.250    0.392  = 0.047 + 0.201  + 0.144       69%
 Fable 5.2        2.501    0.736  = 0.047 + 0.401  + 0.288       71%
+Haiku 5.5        0.031    0.011  = 0.002 + 0.005  + 0.004       65%
 ```
 
 The order is the same on all four models. At twelve turns, most of the money goes into what is new. In much longer runs, reading catches up. So with a good cache, the next saving is a shorter tool result or a shorter answer.
 
-> **Good to know.** Real runs vary. Anthropic priced recorded runs with and without the cache: without it, SWE-bench Pro tasks cost 3.3 times as much on Opus 5.5, and short sessions on Haiku 5.5 only 1.7 times ([cost guide](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)). The vendor measured its own product here. Our example comes to 2.8.
+> **Good to know.** Real runs vary. Anthropic priced recorded runs with and without the cache: without it, SWE-bench Pro tasks cost 3.3 times as much on Opus 5.5, and short sessions on Haiku 5.5 only 1.7 times ([cost guide](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence)). The vendor measured its own product here. Our example comes to 3.2.
 
 ---
 
@@ -228,30 +227,32 @@ The four moves of [post 09](hrn-009) get a column for money:
 | **Compact** old turns | stops, and costs a model call | the surviving history is written again | rarely and thoroughly |
 | **Reset** with a handoff | starts at zero | a full write in the new window | when the task outgrows one window |
 
-Offloading is the only one that costs the cache nothing. The test log from Section 1 adds 0.32 dollars without a cache, and still 0.07 with one. The pointer costs next to nothing.
+Offloading is the only one that costs the cache nothing. The test log from Section 1 adds 0.22 dollars without a cache, and still 0.04 with one. The pointer costs next to nothing.
 
 ### A cheaper model for the easy turns
 
-> **Predict first.** On turns 4, 6, 8 and 10, the agent only decides whether to go on. You send these four to Claude Haiku 4.5, which costs a third of Sonnet 4.6, and leave the others where they are. Haiku gets the history uncached. What happens to the bill of 0.329 dollars?
+> **Predict first.** On Claude Opus 5.6, our cached run costs 0.392 dollars. On turns 4, 6, 8 and 10, the agent only decides whether to go on. You send these four to Sonnet 5.6, which costs half as much, and leave the others where they are. Sonnet gets the history uncached. What happens to the bill?
 >
-> - **A.** It falls by about a fifth.
+> - **A.** It falls by about a sixth.
 > - **B.** It falls a little, by 2 or 3%.
 > - **C.** It rises.
 
 <details>
 <summary>Check your prediction</summary>
 
-**C.** To 0.374, 14% more. A cache belongs to one model, so Haiku has to read 98,400 tokens at its full price of 1 dollar per million. Sonnet would have read most of them from its cache for 0.30. The discount for the small model is a factor of 3, and the one for the cache is a factor of 10.
+**C.** To 0.545, 39% more. A cache belongs to one model, so Sonnet has to read 98,400 tokens at its full price of 2 dollars per million. Opus would have read most of them from its cache for 0.20. The discount for the smaller model is a factor of 2, and the one for the cache is a factor of 20.
 
 </details>
 
-That would make a neat rule: never move single turns out of a warm conversation. But prices change. Haiku 5.5 costs 0.10 dollars per million input tokens, the same as a cache read on Sonnet 5.6. With this pair, the bill *falls* by 12%, or by 14% if Haiku keeps a cache of its own:
+That would make a neat rule: never move single turns out of a warm conversation. But Haiku 5.5 costs 0.10 dollars per million input tokens, the same as a cache read on Sonnet 5.6. With this pair, the bill *falls* by 12%, or by 14% if Haiku keeps a cache of its own:
 
 ```text
 four turns moved          all on one   small uncached   small with its own cache
-Sonnet 4.6 + Haiku 4.5         0.329   0.374 (+14%)     0.325 (-1%)
-Sonnet 5.6 + Haiku 5.5         0.196   0.173 (-12%)     0.168 (-14%)
+Opus 5.6 + Sonnet 5.6         0.392   0.545 (+39%)     0.439 (+12%)
+Sonnet 5.6 + Haiku 5.5        0.196   0.173 (-12%)     0.168 (-14%)
 ```
+
+Above 100,000 tokens, an uncached turn on Haiku is the dearer one again, because Haiku then costs 0.50.
 
 So keep the sum, not the rule. And this one leaves out the most important part, namely whether the small model decides correctly. One wrong "we are done" costs more than the 2 cents.
 
@@ -266,10 +267,10 @@ Several agents side by side get no discount. They save time rather than money, a
 A run that fails costs the full price and delivers nothing. So divide what you spent by what *succeeded*. [`run_meter.py`](codebox) meters ten illustrative runs, seven of them successful. The three failures ran into the cap of twelve turns, which makes them the dearest of all:
 
 ```text
-ten runs, 7 passed: spend $2.567, $0.2567 per run, $0.3667 per successful run; a successful run alone averages $0.2256
+ten runs, 7 passed: spend $1.552, $0.1552 per run, $0.2217 per successful run; a successful run alone averages $0.1378
 ```
 
-A successful run costs 23 cents, and a *success* costs 37, because it carries its share of the failures.
+A successful run costs 14 cents, and a *success* costs 22, because it carries its share of the failures.
 
 Two more things belong in the sum: the person who checks the result, and the errors that slip past that person. Faros AI's guide counts both, as [first-pass success and defect escape](https://www.faros.ai/blog/harness-engineering) (22 May 2026, updated 21 December), and [post 22](hrn-022) builds a funnel from them:
 
@@ -287,7 +288,7 @@ Now compare two harnesses. B runs a check after every step ([post 11](hrn-011)) 
 | Review per accepted result, rejected ones included | 18 minutes | 6 minutes |
 | Defects that escape | 14% | 4% |
 
-> **Predict first.** One run of B costs 41% more than one run of A. What does one *shipped* result of B cost, compared with A?
+> **Predict first.** One run of B costs 37% more than one run of A. What does one *shipped* result of B cost, compared with A?
 >
 > - **A.** About a third as much
 > - **B.** About the same, because the higher success rate cancels the extra turns
@@ -296,18 +297,18 @@ Now compare two harnesses. B runs a check after every step ([post 11](hrn-011)) 
 <details>
 <summary>Check your prediction</summary>
 
-**A.** The tokens alone would put B only a little ahead: 0.55 dollars per accepted result against 0.69. But each result also needs a person, and that costs 9 dollars with B and 27 with A.
+**A.** The tokens alone would put B only a little ahead: 0.32 dollars per accepted result against 0.41. But each result also needs a person, and that costs 9 dollars with B and 27 with A.
 
 </details>
 
 ```text
 harness                   per run  per accepted   review  per shipped
-A, no gate                 $0.329        $0.686   $27.00       $32.19
-B, gate on every step      $0.466        $0.554    $9.00        $9.95
-B costs 41% more per run and 0.31 times as much per unit shipped
+A, no gate                 $0.196        $0.408   $27.00       $31.87
+B, gate on every step      $0.269        $0.320    $9.00        $9.71
+B costs 37% more per run and 0.30 times as much per unit shipped
 ```
 
-![Computed stacked bars of dollars per unit shipped for two illustrative harnesses: A, no gate, 0.8 dollars of model tokens and 31.4 of review; B, a gate on every step, 0.6 and 9.4. The token segment is a sliver of each bar.](diagrams/04-cost-per-shipped.svg)
+![Computed stacked bars of dollars per unit shipped for two illustrative harnesses: A, no gate, 0.5 dollars of model tokens and 31.4 of review; B, a gate on every step, 0.3 and 9.4. The token segment is a sliver of each bar.](diagrams/04-cost-per-shipped.svg)
 
 *What one shipped result costs. The thin blue slice is everything that Sections 4 to 6 were about.*
 
@@ -346,7 +347,7 @@ All three were checked on 24 December 2026. The last row deserves a second look.
 [`rent_or_build.py`](codebox) puts the first two meters beside our run, with one vCPU and 2 GB, busy for a third of the time:
 
 ```text
-36-second run: session-metered $0.0008, resource-metered $0.0008 (0.24% of the short run's $0.3293 token bill)
+36-second run: session-metered $0.0008, resource-metered $0.0008 (0.41% of the short run's $0.1959 token bill)
 eight-hour run: session-metered $0.6400, resource-metered $0.6107
 eight hours with the CPU busy throughout: $1.29
 ```
@@ -393,7 +394,7 @@ One and a half million runs a month. If you make a few thousand, volume does not
 
 ## 10. Metering a run that can be billed
 
-The numbers in this post need a meter inside the harness. Prices are the easy part. This is the core of [`run_meter.py`](codebox), at the rates of Claude Sonnet 4.6. It meters a *recorded* run, so do not use it as a live guard yet:
+The numbers in this post need a meter inside the harness. Prices are the easy part. This is the core of [`run_meter.py`](codebox), at the rates of Claude Sonnet 5.6. It meters a *recorded* run, so do not use it as a live guard yet:
 
 ```python
 def meter_run(calls, budget_usd=None, ttl="5m"):
@@ -420,26 +421,26 @@ Look at the three input fields. With caching on, `input_tokens` holds only what 
 
 </details>
 
-Used on a recording, it answers a useful question: where would a ceiling of 0.25 dollars have stopped this run?
+Used on a recording, it answers a useful question: where would a ceiling of 0.15 dollars have stopped this run?
 
 <details>
 <summary>Show what the meter prints</summary>
 
 ```text
 captured run: 12 calls written as JSON lines and read back
-no cache                               $0.9378  36.0s  completed
-rolling breakpoint, five-minute tier   $0.3293  36.0s  completed
-rolling breakpoint, one-hour tier      $0.4196  36.0s  completed
-ceiling $0.25, five-minute tier        $0.2369  27.0s  budget: refused iteration 10
-companion CostMeter: $0.2993 for 12 calls (fresh input at 1.0x, no write premium)
-companion with budget_usd=0.25: stops after 11 calls at $0.2698 by its own count, $0.2976 at the write price
+no cache                               $0.6252  36.0s  completed
+rolling breakpoint, five-minute tier   $0.1959  36.0s  completed
+rolling breakpoint, one-hour tier      $0.2560  36.0s  completed
+ceiling $0.15, five-minute tier        $0.1445  27.0s  budget: refused iteration 10
+companion CostMeter: $0.1959 for 12 calls
+companion with budget_usd=0.15: stops after 10 calls at $0.1613
 ```
 
 "Companion" is the project of [post 26](hrn-026).
 
 </details>
 
-The project of [post 26](hrn-026) carries such a meter, `CostMeter`, and there it doubles as the budget exit. It simplifies in two places. It charges a cache write like normal input, so it reads 0.30 dollars where the bill says 0.33. And it asks whether the ceiling *has been* reached, so it can go over. Both are fine for a demonstration. For an invoice, compare your meter with the provider's bill once a month.
+The project of [post 26](hrn-026) carries such a meter, `CostMeter`, and there it doubles as the budget exit. On this recording it agrees with ours to the cent. But it asks whether the ceiling *has been* reached, so it makes one call too many and stops at 0.16. And it assumes the five-minute cache: with the one-hour cache, set its `write_rate` to 2, or it reads too little. For an invoice, compare your meter with the provider's bill once a month.
 
 ---
 

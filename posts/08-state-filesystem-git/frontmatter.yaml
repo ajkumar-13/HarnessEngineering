@@ -3,7 +3,7 @@ slug: 08-state-filesystem-git
 title: "08 - State and the filesystem: durable memory and git as state"
 summary: "The context window is small, costs money on every turn, and is wiped at a reset. So a harness keeps its state on disk, makes it reversible with git, and hands it to the next session in one short file that it replaces atomically."
 date: 2026-07-20
-updated: 2026-12-23
+updated: 2026-12-25
 status: complete
 part: "Part II - Core primitives"
 level: intermediate

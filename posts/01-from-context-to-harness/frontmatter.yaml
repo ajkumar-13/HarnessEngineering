@@ -3,7 +3,7 @@ slug: 01-from-context-to-harness
 title: "01 - From context to harness: the third era"
 summary: "Applied LLM work moved from phrasing to information to autonomy and control. The harness is everything around the model that lets it run on its own, and context engineering is one component inside it."
 date: 2026-07-06
-updated: 2026-12-23
+updated: 2026-12-25
 status: complete
 part: "Part I - Foundations"
 level: beginner

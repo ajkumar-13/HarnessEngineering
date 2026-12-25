@@ -125,13 +125,13 @@ Look at the last column. There are always exactly 400 files, so for each doubled
 
 On Linux (the ext4 filesystem, under Windows' WSL) the same script found 0 of 8 and 0 of 20. There the second rename finds nothing to move and fails. So what a rename does here depends on the system. The exclusive create is specified to have one winner on both. **Ask the filesystem for exclusivity, and do not check afterwards whether you happened to get it.** With the token, eight trials of the same race gave no double claim ([`claim_race.py`](codebox)).
 
-> **Tip.** All the tests that first came with this board passed, because each used one thread, and one thread cannot race with itself. Of the project's nine tests today, one starts eight threads behind a **barrier**, a gate that lets them all go at once. Only that one could have found the bug.
+> **Tip.** All the tests that first came with this board passed, because each used one thread, and one thread cannot race with itself. Today, one of the project's tests starts eight threads behind a **barrier**, a gate that lets them all go at once. Only that one could have found the bug.
 
 ### Four details that hold the guarantee
 
 **One board, on one filesystem.** A rename works only within one filesystem. Keep all four folders on one disk, and outside the worktrees of Section 5. A board that is committed to the repository exists once in each worktree, and each copy has a winner of its own.
 
-**The name shows the owner.** `claimed/task-6.ada` tells everybody who has the task, and `complete()` refuses anybody else. The agent's name may not contain a dot, because the cleaning code of Section 4 splits the name at the last one.
+**The name shows the owner.** `claimed/task-6.ada` tells everybody who has the task, and `complete()` refuses anybody else. Both names become part of a path, so the board refuses everything but small letters, digits, `-` and `_`. A task called `../../notes` would land outside the board, and a dot would confuse the cleaning code of Section 4, which splits the name at the last one.
 
 **Catch the lost race, and nothing more.** Around the create, the code catches only `FileExistsError`, so a full disk is reported. Around the rename it catches every `OSError`, and that is too much. When we removed the folder `claimed/`, `claim` returned `None`, as if there were no work. A broken board then looks like a quiet day. In production, catch only `FileNotFoundError` there. On Windows, creating a token at the very moment when it is being deleted can also raise a `PermissionError`, about 3 times in 100 in our test. Wait and try again.
 
@@ -288,7 +288,7 @@ Where do the agents run, and how far do you trust what they execute? These two q
 
 The compiler run is the second row. The third row is the one that is easily skipped. In a worktree, each agent still shares the computer's processes, network, environment variables and credentials with all the others. If the tasks run code that the agents have written, you need the walls of [post 14](hrn-014).
 
-> **Good to know.** Stripe gives each of its coding agents a cloud computer of its own, ready within ten seconds, and says that git worktrees "wouldn't scale at Stripe" ([Alistair Gray](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents), 9 February 2026). Its code runs to hundreds of millions of lines, so take it as a hint and not as a verdict.
+> **Good to know.** Stripe gives each of its coding agents a cloud computer of its own, ready within ten seconds, and says that git worktrees "wouldn't scale at Stripe" ([Alistair Gray](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents), 9 February 2026). Its code runs to hundreds of millions of lines.
 
 ---
 
@@ -320,7 +320,7 @@ git push origin HEAD:main                      # refused if main has moved: star
 
 The `--abort` is easy to forget. In our first version it was missing. After one real conflict, the gate's folder was stuck in the middle of a merge, and it rejected the next branch too, which was perfectly good. The compiler's author built such a gate as well, when new work kept breaking old work: a pipeline with stricter rules, so that "new commits can't break existing code".
 
-> **Watch out.** A gate knows only what its tests check. A branch can also change the tests, and "all green" is easy to reach by deleting a red one. Let the gate take its tests from `main`, or have a person look at changes to them. And it runs code that agents wrote, so keep the right to push away from the step that runs the tests ([post 14](hrn-014)).
+> **Watch out.** A gate knows only what its tests check. A branch can also change the tests, and "all green" is easy to reach by deleting a red one. So have a person look at every branch that changes or deletes a test. And it runs code that agents wrote, so keep the right to push away from the step that runs the tests ([post 14](hrn-014)).
 
 You need not build this yourself. Graydon Hoare wrote the merge robot bors for the Rust project to "automatically maintain a repository of code that always passes all the tests" ([2014](https://graydon2.dreamwidth.org/1597.html)). GitHub's [merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue) follows the same rule.
 
@@ -368,7 +368,7 @@ The gate is not the only limit. The compiler's many small tests were ideal for a
 
 The repair was a different way of cutting the work, and not more agents. GCC compiled most of the kernel, and the new compiler only a random selection of files. Now each agent met a different bug.
 
-So watch *what* your branches conflict with. Conflicts with the main line are the ordinary price of parallel work. If branches conflict with *each other*, and more so with every agent you add, the work is divided badly, and no merge gate will repair that. Each agent also costs its own tokens, and [post 23](hrn-023) adds them up.
+So watch *what* your branches conflict with. Conflicts with the main line are the ordinary price of parallel work. If branches conflict with *each other*, and more so with every agent you add, the work is divided badly, and no merge gate will repair that.
 
 ---
 
@@ -412,6 +412,8 @@ There are three ways, and they add up:
 ```python
     def complete(self, task_id: str, agent: str, result: str = "") -> None:
         """Mark a claimed task done. Only the agent that claimed it may complete it."""
+        _check_name(task_id)
+        _check_name(agent)
         claim = self.root / "claimed" / f"{task_id}.{agent}"
         if not claim.exists():
             raise ValueError(f"{agent!r} has not claimed {task_id!r}")

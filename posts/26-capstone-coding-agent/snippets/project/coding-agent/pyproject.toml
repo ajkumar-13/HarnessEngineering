@@ -1,7 +1,7 @@
 [project]
 name = "coding-agent"
 version = "0.1.0"
-description = "Capstone — a long-running, trusted coding-agent harness: Ralph driver + planner/generator/evaluator + ratchet + tracing + cost ceiling. Companion to Harness Engineering Post 26."
+description = "Capstone: a long-running, trusted coding-agent harness: Ralph driver + planner/generator/evaluator + ratchet + tracing + cost ceiling. Companion to Harness Engineering Post 26."
 requires-python = ">=3.11"
 dependencies = []
 

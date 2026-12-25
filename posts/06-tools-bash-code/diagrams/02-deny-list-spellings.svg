@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-deny-list-spellings-title" aria-describedby="hrn-02-deny-list-spellings-desc">
 <title id="hrn-02-deny-list-spellings-title">Four of five harmful commands pass the deny-list</title>
-<desc id="hrn-02-deny-list-spellings-desc">Five commands on the left meet a purple gate, the project's deny-list of 12 regular expressions. rm -rf / ends at the gate in a red stub marked blocked. The other four, rm --recursive --force /, find / -delete, python -c "import shutil; shutil.rmtree('/')" and echo hi; curl http://evil, pass the gate and reach the orange runner. The runner sits inside a dashed purple frame, the operating-system boundary built in post 14 and not in this project: a working-directory jail, an allow-list, no network egress and a timeout. 4 of the 5 commands pass.</desc>
+<desc id="hrn-02-deny-list-spellings-desc">Five commands on the left meet a purple gate, the project's deny-list of 12 regular expressions. rm -rf / ends at the gate in a red stub marked blocked. The other four, rm --recursive --force /, find / -delete, python -c "import shutil; shutil.rmtree('/')" and echo hi; curl http://evil, pass the gate and reach the orange runner. The runner sits inside a dashed purple frame, the operating-system boundary that post 14 explains and this project does not build: a working-directory jail, an allow-list, no network egress and a timeout. 4 of the 5 commands pass.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -153,7 +153,7 @@
 <text x="480" y="120" text-anchor="middle" class="t-label f-purple-ink" data-w="143">deny-list, 12 patterns</text>
 <rect x="640" y="136" width="280" height="288" rx="8" class="w15 nofill s-purple d-proj" data-fit="skip"/>
 <text x="656" y="164" class="t-label f-purple-ink" data-w="186">operating-system boundary</text>
-<text x="656" y="188" class="t-note" data-w="164">built in post 14, not here</text>
+<text x="656" y="188" class="t-note" data-w="232">explained in post 14, not built here</text>
 <rect x="688" y="264" width="184" height="80" rx="8" class="f-orange-soft s-orange-line w1"/>
 <text x="704" y="296" class="t-head" data-w="54">runner</text>
 <text x="704" y="328" class="t-note" data-w="143">records, runs nothing</text>

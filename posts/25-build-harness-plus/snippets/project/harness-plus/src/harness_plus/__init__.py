@@ -1,4 +1,4 @@
-"""Build #2 — the minimal harness hardened.
+"""Build #2: the minimal harness hardened.
 
 Companion to Harness Engineering, Post 25. Adds hooks, a sandbox, a sub-agent,
 an approval gate, and tracing to Build #1, each a small bounded addition.

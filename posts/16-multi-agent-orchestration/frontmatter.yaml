@@ -3,7 +3,7 @@ slug: 16-multi-agent-orchestration
 title: "16 - Multi-agent orchestration: topologies, and when not to"
 summary: "Four ways to arrange several agents, and who decides what runs next in each. One agent stays the default: a team pays a coordination tax, has to agree on what it writes, and needs a policy for failures."
 date: 2026-08-17
-updated: 2026-12-24
+updated: 2026-12-25
 status: complete
 part: "Part IV - Scale and orchestration"
 level: intermediate

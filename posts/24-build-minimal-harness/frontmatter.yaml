@@ -3,7 +3,7 @@ slug: 24-build-minimal-harness
 title: "24 - Build #1: a minimal agent harness from scratch"
 summary: "The smallest harness that can take a coding task: a loop, checked tool calls, a gate on the final answer and four exits, in 520 lines that run offline. Then we treat it badly, and see which of its brakes hold."
 date: 2026-09-30
-updated: 2026-12-24
+updated: 2026-12-25
 status: complete
 part: "Part V - Production and builds"
 level: intermediate

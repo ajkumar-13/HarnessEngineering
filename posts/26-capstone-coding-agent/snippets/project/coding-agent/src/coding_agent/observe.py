@@ -1,4 +1,4 @@
-"""A tiny in-process tracer — the observability wiring from Post 21.
+"""A tiny in-process tracer: the observability wiring from Post 21.
 
 Same shape as the Build #2 tracer: nested spans forming the trace tree for one
 run. Kept in memory so the demo can print the whole build as a tree and a test
@@ -40,7 +40,7 @@ class Tracer:
         span = Span(name, dict(attributes))
         if self._stack:
             self._stack[-1].children.append(span)
-        elif self.root is None:
+        else:   # the first span of a build starts a new tree
             self.root = span
         self._stack.append(span)
         try:

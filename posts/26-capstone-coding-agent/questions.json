@@ -403,15 +403,15 @@
         "prompt-caching"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
-      "prompt": "The capstone's `CostMeter` charges 3 dollars per million input tokens, 15 per million output tokens, and 0.1 times the input price for cached input. A run makes 4 attempts. Each is booked with 3,000 input tokens, of which 2,000 are cached, and 200 output tokens. What does the meter show, in dollars? Give four decimals.",
+      "updated": "2026-12-25",
+      "prompt": "The capstone's `CostMeter` charges 2 dollars per million fresh input tokens, 10 per million output tokens, and 0.05 times the input price for what is read from the cache. A run makes 4 attempts. Each sends 3,000 input tokens, of which 2,000 are read from the cache, and gets 200 output tokens back. What does the meter show, in dollars? Give four decimals.",
       "answer": {
-        "value": 0.0264,
+        "value": 0.0168,
         "tolerance": 5e-05,
         "unit": "dollars"
       },
-      "precision_note": "Fresh $4 \\times 1{,}000 \\times 3 = 12{,}000$, cached $8{,}000 \\times 0.3 = 2{,}400$, output $800 \\times 15 = 12{,}000$; total $26{,}400 / 10^6 = 0.0264$, as `CostMeter.cost()` computes. Uncached is 0.0480; pricing all 3,000 as fresh plus the cached read gives 0.0504.",
-      "explanation": "The meter takes the cached tokens out of the input and charges the rest in full: $4{,}000 \\times 3 = 12{,}000$. The cached ones cost $8{,}000 \\times 0.3 = 2{,}400$ and the output $800 \\times 15 = 12{,}000$. Together that is $26{,}400$, divided by a million. The output is 6% of the tokens and 45% of the money.",
+      "precision_note": "Fresh $4 \\times 1{,}000 \\times 2 = 8{,}000$, read $8{,}000 \\times 0.1 = 800$, output $800 \\times 10 = 8{,}000$; total $16{,}800 / 10^6 = 0.0168$, as `CostMeter.cost()` computes. Uncached is 0.0320; pricing all 3,000 as fresh plus the cached read gives 0.0328.",
+      "explanation": "Only 1,000 tokens of each attempt are fresh and cost the full price: $4{,}000 \\times 2 = 8{,}000$. Those from the cache cost $8{,}000 \\times 0.1 = 800$ and the output $800 \\times 10 = 8{,}000$. Together that is $16{,}800$, divided by a million. The output is 6% of the tokens and 48% of the money.",
       "hints": [
         "Split the input into fresh and cached before pricing it.",
         "Price each of the three parts at its own rate, then add."
@@ -432,15 +432,15 @@
         "cache-writes"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
-      "prompt": "The same 4 attempts (3,000 input tokens each, with a prefix of 2,000 that can be cached, and 200 output tokens) are now billed by the provider: 3 dollars per million input tokens, 15 for output, and 1.25 times the input price for storing something for five minutes. The attempts start more than five minutes apart. So every attempt stores the prefix, and none reads it. By what percentage is this dearer than no cache at all?",
+      "updated": "2026-12-25",
+      "prompt": "The same 4 attempts (3,000 input tokens each, with a prefix of 2,000 that can be cached, and 200 output tokens) are now billed by the provider: 2 dollars per million input tokens, 10 for output, and 1.25 times the input price for storing something for five minutes. The attempts start more than five minutes apart. So every attempt stores the prefix, and none reads it. By what percentage is this dearer than no cache at all?",
       "answer": {
         "value": 12.5,
         "tolerance": 0.1,
         "unit": "%"
       },
-      "precision_note": "Writes $4 \\times 2{,}000 \\times 3.75 = 30{,}000$, fresh $12{,}000$, output $12{,}000$: $54{,}000$ against uncached $36{,}000 + 12{,}000 = 48{,}000$; $54/48 - 1 = 12.5\\%$. The same arithmetic as the third write row of snippets/cost_table.py. One write then reads gives 30.6% less.",
-      "explanation": "Without a cache the run costs $12{,}000 \\times 3 + 800 \\times 15 = 48{,}000$ millionths of a dollar. With the useless cache, 8,000 tokens cost 3.75 instead of 3 dollars per million, which adds 6,000. That is $6{,}000 / 48{,}000 = 12.5\\%$. The capstone's meter would show none of this, because it has no price for storing.",
+      "precision_note": "Writes $4 \\times 2{,}000 \\times 2.5 = 20{,}000$, fresh $8{,}000$, output $8{,}000$: $36{,}000$ against uncached $24{,}000 + 8{,}000 = 32{,}000$; $36/32 - 1 = 12.5\\%$. The same arithmetic as the third write row of snippets/cost_table.py. One write then reads gives 32.5% less.",
+      "explanation": "Without a cache the run costs $12{,}000 \\times 2 + 800 \\times 10 = 32{,}000$ millionths of a dollar. With the useless cache, 8,000 tokens cost 2.50 instead of 2 dollars per million, which adds 4,000. That is $4{,}000 / 32{,}000 = 12.5\\%$. The capstone's report would show none of this, because the driver books every attempt as a cache read.",
       "hints": [
         "Which tokens cost more than without a cache, and by how much?",
         "Compare the extra cost with the whole bill without a cache."
@@ -466,7 +466,7 @@
       "answer": {
         "model": "Behind the spec, at the end.",
         "accept": [
-          "^(?!.*\\b(not|no|never|before|above|beginning|start|top|front|first|cache|system|middle|own|separate)\\b).{0,40}\\b(end|bottom|last|(behind|after|below|under|beneath|following|between) (\\w+ )?(spec\\w*|task|everything|rest|all|both|it|them))\\b.{0,40}$"
+          "^(?!.*\\b(not|no|never|before(?! (the )?task)|above|beginning|start|top|front|first|cache|system|middle|own|separate)\\b).{0,40}\\b(end|bottom|last|(behind|after|below|under|beneath|following|between) (\\w+ )?(spec\\w*|task|everything|rest|all|both|it|them))\\b.{0,40}$"
         ]
       },
       "explanation": "A cache compares a request from the front, up to the first difference. At the top of the prompt, the time makes the first line different, so nothing behind it can be reused, although the 6,000 tokens of the spec are the same each time. Behind the spec, the line spoils only what follows it.",
@@ -708,18 +708,18 @@
         "design"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "connects": [
         "hrn-018",
         "hrn-019",
         "hrn-023"
       ],
-      "prompt": "A translation office has turned the capstone into a service. Every hour a timer calls `build()` on a list of 30 chapters, with a real model, with `Ratchet(path=\"rules.txt\")`, with `CostMeter(budget_usd=5.00)`, and with `tokens_per_attempt=(80000, 60000, 8000)`, an estimate from the first test chapter. This is Friday's log:\n\n- 01:00: the run ends after chapter 9 with `budget`. The meter shows 5.15 dollars, and the provider's page shows 23.\n- 02:00, 03:00, 04:00: each run begins with chapter 1 and ends with `budget` again.\n- `rules.txt` has 96 lines, 12 of them different.\n- 05:00: the operating system reports a success (exit code 0). There is no result and no stop reason.\n\nExplain each line from the way the project works, and name the repair for each. Then say which repair comes first, and why.",
+      "prompt": "A translation office has turned the capstone into a service. Every hour a timer calls `build()` on a list of 30 chapters, with a real model, with `Ratchet(path=\"rules.txt\")`, with `CostMeter(budget_usd=5.00)`, and with `tokens_per_attempt=(20000, 60000, 8000)`, an estimate from the first test chapter. This is Friday's log:\n\n- 01:00: the run ends after chapter 16 with `budget`. The meter shows 5.04 dollars, and the provider's page shows 23.\n- 02:00, 03:00, 04:00: each run begins with chapter 1 and ends with `budget` again.\n- `rules.txt` has 96 lines, 12 of them different.\n- 05:00: the operating system reports a success (exit code 0). There is no result and no stop reason.\n\nExplain each line from the way the project works, and name the repair for each. Then say which repair comes first, and why.",
       "kind": "design",
-      "solution": "**The meter shows 5.15 and the provider 23.** The driver does not measure. For each attempt it books the sizes in `tokens_per_attempt`, here an old estimate, whatever the model has really used. That is 0.198 dollars each time, so the meter reached its ceiling after 26 attempts, one attempt late. On top of that the meter has no price for cache writes and books every attempt as a cache read. Repair: feed the meter with the usage figures of each answer, add the price for writing, and reserve the next attempt before it starts, because the check comes only after the money is spent.\n\n**Every run begins with chapter 1.** `build()` keeps its commits in memory and has no way to resume. The timer calls it from the top, so the office pays for the same chapters every hour. Repair: write down each finished chapter with its commit, and let the trigger hand over the position: the open tasks, the last good workspace and the last stop reason. A run that stopped on `budget` should also not simply be started again an hour later. The office needs a ceiling for the night.\n\n**96 lines, 12 different.** `Ratchet(path=...)` only appends. Each new process starts with an empty list, makes the old mistakes again and writes the old rules again. That is part of the bill as well. Repair: read the file at the start, remove duplicates, and pass both the rules and the path.\n\n**Exit code 0 without a result.** The verifier runs generated code in the driver's process. A line such as `sys.exit(0)` raises `SystemExit`, which `except Exception` does not catch, and the whole service ends with the code for success. (The log does not prove this cause, but no regular exit of `build()` ends without a stop reason.) Repair: run the check in a process of its own, with a time limit, in a container without keys, and treat a run without a written result as failed.\n\n**What comes first.** The last one. The other three waste money. This one means that code written by the model is running with the rights of the service, and Friday's line shows only the harmless form of it. Until that is repaired, switch off the timer, which also stops the hourly bill.",
+      "solution": "**The meter shows 5.04 and the provider 23.** The driver does not measure. For each attempt it books the sizes in `tokens_per_attempt`, here an old estimate, whatever the model has really used. That is 0.126 dollars each time, so the meter reached its ceiling with attempt 40, which took it past the 5 dollars. On top of that the driver books every attempt as a cache read and never as a write, although the meter has a price for one. Repair: feed the meter with the usage figures of each answer, cache writes included, and reserve the next attempt before it starts, because the check comes only after the money is spent.\n\n**Every run begins with chapter 1.** `build()` keeps its commits in memory and has no way to resume. The timer calls it from the top, so the office pays for the same chapters every hour. Repair: write down each finished chapter with its commit, and let the trigger hand over the position: the open tasks, the last good workspace and the last stop reason. A run that stopped on `budget` should also not simply be started again an hour later. The office needs a ceiling for the night.\n\n**96 lines, 12 different.** `Ratchet(path=...)` only appends. Each new process starts with an empty list, makes the old mistakes again and writes the old rules again. That is part of the bill as well. Repair: read the file at the start, remove duplicates, and pass both the rules and the path.\n\n**Exit code 0 without a result.** The verifier runs generated code in the driver's process. A line such as `sys.exit(0)` raises `SystemExit`, which `except Exception` does not catch, and the whole service ends with the code for success. (The log does not prove this cause, but no regular exit of `build()` ends without a stop reason.) Repair: run the check in a process of its own, with a time limit, in a container without keys, and treat a run without a written result as failed.\n\n**What comes first.** The last one. The other three waste money. This one means that code written by the model is running with the rights of the service, and Friday's line shows only the harmless form of it. Until that is repaired, switch off the timer, which also stops the hourly bill.",
       "rubric": [
         {
-          "criterion": "Explains the gap between 5.15 and 23 dollars by the fixed token sizes, and feeds the meter with real usage",
+          "criterion": "Explains the gap between 5.04 and 23 dollars by the fixed token sizes, and feeds the meter with real usage",
           "points": 2
         },
         {

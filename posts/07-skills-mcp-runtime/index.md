@@ -14,7 +14,7 @@ Reading the full post? Leave this closed, because it gives away the answers.
 - **A skill loads in steps.** Its name and description are always in the window. The instructions follow when the model finds them relevant, and further files when the work reaches them.
 - **A long tool list costs money and accuracy.** Five servers can fill 55,000 tokens with definitions, and Anthropic says that choosing gets worse beyond 30 to 50 tools. A cache helps with the first problem only.
 - **Small toolsets need none of this.** Below ten tools, a plain list is better.
-- **Append, never swap.** In our example, swapping schemas in and out sends the fewest tokens and is billed 2.28 times as much as appending. Under kinder cache rules it is still 1.23 to 1.62 times.
+- **Append, never swap.** In our example, swapping schemas in and out sends the fewest tokens and is billed 2.57 times as much as appending. Under kinder cache rules it is still 1.32 to 1.78 times.
 - **MCP moves the code and leaves the schemas.** The tool runs in another process. Its description still lands in the window, unless your client defers it.
 - **Text from a server is untrusted twice:** in the results, and in the descriptions, which arrive before any call.
 - **More skills are not better.** In one benchmark, tasks with four or more skills gained about half as much as the others. They were different tasks, so take it as a hint.
@@ -90,24 +90,24 @@ Those definitions are read on every turn. Here they are over a run of 20 turns:
 
 | Catalogue | Definition tokens | Read over 20 turns | Input cost, no cache | Choosing the right tool |
 |---|---|---|---|---|
-| 5 focused tools (illustrative) | 1,500 | 30,000 | $0.09 | comfortable |
-| 12 skills, about 24 tools (illustrative) | 8,000 | 160,000 | $0.48 | close to the limit |
-| 5 MCP servers (cited) | 55,000 | 1,100,000 | $3.30 | well past the limit |
+| 5 focused tools (illustrative) | 1,500 | 30,000 | $0.06 | comfortable |
+| 12 skills, about 24 tools (illustrative) | 8,000 | 160,000 | $0.32 | close to the limit |
+| 5 MCP servers (cited) | 55,000 | 1,100,000 | $2.20 | well past the limit |
 
-The price is 3 dollars per million input tokens, as in post 03: Claude Sonnet 4.6, on Anthropic's [pricing page](https://platform.claude.com/docs/en/about-claude/pricing) (checked on 23 December 2026). For the last row, $55{,}000 \times 20 = 1{,}100{,}000$ tokens, or $3.30.
+The price is 2 dollars per million input tokens, as in post 03: Claude Sonnet 5.6, on Anthropic's [pricing page](https://platform.claude.com/docs/en/about-claude/pricing) (checked on 25 December 2026). For the last row, $55{,}000 \times 20 = 1{,}100{,}000$ tokens, or $2.20.
 
-That is the worst case. A **prompt cache** stores the front of a request and charges less for reading it again, as long as it is exactly the same. For this model, storing costs 1.25 times the normal rate for a lifetime of five minutes, and reading costs 0.1 times.
+That is the worst case. A **prompt cache** stores the front of a request and charges less for reading it again, as long as it is exactly the same. For this model, storing costs 1.25 times the normal rate for a lifetime of five minutes, and reading costs 0.05 times.
 
-> **Predict first.** You switch the cache on for the five servers. The definitions never change, and no pause is longer than five minutes. What is left of the $3.30?
+> **Predict first.** You switch the cache on for the five servers. The definitions never change, and no pause is longer than five minutes. What is left of the $2.20?
 >
 > - **A.** About half
-> - **B.** About a tenth
-> - **C.** About a sixth
+> - **B.** About a twentieth
+> - **C.** About a ninth
 
 <details>
 <summary>Check your prediction</summary>
 
-**C.** We store the definitions once and read them on 19 turns. That is $1.25 + 19 \times 0.1 = 3.15$ times one reading, instead of 20 times. So we pay about 16%, or $0.52. A tenth is the price of a reading, and it leaves out the first turn.
+**C.** We store the definitions once and read them on 19 turns. That is $1.25 + 19 \times 0.05 = 2.2$ times the normal price of one turn, instead of 20 times. So we pay 11%, or $0.24. A twentieth is the price of a reading. It leaves out the first turn, which costs more here than the other 19 together.
 
 </details>
 
@@ -260,22 +260,22 @@ Here are three ways to run those six tasks. **Eager** puts all 13 skill schemas 
 
 | | Tokens sent | Reused from the cache | Billed, in token-equivalents |
 |---|---|---|---|
-| Eager | 8,946 | 7,393 (83%) | 2,681 |
-| Swap | 3,183 | 506 (16%) | 3,397 |
-| Append | 4,421 | 3,511 (79%) | 1,489 |
+| Eager | 8,946 | 7,393 (83%) | 2,311 |
+| Swap | 3,183 | 506 (16%) | 3,372 |
+| Append | 4,421 | 3,511 (79%) | 1,313 |
 
-A **token-equivalent** is the price of one normal input token. Swap is billed 2.28 times as much as append. Eager caches well too, and still pays for all 13 schemas from the first turn. That gap grows with the catalogue.
+A **token-equivalent** is the price of one normal input token. Swap is billed 2.57 times as much as append. Eager caches well too, and still pays for all 13 schemas from the first turn. That gap grows with the catalogue.
 
-The reason is the order of a request: first tools, then the system prompt, then messages. Anthropic's page on [tool use with prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching) says that "a change at one level invalidates that level and everything after it". The tool block stands at the very front, so a change there loses everything behind it.
+The reason is the order of a request: first tools, then the system prompt, then messages. Anthropic's page on [tool use with prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching) says that "a change at one level invalidates that level and everything after it". The tool block is that first level.
 
-![A line chart of tokens reused from the cache on each of six turns, when a request may reuse only the one just before it. Eager loading reuses about 1,400 to 1,500 from turn 2 on, billed 2,681; append rises from 405 to 885, billed 1,489; swap reuses nothing on turns 1 to 5 and 506 on turn 6, billed 3,397.](diagrams/02-append-vs-swap.svg)
+![A line chart of tokens reused from the cache on each of six turns, when a request may reuse only the one just before it. Eager loading reuses about 1,400 to 1,500 from turn 2 on, billed 2,311; append rises from 405 to 885, billed 1,313; swap reuses nothing on turns 1 to 5 and 506 on turn 6, billed 3,372.](diagrams/02-append-vs-swap.svg)
 
 *The tool block changes on turns 2 to 5, and in the script each of those requests starts from nothing.*
 
 <details>
 <summary>Show the script's output</summary>
 
-[`prefix_cache.py`](codebox) builds each request in that order and counts tokens with `tiktoken`'s `o200k_base`, a stand-in for the provider's own tokeniser. All counts are illustrative. Reused tokens cost 0.1 of the normal rate and all others 1.25.
+[`prefix_cache.py`](codebox) builds each request in that order and counts tokens with `tiktoken`'s `o200k_base`, a stand-in for the provider's own tokeniser. All counts are illustrative. Reused tokens cost 0.05 of the normal rate and all others 1.25.
 
 ```text
 skill schemas: 13, 79 tokens each on average; catalogue lines: 8, 13 tokens each
@@ -288,19 +288,19 @@ turn   eager: sent  reused    swap: sent  reused    append: sent  reused
    5        1,528   1,504            506       0            885     861
    6        1,553   1,528            531     506            910     885
 
-eager   sent  8,946  reused  7,393 (83%)  billed as  2,681 token-equivalents
-swap    sent  3,183  reused    506 (16%)  billed as  3,397 token-equivalents
-append  sent  4,421  reused  3,511 (79%)  billed as  1,489 token-equivalents
-swap / append billed: 2.28 times
+eager   sent  8,946  reused  7,393 (83%)  billed as  2,311 token-equivalents
+swap    sent  3,183  reused    506 (16%)  billed as  3,372 token-equivalents
+append  sent  4,421  reused  3,511 (79%)  billed as  1,313 token-equivalents
+swap / append billed: 2.57 times
 ```
 
 </details>
 
 ### How far these numbers reach
 
-The script is stricter than a real cache. It lets a request reuse only the one just before it. A provider keeps older entries until they expire, so turn 3, whose tool block is that of turn 1 again, could still find turn 1. If we count that, swap falls to 2,404, or 1.62 times append. A second cache mark behind the three base tools, which never change, could bring it down to about 1.23 times. Append stays the cheapest.
+The script is stricter than a real cache. It lets a request reuse only the one just before it. A provider keeps older entries until they expire, so turn 3, whose tool block is that of turn 1 again, could still find turn 1. If we count that, swap falls to 2,336, or 1.78 times append. A second cache mark behind the three base tools, which never change, could bring it down to about 1.32 times. Append stays the cheapest.
 
-The run is also tiny. Sonnet 4.6 caches nothing under 1,024 tokens, so read these requests as a small model of larger ones. And all of this depends on the cache. Some providers want you to ask for it (post 03). Without one, the bill follows the tokens sent, and swapping would be the cheapest of the three.
+The run is also tiny. Sonnet 5.6 caches nothing under 512 tokens, and some of these requests are shorter, so read them as a small model of larger ones. And all of this depends on the cache. Some providers want you to ask for it (post 03). Without one, the bill follows the tokens sent, and swapping would be the cheapest of the three.
 
 ### Appending in practice
 
@@ -473,7 +473,7 @@ The zoo below is invented, and so are its numbers. The rules come from this post
 
 The keepers of a zoo work with an agent that has 46 skills: feeding plans, transport papers, enclosure checks and more. You look after the harness. On Friday two red pandas move to another zoo.
 
-Last week a colleague tidied up. After each step of a job, the harness now takes the schemas of that step out of the tool block and puts the next ones in. A typical job used to send 610,000 input tokens and now sends 480,000. The input bill for it has more than tripled.
+Last week a colleague tidied up. After each step of a job, the harness now takes the schemas of that step out of the tool block and puts the next ones in. A typical job used to send 610,000 input tokens and now sends 480,000. The input bill for it has quadrupled.
 
 > **Case question 1.** Which figure in the usage report do you look at first?
 >
@@ -484,7 +484,7 @@ Last week a colleague tidied up. After each step of a job, the harness now takes
 <details>
 <summary>Check your answer</summary>
 
-**A.** Fewer tokens at a higher price points to the *kind* of token. The report shows that cache reads fell from 88% of the input to 21%. With the rates of Section 2, the old job costs about 145,000 token-equivalents and the new one about 484,000. The tidying is a swap at every step. You go back to a fixed tool block and append.
+**A.** Fewer tokens at a higher price points to the *kind* of token. The report shows that cache reads fell from 88% of the input to 21%. With the rates of Section 2, the old job costs about 118,000 token-equivalents and the new one about 479,000. The tidying is a swap at every step. You go back to a fixed tool block and append.
 
 </details>
 

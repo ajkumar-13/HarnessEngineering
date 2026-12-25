@@ -19,7 +19,7 @@ POST = Path(__file__).resolve().parents[2]
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 PROVENANCE = "[#455, 2026-06-08]"
 for phrase in (
-    "a pull request (PR) with a commented-out test, and he merges it by accident",
+    "a pull request (PR) with a commented-out test, and it is merged by accident",
     "puts a new rule into a waiting room, `AGENTS.proposed.md`",
     "Let the agent *propose* a rule and a person accept it.",
     "**Review the cause, and not only the wording.**",

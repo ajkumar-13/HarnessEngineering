@@ -210,7 +210,7 @@ So **look where the symptom shows, and repair where you can control it.** The tr
 
 ---
 
-## 5. A harness that fixed three of them
+## 5. A harness that fixed two of them
 
 Does this hold outside a glasshouse? Young's article describes a harness that lets a coding agent build a large application over many context windows. With only a high-level prompt, even "a frontier coding model like Opus 4.5" falls short.
 
@@ -381,7 +381,7 @@ Two illnesses can look alike, and a doctor needs the one test that tells them ap
 
 An agent that rewords the same sentence on every turn changes its calls and gets nowhere, so a change is not proof of progress. That is one reason to keep the cap as well.
 
-> **Watch out.** The fifth row needs tools that report a refusal as a refusal. If the sandbox stops a command and the tool returns an ordinary text, the trace says `ok`, and nobody can tell whether the command ran. This series made that mistake in its second build ([post 25](hrn-025)).
+> **Watch out.** The fifth row needs tools that report a refusal as a refusal. If the sandbox stops a command and the tool returns an ordinary text, the trace says `ok`, and nobody can tell whether the command ran. [Post 25](hrn-025) shows how such a fault hides behind green tests.
 
 With several suspects, begin with the cheapest test. The stop reason is free. The fingerprints take one pass over the transcript. Open steps against the fill of the window need a plan to count from. A large language model (LLM) that judges a sample of runs comes last, because each verdict is a model call. The first test that says yes is the first place to look.
 

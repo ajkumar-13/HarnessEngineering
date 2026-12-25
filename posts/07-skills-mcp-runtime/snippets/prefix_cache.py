@@ -17,7 +17,7 @@ import tiktoken
 from skill_registry import BASE_TOOLS, SKILLS, TASKS, SkillRegistry
 
 enc = tiktoken.get_encoding("o200k_base")
-READ, WRITE = 0.1, 1.25  # price of a cache read and of a five-minute cache write, times the normal input rate (Claude Sonnet 4.6)
+READ, WRITE = 0.05, 1.25  # price of a cache read and of a five-minute cache write, times the normal input rate (Claude Sonnet 5.6)
 REPLY = "Done. {task} The result is in the observation above."  # an illustrative one-line model reply
 
 SYSTEM = ("You are a careful operations agent working in a sandboxed workspace. Use the tools to act; report "

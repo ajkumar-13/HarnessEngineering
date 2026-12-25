@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-03-run-cost-title" aria-describedby="hrn-03-run-cost-desc">
 <title id="hrn-03-run-cost-title">The same cap of 12 covers a five-fold spread in the bill</title>
-<desc id="hrn-03-run-cost-desc">A line chart of input tokens re-read, as a running total, against turn, for three illustrative runs of one task under an iteration cap of 12, every curve dashed and ended by a hollow mark. The run that answers at iteration 6, a circle, ends at 82,500 tokens, $0.25. The run to the cap, a square, ends at 276,600, $0.83. The run to the cap with a 20,000-token log read at turn 5, a diamond, follows it to turn 5 and then pulls away, ending at 416,600, $1.25. A dotted line marks turn 5. Dollars at $3 per million input tokens.</desc>
+<desc id="hrn-03-run-cost-desc">A line chart of input tokens re-read, as a running total, against turn, for three illustrative runs of one task under an iteration cap of 12, every curve dashed and ended by a hollow mark. The run that answers at iteration 6, a circle, ends at 82,500 tokens, $0.17. The run to the cap, a square, ends at 276,600, $0.55. The run to the cap with a 20,000-token log read at turn 5, a diamond, follows it to turn 5 and then pulls away, ending at 416,600, $0.83. A dotted line marks turn 5. Dollars at $2 per million input tokens.</desc>
 <style>
   :root {
     --hrn-bg: #FAFAF7;
@@ -134,7 +134,7 @@
 </defs>
 <rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
 <text x="40" y="48" class="t-title" data-w="666">The same cap of 12 covers a five-fold spread in the bill</text>
-<text x="40" y="76" class="t-subtitle" data-w="714">Illustrative sizes from run_cost.py; $3 per million input tokens (Claude Sonnet 4.6), December 2026.</text>
+<text x="40" y="76" class="t-subtitle" data-w="714">Illustrative sizes from run_cost.py; $2 per million input tokens (Claude Sonnet 5.6), December 2026.</text>
 <g data-grid="skip">
 <path d="M96,428H568M96,328H568M96,228H568M96,128H568" class="gridline"/>
 <text x="88" y="432" text-anchor="end" class="t-tick" data-w="8">0</text>
@@ -163,19 +163,19 @@
 <circle cx="332" cy="373" r="5" class="nofill s-ink w15"/>
 </g>
 <g data-grid="skip">
-<text x="340" y="401" class="t-value" data-w="256">answers at iteration 6: 82,500, $0.25</text>
+<text x="340" y="401" class="t-value" data-w="256">answers at iteration 6: 82,500, $0.17</text>
 </g>
 <g data-grid="skip">
 <path d="M563.5,239.1 H572.5 V248.1 H563.5 Z" class="nofill s-ink w15"/>
 </g>
 <g data-grid="skip">
-<text x="580" y="248.6" class="t-value" data-w="218">runs to the cap: 276,600, $0.83</text>
+<text x="580" y="248.6" class="t-value" data-w="218">runs to the cap: 276,600, $0.55</text>
 </g>
 <g data-grid="skip">
 <path d="M568,144.27 L574,150.27 L568,156.27 L562,150.27 Z" class="nofill s-ink w15"/>
 </g>
 <g data-grid="skip">
-<text x="580" y="155.27" class="t-value" data-w="274">to the cap, with the log: 416,600, $1.25</text>
+<text x="580" y="155.27" class="t-value" data-w="274">to the cap, with the log: 416,600, $0.83</text>
 </g>
 <text x="40" y="504" class="t-note" data-w="628">Every turn re-reads the turns before it, so one large observation is paid for on every later turn.</text>
 </svg>

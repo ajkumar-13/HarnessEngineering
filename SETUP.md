@@ -49,16 +49,16 @@ uv run python posts/17-parallel-agents-shared-repo/snippets/jobs/rename_race.py
 A companion lives at `posts/NN-slug/snippets/project/<name>/`, with its own `pyproject.toml` and tests. Its tests and its demo run offline, with no key, from its own directory:
 
 ```bash
-cd posts/03-the-agent-loop/snippets/project/agent-loop                        # 7 tests
+cd posts/03-the-agent-loop/snippets/project/agent-loop                        # 12 tests
 uv run --no-project --with pytest python -m pytest -q -p no:cacheprovider
 PYTHONPATH=src uv run --no-project python -m agent_loop                       # the demo
 ```
 
-The others, with their demo module: `posts/06-tools-bash-code/snippets/project/tools-and-bash` (15 tests, `tools`), `posts/11-verification-loops/snippets/project/verification-loop` (9, `verification_loop`), `posts/13-hooks-enforcement/snippets/project/hooks` (9, `hook_system`), `posts/17-parallel-agents-shared-repo/snippets/project/parallel-agents` (9, `parallel_agents`), `posts/24-build-minimal-harness/snippets/project/minimal-harness` (10, `minimal_harness`), `posts/25-build-harness-plus/snippets/project/harness-plus` (13, `harness_plus`), and `posts/26-capstone-coding-agent/snippets/project/coding-agent` (8, `coding_agent`).
+The others, with their demo module: `posts/06-tools-bash-code/snippets/project/tools-and-bash` (33 tests, `tools`; eight of them need bash, on Windows from Git for Windows, and are skipped without it), `posts/11-verification-loops/snippets/project/verification-loop` (19, `verification_loop`), `posts/13-hooks-enforcement/snippets/project/hooks` (13, `hook_system`), `posts/17-parallel-agents-shared-repo/snippets/project/parallel-agents` (34, `parallel_agents`), `posts/24-build-minimal-harness/snippets/project/minimal-harness` (10, `minimal_harness`), `posts/25-build-harness-plus/snippets/project/harness-plus` (13, `harness_plus`), and `posts/26-capstone-coding-agent/snippets/project/coding-agent` (8, `coding_agent`).
 
 ### A live model
 
-Posts 03 and 24 ship an `AnthropicModel` adapter that no test covers. It needs `ANTHROPIC_API_KEY` in the environment and the `anthropic` extra:
+Posts 03 and 24 ship an `AnthropicModel` adapter that no test runs against the real API. It needs `ANTHROPIC_API_KEY` in the environment and the `anthropic` extra:
 
 ```bash
 cd posts/03-the-agent-loop/snippets/project/agent-loop
@@ -83,10 +83,10 @@ A source asserts that the phrases and numbers it draws are still in the post, so
 The author's checks, with the sibling `series-standard/` repository beside this one:
 
 ```bash
-uv run python ../series-standard/tools/validate.py . --strict            # the whole series
-uv run python ../series-standard/tools/validate.py . --posts 01 --strict # one post
-uv run python tools/lint_repo.py                                         # validator plus the series checks
-uv run python tools/lint_repo.py --posts 01 --run --strict               # one post, with its snippets
+uv run --with jsonschema python ../series-standard/tools/validate.py . --strict            # the whole series
+uv run --with jsonschema python ../series-standard/tools/validate.py . --posts 01 --strict # one post
+uv run --with jsonschema python tools/lint_repo.py                                         # validator plus the series checks
+uv run --with jsonschema python tools/lint_repo.py --posts 01 --run --strict               # one post, with its snippets
 uv run python ../series-standard/tools/publish_rules.py .                # what is published
 uv run python ../series-standard/tools/build_questions_html.py .         # question review viewer into .review/
 ```
@@ -162,3 +162,17 @@ for f in posts/*/snippets/*.py; do
 done
 command -v python git > /dev/null || echo "MISSING python or git"
 ```
+
+## The mystery cases (for the axonn.in team)
+
+A mystery case is a page of its own at the end of a part, in `cases/<slug>/`, with an `index.md`, a `frontmatter.yaml` and one figure. There is one for each part, with seven to nine questions in the text. A case has no quiz and no script.
+
+| Part | Folder | Id | Stands after |
+|---|---|---|---|
+| I | `cases/the-salt-in-pan-seven/` | `hrn-c01` | `hrn-005` |
+| II | `cases/the-soles-for-stella/` | `hrn-c02` | `hrn-010` |
+| III | `cases/the-untouched-carrot/` | `hrn-c03` | `hrn-015` |
+| IV | `cases/the-onions-at-crow-hut/` | `hrn-c04` | `hrn-020` |
+| V | `cases/the-owls-front-door/` | `hrn-c05` | `hrn-026` |
+
+How to import and show a case, and how it fits into the series map, is described in Section 10 of the AI Security series' `SETUP.md`. The same rules hold here: skip a case whose `status` is `draft`, and link it by its id.

@@ -4,7 +4,7 @@ Run from the series root:  uv run python posts/03-the-agent-loop/diagrams/src/03
 Writes posts/03-the-agent-loop/diagrams/03-run-cost.svg.
 Every plotted value comes from run_cost.py: the running sum of inputs() for each run, and the totals and
 dollars of table(). The sizes are illustrative (the series' running example), so every curve is dashed and the
-subtitle says "illustrative" (hrn_fig_design.md section 5); the $3 per million rate is cited in the post. The three
+subtitle says "illustrative" (hrn_fig_design.md section 5); the $2 per million rate is cited in the post. The three
 runs are one neutral quantity, told apart by marker shape and a direct label, not by colour.
 """
 import sys
@@ -20,10 +20,10 @@ from run_cost import LOG_TURN, RUNS, inputs, table  # noqa: E402
 
 BODY = (POST / "index.md").read_text(encoding="utf-8")
 rows = table()
-assert [(t, total, round(d, 2)) for _, t, total, d in rows] == [(6, 82_500, 0.25), (12, 276_600, 0.83),
-                                                                (12, 416_600, 1.25)]
+assert [(t, total, round(d, 2)) for _, t, total, d in rows] == [(6, 82_500, 0.17), (12, 276_600, 0.55),
+                                                                (12, 416_600, 0.83)]
 for phrase in ("answering at iteration 6 stops at 82,500", "reaches 276,600", "reaches 416,600",
-               "3 dollars per million input tokens, the Claude Sonnet 4.6 input rate", "illustrative sizes"):
+               "2 dollars per million input tokens, the Claude Sonnet 5.6 input rate", "illustrative sizes"):
     assert phrase in BODY, phrase
 
 
@@ -35,10 +35,10 @@ fig = Figure(
     "03-run-cost", "The same cap of 12 covers a five-fold spread in the bill",
     "A line chart of input tokens re-read, as a running total, against turn, for three illustrative runs of one task "
     "under an iteration cap of 12, every curve dashed and ended by a hollow mark. The run that answers at iteration 6, a circle, ends at 82,500 "
-    "tokens, $0.25. The run to the cap, a square, ends at 276,600, $0.83. The run to the cap with a 20,000-token log "
-    "read at turn 5, a diamond, follows it to turn 5 and then pulls away, ending at 416,600, $1.25. A dotted line marks "
-    "turn 5. Dollars at $3 per million input tokens.",
-    subtitle="Illustrative sizes from run_cost.py; $3 per million input tokens (Claude Sonnet 4.6), December 2026.",
+    "tokens, $0.17. The run to the cap, a square, ends at 276,600, $0.55. The run to the cap with a 20,000-token log "
+    "read at turn 5, a diamond, follows it to turn 5 and then pulls away, ending at 416,600, $0.83. A dotted line marks "
+    "turn 5. Dollars at $2 per million input tokens.",
+    subtitle="Illustrative sizes from run_cost.py; $2 per million input tokens (Claude Sonnet 5.6), December 2026.",
     data_w=True)
 
 SHAPES = ["circle", "square", "diamond"]

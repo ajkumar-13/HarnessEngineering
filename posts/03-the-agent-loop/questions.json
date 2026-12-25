@@ -112,12 +112,12 @@
         "stop-reason"
       ],
       "status": "reviewed",
-      "updated": "2026-12-23",
+      "updated": "2026-12-25",
       "prompt": "Name the field of a provider response that the final-answer exit should read, rather than looking for a missing tool call.",
       "answer": {
         "model": "stop_reason",
         "accept": [
-          "^(?![\\s\\S]*\\b(not|never|rather\\s+than|instead\\s+of|no)\\s+(the\\s+)?[`'\\\"]?stop[_ ]?reason)(?![\\s\\S]*stop[_ ]?reason[`'\\\"]?\\s+(is\\s+not|isn't|is\\s+wrong)\\b)(?![\\s\\S]*\\n[^\\n]*\\b(tool_use|tool_calls?|stop_sequence|stop_details|end_turn|content)\\b)[\\s\\S]*?\\bstop[_ ]?reason\\b"
+          "^(?![\\s\\S]*(?:\\b(?:not|never|rather\\s+than|instead\\s+of|no)|n['’]t)\\s+(?:the\\s+)?[`'’\\x22]?stop[_ -]?reason)(?![\\s\\S]*stop[_ -]?reason[`'’\\x22]?\\s+(?:is\\s+not|isn['’]t|is\\s+wrong)\\b)(?![\\s\\S]*\\n[^\\n]*\\b(?:tool_use|tool_calls?|stop_sequence|stop_details|end_turn|content)\\b)[\\s\\S]*?\\bstop[_ -]?reason\\b"
         ]
       },
       "explanation": "Section 4: every response carries `stop_reason`, which says why generation stopped. Exit (1) is a terminal `stop_reason` (`end_turn` or `stop_sequence`) with no tool call. A missing tool call alone proves little, because a truncated or refused turn looks the same.",
@@ -278,8 +278,8 @@
         "tokens"
       ],
       "status": "reviewed",
-      "updated": "2026-10-14",
-      "prompt": "Take the series' illustrative running example: the first request sends 6,000 input tokens and each turn appends 3,100 more, so every request re-sends the whole history. A run answers at iteration 8. How many input tokens has it been billed for in total, and what do they cost at 3 dollars per million input tokens?",
+      "updated": "2026-12-25",
+      "prompt": "Take the series' illustrative running example: the first request sends 6,000 input tokens and each turn appends 3,100 more, so every request re-sends the whole history. A run answers at iteration 8. How many input tokens has it been billed for in total, and what do they cost at 2 dollars per million input tokens?",
       "answer": {
         "parts": [
           {
@@ -290,14 +290,14 @@
           },
           {
             "label": "cost",
-            "value": 0.4044,
-            "tolerance": 0.006,
+            "value": 0.2696,
+            "tolerance": 0.004,
             "unit": "dollars"
           }
         ]
       },
-      "precision_note": "Closed form 8 x (6,000 + 27,700) / 2 = 134,800, as snippets/run_cost.py computes with inputs(8); 134,800 x 3 / 10^6 = 0.4044. The nearest wrong method, eight times the last request, gives 221,600 tokens and 0.66 dollars.",
-      "explanation": "Request $n$ sends $6{,}000 + 3{,}100(n - 1)$ tokens, so the eighth sends 27,700, and the run is billed for all eight: $8 \\times (6{,}000 + 27{,}700) / 2 = 134{,}800$ tokens. At 3 dollars per million that is $134{,}800 \\times 3 / 10^6 = 0.4044$ dollars, about 40 cents.",
+      "precision_note": "Closed form 8 x (6,000 + 27,700) / 2 = 134,800, as snippets/run_cost.py computes with inputs(8); 134,800 x 2 / 10^6 = 0.2696. The nearest wrong method, eight times the last request, gives 221,600 tokens and 0.44 dollars.",
+      "explanation": "Request $n$ sends $6{,}000 + 3{,}100(n - 1)$ tokens, so the eighth sends 27,700, and the run is billed for all eight: $8 \\times (6{,}000 + 27{,}700) / 2 = 134{,}800$ tokens. At 2 dollars per million that is $134{,}800 \\times 2 / 10^6 = 0.2696$ dollars, about 27 cents.",
       "hints": [
         "The run pays for every request, not only the last.",
         "The requests rise evenly, so the total is the number of requests times the average of the first and the last."

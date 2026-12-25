@@ -118,12 +118,12 @@
         "concurrency"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "To test the board that claims by rename alone, a colleague writes a test with eight threads. In a loop, the test starts a thread, waits with `join()` until that thread has claimed its task, and only then starts the next one. It passes a thousand times, on Windows too. Why could this test never find the double claim?",
       "answer": {
         "model": "Because the threads never run at the same time. Each claim is finished before the next one begins, so no two claims can overlap, and without an overlap there is no race.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*(^|[.,;:]\\s*|\\b(because|so|and|but|since|as|that|where|while)\\s+)((all|the|both|these|eight|8|its|of)\\s+)*(threads|they|agents|claims)\\s+(do\\s+|all\\s+|really\\s+|are\\s+)*(run|runs|running|start|started|claim|claiming|overlap|race|compete|execute|active)\\b(?!\\s+(one|after|in turn))[^.;,]{0,20}(\\b(at the same (time|moment|instant)|at once|together|in parallel|concurrently|simultaneously)\\b|(?<=overlap)|(?<=race)|(?<=compete)))(?![\\s\\S]*\\b(not|never|isn't|aren't|don't|doesn't|no longer)\\s+(run |running |claim |start |work |execute )?(sequential|serial|one after|one at a time|one by one|in turn|in sequence|take turns)\\w*)(?![\\s\\S]*\\b(no|not any|none of the) threads? (ever )?waits?\\b)(?![\\s\\S]*\\b(it should|too (few|many|slow|fast|short|small|rare)|not enough|more (runs|tasks|tests)|atomic|safe|python has a gil|windows (does|has|is|never|cannot|can.t|handles|prevents))\\b)(?=[\\s\\S]*(\\b(never|not|no|nobody|none|nothing|without|cannot|can't|don't|doesn't|aren't|isn't|won't)\\b[^.;]{0,50}\\b(overlap\\w*|interleav\\w*|concurren\\w*|parallel|simultaneous\\w*|at once|same (time|moment|instant)|together|race|racing|compet\\w*|contend\\w*|contention|in flight|meet|meets)\\b|\\b(sequential\\w*|in sequence|serial(ly|is\\w*|iz\\w*)?|single[- ]?threaded|one after (the other|another)|one at a time|one by one|in turn|tak(e|es|ing) turns)\\b|\\b(like|as) (one|a single) thread\\b|\\b(only|just|never more than|no more than|at most) (ever )?(one|a single) (thread|claim|agent)\\b(?! (can |will |ever )?(wins?|gets?|succeeds?))|\\bstart\\w*( only)? (after|when|once)\\b[^.;]{0,45}\\b(done|finish\\w*|end(s|ed)?|complete\\w*|claimed|over|exit\\w*)\\b|\\bwaits? (for|until) (each|the|every|one)\\b|\\b(finish\\w*|complete\\w*|done|ends?|ended)\\b[^.;]{0,30}\\bbefore\\b[^.;]{0,30}\\b(next|other|another)\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*(^|[.,;:]\\s*|\\b(because|so|and|but|since|as|that|where|while)\\s+)((all|the|both|these|eight|8|its|of)\\s+)*(threads|they|agents|claims)\\s+(do\\s+|all\\s+|really\\s+|are\\s+)*(run|runs|running|start|started|claim|claiming|overlap|race|compete|execute|active)\\b(?!\\s+(one|after|in turn))[^.;,]{0,20}(\\b(at the same (time|moment|instant)|at once|together|in parallel|concurrently|simultaneously)\\b|(?<=overlap)|(?<=race)|(?<=compete)))(?![\\s\\S]*\\b(not|never|isn['’]t|aren['’]t|don['’]t|doesn['’]t|no longer)\\s+(run |running |claim |start |work |execute )?(sequential|serial|one after|one at a time|one by one|in turn|in sequence|take turns)\\w*)(?![\\s\\S]*\\b(no|not any|none of the) threads? (ever )?waits?\\b)(?![\\s\\S]*\\b(it should|too (few|many|slow|fast|short|small|rare)|not enough|more (runs|tasks|tests)|atomic|safe|python has a gil|windows (does|has|is|never|cannot|can.t|handles|prevents))\\b)(?=[\\s\\S]*(\\b(never|not|no|nobody|none|nothing|without|cannot|can['’]t|don['’]t|doesn['’]t|aren['’]t|isn['’]t|won['’]t)\\b[^.;]{0,50}\\b(overlap\\w*|interleav\\w*|concurren\\w*|parallel|simultaneous\\w*|at once|same (time|moment|instant)|together|race|racing|compet\\w*|contend\\w*|contention|in flight|meet|meets)\\b|\\b(sequential\\w*|in sequence|serial(ly|is\\w*|iz\\w*)?|single[- ]?threaded|one after (the other|another)|one at a time|one by one|in turn|tak(e|es|ing) turns)\\b|\\b(like|as) (one|a single) thread\\b|\\b(only|just|never more than|no more than|at most) (ever )?(one|a single) (thread|claim|agent)\\b(?! (can |will |ever )?(wins?|gets?|succeeds?))|\\bstart\\w*( only)? (after|when|once)\\b[^.;]{0,45}\\b(done|finish\\w*|end(s|ed)?|complete\\w*|claimed|over|exit\\w*)\\b|(?<!n['’]t )(?<!not )\\bwaits? (for|until) (each|the|every|one)\\b|\\b(finish\\w*|complete\\w*|done|ends?|ended)\\b[^.;]{0,30}\\bbefore\\b[^.;]{0,30}\\b(next|other|another)\\b))[\\s\\S]*\\S"
         ]
       },
       "explanation": "Eight threads are no race if they take turns. `join()` waits for each thread to end, so the test does the same as a single thread would do. The threads have to start together, for example behind a barrier, and there have to be enough tasks for them to meet.",
@@ -292,19 +292,19 @@
         "worktrees"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "Three teams plan their swarms. Match each plan to the isolation and the way of claiming that fit it.",
       "left": [
         {
-          "key": "1",
+          "key": "a",
           "text": "Five agents fix spelling mistakes in the manuals of their own team, all on one workstation."
         },
         {
-          "key": "2",
+          "key": "b",
           "text": "Twelve agents run on twelve rented computers in two cities."
         },
         {
-          "key": "3",
+          "key": "c",
           "text": "Three agents on one laptop try out programs that strangers have attached to bug reports."
         }
       ],
@@ -327,9 +327,9 @@
         }
       ],
       "answer": {
-        "1": "a",
-        "2": "b",
-        "3": "c"
+        "a": "a",
+        "b": "b",
+        "c": "c"
       },
       "explanation": "On one computer and with harmless work, worktrees and an exclusive create are enough. Twelve computers have no common folder, so the push decides who wins. A stranger's program needs walls around processes and network, and a worktree has none. With one folder for all, the agents overwrite each other's files, however good the claims are.",
       "hints": [
@@ -498,12 +498,12 @@
         "mtime"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "A team's sweeper works with a lease of 15 minutes, read from the modification time of the claim file. Its log is odd. Tasks that were added a minute ago work well. Tasks that were added yesterday are taken back moments after an agent has claimed them. Which step does the team's `claim` leave out?",
       "answer": {
         "model": "It does not set the claim file's modification time (with `os.utime`) when it claims. The rename keeps the old time, so a task from yesterday looks as if its lease had run out long ago.",
         "accept": [
-          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*\\b(rename|move)\\w*\\s+(updates|sets|refreshes|resets|changes|bumps)\\b)(?![\\s\\S]*\\b(longer|shorter|short|too (long|often|short|soon)|less often|increase|extend|raise|double|every|config\\w*|mistake|instead of the claim)\\b)(?![\\s\\S]*\\b(delet\\w*|releas\\w*|remov\\w*|unlink\\w*)\\b)(?![\\s\\S]*\\b(must|should|may|shall|ought to)( not|n't) (set|touch|stamp|update|change|refresh|reset|write|bump|renew)\\b)(?![\\s\\S]*\\bsweeper\\s+(must|should|has to|needs to|does not|doesn't|forgets to|fails to|leaves out)\\b)(?![\\s\\S]*\\b(start|starts|run|runs|setting|set)\\w* the sweeper\\b)(?![\\s\\S]*\\b(check|checks|checking|read|reads|reading|compare|compares|comparing)\\b[^.;]{0,30}\\b(mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)'?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b)(?=[\\s\\S]*(\\b(os\\.)?utime\\b|\\btouch(es|ing)?\\b[^.;]{0,25}\\b(file|claim)\\b|\\bstamp(s|ing)?\\b[^.;]{0,20}\\b(claim|file|it)\\b|\\b(set|sets|setting|give|gives|giving|stamp|stamps|stamping|update|updates|updating|refresh|refreshes|refreshing|reset|resets|resetting|renew|renews|renewing|write|writes|writing|record|records|recording|bump|bumps|bumping|change|changing|mark|marks|marking|touch|touches|touching)\\b[^.;]{0,40}\\b(mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)'?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b|\\b(start|starts|starting|renew|renews|renewing)\\b[^.;]{0,15}\\blease\\b|\\b(lease|clock)\\b[^.;]{0,12}\\b(is|was|gets?)(n't| not| never)\\s+(started|renewed|reset|set)\\b|\\b(mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)'?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b[^.;]{0,30}\\b((is|was|gets?)(\\s+(not|never)|n't)|never|not)\\s+(being\\s+)?(set|stamped|updated|refreshed|reset|renewed|written|bumped|changed|touched)\\b|\\b(claim|file|rename|move|moving|renaming)\\w*\\b[^.;]{0,20}\\b(keeps?|keeping|preserv\\w*|retains?|does not change|doesn't change|leaves?|carries)\\b[^.;]{0,30}\\b(old (time|date)|mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)'?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*\\b(maybe|perhaps|probably|possibly|not sure|i think|might)\\b)(?![\\s\\S]*\\b(rename|move)\\w*\\s+(updates|sets|refreshes|resets|changes|bumps)\\b)(?![\\s\\S]*\\b(longer|shorter|short|too (long|often|short|soon)|less often|increase|extend|raise|double|every|config\\w*|mistake|instead of the claim)\\b)(?![\\s\\S]*\\b(delet\\w*|releas\\w*|remov\\w*|unlink\\w*)\\b)(?![\\s\\S]*\\b(must|should|may|shall|ought to)( not|n['’]t) (set|touch|stamp|update|change|refresh|reset|write|bump|renew)\\b)(?![\\s\\S]*\\bsweeper\\s+(must|should|has to|needs to|does not|doesn['’]t|forgets to|fails to|leaves out)\\b)(?![\\s\\S]*\\b(start|starts|run|runs|setting|set)\\w* the sweeper\\b)(?![\\s\\S]*\\b(check|checks|checking|read|reads|reading|compare|compares|comparing)\\b[^.;]{0,30}\\b(mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)['’]?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b)(?=[\\s\\S]*(\\b(os\\.)?utime\\b|\\btouch(es|ing)?\\b[^.;]{0,25}\\b(file|claim)\\b|\\bstamp(s|ing)?\\b[^.;]{0,20}\\b(claim|file|it)\\b|\\b(set|sets|setting|give|gives|giving|stamp|stamps|stamping|update|updates|updating|refresh|refreshes|refreshing|reset|resets|resetting|renew|renews|renewing|write|writes|writing|record|records|recording|bump|bumps|bumping|change|changing|mark|marks|marking|touch|touches|touching)\\b[^.;]{0,40}\\b(mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)['’]?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b|\\b(start|starts|starting|renew|renews|renewing)\\b[^.;]{0,15}\\blease\\b|\\b(lease|clock)\\b[^.;]{0,12}\\b(is|was|gets?)(n['’]t| not| never)\\s+(started|renewed|reset|set)\\b|\\b(mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)['’]?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b[^.;]{0,30}\\b((is|was|gets?)(\\s+(not|never)|n['’]t)|never|not)\\s+(being\\s+)?(set|stamped|updated|refreshed|reset|renewed|written|bumped|changed|touched)\\b|\\b(claim|file|rename|move|moving|renaming)\\w*\\b[^.;]{0,20}\\b(keeps?|keeping|preserv\\w*|retains?|does not change|doesn['’]t change|leaves?|carries)\\b[^.;]{0,30}\\b(old (time|date)|mtime|modification time|modified time|modification date|time ?stamp\\w*|(file|claim)['’]?s? (time|date|age|clock)|(current|present|new|claim) time|time (of|on) the (claim|file)\\w*|date (of|on) the (claim|file)\\w*|(clock|start|beginning) of the lease)\\b))[\\s\\S]*\\S"
         ]
       },
       "explanation": "A rename does not change a file's modification time. Without a stamp, the claim is as old as the task. A new task is younger than the lease, so nobody notices the fault until a task has to wait.",
@@ -528,8 +528,8 @@
         "naming"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
-      "prompt": "Two sessions of one agent work under the names `ada.1` and `ada.2`. `ada.2` claims task-9 and dies. The sweeper splits the name of the claim file as shown, moves the file to `open/<task_id>` and deletes the token `.claims/<task_id>`. What is on the board afterwards?",
+      "updated": "2026-12-25",
+      "prompt": "A team's own board accepts any name for an agent. Two sessions work there under the names `ada.1` and `ada.2`. `ada.2` claims task-9 and dies. The sweeper splits the name of the claim file as shown, moves the file to `open/<task_id>` and deletes the token `.claims/<task_id>`. What is on the board afterwards?",
       "select": "single",
       "options": [
         {
@@ -557,7 +557,7 @@
           "feedback": "Quarantine depends on the number of attempts, and the sweeper counts this one for `task-9.ada`."
         }
       ],
-      "explanation": "The file name is used as a small database, and the dot is its separator. If the dot also occurs in the data, the parts come out wrong, and no error is raised. Allow only names without a dot, and check that when an agent starts.",
+      "explanation": "The file name is used as a small database, and the dot is its separator. If the dot also occurs in the data, the parts come out wrong, and no error is raised. So the board of the post refuses such a name.",
       "hints": [
         "What does `\"task-9.ada.2\".rpartition(\".\")` return?",
         "Which token does the sweeper delete then?"
@@ -584,10 +584,9 @@
         "partial-writes"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "connects": [
-        "hrn-011",
-        "hrn-017"
+        "hrn-011"
       ],
       "prompt": "A swarm translates the subtitles of a television series. A task is one episode with 40 scenes, and an agent saves each scene to a subtitle server as soon as it is finished. A check like the one in post 11 reads every scene. On Monday an episode came out in which the hero is Captain Krill in some scenes and Captain Shrimp in others. The first agent had been slow, its lease had run out, and for a while two agents had been saving scenes. Design rules for the server, so that a published episode comes from one attempt. Say why `complete()` does not solve this, what the check cannot see, what the server keeps and refuses, and what still goes wrong now and then.",
       "kind": "design",

@@ -39,7 +39,7 @@ fig = Figure(
     f"first-pass success of {pct(A['first_pass'])} against {pct(B['first_pass'])}, and the later revert, giving "
     f"defect escape of {A['escape']:.1%} against {B['escape']:.1%}. A ledger below: model spend ${A['model']:,.0f} "
     f"and ${B['model']:,.0f}, human time ${A['human']:,.0f} and ${B['human']:,.0f}, dollars per merged pull "
-    f"request {A['per_merged']:.2f} for A and {B['per_merged']:.2f} for B. B's nine extra merges cost about 119 "
+    f"request {A['per_merged']:.2f} for A and {B['per_merged']:.2f} for B. B's nine extra merges cost about 110 "
     f"dollars each.",
     subtitle="One illustrative week, 200 runs each; computed by funnel.py, human time at $120 an hour.",
     data_w=True)
@@ -73,6 +73,6 @@ rows = [["", "model spend", "human time", "shipped", "per merged PR"],
 fig.table(40, 368, rows, [232, 152, 152, 144, 200], col_align=["start", "end", "end", "end", "end"])
 
 extra = (B["model"] + B["human"] - A["model"] - A["human"]) / (B["shipped"] - A["shipped"])
-assert round(extra) == 119
+assert round(extra) == 110
 fig.caption(f"B's {B['shipped'] - A['shipped']} extra merges cost ${extra:.0f} each, more than twice A's price per merge.")
 fig.write()

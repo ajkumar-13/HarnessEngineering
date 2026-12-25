@@ -98,7 +98,7 @@ The vocabulary is so young that we can trace it to single articles. All of them 
 | 22 May 2026 | Faros AI, [guide to harness engineering](https://www.faros.ai/blog/harness-engineering) | The three eras, with dates and a bottleneck for each. |
 | 25 May 2026 | Hugging Face, ["Harness, Scaffold, and the AI Agent Terms Worth Getting Right"](https://huggingface.co/blog/agent-glossary) | The vocabulary of Section 4: model, scaffold, harness, orchestration. |
 
-Osmani credits Trivedy with coining the term "harness engineering". It was already in print in February 2026, in OpenAI's account and in LangChain's own write-up six days later.
+Osmani credits Trivedy with coining the term "harness engineering". Mitchell Hashimoto had [used it on 5 February 2026](https://mitchellh.com/writing/my-ai-adoption-journey), six days before OpenAI.
 
 Model providers think in the same terms. The documentation of Anthropic's [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview), a software development kit (consulted in December 2026), says that it gives you "the same tools, agent loop, and context management that power Claude Code".
 
@@ -164,7 +164,7 @@ def run_loop(model, task, max_iters=12, token_budget=None, window=None):
 
 </details>
 
-Everything in the second block apart from the `create` call is harness: the exits, the running of tools, and the decision to append each result to the history. Our stand-in reads a file, runs the tests, and then asks for the same failing edit on every turn, a **doom loop**. The script prints:
+Everything in the second block apart from the `create` call is harness: the exits, the tools, and the history (simplified here: a real one keeps each call's id). Our stand-in reads a file, runs the tests, and then asks for the same failing edit on every turn, a **doom loop**. The script prints:
 
 ```text
 one call: one request, one answer: 'Done.'
@@ -173,7 +173,7 @@ loop, doom loop, cap only: max_iters on turn 12, 132,000 tokens
 loop, doom loop, no-progress window of 3: no_progress on turn 5, 34,000 tokens
 ```
 
-A **token** is a piece of a word, the unit in which models read, write and are billed. The same stuck model costs 132,000 of them when only the cap can stop it, and 34,000 when the loop notices three identical tool calls in a row (its `window` counts turns, not tokens). Section 6 explains the gap, and [post 03](hrn-003) builds the loop properly, as a file of fewer than a hundred lines with seven tests.
+A **token** is a piece of a word, the unit in which models read, write and are billed. The same stuck model costs 132,000 of them when only the cap can stop it, and 34,000 when the loop notices three identical tool calls in a row (its `window` counts turns, not tokens). Section 6 explains the gap, and [post 03](hrn-003) builds the loop properly, as a file of fewer than a hundred lines with twelve tests.
 
 ### One event, two decisions
 

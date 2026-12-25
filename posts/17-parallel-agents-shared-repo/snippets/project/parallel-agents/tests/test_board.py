@@ -79,6 +79,40 @@ def test_worktree_is_isolated_per_agent(tmp_path):
     assert a.exists() and b.exists()
 
 
+BAD_NAMES = ["../../evil", "a/b", "a\\b", "fix:login", "a.b", "trail.", "trail ", "Task", "nul", "com1", "a\n", ""]
+
+
+@pytest.mark.parametrize("name", BAD_NAMES)
+def test_unsafe_task_id_is_refused_and_leaves_no_file(tmp_path, name):
+    board = TaskBoard(tmp_path / "x" / "board")
+    before = sorted(tmp_path.rglob("*"))
+    with pytest.raises(ValueError):
+        board.add(name)
+    assert sorted(tmp_path.rglob("*")) == before
+
+
+@pytest.mark.parametrize("name", BAD_NAMES)
+def test_unsafe_agent_name_is_refused(tmp_path, name):
+    board = make_board(tmp_path / "board", 1)
+    with pytest.raises(ValueError):
+        board.claim(name)          # and not None, which would look like an empty board
+    with pytest.raises(ValueError):
+        worktree_for(tmp_path, name)
+    assert board.counts() == {"open": 1, "claimed": 0, "done": 0}
+    assert not (tmp_path / "worktrees").exists()
+
+
+def test_task_and_agent_cannot_be_split_in_two_ways(tmp_path):
+    """``a.b`` held by ``c`` must not pass for ``a`` held by ``b.c``."""
+    board = TaskBoard(tmp_path)
+    claim = tmp_path / "claimed" / "a.b.c"
+    claim.touch()
+    for task, agent in (("a", "b.c"), ("a.b", "c")):
+        with pytest.raises(ValueError):
+            board.complete(task, agent)
+    assert claim.exists()
+
+
 def test_concurrent_claims_are_exactly_once(tmp_path):
     """The invariant the board exists to demonstrate, under real threads.
 

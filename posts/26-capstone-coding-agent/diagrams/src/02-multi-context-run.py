@@ -51,13 +51,13 @@ assert [c["task"] for c in calls] == ["add", "add", "is_even"]
 assert [c["feedback"] is not None for c in calls] == [False, True, False]
 assert [c["rules"] for c in calls] == [0, 1, 1]
 assert outcomes == ["fail", "pass", "pass"] and commits == [0, 1, 2] and rules_after == [1, 1, 1]
-assert [f"{v:.5f}" for v in running] == ["0.00645", "0.01290", "0.01935"]
+assert [f"{v:.5f}" for v in running] == ["0.00415", "0.00830", "0.01245"]
 assert res.stop_reason == "spec_complete" and len(res.rules_learned) == 1
 for phrase in ["call 1 on task add with no report and 0 rules, verdict fail",
                "call 2 on add with the last report and 1 rule, verdict pass",
                "call 3 on is_even with no report and 1 rule, verdict pass",
                "commits rise 0, 1, 2", "the ratchet holds 1 rule after each call",
-               "0.00645, 0.01290 and 0.01935 dollars"]:
+               "0.00415, 0.00830 and 0.01245 dollars"]:
     assert phrase in BODY, phrase
 
 fig = Figure(
@@ -66,8 +66,8 @@ fig = Figure(
     "what the driver handed it. Call 1, task add: no report, 0 rules; it writes calc.py and the verdict is fail, "
     "drawn red, and the ratchet learns one rule. Call 2, task add: the last report and 1 rule; calc.py, verdict "
     "pass. Call 3, task is_even: no report, because the report stays with its task, and 1 rule; parity.py, verdict "
-    "pass. Below, the state after each call: commits 0, 1, 2; rules held 1, 1, 1; the cost meter at 0.00645, "
-    "0.01290 and 0.01935 dollars. The run stops on exit (1), spec complete.",
+    "pass. Below, the state after each call: commits 0, 1, 2; rules held 1, 1, 1; the cost meter at 0.00415, "
+    "0.00830 and 0.01245 dollars. The run stops on exit (1), spec complete.",
     subtitle="Computed by spec_run.py: the project's build() on its demo spec, which ends on exit (1).",
     height=720, data_w=True)
 

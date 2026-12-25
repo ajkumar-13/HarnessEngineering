@@ -82,14 +82,14 @@ A smaller study looks kinder. With an `AGENTS.md`, Codex needed 28.64% less time
 
 ### What a line actually costs
 
-Take 40 lines of about 20 tokens each (both illustrative), so $40 \times 20 = 800$ tokens. Claude Opus 5 charges 5 dollars per million input tokens, and 0.50 dollars for tokens read from the cache ([pricing page](https://platform.claude.com/docs/en/about-claude/pricing), checked on 23 December 2026). At 100 calls a day, [`line_cost.py`](codebox) gets this for a year:
+Take 40 lines of about 20 tokens each (both illustrative), so $40 \times 20 = 800$ tokens. Claude Opus 5.6 charges 4 dollars per million input tokens, and 0.20 dollars for tokens read from the cache ([pricing page](https://platform.claude.com/docs/en/about-claude/pricing), checked on 25 December 2026). At 100 calls a day, [`line_cost.py`](codebox) gets this for a year:
 
 | All 36,500 calls | Price of one call | A year |
 |---|---|---|
-| read the file from the cache | $0.0004 | $14.60 |
-| pay the full input price | $0.0040 | $146.00 |
+| read the file from the cache | $0.00016 | $5.84 |
+| pay the full input price | $0.00320 | $116.80 |
 
-Newer Opus models are cheaper: on Opus 5.6, input costs 4 dollars and a cache read 0.20. So the fortieth line is not expensive in money. ([Post 23](hrn-023) prices whole runs.)
+So the fortieth line is not expensive in money. ([Post 23](hrn-023) prices whole runs.)
 
 The scarcer good is **attention**, as for everything in the window ([post 09](hrn-009)): "Every line is competing for attention, and more rules make each rule matter less" (Osmani). Is that measured? Partly. When 20 models of 2025 had to work a list of given words into a report, the best two stayed near perfect up to 150 words or more. At 500, the best score was 68% (Jaroslawicz et al., [2025](https://arxiv.org/abs/2507.11538)). In the study of 138 tasks, on the other hand, the length of the file made no visible difference, and those files had 641 words on average.
 
@@ -297,7 +297,7 @@ The picture below puts the steps in order, from the accident to the day the rule
 
 ---
 
-## 8. Why it is a ratchet: reliability only climbs
+## 8. Why it is a ratchet: the same mistake is not made twice
 
 Now let's watch the wheel turn. Part 2 of [`ratchet_demo.py`](codebox) runs four sessions, and each adds one new task to the build. One harness reads its rules back from the file at the start of each session. The other starts with an empty list each time.
 
@@ -322,7 +322,7 @@ Part 2: four sessions, one new task each
 
 That is 4 failed attempts against 10. The numbers belong to a toy in which each task has one bug and one rule cures it. Take the shape from it and not the size. Note also what did not change: the model is the same in both columns.
 
-The title of this section holds for the toy. In real work, reliability climbs as long as the rules are right and the model follows them. And a rule describes a gap between what *this* model does and what your project needs. Change the model or the project, and some rules lose their reason.
+In real work, reliability climbs as long as the rules are right and the model follows them. And a rule describes a gap between what *this* model does and what your project needs. Change the model or the project, and some rules lose their reason.
 
 ---
 
@@ -371,7 +371,7 @@ A hook can tell you how its rule is doing. Let it count each time it blocks some
 
 ### When to edit the file
 
-Prices speak for editing between sessions. The file stands near the front of the request, and a change loses what stands behind it in the cache ([post 07](hrn-007)). If your harness reads the file again before each call, a new rule in the middle of a run means that the conversation behind it is stored again. With Claude Opus 5 that costs 1.25 times the input price, where reading it would have cost 0.1 times ([prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). Between two sessions the stored copy, which lives for five minutes by default, has often expired anyway.
+Prices speak for editing between sessions. If your harness reads the file again before each call, a new rule in the middle of a run means that the conversation behind it is stored again ([post 07](hrn-007)). With Claude Opus 5.6 that costs 1.25 times the input price, where reading it would have cost 0.05 times ([prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). Between two sessions the stored copy, which lives for five minutes by default, has often expired anyway.
 
 Claude Code avoids this in another way: it reads your main `CLAUDE.md` when the session starts and keeps that version. Your edit costs nothing, and it also does nothing [until you restart, clear or compact](https://code.claude.com/docs/en/prompt-caching). Either way, collect the changes and make them at the review.
 

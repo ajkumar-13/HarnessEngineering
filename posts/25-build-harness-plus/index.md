@@ -58,7 +58,7 @@ A hook and an approval gate serve the first property, a sandbox the second, a tr
 |---|---|---|
 | A good model that is wrong | Mostly | This is what the build is made for. |
 | A hostile text in a tool result (**prompt injection**) | Partly | The guards do not ask where a command came from. But nothing removes the injection, and `git` can still talk to the network. |
-| More rights than the task needs (OWASP's [LLM06:2025, Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)) | Partly | You can configure few rights. The build does not insist. |
+| More rights than the task needs (OWASP's [LLM03:2026, Excessive Agency](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)) | Partly | You can configure few rights. The build does not insist. |
 | Code that runs inside the harness process | No | All checks live in that process, so such code can switch them off. |
 
 Simon Willison's [lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) (16 June 2025) names what makes the second row dangerous: private data, untrusted content and a way to communicate outside, all in one agent. Build #2 narrows them only a little: the jail hides some files, and the list of programs closes some ways out. The attacker's side is in [prompt injection and its containment](sec-018) in *AI Security*.
@@ -129,7 +129,7 @@ def deny_list(patterns: List[Tuple[str, str]] = DEFAULT_DENY) -> PreToolHook:
     compiled = [(re.compile(p, re.IGNORECASE), why) for p, why in patterns]
 
     def hook(tool: str, args: dict) -> Decision:
-        text = f"{tool} " + json.dumps(args)
+        text = f"{tool} " + json.dumps(args, ensure_ascii=False)
         for pattern, why in compiled:
             if pattern.search(text):
                 return block(f"blocked by deny-list: {why}")
@@ -225,7 +225,7 @@ Here is the whole policy. Read it, and don't copy it yet, because it has a gap:
 
 The jail has more gaps:
 
-- A relative path such as `notes.txt` is never compared with the jail. It is read from wherever the harness was started.
+- A relative path such as `notes.txt` is never compared with the jail. It is read from wherever the harness was started. Quotes hide its two dots as well: `cat '.'./secret` passes.
 - A path that does not *begin* with `/` is not recognised either: `C:/Users/...` on Windows, or the one inside `--output=/etc/x`.
 - A link inside the jail that points outside is followed. We tried a linked folder on Windows, and `cat` printed the file behind it.
 
@@ -361,7 +361,7 @@ A sub-agent is a second door into the same flat. So hand over everything that yo
         return child.answer or f"(no answer: {child.stop_reason.value})"
 ```
 
-Now the child stops at `budget` after one call, and the parent learns why. The ledger ends at 120. That is still 20 too many, because `run` checks the budget after a call has been paid for. [Post 23](hrn-023) checks before.
+Now the child stops at `budget` after one call, and the parent learns why. The ledger ends at 120. That is still 20 too many, because `run` checks the budget after a call has been paid for. [Post 19](hrn-019) reserves before.
 
 <details>
 <summary>Show the script's output</summary>
@@ -534,7 +534,7 @@ Nor is this the comparison of [post 20](hrn-020) and [post 22](hrn-022). There a
 
 ## 9. Tests
 
-The project has thirteen tests. They use no network, no model and no shell, and finish in a fraction of a second, so they can run on every commit. Most check one property of one layer:
+The project has thirteen tests. They use no network, no model and no shell, so they can run on every commit. Most check one property of one layer:
 
 | Layer | What the tests pin down |
 |---|---|
@@ -550,16 +550,16 @@ The project has thirteen tests. They use no network, no model and no shell, and 
 
 | Test | What it pins down |
 |---|---|
-| `test_deny_list_blocks_dangerous_call` | Two harmful commands are blocked, and `ls` is not. |
+| `test_deny_list_blocks_dangerous_call` | Two harmful commands are blocked, and `ls` is not. A rule with a letter such as ß matches too. |
 | `test_hook_blocks_before_execution_in_the_loop` | The block is recorded, and the run still ends with `completed`. |
 | `test_sandbox_allow_list_refuses_unknown_program` | `curl` never gets to the runner. |
 | `test_sandbox_refuses_path_traversal_and_escape` | `..` and an outside path are refused, a path in the jail is not. |
-| `test_sandbox_refuses_chaining_past_the_allow_list` | Six ways of chaining are refused, and plain `echo hi` runs. |
+| `test_sandbox_refuses_chaining_past_the_allow_list` | Six ways of chaining are refused, and plain `echo hi` runs. The real runner asks for no shell. |
 | `test_sandbox_refusal_is_visible_in_the_trace` | The outcome is `refused`: a *value* in a span. |
 | `test_approval_denies_sensitive_call` | After a no, the workspace is empty. |
-| `test_approval_allows_non_sensitive_call_through` | An approver that always says no is not asked about an ordinary tool. |
+| `test_approval_allows_non_sensitive_call_through` | An approver that always says no is not asked about an ordinary tool. Two tools cannot share a name. |
 | `test_subagent_runs_in_its_own_context_and_returns_answer` | The child's answer arrives as a tool result. |
-| `test_tracer_records_a_nested_span_tree` | The number of spans of each kind, and the stop reason. |
+| `test_tracer_records_a_nested_span_tree` | The number of spans of each kind, the stop reason, and a tree of its own for a second run. |
 | `test_all_layers_together` | Hook, sandbox, sub-agent and approval in one run. |
 | `test_jail_rejects_sibling_directories_that_share_a_prefix` | `/worksecrets` and `/work-private` are not in `/work`. |
 | `test_default_allow_list_carries_no_interpreter` | No `python` and no `pytest` by default. |
@@ -587,7 +587,7 @@ The last line belongs there too. Without it, a sandbox that refuses *everything*
 
 `_ran` is a stand-in that returns `"(ran)"` and starts nothing. That makes the suite quick and harmless, and it leaves four dark corners:
 
-- **No command is ever executed.** The real runner is covered by no test.
+- **No command is ever executed.** One test looks at how the real runner would start a program: without a shell and without input. None starts one.
 - **Nothing ever runs out of time.** So nobody noticed that a killed command is called `ok`.
 - **No link, no path in quotation marks and no plain `cat notes.txt`** appears in any command.
 - **No approver misbehaves.** The tests use `always_deny` and the default.
@@ -598,7 +598,7 @@ The last line belongs there too. Without it, a sandbox that refuses *everything*
 
 ## 10. What the tests did not catch
 
-Build #2 has had more than one hole, and the suite was green over each of them. The figure shows four: two were repaired after somebody attacked the build by hand, and two are still there. (An audit on 4 September 2026 found two others, repaired since: a jail that let `/worksecrets` in because of its first letters, and `python` on the default list.)
+Build #2 has had more than one hole, and the suite was green over each of them. The figure shows four: two were repaired after somebody attacked the build by hand, and two are still there. (Two others have been repaired as well: a jail that let `/worksecrets` in because of its first letters, and `python` on the default list.)
 
 ![Four defects beside a green suite, one row each. The sandbox allow-list, repaired: the tests used expected commands, while a shell ran the raw string and one echo ran two commands. The tracer, repaired: the tests checked the shape of the span tree, while each sandbox refusal was tagged ok. The deny-list hook, still in the code: the tests used the phrases of the patterns, while rm -fr / and git push -f pass. The jail, still in the code: the tests used the bare path, while the same path in quotes passes.](diagrams/03-what-tests-miss.svg)
 
@@ -620,7 +620,7 @@ Build #2 has had more than one hole, and the suite was green over each of them. 
   'rm -rf /work/build'                          -> blocked by deny-list: recursive delete of a broad path
 ```
 
-**The jail and the quotation marks.** This one we found while rewriting this post. There is a test for `/etc/passwd`, and none for the same path in quotes. The repair is to split the command once, with `shlex`, and to check exactly the words that the program will get. It closes this gap and not the others of Section 4.
+**The jail and the quotation marks.** This one is still open. There is a test for `/etc/passwd`, and none for the same path in quotes. The repair is to split the command once, with `shlex`, and to check exactly the words that the program will get. It closes this gap and not the others of Section 4.
 
 What do the four have in common? In each case the person who wrote the guard also wrote its test, from the same picture of the danger. "Does it work?" tests the feature. **"How would I get past it?" tests the guard.** A security layer needs both, and only the first gets written by itself.
 
@@ -630,7 +630,7 @@ What do the four have in common? In each case the person who wrote the guard als
 
 ## 11. What Build #2 leaves out
 
-Some of it is coming in [post 26](hrn-026): state that survives a restart, the ratchet, a fresh context for each task, and costs. The rest is worth a list, because you would have to add it yourself:
+Some of it is coming in [post 26](hrn-026): state that outlives a window, the ratchet, a fresh context for each task, and costs. The rest you would have to add yourself:
 
 - **The verification gate.** In Build #1, the run could not end before a check had passed. Here `run()` accepts the first final answer. A well-guarded harness without a gate safely delivers the wrong result.
 - **A lasting record.** The trace is a Python object and dies with the process. If a hook or an approver raises, the caller gets no `Result`, and the span of that call has no outcome.
@@ -651,7 +651,7 @@ So far the model has been a script and the runner a stand-in. Six changes lead t
 5. **Write the trace to a file** outside the box, while the run is going on ([post 21](hrn-021)).
 6. **Only then, swap in a model.** Build #2 brings none. The adapter of [Build #1](hrn-024) fits, because the loop asks for the same fields.
 
-> **Watch out.** Look at that adapter's defaults first. It names `claude-sonnet-5`, which still works; the current Sonnet is `claude-sonnet-5-6` ([Anthropic's model list](https://platform.claude.com/docs/en/about-claude/models/overview), 24 December 2026). It also limits an answer to 1,024 tokens. An answer that is cut off there contains no tool call, so Build #2 takes the fragment for a final answer, and no gate objects.
+> **Watch out.** Look at that adapter's defaults first. It names `claude-sonnet-5-6`, the current Sonnet ([Anthropic's model list](https://platform.claude.com/docs/en/about-claude/models/overview), 25 December 2026). It also limits an answer to 16,000 tokens, thinking included. An answer that is cut off there contains no tool call, so Build #2 takes the fragment for a final answer, and no gate objects.
 
 Finished products have the same limits. Anthropic writes of the sandbox in Claude Code: "Bash sandboxing isn't a security boundary", and advises a container or a virtual machine to limit Claude Code itself ([overview](https://code.claude.com/docs/en/sandboxing), 24 December 2026).
 
@@ -750,7 +750,7 @@ A last look at the traps, each of which you have now met:
 ## Further reading
 
 - Simon Willison, ["The lethal trifecta for AI agents"](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/) (16 June 2025): the threat behind the second row of our table.
-- OWASP, ["Top 10 for LLM Applications"](https://owasp.org/www-project-top-10-for-large-language-model-applications/) (2025): LLM01, prompt injection, and LLM06, excessive agency.
+- OWASP, ["GenAI LLM Top 10 2026"](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) (August 2026): LLM01, prompt injection, and LLM03, excessive agency.
 - [GTFOBins](https://gtfobins.org/): what the programs on your allow-list can also do.
 - Walden Yan, ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents) (12 June 2025) and ["Multi-Agents: What's Actually Working"](https://cognition.com/blog/multi-agents-working) (22 April 2026).
 - Anthropic, ["Hooks reference"](https://code.claude.com/docs/en/hooks) and ["Bash sandboxing overview"](https://code.claude.com/docs/en/sandboxing): the same two layers in a product.
@@ -760,5 +760,5 @@ A last look at the traps, each of which you have now met:
 
 ## What to read next
 
-- **[Post 26 - Capstone: a long-running, trusted coding-agent harness](hrn-026):** the verification gate, lasting state, the ratchet and costs in one agent, and the places where these guards belong.
+- **[Post 26 - Capstone: a long-running, trusted coding-agent harness](hrn-026):** the verification gate, state outside the window, the ratchet and costs in one agent, and the places where these guards belong.
 - **[Post 21 - Observability and trace-driven repair: seeing what the harness did](hrn-021):** how to get from a printed tree to the span that went wrong.

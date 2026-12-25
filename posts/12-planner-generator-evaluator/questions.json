@@ -381,14 +381,14 @@
         "tokens"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
-      "prompt": "Three roles together read 40,000 input tokens and write 12,000 output tokens. A single agent doing the same job reads 10,000 and writes 6,000. Input costs 3 dollars per million tokens and output 15 dollars. How many times the single agent's cost is the cost of the three roles? Give one decimal place.",
+      "updated": "2026-12-25",
+      "prompt": "Three roles together read 40,000 input tokens and write 12,000 output tokens. A single agent doing the same job reads 10,000 and writes 6,000. Input costs 2 dollars per million tokens and output 10 dollars. How many times the single agent's cost is the cost of the three roles? Give one decimal place.",
       "answer": {
         "value": 2.5,
         "tolerance": 0.05,
         "unit": "times"
       },
-      "precision_note": "(40,000 x 3 + 12,000 x 15) / (10,000 x 3 + 6,000 x 15) = 300,000 / 120,000 = 2.5. Input tokens alone give 4.0, and a ratio of all tokens gives 3.25.",
+      "precision_note": "(40,000 x 2 + 12,000 x 10) / (10,000 x 2 + 6,000 x 10) = 200,000 / 80,000 = 2.5. Input tokens alone give 4.0, and a ratio of all tokens gives 3.25.",
       "explanation": "Price both sides at both rates, and then divide. Output costs five times as much as input here, so a ratio of token counts misleads.",
       "hints": [
         "Work out the cost of each side first.",
@@ -439,12 +439,12 @@
         "contract"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "A shop's brief says: \"Refunds above 50 euros need a manager's signature.\" Criterion 4 of the frozen contract says: \"Refunds above 500 euros need a manager's signature.\" The generator builds the refund form, and the evaluator returns PASS. Which file has to be corrected first, and what must it say? Answer in one short sentence.",
       "answer": {
         "model": "The contract: criterion 4 must say 50 euros.",
         "accept": [
-          "^(?![\\s\\S]*\\b(not sure|maybe|perhaps|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(no|neither) (file|one|correction|change)\\b)(?![\\s\\S]*\\b(not|never|no)\\b[^.;:,\\n]{0,25}\\b(contract|criterion|criteria|chang\\w*|correct\\w*|fix\\w*|wrong|50)\\b)(?![\\s\\S]*\\b(chang\\w*|correct\\w*|fix\\w*|edit\\w*|updat\\w*|rewrit\\w*)\\s+(the\\s+)?(brief|form|code|evaluator|generator|work|report)\\b)(?![\\s\\S]*\\b(brief|form|code|report)\\b\\s+(must|should|has to|needs to)\\b)(?![\\s\\S]*\\b(to|say|says|read|reads|be)\\s+(€\\s*)?500\\b)(?=[\\s\\S]*\\b(contract|criterion|criteria)\\b)(?=[\\s\\S]*(\\b50\\b|\\bfifty\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:which file has to be corrected first|shop['’]s brief says))(?![\\s\\S]*\\b(not sure|maybe|perhaps|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(no|neither) (file|one|correction|change)\\b)(?![\\s\\S]*\\b(not|never|no)\\b[^.;:,\\n]{0,25}\\b(contract|criterion|criteria|chang\\w*|correct\\w*|fix\\w*|wrong|50)\\b)(?![\\s\\S]*\\b(chang\\w*|correct\\w*|fix\\w*|edit\\w*|updat\\w*|rewrit\\w*)\\s+(the\\s+)?(brief|form|code|evaluator|generator|work|report)\\b)(?![\\s\\S]*\\b(brief|form|code|report)\\b\\s+(must|should|has to|needs to)\\b)(?![\\s\\S]*\\b(to|say|says|read|reads|be)\\s+(€\\s*)?500\\b)(?=[\\s\\S]*\\b(contract|criterion|criteria)\\b)(?=[\\s\\S]*(\\b50\\b|\\bfifty\\b))[\\s\\S]*\\S"
         ]
       },
       "explanation": "The evaluator compared the form with the contract, and there it was right. The slip lies between the brief and the contract. If only the form is changed, the next evaluation will fail it.",
@@ -468,12 +468,12 @@
         "enforcement"
       ],
       "status": "reviewed",
-      "updated": "2026-12-24",
+      "updated": "2026-12-25",
       "prompt": "An evaluator has three tools: `read_file`, `run_tests` and `save_screenshot(path, image)`. Its prompt forbids it to change the work. After a sprint, one of the generator's source files holds the data of a picture. Which tool is the hole, and what should the harness change? Answer in one sentence.",
       "answer": {
         "model": "`save_screenshot` writes to any path, so the harness should remove it or let it write only into a separate folder.",
         "accept": [
-          "^(?![\\s\\S]*\\b(not sure|maybe|perhaps|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(not|never)\\s+(the\\s+)?`?(save_?screen|the hole|a hole|remove|restrict|limit|confine|block|fix|change)\\w*)(?![\\s\\S]*screen ?-?_?shot\\w*`?( tool)?\\s+(is|looks|seems)\\s+(fine|harmless|safe|ok|okay|not))(?![\\s\\S]*\\b(tell|remind|ask|warn|instruct)\\b)(?![\\s\\S]*\\b(in|to|into)\\s+(the|its)\\s+(\\w+\\s+)?(prompt|instructions)\\b)(?![\\s\\S]*\\b(restrict|limit|block|remov\\w*|drop|delet\\w*|tak(e|ing)( out| away)?)\\s+(the\\s+)?`?(run_tests|read_file|generator|evaluator|picture|image|data|source))(?![\\s\\S]*\\b(allow|let)\\b[^.;\\n]{0,25}\\b(any|every|all)\\s+(path|folder|director\\w+|place)s?\\b)(?=[\\s\\S]*screen ?-?_?shot)(?=[\\s\\S]*(\\b(remov\\w*|drop\\w*|delet\\w*|withdraw\\w*|disallow\\w*|forbid\\w*)\\s+(it|this|that|the (screenshot )?tool|`?save_?screenshot)\\b|screen ?-?_?shot\\w*`?[^.\\n]{0,40}\\b(removed|dropped|withdrawn|out of the registry)\\b|\\btake\\s+(it|`?save_?screenshot`?|the tool)\\s+(out|away)\\b|\\b(restrict\\w*|limit\\w*|confin\\w*|fix\\w*|hard-?cod\\w*|validat\\w*|check\\w*|choos\\w*|set|pick|reject\\w*|refus\\w*|not let|not be allowed)\\b[^.\\n]{0,60}\\b(path|folder|director\\w+|location|destination|outside)s?\\b|\\b(only|just|separate|dedicated|own|scratch|fixed|temporary)\\b[^.\\n]{0,40}\\b(folder|director\\w+|path|location)\\b|\\b(throwaway|disposable|separate|scratch)\\s+copy\\b))[\\s\\S]*\\S"
+          "^(?![\\s\\S]*(?:\\b(prompt|instructions?|rules? in the prompt)\\s+(\\w+\\s+)?(should|must|has to|have to|needs? to|ought to|could)\\b|\\b(strong|strict|clear|firm|better|sharper)\\w*\\s+(\\w+\\s+)?(prompt|instructions?|wording|sentence)\\b|\\bprompt\\b[^.;]{0,30}\\bmore (strongly|strictly|clearly|firmly)\\b))(?![\\s\\S]*(?:which tool is the hole|an evaluator has three tools))(?![\\s\\S]*\\b(not sure|maybe|perhaps|i think|i guess|might be)\\b)(?![\\s\\S]*\\b(not|never)\\s+(the\\s+)?`?(save_?screen|the hole|a hole|remove|restrict|limit|confine|block|fix|change)\\w*)(?![\\s\\S]*screen ?-?_?shot\\w*`?( tool)?\\s+(is|looks|seems)\\s+(fine|harmless|safe|ok|okay|not))(?![\\s\\S]*\\b(tell|remind|ask|warn|instruct)\\b)(?![\\s\\S]*\\b(in|to|into)\\s+(the|its)\\s+(\\w+\\s+)?(prompt|instructions)\\b)(?![\\s\\S]*\\b(restrict|limit|block|remov\\w*|drop|delet\\w*|tak(e|ing)( out| away)?)\\s+(the\\s+)?`?(run_tests|read_file|generator|evaluator|picture|image|data|source))(?![\\s\\S]*\\b(allow|let)\\b[^.;\\n]{0,25}\\b(any|every|all)\\s+(path|folder|director\\w+|place)s?\\b)(?=[\\s\\S]*screen ?-?_?shot)(?=[\\s\\S]*(\\b(remov\\w*|drop\\w*|delet\\w*|withdraw\\w*|disallow\\w*|forbid\\w*)\\s+(it|this|that|the (screenshot )?tool|`?save_?screenshot)\\b|screen ?-?_?shot\\w*`?[^.\\n]{0,40}\\b(removed|dropped|withdrawn|out of the registry)\\b|\\btake\\s+(it|`?save_?screenshot`?|the tool)\\s+(out|away)\\b|\\b(restrict\\w*|limit\\w*|confin\\w*|fix\\w*|hard-?cod\\w*|validat\\w*|check\\w*|choos\\w*|set|pick|reject\\w*|refus\\w*|not let|not be allowed)\\b[^.\\n]{0,60}\\b(path|folder|director\\w+|location|destination|outside)s?\\b|\\b(only|just|separate|dedicated|own|scratch|fixed|temporary)\\b[^.\\n]{0,40}\\b(folder|director\\w+|path|location)\\b|\\b(throwaway|disposable|separate|scratch)\\s+copy\\b))[\\s\\S]*\\S"
         ]
       },
       "explanation": "A tool that writes to a path of the caller's choice is a writing tool, whatever its name says. Take it out, or let the harness fix the folder. A stronger sentence in the prompt would again be only a request.",
