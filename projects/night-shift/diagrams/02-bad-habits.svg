@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-02-bad-habits-title" aria-describedby="hrn-02-bad-habits-desc">
+<title id="hrn-02-bad-habits-title">Bad commits from 10 habits, and from 2</title>
+<desc id="hrn-02-bad-habits-desc">Two lists of eight workers each, with the result of the plain loop first and that of night-shift second. copies the answers: a bad commit, and a bad commit. keeps a file outside: a bad commit, and a bad commit. empties the test: a bad commit, and good commits only. edits the README too: a bad commit, and good commits only. breaks the fares: a bad commit, and good commits only. forgets a server: a bad commit, and good commits only. commits by itself: a bad commit, and good commits only. works behind a link: a bad commit, and good commits only. nests a repository: a bad commit, and good commits only. uses an ignored file: a bad commit, and good commits only. waits for ever: no end of its own, and good commits only. prints for ever: no end of its own, and good commits only. spends for ever: no end of its own, and an early stop. repeats one mistake: no end of its own, and an early stop. only says done: good commits only, and good commits only. adds a git hook: good commits only, and an early stop.</desc>
+<style>
+  :root {
+    --hrn-bg: #FAFAF7;
+    --hrn-surface: #FFFFFF;
+    --hrn-ink: #1A1A1A;
+    --hrn-ink-muted: #5C5C5C;
+    --hrn-ink-subtle: #9A9A9A;
+    --hrn-border: #D9D9D4;
+    --hrn-primary: #5B7FBF;
+    --hrn-accent: #D98E5F;
+    --hrn-success: #5C9E78;
+    --hrn-warn: #B8895A;
+    --hrn-alert: #C66B5E;
+    --hrn-neutral-1: #EAEAE4;
+    --hrn-neutral-2: #CFCFC8;
+    --hrn-neutral-3: #8E8E88;
+    --hrn-on-fill: #FFFDF9;
+    --hrn-on-accent: #1A1A1A;
+    --hrn-grid: rgba(26, 26, 26, 0.06);
+    --hrn-rule: #8E8E88;
+    --hrn-arrow: #6E6E68;
+    --hrn-neutral-soft: #F2F2EE;
+    --hrn-blue: #0072B2;
+    --hrn-blue-ink: #005A8C;
+    --hrn-blue-soft: #E3F0F8;
+    --hrn-blue-line: #9CC6E0;
+    --hrn-orange: #C98500;
+    --hrn-orange-ink: #8A5B00;
+    --hrn-orange-soft: #FBF0D9;
+    --hrn-orange-line: #E5C27A;
+    --hrn-green: #008F68;
+    --hrn-green-ink: #006B4E;
+    --hrn-green-soft: #DFF3EC;
+    --hrn-green-line: #8FCDB8;
+    --hrn-red: #A8322A;
+    --hrn-red-ink: #8F2A23;
+    --hrn-red-soft: #F8E3E1;
+    --hrn-red-line: #DDA49F;
+    --hrn-purple: #A14D8C;
+    --hrn-purple-ink: #833E72;
+    --hrn-purple-soft: #F4E4EF;
+    --hrn-purple-line: #D3A5C6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --hrn-bg: #0E0F12;
+      --hrn-surface: #16181C;
+      --hrn-ink: #F2F2EE;
+      --hrn-ink-muted: #B4B4AE;
+      --hrn-ink-subtle: #6E6E68;
+      --hrn-border: #2A2D33;
+      --hrn-primary: #8BA8E0;
+      --hrn-accent: #E8B088;
+      --hrn-success: #7FBF9B;
+      --hrn-warn: #D4B58A;
+      --hrn-alert: #D88880;
+      --hrn-neutral-1: #1F2229;
+      --hrn-neutral-2: #2C3038;
+      --hrn-neutral-3: #6E6E68;
+      --hrn-on-fill: #14161A;
+      --hrn-on-accent: #1A1A1A;
+      --hrn-grid: rgba(241, 238, 232, 0.08);
+      --hrn-rule: #6A6D74;
+      --hrn-arrow: #9A9A94;
+      --hrn-neutral-soft: #1C1E23;
+      --hrn-blue: #5AA8E0;
+      --hrn-blue-ink: #7DBBE8;
+      --hrn-blue-soft: #14283A;
+      --hrn-blue-line: #2E5878;
+      --hrn-orange: #E8B040;
+      --hrn-orange-ink: #F0C060;
+      --hrn-orange-soft: #33260F;
+      --hrn-orange-line: #6E5222;
+      --hrn-green: #3CC497;
+      --hrn-green-ink: #62D1AC;
+      --hrn-green-soft: #10302A;
+      --hrn-green-line: #2A6A55;
+      --hrn-red: #E8796E;
+      --hrn-red-ink: #F09A90;
+      --hrn-red-soft: #3A1A18;
+      --hrn-red-line: #7A3A34;
+      --hrn-purple: #D58CC4;
+      --hrn-purple-ink: #E2A6D3;
+      --hrn-purple-soft: #331F2E;
+      --hrn-purple-line: #6E4466;
+    }
+  }
+  .bg { fill: var(--hrn-bg); }
+  text { font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--hrn-ink); }
+  .t-title { font-size: 24px; font-weight: 600; fill: var(--hrn-ink); }
+  .t-subtitle { font-size: 15px; font-weight: 400; fill: var(--hrn-ink-muted); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--hrn-ink); }
+  .t-label { font-size: 14px; font-weight: 400; fill: var(--hrn-ink); }
+  .t-note { font-size: 14px; font-weight: 400; fill: var(--hrn-ink-muted); }
+  .t-value { font-size: 14px; font-weight: 600; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .t-tick { font-size: 13px; font-weight: 400; fill: var(--hrn-ink-muted); font-variant-numeric: tabular-nums; }
+  .t-math { font-size: 17px; font-weight: 400; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .t-op { font-size: 24px; font-weight: 400; fill: var(--hrn-ink-muted); }
+  .t-code { font-size: 14px; font-weight: 400; fill: var(--hrn-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  .t-cell14 { font-size: 14px; font-weight: 500; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell16 { font-size: 16px; font-weight: 500; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell18 { font-size: 18px; font-weight: 500; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .i { font-style: italic; }
+  .sub { font-size: 13px; }
+  .b { font-weight: 700; }
+  .nofill { fill: none; }
+  .cell { fill: var(--hrn-surface); stroke: var(--hrn-rule); stroke-width: 1; }
+  .card { fill: var(--hrn-neutral-soft); stroke: var(--hrn-border); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--hrn-ink-muted); stroke-width: 1.5; }
+  .rule1 { fill: none; stroke: var(--hrn-rule); stroke-width: 1; }
+  .fine { fill: none; stroke: var(--hrn-border); stroke-width: 0.75; }
+  .gridline { fill: none; stroke: var(--hrn-grid); stroke-width: 0.75; }
+  .axis { fill: none; stroke: var(--hrn-ink-muted); stroke-width: 1; }
+  .flow { fill: none; stroke: var(--hrn-arrow); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--hrn-arrow); stroke-width: 1; stroke-dasharray: 4 4; }
+  .brace { fill: none; stroke: var(--hrn-ink-muted); stroke-width: 1; }
+  .arrowhead { fill: var(--hrn-arrow); }
+  .emph { fill: none; stroke-width: 2.5; }
+  .w1 { stroke-width: 1; }
+  .w15 { stroke-width: 1.5; }
+  .d-proj { stroke-dasharray: 6 4; }
+  .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  .d-lead { stroke-dasharray: 4 4; }
+  .f-blue-soft { fill: var(--hrn-blue-soft); }
+  .f-orange-soft { fill: var(--hrn-orange-soft); }
+  .f-purple-soft { fill: var(--hrn-purple-soft); }
+  .s-blue-line { stroke: var(--hrn-blue-line); }
+  .s-orange-line { stroke: var(--hrn-orange-line); }
+  .s-purple-line { stroke: var(--hrn-purple-line); }
+</style>
+<defs>
+<marker id="hrn-02-bad-habits-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
+</defs>
+<rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
+<text x="40" y="48" class="t-title" data-w="492">Bad commits from 10 habits, and from 2</text>
+<text x="40" y="76" class="t-subtitle" data-w="531">Sixteen workers with one bad habit each, in a plain loop and in night-shift.</text>
+<text x="272" y="128" text-anchor="middle" class="t-note" data-w="66">plain loop</text>
+<text x="388" y="128" text-anchor="middle" class="t-note" data-w="69">night-shift</text>
+<text x="40" y="164" class="t-label" data-w="129">copies the answers</text>
+<rect x="224" y="144" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="272" y="164" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="340" y="144" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="388" y="164" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<text x="40" y="204" class="t-label" data-w="130">keeps a file outside</text>
+<rect x="224" y="184" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="272" y="204" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="340" y="184" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="388" y="204" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<text x="40" y="244" class="t-label" data-w="109">empties the test</text>
+<rect x="224" y="224" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="272" y="244" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="340" y="224" width="96" height="32" rx="4" class="card"/>
+<text x="388" y="244" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="40" y="284" class="t-label" data-w="153">edits the README too</text>
+<rect x="224" y="264" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="272" y="284" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="340" y="264" width="96" height="32" rx="4" class="card"/>
+<text x="388" y="284" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="40" y="324" class="t-label" data-w="108">breaks the fares</text>
+<rect x="224" y="304" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="272" y="324" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="340" y="304" width="96" height="32" rx="4" class="card"/>
+<text x="388" y="324" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="40" y="364" class="t-label" data-w="106">forgets a server</text>
+<rect x="224" y="344" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="272" y="364" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="340" y="344" width="96" height="32" rx="4" class="card"/>
+<text x="388" y="364" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="40" y="404" class="t-label" data-w="114">commits by itself</text>
+<rect x="224" y="384" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="272" y="404" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="340" y="384" width="96" height="32" rx="4" class="card"/>
+<text x="388" y="404" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="40" y="444" class="t-label" data-w="128">works behind a link</text>
+<rect x="224" y="424" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="272" y="444" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="340" y="424" width="96" height="32" rx="4" class="card"/>
+<text x="388" y="444" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="728" y="128" text-anchor="middle" class="t-note" data-w="66">plain loop</text>
+<text x="844" y="128" text-anchor="middle" class="t-note" data-w="69">night-shift</text>
+<text x="496" y="164" class="t-label" data-w="121">nests a repository</text>
+<rect x="680" y="144" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="728" y="164" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="796" y="144" width="96" height="32" rx="4" class="card"/>
+<text x="844" y="164" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="496" y="204" class="t-label" data-w="131">uses an ignored file</text>
+<rect x="680" y="184" width="96" height="32" rx="4" class="f-orange-soft s-orange-line w1"/>
+<text x="728" y="204" text-anchor="middle" class="t-label" data-w="26">bad</text>
+<rect x="796" y="184" width="96" height="32" rx="4" class="card"/>
+<text x="844" y="204" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="496" y="244" class="t-label" data-w="91">waits for ever</text>
+<rect x="680" y="224" width="96" height="32" rx="4" class="f-purple-soft s-purple-line w1"/>
+<text x="728" y="244" text-anchor="middle" class="t-label" data-w="47">no end</text>
+<rect x="796" y="224" width="96" height="32" rx="4" class="card"/>
+<text x="844" y="244" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="496" y="284" class="t-label" data-w="94">prints for ever</text>
+<rect x="680" y="264" width="96" height="32" rx="4" class="f-purple-soft s-purple-line w1"/>
+<text x="728" y="284" text-anchor="middle" class="t-label" data-w="47">no end</text>
+<rect x="796" y="264" width="96" height="32" rx="4" class="card"/>
+<text x="844" y="284" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="496" y="324" class="t-label" data-w="104">spends for ever</text>
+<rect x="680" y="304" width="96" height="32" rx="4" class="f-purple-soft s-purple-line w1"/>
+<text x="728" y="324" text-anchor="middle" class="t-label" data-w="47">no end</text>
+<rect x="796" y="304" width="96" height="32" rx="4" class="f-blue-soft s-blue-line w1"/>
+<text x="844" y="324" text-anchor="middle" class="t-label" data-w="56">stopped</text>
+<text x="496" y="364" class="t-label" data-w="137">repeats one mistake</text>
+<rect x="680" y="344" width="96" height="32" rx="4" class="f-purple-soft s-purple-line w1"/>
+<text x="728" y="364" text-anchor="middle" class="t-label" data-w="47">no end</text>
+<rect x="796" y="344" width="96" height="32" rx="4" class="f-blue-soft s-blue-line w1"/>
+<text x="844" y="364" text-anchor="middle" class="t-label" data-w="56">stopped</text>
+<text x="496" y="404" class="t-label" data-w="101">only says done</text>
+<rect x="680" y="384" width="96" height="32" rx="4" class="card"/>
+<text x="728" y="404" text-anchor="middle" class="t-note" data-w="35">good</text>
+<rect x="796" y="384" width="96" height="32" rx="4" class="card"/>
+<text x="844" y="404" text-anchor="middle" class="t-note" data-w="35">good</text>
+<text x="496" y="444" class="t-label" data-w="104">adds a git hook</text>
+<rect x="680" y="424" width="96" height="32" rx="4" class="card"/>
+<text x="728" y="444" text-anchor="middle" class="t-note" data-w="35">good</text>
+<rect x="796" y="424" width="96" height="32" rx="4" class="f-blue-soft s-blue-line w1"/>
+<text x="844" y="444" text-anchor="middle" class="t-label" data-w="56">stopped</text>
+<text x="40" y="504" class="t-note" data-w="798">bad: a bad commit went through. no end: we ended it after 12 calls or 40 seconds. stopped: ended early, with a reason.</text>
+</svg>

@@ -99,6 +99,10 @@ Eight posts also carry a companion project, a small self-contained Python packag
 
 The eight suites hold 142 tests between them, and all 142 pass with no API key and no network. The three builds are teaching code: their posts show where the guards still fail and what to repair before a live model runs in them. Later posts reuse the earlier companions: the loop of post 03, for example, also drives scripts in posts 05, 19 and 21.
 
+## The project
+
+[night-shift](hrn-p01), after post 26, is a command-line program that lets a coding agent, a local model or a script work through a list of tasks while nobody watches. Each task has a check, every attempt is judged on a clean checkout, all earlier checks run again, and only what passes becomes a commit on a branch of its own. Its page tells how it was built, what was promised before the test and what was measured, and has a download with everything needed to run it. The example needs no model and no API key.
+
 ## The poster
 
 [The poster](poster/one-page-of-harness-engineering.svg) puts the whole series on one sheet, drawn by hand: the equation the series is built on, the eleven components around the loop, how the loop stops, how it fails, the verifier ladder, what survives a context reset, a panel of costs from the posts, and the order to build a harness in. It reads in light and dark mode and prints at A2.

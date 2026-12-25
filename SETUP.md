@@ -67,6 +67,23 @@ uv run --extra anthropic python -c "from agent_loop import run, AnthropicModel, 
 
 `uv run` without `--no-project` creates a `uv.lock` and a `.venv/` in the companion's directory; do not commit them.
 
+## Projects
+
+**night-shift** (`projects/night-shift/`, id `hrn-p01`) is released as version 0.1.0. It has an environment of its own, with its own `uv.lock`. It needs git 2.36 or later, no key and, once installed, no network. The tests take four to five minutes, and the whole evaluation takes half an hour to an hour.
+
+```bash
+cd projects/night-shift
+uv sync --frozen
+uv run pytest                              # the tests
+uv run python scripts/demo.py              # one short night with a worker that behaves badly
+uv run python scripts/evaluate.py --quick  # a part of the evaluation; without --quick it writes docs/EVALUATION.md
+python ../../../series-standard/tools/readerzip.py .   # the zip for readers, from the sources
+```
+
+### The project page (for the axonn.in team)
+
+The website shows `index.md` with the figures in `diagrams/`, the code files that `frontmatter.yaml` lists under `code_files`, for reading only, and the zip named under `download: file`. Nothing else in the folder is shown or downloadable. The import, the links by id and the check of the zip's SHA-256 are described in Section 9 of the AI Security series' `SETUP.md`, and the same rules hold here. In the list of the series, the project stands after post 26, whose Section 11 links to it.
+
 ## Figures
 
 Every figure is regenerated from its source script, which needs the sibling `series-standard/` repository beside this one:

@@ -1,0 +1,46 @@
+id: hrn-p01
+slug: night-shift
+title: "night-shift"
+summary: "A command-line program that lets a coding agent, a local model or a script work through a list of tasks unwatched: each task has a check, every attempt is judged on a clean checkout, all earlier checks run again, and only what passes becomes a commit on a branch of its own."
+kind: cli
+status: released
+level: advanced
+after_post: hrn-026
+uses: [hrn-005, hrn-008, hrn-011, hrn-014, hrn-018, hrn-019, hrn-026]
+milestones:
+  - after_post: hrn-026
+    deliverable: "Release 0.1.0: the commands, a demo with a worker that misbehaves on purpose, and an evaluation with sixteen bad habits and a kill at every step."
+problem: "A coding agent that works without a person says that it is done, and in the morning there is a broken build, a changed test, or a bill. The usual loop asks the agent or looks at one check once, in the folder where the agent has worked, and it forgets everything when it is stopped."
+users: "Developers who let a coding agent work overnight on a repository of their own, and want to find a branch in the morning that they can read commit by commit."
+impact: "Promised before the first complete run: of 16 workers with one bad habit each, a plain loop lets at least eight get a bad commit through, and night-shift only the two that no check in the repository can see; and after a kill at any step, resume reaches the same branch. Measured: 10 of 16, only those two, and the same branch after 235 of 235 kills, of which six came before a run existed. docs/EVALUATION.md has the details and what the tests do not show."
+stack:
+  language: python
+  frameworks: []
+runtime:
+  deploy: none
+  targets: []
+commands:
+  setup: "uv sync --frozen"
+  test: "uv run pytest --cov=src --cov-fail-under=90"
+  lint: "uv run ruff check . && uv run ruff format --check . && uv run pyright"
+  run: "uv run python scripts/demo.py"
+  eval: "uv run python scripts/evaluate.py"
+quality:
+  coverage_min: 90
+  evaluation: docs/EVALUATION.md
+data:
+  - name: invented-ferry
+    source: scripts/ferry.py
+    license: MIT
+security:
+  secrets: env
+  threat_notes: docs/SECURITY.md
+  audited: 2026-12-25                 # pip-audit on uv.lock, no known vulnerability (docs/SECURITY.md)
+release:
+  version: "0.1.0"
+  license: MIT
+  registry: null
+maintenance:
+  owner: "Ajay"
+  verified: 2026-12-25                # tests and commands on Windows, Python 3.11, 3.12 and 3.13
+  cadence: yearly

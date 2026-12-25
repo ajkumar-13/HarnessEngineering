@@ -1,0 +1,34 @@
+id: hrn-p01
+slug: night-shift
+title: "Project: night-shift"
+summary: "How we built a program that lets a coding agent work through a list alone: why a check must fail first, why it runs in a folder that the agent has never touched, how a run goes on after a kill, and what 16 badly behaved workers could still get past it."
+date: 2026-12-25
+updated: 2026-12-25
+status: complete
+level: advanced
+reading_time: 12
+tags: [harness-engineering, project, verification, git, long-horizon, agents]
+hero: diagrams/01-one-way.svg
+prerequisites: [hrn-018, hrn-026]
+after_post: hrn-026
+outcomes:
+  - id: o1
+    text: "Let a coding agent work through a list alone, and find only commits that have passed their checks."
+  - id: o2
+    text: "Decide where a check has to run, so that it judges what will be committed."
+  - id: o3
+    text: "Stop a run by time, by cost or by lack of progress, and go on after a kill."
+  - id: o4
+    text: "Write a worker of your own in about 15 lines, and say what the checks cannot tell you."
+# The files that the code panel shows, read-only. A link ](codebox) with one of these names opens it.
+code_files:
+  - src/night_shift/shift.py
+  - src/night_shift/place.py
+  - src/night_shift/proc.py
+  - src/night_shift/journal.py
+  - scripts/bad_worker.py
+download:
+  version: "0.1.0"
+  file: download/night-shift-0.1.0.zip
+  bytes: 99518
+  sha256: "af5b0329af33227cd64f70479fa739801bf61873b1900512c66ce33846cad649"

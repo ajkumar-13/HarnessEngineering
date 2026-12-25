@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="hrn-architecture-title" aria-describedby="hrn-architecture-desc">
+<title id="hrn-architecture-title">One loop, and three modules that touch the world</title>
+<desc id="hrn-architecture-desc">The module cli reads the list with the module tasks and starts the module shift, which holds the loop and the gate. The module shift uses three modules. The module proc runs the worker and the checks. The module place asks git for the folders work and check, for the tree and for the commit. The module journal writes one line for each step into the file journal.jsonl.</desc>
+<style>
+  :root {
+    --hrn-bg: #FAFAF7;
+    --hrn-surface: #FFFFFF;
+    --hrn-ink: #1A1A1A;
+    --hrn-ink-muted: #5C5C5C;
+    --hrn-ink-subtle: #9A9A9A;
+    --hrn-border: #D9D9D4;
+    --hrn-primary: #5B7FBF;
+    --hrn-accent: #D98E5F;
+    --hrn-success: #5C9E78;
+    --hrn-warn: #B8895A;
+    --hrn-alert: #C66B5E;
+    --hrn-neutral-1: #EAEAE4;
+    --hrn-neutral-2: #CFCFC8;
+    --hrn-neutral-3: #8E8E88;
+    --hrn-on-fill: #FFFDF9;
+    --hrn-on-accent: #1A1A1A;
+    --hrn-grid: rgba(26, 26, 26, 0.06);
+    --hrn-rule: #8E8E88;
+    --hrn-arrow: #6E6E68;
+    --hrn-neutral-soft: #F2F2EE;
+    --hrn-blue: #0072B2;
+    --hrn-blue-ink: #005A8C;
+    --hrn-blue-soft: #E3F0F8;
+    --hrn-blue-line: #9CC6E0;
+    --hrn-orange: #C98500;
+    --hrn-orange-ink: #8A5B00;
+    --hrn-orange-soft: #FBF0D9;
+    --hrn-orange-line: #E5C27A;
+    --hrn-green: #008F68;
+    --hrn-green-ink: #006B4E;
+    --hrn-green-soft: #DFF3EC;
+    --hrn-green-line: #8FCDB8;
+    --hrn-red: #A8322A;
+    --hrn-red-ink: #8F2A23;
+    --hrn-red-soft: #F8E3E1;
+    --hrn-red-line: #DDA49F;
+    --hrn-purple: #A14D8C;
+    --hrn-purple-ink: #833E72;
+    --hrn-purple-soft: #F4E4EF;
+    --hrn-purple-line: #D3A5C6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --hrn-bg: #0E0F12;
+      --hrn-surface: #16181C;
+      --hrn-ink: #F2F2EE;
+      --hrn-ink-muted: #B4B4AE;
+      --hrn-ink-subtle: #6E6E68;
+      --hrn-border: #2A2D33;
+      --hrn-primary: #8BA8E0;
+      --hrn-accent: #E8B088;
+      --hrn-success: #7FBF9B;
+      --hrn-warn: #D4B58A;
+      --hrn-alert: #D88880;
+      --hrn-neutral-1: #1F2229;
+      --hrn-neutral-2: #2C3038;
+      --hrn-neutral-3: #6E6E68;
+      --hrn-on-fill: #14161A;
+      --hrn-on-accent: #1A1A1A;
+      --hrn-grid: rgba(241, 238, 232, 0.08);
+      --hrn-rule: #6A6D74;
+      --hrn-arrow: #9A9A94;
+      --hrn-neutral-soft: #1C1E23;
+      --hrn-blue: #5AA8E0;
+      --hrn-blue-ink: #7DBBE8;
+      --hrn-blue-soft: #14283A;
+      --hrn-blue-line: #2E5878;
+      --hrn-orange: #E8B040;
+      --hrn-orange-ink: #F0C060;
+      --hrn-orange-soft: #33260F;
+      --hrn-orange-line: #6E5222;
+      --hrn-green: #3CC497;
+      --hrn-green-ink: #62D1AC;
+      --hrn-green-soft: #10302A;
+      --hrn-green-line: #2A6A55;
+      --hrn-red: #E8796E;
+      --hrn-red-ink: #F09A90;
+      --hrn-red-soft: #3A1A18;
+      --hrn-red-line: #7A3A34;
+      --hrn-purple: #D58CC4;
+      --hrn-purple-ink: #E2A6D3;
+      --hrn-purple-soft: #331F2E;
+      --hrn-purple-line: #6E4466;
+    }
+  }
+  .bg { fill: var(--hrn-bg); }
+  text { font-family: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--hrn-ink); }
+  .t-title { font-size: 24px; font-weight: 600; fill: var(--hrn-ink); }
+  .t-subtitle { font-size: 15px; font-weight: 400; fill: var(--hrn-ink-muted); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--hrn-ink); }
+  .t-label { font-size: 14px; font-weight: 400; fill: var(--hrn-ink); }
+  .t-note { font-size: 14px; font-weight: 400; fill: var(--hrn-ink-muted); }
+  .t-value { font-size: 14px; font-weight: 600; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .t-tick { font-size: 13px; font-weight: 400; fill: var(--hrn-ink-muted); font-variant-numeric: tabular-nums; }
+  .t-math { font-size: 17px; font-weight: 400; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .t-op { font-size: 24px; font-weight: 400; fill: var(--hrn-ink-muted); }
+  .t-code { font-size: 14px; font-weight: 400; fill: var(--hrn-ink); font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; }
+  .t-cell14 { font-size: 14px; font-weight: 500; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell16 { font-size: 16px; font-weight: 500; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .t-cell18 { font-size: 18px; font-weight: 500; fill: var(--hrn-ink); font-variant-numeric: tabular-nums; }
+  .i { font-style: italic; }
+  .sub { font-size: 13px; }
+  .b { font-weight: 700; }
+  .nofill { fill: none; }
+  .cell { fill: var(--hrn-surface); stroke: var(--hrn-rule); stroke-width: 1; }
+  .card { fill: var(--hrn-neutral-soft); stroke: var(--hrn-border); stroke-width: 1; }
+  .frame { fill: none; stroke: var(--hrn-ink-muted); stroke-width: 1.5; }
+  .rule1 { fill: none; stroke: var(--hrn-rule); stroke-width: 1; }
+  .fine { fill: none; stroke: var(--hrn-border); stroke-width: 0.75; }
+  .gridline { fill: none; stroke: var(--hrn-grid); stroke-width: 0.75; }
+  .axis { fill: none; stroke: var(--hrn-ink-muted); stroke-width: 1; }
+  .flow { fill: none; stroke: var(--hrn-arrow); stroke-width: 1.5; }
+  .lead { fill: none; stroke: var(--hrn-arrow); stroke-width: 1; stroke-dasharray: 4 4; }
+  .brace { fill: none; stroke: var(--hrn-ink-muted); stroke-width: 1; }
+  .arrowhead { fill: var(--hrn-arrow); }
+  .emph { fill: none; stroke-width: 2.5; }
+  .w1 { stroke-width: 1; }
+  .w15 { stroke-width: 1.5; }
+  .d-proj { stroke-dasharray: 6 4; }
+  .d-ref { stroke-dasharray: 1.5 3.5; stroke-linecap: round; }
+  .d-lead { stroke-dasharray: 4 4; }
+  .f-blue-soft { fill: var(--hrn-blue-soft); }
+  .f-orange-soft { fill: var(--hrn-orange-soft); }
+  .s-blue-line { stroke: var(--hrn-blue-line); }
+  .s-orange-line { stroke: var(--hrn-orange-line); }
+</style>
+<defs>
+<marker id="hrn-architecture-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" class="arrowhead"/></marker>
+</defs>
+<rect class="bg" data-fit="skip" x="0" y="0" width="960" height="540"/>
+<text x="40" y="48" class="t-title" data-w="606">One loop, and three modules that touch the world</text>
+<text x="40" y="76" class="t-subtitle" data-w="652">Only proc starts programs of others, only place calls git, and only journal writes the journal.</text>
+<rect x="40" y="120" width="176" height="88" rx="8" class="card"/>
+<text x="56" y="152" class="t-head" data-w="44">tasks</text>
+<text x="56" y="184" class="t-note" data-w="109">the list, checked</text>
+<rect x="40" y="256" width="176" height="88" rx="8" class="card"/>
+<text x="56" y="288" class="t-head" data-w="19">cli</text>
+<text x="56" y="320" class="t-note" data-w="123">commands, report</text>
+<rect x="288" y="256" width="176" height="88" rx="8" class="f-blue-soft s-blue-line w1"/>
+<text x="304" y="288" class="t-head" data-w="38">shift</text>
+<text x="304" y="320" class="t-note" data-w="113">loop, gate, stops</text>
+<path d="M128,256 L128,211" class="flow" marker-end="url(#hrn-architecture-arrow)"/>
+<path d="M216,300 L285,300" class="flow" marker-end="url(#hrn-architecture-arrow)"/>
+<rect x="536" y="120" width="168" height="88" rx="8" class="card"/>
+<text x="552" y="152" class="t-head" data-w="37">proc</text>
+<text x="552" y="184" class="t-note" data-w="124">a program, a clock</text>
+<rect x="752" y="120" width="168" height="88" rx="8" class="f-orange-soft s-orange-line w1"/>
+<text x="768" y="152" class="t-label" data-w="125">worker and checks</text>
+<text x="768" y="184" class="t-note" data-w="120">ended completely</text>
+<path d="M704,164 L749,164" class="flow" marker-end="url(#hrn-architecture-arrow)"/>
+<rect x="536" y="256" width="168" height="88" rx="8" class="card"/>
+<text x="552" y="288" class="t-head" data-w="44">place</text>
+<text x="552" y="320" class="t-note" data-w="88">all calls of git</text>
+<rect x="752" y="256" width="168" height="88" rx="8" class="f-orange-soft s-orange-line w1"/>
+<text x="768" y="288" class="t-label" data-w="133">work, check, branch</text>
+<text x="768" y="320" class="t-note" data-w="139">a tree between them</text>
+<path d="M704,300 L749,300" class="flow" marker-end="url(#hrn-architecture-arrow)"/>
+<rect x="536" y="392" width="168" height="88" rx="8" class="card"/>
+<text x="552" y="424" class="t-head" data-w="57">journal</text>
+<text x="552" y="456" class="t-note" data-w="99">one line a step</text>
+<rect x="752" y="392" width="168" height="88" rx="8" class="f-orange-soft s-orange-line w1"/>
+<text x="768" y="424" class="t-label" data-w="82">journal.jsonl</text>
+<text x="768" y="456" class="t-note" data-w="119">in git's own folder</text>
+<path d="M704,436 L749,436" class="flow" marker-end="url(#hrn-architecture-arrow)"/>
+<path d="M464,300 L533,300" class="flow" marker-end="url(#hrn-architecture-arrow)"/>
+<path d="M376,256 L376,164 L533,164" class="flow" marker-end="url(#hrn-architecture-arrow)"/>
+<path d="M376,344 L376,436 L533,436" class="flow" marker-end="url(#hrn-architecture-arrow)"/>
+<text x="40" y="504" class="t-note" data-w="554">A resume reads the journal, compares it with the branch, and starts the same loop.</text>
+</svg>

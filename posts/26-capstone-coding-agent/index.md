@@ -599,7 +599,7 @@ You can run all this on your own machines or rent it as **Harness-as-a-Service**
 
 ## 11. What to ship next
 
-To make this project live, repair it in five places first. The check moves out of the driver's process, into a box with a clock. The meter gets the real usage. Finished work and rules are saved after each task and read at the start. The files of a rejected attempt are put back. And before every commit, all finished checks run again. Only then replace the script with a model, inside the same box. If you use the loop of [post 24](hrn-024), its shell belongs in there too. Send the work into a PR.
+To make this project live, repair it in five places first. The check moves out of the driver's process, into a box with a clock. The meter gets the real usage. Finished work and rules are saved after each task and read at the start. The files of a rejected attempt are put back. And before every commit, all finished checks run again. The project [night-shift](hrn-p01) makes these repairs, except for the box. Only then replace the script with a model, inside the same box. If you use the loop of [post 24](hrn-024), its shell belongs in there too. Send the work into a PR.
 
 ### The order to build it in
 

@@ -1,0 +1,38 @@
+# What a reader gets, file by file. Built by series-standard/tools/readerzip.py, which refuses names, email addresses,
+# computer paths, keys and notes about our own work. The decision notes, the changelog and the figure scripts stay in the
+# repository. The evaluation goes in, so that a reader can repeat it.
+files:
+  - README.md: download/README.md
+  - LICENSE
+  - pyproject.toml
+  - uv.lock
+  - .gitignore
+  - .python-version
+  - src/night_shift/__init__.py
+  - src/night_shift/__main__.py
+  - src/night_shift/cli.py
+  - src/night_shift/journal.py
+  - src/night_shift/place.py
+  - src/night_shift/proc.py
+  - src/night_shift/shift.py
+  - src/night_shift/tasks.py
+  - scripts/bad_worker.py
+  - scripts/demo.py
+  - scripts/evaluate.py
+  - scripts/evaluation-notes.md
+  - scripts/ferry.py
+  - scripts/kill_at.py
+  - docs/ARCHITECTURE.md
+  - docs/EVALUATION.json
+  - docs/EVALUATION.md
+  - docs/SECURITY.md
+  - docs/diagrams/architecture.svg
+  - tests/conftest.py
+  - tests/test_evaluate.py
+  - tests/test_gate.py
+  - tests/test_kill.py
+  - tests/test_place.py
+  - tests/test_proc.py
+  - tests/test_run.py
+  - tests/test_tasks.py
+forbid: ["the series'", hrn-p01, "from our posts"]

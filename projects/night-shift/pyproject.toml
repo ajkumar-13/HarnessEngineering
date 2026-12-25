@@ -1,0 +1,58 @@
+[project]
+name = "night-shift"
+version = "0.1.0"
+description = "Lets a coding agent work through a list of tasks unwatched, and commits only what passes its checks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "axonn.in" }]
+dependencies = []
+
+[project.scripts]
+night-shift = "night_shift.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest==9.1.1",
+    "pytest-cov==7.0.0",
+    "ruff==0.14.0",
+    "pyright==1.1.406",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/night_shift"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ["if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 128
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+extend-exclude = ["*.md", "diagrams"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF"]
+
+[tool.pyright]
+include = ["src", "tests", "scripts"]
+exclude = ["**/.venv"]
+extraPaths = ["scripts"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"

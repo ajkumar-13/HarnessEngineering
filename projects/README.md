@@ -1,11 +1,7 @@
 # Projects
 
-Harness Engineering has no separately released projects yet. The three builds of Part V are taught inside the posts, and their code is in each post's code panel:
+The Harness Engineering series has one project. The builds of Part V, the minimal harness of [post 24](hrn-024), the harness with hooks and sub-agents of [post 25](hrn-025) and the coding agent of [post 26](hrn-026), are taught inside their posts, and their code lies there, under `posts/NN-slug/snippets/`.
 
-| Build | Post |
-|---|---|
-| Build #1: a minimal agent harness from scratch | [post 24](hrn-024) |
-| Build #2: add hooks, sandbox, and sub-agents | [post 25](hrn-025) |
-| Capstone: a long-running, trusted coding-agent harness | [post 26](hrn-026) |
+- **hrn-p01 [night-shift](night-shift/README.md)** (a program for the command line), built after post 26: it lets a coding agent, a local model or a script work through a list of tasks alone, for developers who want to find a branch in the morning that they can read commit by commit. Each task has a check, every attempt is judged on a clean checkout, and all earlier checks run again before a commit. Version 0.1.0 (2026-12-25), under the git tag `night-shift-v0.1.0` in this repository; nothing is published to PyPI. It is evaluated with 16 workers that have one bad habit each and with 235 kills (`night-shift/docs/EVALUATION.md`), and its dependencies were audited on that date (`night-shift/docs/SECURITY.md`). It shares no code with post 26.
 
-Each is a self-contained Python project with its own tests. A candidate first project is the capstone's coding agent taken live against a real repository with the seams post 26 names closed; it is described but not committed. A build that is later released as a deployed service gets its own directory here, with its own README and release notes.
+A project gets its own directory here, with its own README, lockfile, tests, evaluation, and release notes.
